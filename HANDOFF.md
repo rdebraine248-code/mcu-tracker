@@ -16,12 +16,15 @@ part wins.
 
 ## Where things stand (28 November 2026)
 
-- **main is at `647071b`.** Nothing is waiting on "push". Full suite: 45 of 45.
-- **Last push (`647071b`, the owner's "Push all 3"):** three new file eggs.
-  - *The dance:* in Steve's connections hold Peggy, or Steve in hers.
-  - *The Expo model:* hold Howard's connections.
-  - *I'm the Mandarin:* in Killian's Raft file hold his alias. The broadcast shows the throne empty.
-  - That makes 67 eggs, and the Agent File has a fifth page.
+- **main is at `3afe4cc`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
+- **Main's last two pushes, both 28 November 2026:**
+  - `3afe4cc`: Hela's ceiling. After Thor: Ragnarok, pull her Raft file down from its very top to uncover Odin's ceiling; hold
+    the full pull and it breaks to the mural. Also: no text can be selected anywhere in the app, and the Expo model plays through once
+    a hold starts it.
+  - `647071b`: three file eggs. *The dance:* in Steve's connections hold Peggy, or Steve in hers. *The Expo model:* hold Howard's
+    connections. *I'm the Mandarin:* in Killian's Raft file hold his alias; the broadcast shows the throne empty.
+- **Two sessions worked in parallel on 28 November.** Their branches were merged, so all four branches carry both. Before pushing,
+  fetch the branches and main, and merge anything new.
 - **Test build:** https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. After any rebuild, republish `mockup-data/out/datapad-test.html`
   to it.
 - **Egg Plan:** https://claude.ai/artifact/MBUUmqKYw5ZLeSrAsqhNHj (its picks are in the page's `picks` collection). It doesn't yet
@@ -77,17 +80,16 @@ Not the owner's rule; a limit on my side: don't draw Marvel's own character desi
 film's Mandarin). Norse-myth figures and details (Odin's eye and spear, Thor's hammer, winged helmets) and original figures are fine.
 
 **Open question, not a rule:** many eggs wait until their title is watched (the Hydra barcode, Goose, Extremis, Drax, the Atlas
-dimensions, the sling ring, and the three just pushed). The owner never asked for that; earlier sessions did it. The owner was asked
+dimensions, the sling ring, and the four pushed on 28 November). The owner never asked for that; earlier sessions did it. The owner was asked
 whether eggs should work from the start. Don't add a new "after the title" wait until that's answered.
 
 **Superseded:** the 13 November note "never put an egg inside one file or one connection". The owner later moved eggs into files and
-approved file eggs (Drax, Extremis and the three above).
+approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling).
 
 ## Egg status (28 November 2026)
 
-- **Pushed:** the dance, the Expo model (Howard), I'm the Mandarin (Killian).
-- **Mocked, waiting on the owner:** Ned (the Death Star, no shake), Hela (the painted ceiling with Odin, Thor and Loki over a gold
-  mural of Odin and Hela at the head of an army), Red Skull (his title card up the blue pillar; Vormir left out), Namor (Talokan,
+- **Pushed:** the dance, the Expo model (Howard), I'm the Mandarin (Killian), Hela's ceiling.
+- **Mocked, waiting on the owner:** Ned (the Death Star, no shake), Red Skull (his title card up the blue pillar; Vormir left out), Namor (Talokan,
   Namor swimming past), Groot (the potted dancer), Rocket (the grabber takes Bucky's arm), the High Evolutionary (specimen tags),
   Gorr (ink), Ronan (the dance floor), Pierce (the Insight targeting display), Kaecilius (the Mirror Dimension fold), Agatha (purple
   ink, Agnes to Agatha).
@@ -104,14 +106,14 @@ approved file eggs (Drax, Extremis and the three above).
   - Cassandra Nova: hold two fingers on her file. The Supreme Intelligence and Fisk: just opening the file, or leaving it still.
 - **Also waiting:** 92 Egg Plan picks; 11 eggs moving to new homes still need mockups (the jacket to Coulson's file, among others).
 - **The mockup code** lives only in the session scratchpad (`eggs/`: `rec.js` records an MP4; `e_<egg>.js` holds each egg's effect
-  and its recorded gesture). It's gone when the session ends. The three pushed eggs are in `index.html` ("three more eggs in the
-  files"). Ask the owner before committing the rest to the working branch.
+  and its recorded gesture). It's gone when the session ends. The pushed eggs are in `index.html` ("three more eggs in the files" and Hela's
+  ceiling). Ask the owner before committing the rest to the working branch.
 
 ## Build, test, push
 
 - **Build:** `bash mockup-data/tools/rebuild.sh`. It builds main, the Network, the test build and the split `out/mainroot`, and it
   stops on any "no step", "no file" or "dup" line.
-- **Test:** `cd mockup-data && bash tools/suite.sh <log>` (45 checks, about 12 minutes, log in `/tmp/<log>.log`). Run one test the
+- **Test:** `cd mockup-data && bash tools/suite.sh <log>` (47 checks, about 12 minutes, log in `/tmp/<log>.log`). Run one test the
   way the suite does: `ROOT=$PWD/out/mainroot node tests/ctNN.js $PWD/out/mainroot/index.html`. Run the content check with
   `ROOT=<root> node tests/content.js <out.json> --full`.
 - **Push main** (only on "push"):
@@ -122,7 +124,7 @@ approved file eggs (Drax, Extremis and the three above).
   5. Check that each file matches the build (`cmp`).
   6. Update "Where things stand" above and "Main's pushes" in the Reference.
   7. On the working branch: `git merge -s ours origin/main`, then push all four branches.
-- **When eggs change,** update ct72's sector counts. It counts eggs per sector, and the Compound now has 4 and the Raft 1.
+- **When eggs change,** update ct72's sector counts. It counts eggs per sector: the Compound has 4 and the Raft 2.
 
 ## Open items
 
