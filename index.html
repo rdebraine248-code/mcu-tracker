@@ -5439,6 +5439,248 @@ const helaCeil = (() => {
 // another file, another index or the panel closing ends a pull and paints the ceiling back over
 { const rc0 = renderColl; renderColl = function () { const o = rc0.apply(this, arguments); if (!helaCeil.here()) helaCeil.off(); return o; }; }
 { const cc0 = closeColl; closeColl = function () { const o = cc0.apply(this, arguments); if (!collOpen) helaCeil.off(); return o; }; }
+/* ---------- three more eggs in the files (owner, 28 November 2026: "Push all 3") ----------
+   The dance (Avengers: Endgame): after Endgame, in Steve's connections hold Peggy, or in hers hold Steve. Every other line dims and slides
+   away, the two of them drift together in a warm light and sway, slow, then the web comes back */
+(() => {
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  // the web, read back into its people: a line, a ring and two labels for each, then the file's own person in the middle
+  const webOf = svg => { const P = [...svg.querySelectorAll(':scope > path')], C = [...svg.querySelectorAll(':scope > circle')], T = [...svg.querySelectorAll(':scope > text')];
+    const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute('cx'), y: +C[i].getAttribute('cy'), n: T[i * 2 + 1].textContent }));
+    const me = { c: C[C.length - 1], ti: T[T.length - 1], x: +C[C.length - 1].getAttribute('cx'), y: +C[C.length - 1].getAttribute('cy') };
+    return { nodes, me }; };
+  const put = (o, x, y, r) => { o.c.setAttribute('cx', x.toFixed(1)); o.c.setAttribute('cy', y.toFixed(1)); if (r) o.c.setAttribute('r', r.toFixed(1));
+    o.ti.setAttribute('x', x.toFixed(1)); o.ti.setAttribute('y', (y + (o === undefined ? 0 : o.dy || 3.5)).toFixed(1)); if (o.tn) { o.tn.setAttribute('x', x.toFixed(1)); o.tn.setAttribute('y', (y + 21 + (o.lift || 0)).toFixed(1)); } };
+  const line = (n, ax, ay, bx, by) => n.path.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)} Q ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2 - 14).toFixed(1)}, ${bx.toFixed(1)} ${by.toFixed(1)}`);
+  let busy = false;
+  function dance(svg, k) {
+    if (busy) return; busy = true; haptic(12); const W = webOf(svg), her = W.nodes[k], me = W.me, others = W.nodes.filter(n => n !== her);
+    const myName = (document.querySelector('#collView .uf-who h3') || {}).textContent || '', myShort = myName.split(' ')[0];
+    me.dy = 5; her.dy = 3.5;
+    // a warm light behind them, and a name under the file's own person while they dance
+    const NS = 'http://www.w3.org/2000/svg', glow = document.createElementNS(NS, 'circle'), gr = document.createElementNS(NS, 'radialGradient'), defs = document.createElementNS(NS, 'defs');
+    gr.id = 'dGlow'; gr.innerHTML = '<stop offset="0" stop-color="#FFB27A" stop-opacity=".55"/><stop offset=".55" stop-color="#FF8FB1" stop-opacity=".18"/><stop offset="1" stop-color="#FF8FB1" stop-opacity="0"/>';
+    defs.appendChild(gr); svg.insertBefore(defs, svg.firstChild); glow.setAttribute('cx', 160); glow.setAttribute('cy', 92); glow.setAttribute('r', 120); glow.setAttribute('fill', 'url(#dGlow)'); glow.style.opacity = 0; svg.insertBefore(glow, defs.nextSibling);
+    const lab = document.createElementNS(NS, 'text'); lab.setAttribute('class', 'npn'); lab.setAttribute('text-anchor', 'middle'); lab.textContent = myShort; lab.style.opacity = 0; svg.appendChild(lab); me.tn = lab;
+    const box = svg.closest('.np'), bg0 = getComputedStyle(svg.closest('.to-net')).backgroundColor;
+    const T0 = performance.now(), A = 900, B = 2300, SW = 6400, R = 1600, END = B + SW + R;
+    const f = now => { const t = now - T0;
+      const out = ease(Math.min(1, t / A)), back = t > B + SW ? ease((t - B - SW) / R) : 0, gone = out * (1 - back);
+      others.forEach(n => { const dx = n.x - 160, dy = n.y - 92, d = Math.hypot(dx, dy) || 1, s = 22 * gone; n.c.parentNode && put(n, n.x + dx / d * s, n.y + dy / d * s);
+        [n.c, n.ti, n.tn, n.path].forEach(e => e.style.opacity = String(1 - .94 * gone)); line(n, 160, 92, n.x + dx / d * s, n.y + dy / d * s); });
+      // together: from their places to side by side in the middle, then the sway, then back
+      const meet = ease(Math.max(0, Math.min(1, (t - 500) / (B - 500)))) * (1 - back);
+      let ax = cl(me.x, 143, meet), ay = me.y, bx = cl(her.x, 177, meet), by = cl(her.y, 92, meet);
+      if (t > B && t < B + SW + R) { const s = (t - B) / 1000, amp = Math.min(1, (t - B) / 900) * (1 - back);
+        const ang = Math.sin(s * 2 * Math.PI / 3.6) * .13 * amp, bob = Math.sin(s * 2 * Math.PI / 1.8) * 2.2 * amp, mx = 160 + Math.sin(s * 2 * Math.PI / 7.2) * 6 * amp;
+        const rot = (x, y) => [mx + (x - 160) * Math.cos(ang) - (y - 92) * Math.sin(ang), 92 + bob + (x - 160) * Math.sin(ang) + (y - 92) * Math.cos(ang)];
+        [ax, ay] = rot(ax, ay); [bx, by] = rot(bx, by); }
+      me.lift = her.lift = 5 * meet; put(me, ax, ay, cl(17, 16, meet)); put(her, bx, by, cl(11, 16, meet)); line(her, ax, ay, bx, by); her.path.style.opacity = String(.75 * (1 - meet));
+      lab.style.opacity = String(meet); glow.style.opacity = String(meet); box.style.transition = 'none';
+      svg.closest('.to-net').style.backgroundColor = meet > 0 ? `color-mix(in srgb, #3A2230 ${Math.round(meet * 60)}%, ${bg0})` : '';
+      if (t < END) requestAnimationFrame(f);
+      else { others.concat([her]).forEach(n => { put(n, n.x, n.y); line(n, 160, 92, n.x, n.y); [n.c, n.ti, n.tn, n.path].forEach(e => e.style.opacity = ''); }); her.c.setAttribute('r', 11); me.c.setAttribute('r', 17); put(me, me.x, me.y);
+        lab.remove(); glow.remove(); defs.remove(); svg.closest('.to-net').style.backgroundColor = ''; busy = false; if (svg.isConnected) found("lastdance"); } };
+    requestAnimationFrame(f); }
+  // hold the other one's ring for a moment (the app's hold: still, about half a second)
+  let ht = null;
+  document.addEventListener('pointerdown', ev => { if (ev.button > 0 || !collOpen || collMode !== "cp" || !/^(steve-rogers|peggy-carter)$/.test(collRec) || !atlSeenT("Avengers: Endgame")) return; const svg = ev.target.closest && ev.target.closest('#collView .npweb'); if (!svg) return;
+    const W = webOf(svg), r = svg.getBoundingClientRect(), sx = 320 / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
+    const k = W.nodes.findIndex(n => Math.hypot(n.x - x, n.y - y) < 18); if (k < 0) return;
+    const me = ((document.querySelector('#collView .uf-who h3') || {}).textContent || '').split(' ')[0], them = W.nodes[k].n;
+    if (!((me === 'Steve' && them === 'Peggy') || (me === 'Peggy' && them === 'Steve'))) return;
+    if (REDUCED) { ht = setTimeout(() => found("lastdance"), 550); return; }
+    ht = setTimeout(() => dance(svg, k), 550); }, true);
+  ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => clearTimeout(ht), true));
+})();
+/* The Expo model (Iron Man 2): after Iron Man 2, hold Howard's connections. His web gives way to the 1974 Stark Expo model, built on its
+   base at an angle, a pavilion for each of his people; the view tips until you look straight down and the walks are an atom, and a scan
+   turns it into Tony's hologram of the new element, turning while you hold */
+(() => {
+  const IVORY = '#EEE7D6', SIDE = '#BDB39C', SHADOW = 'rgba(8,10,16,.38)', BASE = '#1D2633', BASE_E = '#C9BFA8', TREE = '#9DAE93', TREE_D = '#6F8068', CYAN = '#7FE9FF';
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), out = t => 1 - Math.pow(1 - t, 3);
+  const RX = 104, RY = 27, PHI = [0, Math.PI / 3, 2 * Math.PI / 3];
+  const ringPt = (j, th, r = 1) => { const ex = RX * r * Math.cos(th), ey = RY * r * Math.sin(th), f = PHI[j]; return [ex * Math.cos(f) - ey * Math.sin(f), ex * Math.sin(f) + ey * Math.cos(f)]; };
+  let run = null;
+  function start(card, svg) {
+    if (run) return;
+    const names = [...svg.querySelectorAll(':scope > text.npi')].map(t => t.textContent), me = names.pop(), N = names.length;
+    const strokes = [...svg.querySelectorAll(':scope > circle')].map(c => getComputedStyle(c).stroke);
+    const sr = svg.getBoundingClientRect(), np = svg.closest('.np'), nr = np.getBoundingClientRect();
+    const legend = [np.querySelector('.npk'), card.querySelector('.np-open')].filter(Boolean), cr = card.getBoundingClientRect();
+    const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1, Wc = sr.width, Hc = cr.bottom - sr.top - 4;
+    cv.width = Wc * dpr; cv.height = Hc * dpr; cv.style.cssText = `position:absolute;left:${sr.left - nr.left}px;top:${sr.top - nr.top - 2}px;width:${Wc}px;height:${Hc}px;pointer-events:none;z-index:3`;
+    if (getComputedStyle(np).position === 'static') np.style.position = 'relative'; np.appendChild(cv);
+    const g = cv.getContext('2d'), S = Wc / 320, box = card, bg0 = getComputedStyle(box).backgroundColor;
+    // the model: a pavilion for each of his people on the walks, trees between, the globe on its plinth in the middle
+    const P = names.map((n, i) => { const j = i % 3, s = Math.floor(i / 3), cnt = Math.ceil((N - j) / 3); return { n, j, th: s * 2 * Math.PI / Math.max(1, cnt) + j * .7, w: 15 + (i * 7 % 5), d: 12 + (i * 5 % 4), h: 15 + (i * 11 % 12), col: strokes[i] }; });
+    const trees = []; for (let j = 0; j < 3; j++) for (let k = 0; k < 18; k++) { const th = k * 2 * Math.PI / 18 + .17 + j * .4;
+      if (P.some(p => p.j === j && Math.abs(Math.atan2(Math.sin(th - p.th), Math.cos(th - p.th))) < .32)) continue; trees.push({ j, th, r: k % 2 ? 1.14 : .86, h: 8 + (k * 3 % 4) }); }
+    const T0 = performance.now(); run = { held: true, rel: 0 };
+    const frame = now => { const t = now - T0;
+      // the stages, in ms from the hold
+      const fadeWeb = cl(t / 500), plate = out(cl((t - 150) / 650)), grow = k => out(cl((t - 500 - k * 55) / 520));
+      const tip = ease(cl((t - 2100) / 1500)), pitch = (58 - 58 * tip) * Math.PI / 180, zoom = (.93 - .05 * tip) * Math.min(1, (Hc - 10) / (214 * Wc / 320));
+      const scan = cl((t - 3900) / 1000), holo = ease(cl((t - 3900) / 1300)), spin = Math.max(0, t - 4700) / 1000 * 0.55;
+      const gone = run.held ? 0 : ease(cl((now - run.rel) / 600));
+      svg.style.opacity = String(1 - fadeWeb * (1 - gone)); legend.forEach(e => e.style.opacity = String(1 - fadeWeb * (1 - gone))); cv.style.opacity = String(1 - gone);
+      box.style.backgroundColor = holo > 0 ? `color-mix(in srgb, #0B2A36 ${Math.round(holo * 60 * (1 - gone))}%, ${bg0})` : '';
+      // a view from above at an angle: x across, y into the table, z up
+      const cs = Math.cos(pitch), sn = Math.sin(pitch), CX = Wc / 2, CY = Hc / 2 + 6 * sn;
+      const pr = (x, y, z) => { const yy = y * cs - z * sn, depth = y * sn + z * cs, f = 1 / (1 - depth / 900); return [CX + x * S * zoom * f, CY + yy * S * zoom * f]; };
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
+      const draw = (mode) => {   // mode 0: the white model; 1: the hologram
+        const H = mode === 1;
+        // the base: a slab with its front edge showing while tipped
+        if (!H) { const a = 1 - .6 * holo; g.globalAlpha = plate * a;
+          const c = [[-150, -104], [150, -104], [150, 104], [-150, 104]].map(([x, y]) => pr(x, y, 0)), c2 = [[150, 104], [-150, 104]].map(([x, y]) => pr(x, y, -7));
+          g.fillStyle = BASE; g.beginPath(); c.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.strokeStyle = BASE_E; g.lineWidth = 1; g.stroke();
+          g.fillStyle = '#141A24'; g.beginPath(); g.moveTo(...c[2]); g.lineTo(...c[3]); g.lineTo(...c2[1]); g.lineTo(...c2[0]); g.closePath(); g.fill(); g.stroke();
+          // the brass plate on its edge
+          const pl = pr(-140, 97, 0); g.fillStyle = 'rgba(214,180,110,.9)'; g.font = `600 ${6.5 * S}px "Share Tech Mono", monospace`; g.textAlign = 'left'; g.fillText('STARK EXPO · 1974', pl[0], pl[1] - 2 * cs);
+          g.globalAlpha = 1; }
+        // the walks: three loops round the plaza
+        g.globalAlpha = plate; g.lineCap = 'round';
+        for (let j = 0; j < 3; j++) { g.beginPath(); for (let k = 0; k <= 96; k++) { const [x, y] = ringPt(j, k / 96 * 2 * Math.PI), p = pr(x, y, .2); k ? g.lineTo(...p) : g.moveTo(...p); }
+          if (H) { g.shadowColor = CYAN; g.shadowBlur = 10; g.strokeStyle = 'rgba(127,233,255,.85)'; g.lineWidth = 1.4; g.stroke(); g.shadowBlur = 0; }
+          else { g.strokeStyle = IVORY; g.lineWidth = 5.5 * S * zoom; g.stroke(); g.strokeStyle = 'rgba(120,110,90,.55)'; g.lineWidth = .6; g.stroke(); } }
+        // the plaza
+        { g.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * 2 * Math.PI, p = pr(Math.cos(a) * 30, Math.sin(a) * 30, .3); k ? g.lineTo(...p) : g.moveTo(...p); }
+          if (H) { g.strokeStyle = 'rgba(127,233,255,.35)'; g.lineWidth = 1; g.stroke(); } else { g.fillStyle = '#E3DBC7'; g.fill(); } }
+        g.globalAlpha = 1;
+        // trees, pavilions and the globe, back to front
+        const items = [];
+        trees.forEach(tr => { const [x, y] = ringPt(tr.j, tr.th, tr.r); items.push({ y, f: () => { const k = grow(3 + (tr.th * 3 | 0)); if (!k) return; const b = pr(x, y, 0), top = pr(x, y, tr.h * k), r = 3.4 * S * zoom * k;
+          if (H) { g.globalAlpha = .35 * (1 - holo * .5); g.fillStyle = CYAN; g.beginPath(); g.arc(top[0], top[1], r * .55, 0, 7); g.fill(); g.globalAlpha = 1; return; }
+          g.fillStyle = SHADOW; g.beginPath(); g.ellipse(b[0] + r * .5, b[1] + r * .2 * sn, r, r * (cs * .7 + .3), 0, 0, 7); g.fill();
+          g.strokeStyle = '#8A7F6A'; g.lineWidth = .8; g.beginPath(); g.moveTo(...b); g.lineTo(...top); g.stroke();
+          g.fillStyle = TREE_D; g.beginPath(); g.arc(top[0], top[1] + r * .25, r, 0, 7); g.fill(); g.fillStyle = TREE; g.beginPath(); g.arc(top[0] - r * .2, top[1] - r * .1, r * .78, 0, 7); g.fill(); } }); });
+        P.forEach((p, i) => { const th = p.th + spin * (i % 3 === 1 ? -1 : 1) * holo; const [x, y] = ringPt(p.j, th); items.push({ y, f: () => { const k = grow(i); if (!k) return; const h = p.h * k, w = p.w / 2, d = p.d / 2;
+          if (H) { const c = pr(x, y, 4), r = 8.5 * S * zoom; g.shadowColor = p.col; g.shadowBlur = 12; g.fillStyle = 'rgba(9,22,32,.85)'; g.strokeStyle = p.col; g.lineWidth = 1.5; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
+            g.fillStyle = '#EAF6FF'; g.font = `600 ${6.4 * S * zoom}px "Share Tech Mono", monospace`; g.textAlign = 'center'; g.fillText(p.n, c[0], c[1] + 2.3 * S); return; }
+          const q = (a, b, z) => pr(x + a, y + b, z), poly = (pts, fill, stroke) => { g.beginPath(); pts.forEach((pt, n) => n ? g.lineTo(...pt) : g.moveTo(...pt)); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = .7; g.stroke(); } };
+          poly([q(-w, -d, 0), q(w, -d, 0), q(w + h * .5, d + h * .2, 0), q(-w + h * .5, d + h * .2, 0)], SHADOW);
+          poly([q(-w, d, 0), q(w, d, 0), q(w, d, h), q(-w, d, h)], SIDE, 'rgba(90,82,66,.6)');
+          poly([q(-w, -d, h), q(w, -d, h), q(w, d, h), q(-w, d, h)], IVORY, 'rgba(90,82,66,.6)');
+          // a coloured band round the roof: his tie to Howard, and the initials on top
+          const rc = q(0, 0, h); g.strokeStyle = p.col; g.lineWidth = 1.3; g.beginPath(); [q(-w + 1.5, -d + 1.5, h), q(w - 1.5, -d + 1.5, h), q(w - 1.5, d - 1.5, h), q(-w + 1.5, d - 1.5, h)].forEach((pt, n) => n ? g.lineTo(...pt) : g.moveTo(...pt)); g.closePath(); g.stroke();
+          g.fillStyle = '#3B3426'; g.font = `700 ${5.6 * S * zoom}px "Share Tech Mono", monospace`; g.textAlign = 'center'; g.fillText(p.n, rc[0], rc[1] + 2 * S * (cs * .6 + .4)); } }); });
+        // the globe: a wire sphere on a plinth, turning slowly, his initials on the plinth
+        items.push({ y: 0, f: () => { const k = grow(6); if (!k) return; const R = 17, z0 = 10 * k, cz = z0 + R * k, rot = t / 4000;
+          if (!H) { const b = pr(0, 0, 0); g.fillStyle = SHADOW; g.beginPath(); g.ellipse(b[0] + 6 * S, b[1] + 3 * S * sn, 16 * S, 16 * S * (cs * .7 + .3), 0, 0, 7); g.fill();
+            const pl = [[-9, -9], [9, -9], [9, 9], [-9, 9]]; g.fillStyle = SIDE; g.beginPath(); [pr(-9, 9, 0), pr(9, 9, 0), pr(9, 9, z0), pr(-9, 9, z0)].forEach((pt, n) => n ? g.lineTo(...pt) : g.moveTo(...pt)); g.fill();
+            g.fillStyle = IVORY; g.beginPath(); pl.map(([a, c]) => pr(a, c, z0)).forEach((pt, n) => n ? g.lineTo(...pt) : g.moveTo(...pt)); g.fill(); }
+          const line = pts => { g.beginPath(); pts.forEach((pt, n) => n ? g.lineTo(...pt) : g.moveTo(...pt)); g.stroke(); };
+          g.strokeStyle = H ? CYAN : '#F7F2E6'; g.lineWidth = H ? 1.2 : 1.1; if (H) { g.shadowColor = CYAN; g.shadowBlur = 14; }
+          for (let m = 0; m < 6; m++) { const a = rot + m * Math.PI / 6, pts = []; for (let s = 0; s <= 32; s++) { const v = s / 32 * 2 * Math.PI; pts.push(pr(R * k * Math.sin(v) * Math.cos(a), R * k * Math.sin(v) * Math.sin(a), cz + R * k * Math.cos(v))); } line(pts); }
+          for (let l = -2; l <= 2; l++) { const z = R * k * l / 3, rr = Math.sqrt(Math.max(0, (R * k) ** 2 - z * z)), pts = []; for (let s = 0; s <= 40; s++) { const v = s / 40 * 2 * Math.PI; pts.push(pr(rr * Math.cos(v), rr * Math.sin(v), cz + z)); } line(pts); }
+          // the globe's own ring, tilted
+          { const pts = []; for (let s = 0; s <= 60; s++) { const v = s / 60 * 2 * Math.PI, x = R * 1.45 * k * Math.cos(v), y = R * 1.45 * k * Math.sin(v); pts.push(pr(x, y * .5, cz + y * .55)); } g.lineWidth = H ? 1.6 : 1.4; line(pts); }
+          g.shadowBlur = 0;
+          if (H) { const c = pr(0, 0, cz), gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], 34 * S); gr.addColorStop(0, 'rgba(127,233,255,.55)'); gr.addColorStop(.5, 'rgba(127,233,255,.12)'); gr.addColorStop(1, 'rgba(127,233,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], 34 * S, 0, 7); g.fill();
+            g.fillStyle = '#FFFFFF'; g.font = `700 ${9 * S}px "Share Tech Mono", monospace`; g.textAlign = 'center'; g.fillText(me, c[0], c[1] + 3.2 * S); }
+          else { const pp = pr(0, 9, z0 * .5); g.fillStyle = '#3B3426'; g.font = `700 ${5 * S}px "Share Tech Mono", monospace`; g.textAlign = 'center'; g.fillText(me, pp[0], pp[1] + 2); } } });
+        items.sort((a, b) => a.y - b.y).forEach(o => o.f());
+      };
+      // the scan: the model below it, the hologram above it
+      const sy = Hc * scan;
+      if (scan < 1) { g.save(); g.beginPath(); g.rect(0, sy, Wc, Hc); g.clip(); draw(0); g.restore(); }
+      if (scan > 0) { g.save(); g.beginPath(); g.rect(0, 0, Wc, sy); g.clip(); draw(1); g.restore();
+        if (scan < 1) { const lg = g.createLinearGradient(0, sy - 14, 0, sy + 2); lg.addColorStop(0, 'rgba(127,233,255,0)'); lg.addColorStop(1, 'rgba(127,233,255,.5)'); g.fillStyle = lg; g.fillRect(0, sy - 14, Wc, 16); g.fillStyle = '#DDFBFF'; g.fillRect(0, sy - 1, Wc, 1.5); } }
+      if (run.held && holo >= 1 && !run.got) { run.got = 1; found("expo"); }
+      if (run.held || gone < 1) requestAnimationFrame(frame);
+      else { cv.remove(); svg.style.opacity = ''; legend.forEach(e => e.style.opacity = ''); box.style.backgroundColor = ''; run = null; } };
+    requestAnimationFrame(frame); }
+  const stop = () => { if (run && run.held) { run.held = false; run.rel = performance.now(); } };
+  let ht = null, held = false;
+  document.addEventListener('pointerdown', ev => { const card = ev.target.closest && ev.target.closest('#collView .to-net'), svg = card && card.querySelector('.npweb'); if (!svg) return; held = false;
+    if (ev.button > 0 || ev.target.closest('.np-open') || !collOpen || collMode !== "cp" || collRec !== "howard-stark" || !atlSeenT("Iron Man 2")) return;
+    if (REDUCED) { ht = setTimeout(() => found("expo"), 450); return; }
+    ht = setTimeout(() => { held = true; start(card, svg); }, 450); }, true);
+  ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => { clearTimeout(ht); stop(); }, true));
+  document.addEventListener('click', ev => { if (held && ev.target.closest && ev.target.closest('#collView .to-net')) { ev.stopPropagation(); ev.preventDefault(); held = false; } }, true);
+})();
+/* I'm the Mandarin (Iron Man 3): after Iron Man 3, in Killian's Raft file, hold his alias, The Mandarin. A broadcast hijacks the card: static,
+   then the throne under the Ten Rings' burning sign; a clapperboard snaps in (it was staged, an actor on a set), and the broadcast burns
+   away from the middle, the alias glowing Killian's */
+(() => {
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), out = t => 1 - Math.pow(1 - t, 3);
+  // the Mandarin's sign: ten rings round a burning centre
+  const sigil = (g, x, y, R, a) => { g.save(); g.translate(x, y); g.globalAlpha *= a;
+    const gl = g.createRadialGradient(0, 0, R * .2, 0, 0, R * 1.6); gl.addColorStop(0, 'rgba(255,90,40,.55)'); gl.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.6, 0, 7); g.fill();
+    g.strokeStyle = '#E8B04A'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R * .78, 0, 7); g.stroke();
+    for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2 - Math.PI / 2; g.lineWidth = 2.2; g.strokeStyle = '#F2C45A'; g.beginPath(); g.arc(Math.cos(t) * R, Math.sin(t) * R, R * .16, 0, 7); g.stroke(); g.fillStyle = '#A8241A'; g.fill(); }
+    // two hook swords crossed in the middle: a crook at the top, a crescent guard, a pointed pommel
+    [-1, 1].forEach(m => { g.save(); g.translate(0, R * .077); g.scale(m * .68, .68); g.rotate(-Math.PI / 4); const L = R * .72, col = '#F2C45A';
+      g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = R * .07;
+      g.beginPath(); g.moveTo(0, -L); g.lineTo(0, L * .62); g.stroke();                                                   // the blade
+      g.lineWidth = R * .06; g.beginPath(); g.arc(R * .11, -L, R * .11, Math.PI, Math.PI * 1.97); g.stroke();                // the crook
+      g.beginPath(); g.moveTo(R * .17, -L - R * .01); g.lineTo(R * .27, -L - R * .01); g.lineTo(R * .23, -L + R * .09); g.fill();
+      g.beginPath(); g.moveTo(-R * .26, L * .5); g.quadraticCurveTo(0, L * .62, R * .26, L * .5); g.quadraticCurveTo(R * .1, L * .58, R * .12, L * .4); g.quadraticCurveTo(0, L * .5, -R * .12, L * .4); g.quadraticCurveTo(-R * .1, L * .58, -R * .26, L * .5); g.fill();   // the crescent guard
+      g.lineWidth = R * .09; g.beginPath(); g.moveTo(0, L * .62); g.lineTo(0, L * .86); g.stroke();                         // the grip
+      g.beginPath(); g.moveTo(-R * .05, L * .86); g.lineTo(0, L * 1.02); g.lineTo(R * .05, L * .86); g.fill();               // the point at its end
+      g.strokeStyle = 'rgba(80,10,6,.6)'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -L + R * .05); g.lineTo(0, L * .45); g.stroke(); g.restore(); });
+    g.restore(); };
+  // the Mandarin on his throne: robe, long beard, topknot, lit from behind
+  // the throne on the broadcast's set, empty under the burning sign
+  const mandarin = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
+    const tg = g.createLinearGradient(-58, 0, 58, 0); tg.addColorStop(0, '#2A160C'); tg.addColorStop(.5, '#4E2A16'); tg.addColorStop(1, '#22120A'); g.fillStyle = tg;
+    g.beginPath(); g.moveTo(-58, 40); g.lineTo(-54, -10); g.quadraticCurveTo(-56, -50, -36, -56); g.lineTo(36, -56); g.quadraticCurveTo(56, -50, 54, -10); g.lineTo(58, 40); g.closePath(); g.fill();
+    g.strokeStyle = '#B8923A'; g.lineWidth = 1.4; g.stroke(); g.fillStyle = '#3A1E10'; g.fillRect(-40, 4, 80, 14); g.strokeRect(-40, 4, 80, 14);
+    g.fillStyle = '#1A0E08'; g.fillRect(-34, -44, 68, 48); g.strokeStyle = 'rgba(184,146,58,.6)'; g.strokeRect(-34, -44, 68, 48);
+    [-50, 50].forEach(hx => { g.fillStyle = '#5A3018'; g.beginPath(); g.roundRect(hx - 7, -16, 14, 34, 4); g.fill(); g.strokeStyle = '#B8923A'; g.stroke(); g.fillStyle = '#D8A84A'; g.beginPath(); g.arc(hx, -18, 4, 0, 7); g.fill(); });
+    g.restore(); };
+  const clapper = (g, x, y, open) => { g.save(); g.translate(x, y);
+    g.fillStyle = '#16161A'; g.fillRect(-62, -18, 124, 70); g.strokeStyle = '#EDEDED'; g.lineWidth = 1; g.strokeRect(-62, -18, 124, 70);
+    g.fillStyle = '#EDEDED'; g.font = '700 9px "Share Tech Mono", monospace'; g.textAlign = 'left';
+    g.fillText('PROD.  A.I.M.', -56, -2); g.fillText('SCENE  MANDARIN', -56, 14); g.fillText('TAKE   7', -56, 30); g.fillText('TALENT  T. SLATTERY', -56, 46);
+    g.save(); g.translate(-62, -18); g.rotate(-open * .55); g.fillStyle = '#16161A'; g.fillRect(0, -14, 124, 14); g.strokeRect(0, -14, 124, 14);
+    g.fillStyle = '#EDEDED'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(8 + i * 20, -14); g.lineTo(18 + i * 20, -14); g.lineTo(10 + i * 20, 0); g.lineTo(0 + i * 20, 0); g.fill(); } g.restore();
+    g.restore(); };
+  let busy = false;
+  async function hijack(card, row) {
+    if (busy) return; busy = true; haptic([20, 40, 20]);
+    const cr = card.getBoundingClientRect(), rr = row.getBoundingClientRect(), dpr = 2, Wc = cr.width, Hc = cr.height, cv = document.createElement('canvas'); cv.width = Wc * dpr; cv.height = Hc * dpr;
+    if (getComputedStyle(card).position === 'static') card.style.position = 'relative'; cv.style.cssText = `position:absolute;left:0;top:0;width:${Wc}px;height:${Hc}px;pointer-events:none;z-index:5;border-radius:inherit`; card.appendChild(cv);
+    const g = cv.getContext('2d'), ax = Wc / 2, ay = Hc / 2, dd = row.querySelector('dd');
+    // the burn front's ragged edge
+    const rag0 = Array.from({ length: 64 }, () => .78 + Math.random() * .44), rag = rag0.map((v, i) => (rag0[(i + 63) % 64] + 2 * v + rag0[(i + 1) % 64]) / 4);
+    const embers = []; const T0 = performance.now();
+    await new Promise(res => { const f = now => { const t = now - T0; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
+      const on = cl(t / 250), cut = t > 3000, burnK = ease(cl((t - 4300) / 1500)), R = burnK * Math.hypot(Wc, Hc) * 1.05;
+      // the broadcast, inside a ragged hole that the burn eats from the middle out
+      g.save(); g.beginPath(); g.rect(0, 0, Wc, Hc); if (R > 0) { g.moveTo(ax + R, ay); for (let i = 64; i >= 0; i--) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r); } g.closePath(); } g.clip('evenodd');
+      g.globalAlpha = on;
+      const bg = g.createRadialGradient(Wc / 2, Hc * .45, 10, Wc / 2, Hc * .45, Wc * .7); bg.addColorStop(0, cut ? '#3A3428' : '#2A0C08'); bg.addColorStop(1, cut ? '#141210' : '#070202'); g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc);
+      if (t < 700) { for (let i = 0; i < 900; i++) { const v = Math.random() * 255 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * Wc, Math.random() * Hc, 2, 2); } }
+      else {
+        // studio lights come up when the take is called
+        if (cut) { const k = cl((t - 3000) / 400); g.globalAlpha = on * k * .5; [[30, 0], [Wc - 30, 0]].forEach(([lx, ly]) => { const lg = g.createRadialGradient(lx, ly, 2, lx, ly, 160); lg.addColorStop(0, '#FFF4D8'); lg.addColorStop(1, 'rgba(255,244,216,0)'); g.fillStyle = lg; g.fillRect(0, 0, Wc, Hc); }); g.globalAlpha = on; }
+        sigil(g, Wc / 2, Hc * .42, 52, cut ? .45 : .9 + .1 * Math.sin(t / 200));
+        mandarin(g, Wc / 2, Hc * .62, 1.05);
+        // the lower third
+        g.fillStyle = cut ? 'rgba(40,40,40,.85)' : 'rgba(150,20,14,.9)'; g.fillRect(0, Hc - 40, Wc, 24); g.fillStyle = '#F4E6C8'; g.font = '700 14px "Bebas Neue", "Oswald", Impact, sans-serif'; g.textAlign = 'left';
+        g.fillText(cut ? 'TREVOR SLATTERY  ·  ACTOR' : 'THE MANDARIN  ·  A MESSAGE TO THE PRESIDENT', 12, Hc - 23);
+        // a TV's scanlines and a little roll
+        g.fillStyle = 'rgba(0,0,0,.22)'; for (let y = (t / 40) % 3; y < Hc; y += 3) g.fillRect(0, y, Wc, 1);
+        if (t > 2650 && t < 3900) { const k = t < 3000 ? out(cl((t - 2650) / 300)) : 1, open = t < 3150 ? 1 - cl((t - 3000) / 120) : 0; clapper(g, Wc * .72, -60 + 120 * k, t < 3000 ? 1 : open); if (t > 3000 && t < 3080) { g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, Wc, Hc); } }
+        if (t >= 3900 && t < 4300) clapper(g, Wc * .72, 60 - 140 * ease(cl((t - 3900) / 400)), 0);
+      }
+      g.restore();
+      // the burn's edge: white-hot, then orange, embers lifting off it
+      if (R > 0 && burnK < 1) { g.save(); g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; i ? g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r) : g.moveTo(ax + r, ay); } g.closePath();
+        g.strokeStyle = 'rgba(255,120,40,.9)'; g.lineWidth = 7; g.shadowColor = '#FF6A1A'; g.shadowBlur = 16; g.stroke(); g.strokeStyle = '#FFE6A8'; g.lineWidth = 2; g.stroke(); g.restore();
+        for (let i = 0; i < 5; i++) { const a = Math.random() * Math.PI * 2, r = R * rag[(a / (Math.PI * 2) * 64 | 0) % 64]; embers.push({ x: ax + Math.cos(a) * r, y: ay + Math.sin(a) * r, vx: (Math.random() - .5) * 1.2, vy: -1 - Math.random() * 1.6, l: 40 }); } }
+      embers.forEach(e => { e.x += e.vx; e.y += e.vy; e.l--; g.fillStyle = `rgba(255,${150 + (e.l * 2) % 100},60,${e.l / 40})`; g.fillRect(e.x, e.y, 2, 2); }); for (let i = embers.length - 1; i >= 0; i--) if (embers[i].l <= 0) embers.splice(i, 1);
+      // the alias, Killian's now
+      const glow = cl((t - 4800) / 400) * (1 - cl((t - 6600) / 700)); dd.style.color = glow ? `color-mix(in srgb, #FF8A3A ${Math.round(glow * 100)}%, #E8EDF5)` : ''; dd.style.textShadow = glow ? `0 0 ${(10 * glow).toFixed(1)}px rgba(255,110,40,${(.9 * glow).toFixed(2)})` : '';
+      t < 7400 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+    cv.remove(); dd.style.color = ''; dd.style.textShadow = ''; busy = false; if (card.isConnected) found("mandarin"); }
+  let ht = null;
+  document.addEventListener('pointerdown', ev => { const row = ev.target.closest && ev.target.closest('#collView .uf-facts > div'); if (!row || !/Aliases/.test(row.querySelector('dt').textContent) || !/Mandarin/.test(row.textContent)) return;
+    if (ev.button > 0 || !collOpen || collMode !== "raft" || collRec !== "aldrich-killian" || !atlSeenT("Iron Man 3")) return; ht = setTimeout(() => REDUCED ? found("mandarin") : hijack(row.closest('.uf-card'), row), 550); }, true);
+  ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => clearTimeout(ht), true));
+})();
 
 /* ---------- the Collector's archive, every object: the third index, beside the Raft's villains and the Compound's heroes. Every object gets
    a case the first time it's seen, and its card follows it title by title: who holds it, and whether it's in use, locked away, lost or destroyed.
@@ -8271,12 +8513,15 @@ const EGGS = [
   ["extremis", "Extremis", "Something in Pepper's file is burning up.", "After Iron Man 3, hold Pepper Potts's name in her file in the Compound.", 1],
   ["civilwar", "Civil War", "Two of them split, and everyone takes a side.", "After Captain America: Civil War, in the Network, open how Steve and Tony are connected, hold their names, then tap the room.", 1],
   ["drax", "Invisible", "Drax has mastered standing so still he can't be seen.", "After Avengers: Infinity War, open Drax's file in the Compound and don't touch anything for a few seconds.", 1],
+  ["expo", "The Expo model", "Howard left Tony something in a model of the Expo.", "After Iron Man 2, open Howard Stark's file in the Compound and hold his connections.", 1],
+  ["mandarin", "I'm the Mandarin", "The Mandarin's broadcast isn't what it seems.", "After Iron Man 3, open Aldrich Killian's file in the Raft and hold his alias, The Mandarin.", 1],
+  ["lastdance", "The dance", "Someone still owes someone a dance.", "After Avengers: Endgame, in Steve Rogers's file in the Compound, hold Peggy in his connections (or Steve in hers).", 1],
   ["hela", "The ceiling", "Odin painted over Asgard's past. It's right above Hela's file.", "After Thor: Ragnarok, open Hela's file in the Raft and pull it down from the very top, all the way, and hold.", 1]
 ];
 // Classified, by where each egg lives (owner, 16 November 2026: "Ohhh thats a very very cool idea yea"; "i want a pop up over the screen";
 // "No i like the full sized pop up for consistency"): its sector, then the spot a found egg says it was found in. An egg that moves to a
 // new home (the egg plan) changes its sector here. A locked egg shows nothing of where it is: no lead ("thats a hint before the hint")
-const EGG_AT = {"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"incursion":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"extremis":["compound","Pepper Potts's file"],"civilwar":["netcomms","Steve and Tony, in the Network"],"hela":["raft","Hela's file"],"drax":["compound","Drax's file"]};
+const EGG_AT = {"hela":["raft","Hela's file"],"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"incursion":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"extremis":["compound","Pepper Potts's file"],"civilwar":["netcomms","Steve and Tony, in the Network"],"drax":["compound","Drax's file"],"expo":["compound","Howard Stark's file"],"mandarin":["raft","Aldrich Killian's file"],"lastdance":["compound","Steve Rogers's file"]};
 const EGG_SECS = [["compound", "The Compound", "Personnel", "#7FA6D8"], ["raft", "The Raft", "Threats", "#E8826E"], ["collection", "The Collection", "Lots", "#E3B65A"], ["story", "Story", "Boxes", "#A7B9E6"],
   ["atlas", "Atlas", "Places", "#6FC9C3"], ["logs", "Character logs", "Logs", "#B79DEB"], ["netcomms", "Network & Comms", "Signals", "#7FCB8F"], ["else", "Elsewhere", "Datapad", "#AEB6C2"]];
 // each Avengers film is a mission, named for what the team had to do (Doomsday and Secret Wars keep their titles until they are out)
