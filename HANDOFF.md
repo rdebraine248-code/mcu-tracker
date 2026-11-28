@@ -18,9 +18,8 @@ had to be edited twice; it's gone, and its checklist is below). Don't make anoth
 - **main is at `3afe4cc`** (28 November 2026, the owner's "Push all three") and matches the source's build exactly. **Nothing is waiting on "push".** Full suite: 47 of 47 (ct74 and ct75 added; ct72 counts the Raft's two eggs).
 - Before it, main was at `647071b` (another chat, the same night: the dance, the Expo model, I'm the Mandarin).
 - **Hela's ceiling (28 November 2026, another chat; the owner's "Build and push to main"):** built on top of `647071b`'s source, on
-  `ccr-0929741e-1c21qt` (that chat could push only to its own branch). On main since `3afe4cc` (merged on top of `647071b`'s source). Next chat: if the working branch
-  `ccr-5d4aa1b8-sj0vmn` and its mirrors (`ccr-537d906a-oxzbql`, `claude/gracious-cray-lhdt2k`) are behind `ccr-0929741e-1c21qt`, bring them up
-  to it (a fast-forward) before anything else, so the working branch doesn't lose the egg.
+  `ccr-0929741e-1c21qt`, then (owner: "Do whatever it needs to happen") fast-forwarded onto the working branch `ccr-5d4aa1b8-sj0vmn` and its
+  mirrors, so all of them are the same. On main since `3afe4cc` (merged on top of `647071b`'s source). The working branch is the source again.
   (`mockup-data/tools/suite.sh <logname>`, logs to `$LOGDIR` or /tmp; it runs check, smoke, feat, ct32, ct36, ct37b, ct38 to ct66,
   ct35, content and swtest; ct67 and ct68 added 13 November 2026).
 - **Build everything:** `bash mockup-data/tools/rebuild.sh "note for the test build"` (main build with the Network and Earth map put in,
