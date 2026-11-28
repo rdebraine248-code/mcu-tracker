@@ -16,8 +16,10 @@ part wins.
 
 ## Where things stand (28 November 2026)
 
-- **main is at `df3ad75`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
+- **main is at `07e1cf2`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
 - **Main's last pushes, all 28 November 2026:**
+  - `07e1cf2`: the Mandarin's head, cap, topknot and beard 40% larger than the body's scale, the chin resting on the collar (owner:
+    make the head and its features bigger so the body reads smaller; then lower it, it looked disconnected).
   - `df3ad75`: the Mandarin's figure and throne redrawn to the owner's reference (see the rule below).
   - `555032d`: I'm the Mandarin has the Mandarin on his throne again: robe with gold trim, hands on the arms, face, topknot, long beard
     (owner, with a video of the earlier version: "missing this figure on the chair. Add it and push").
