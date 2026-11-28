@@ -1,5 +1,141 @@
 # MCU Tracker: handoff
 
+A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). **This top part is the current handoff (rewritten 28
+November 2026).** Below it, under "Reference", is every older note, kept word for word for detail. Where the two disagree, this top
+part wins.
+
+## Starting a new chat
+
+- The owner uploads this file. Work on the repo `rdebraine248-code/mcu-tracker`. Check out the working branch: it holds the source;
+  main holds only the built app.
+- There are four working branches, always kept identical: `claude/new-session-1xkzvz`, `ccr-5d4aa1b8-sj0vmn`, `ccr-537d906a-oxzbql`
+  and `claude/gracious-cray-lhdt2k`. Work on the one your session is given and push all four.
+- If the uploaded copy and the repo's copy differ, the repo's copy is newer.
+- There is only this one handoff file. Don't make another.
+- Read "The owner's rules" and "Designing an egg" below before changing anything. Before touching an area, read its notes in the Reference.
+
+## Where things stand (28 November 2026)
+
+- **main is at `647071b`.** Nothing is waiting on "push". Full suite: 45 of 45.
+- **Last push (`647071b`, the owner's "Push all 3"):** three new file eggs.
+  - *The dance:* in Steve's connections hold Peggy, or Steve in hers.
+  - *The Expo model:* hold Howard's connections.
+  - *I'm the Mandarin:* in Killian's Raft file hold his alias. The broadcast shows the throne empty.
+  - That makes 67 eggs, and the Agent File has a fifth page.
+- **Test build:** https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. After any rebuild, republish `mockup-data/out/datapad-test.html`
+  to it.
+- **Egg Plan:** https://claude.ai/artifact/MBUUmqKYw5ZLeSrAsqhNHj (its picks are in the page's `picks` collection). It doesn't yet
+  carry the new triggers or this round's verdicts.
+
+## The owner's rules (always)
+
+1. **Never push main without the owner's explicit "push", every time.** A yes for one push doesn't carry over to the next.
+2. **Never describe a design in text: build it and show it** as a video (MP4) or a mockup. Text is only for decisions.
+3. **Accuracy above all.** Verify facts against sources yourself, and follow a fix through to every place it applies.
+4. **Think about usability.** What you only read scrolls; what you use stays put.
+5. **When the owner asks what you think, say what you think.** Give a clear pick with reasons; offer options only for the owner's own
+   calls.
+6. **Don't change how something works unless asked.**
+7. **Don't pull the Network's crews apart.** The loners stand by the crews they're tied to.
+8. **Spoiler-free:** a file's details (items, incidents, locations, aliases, the Accords, the Blip) appear only once their title is
+   watched.
+9. **The universes' order, everywhere it applies:** Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions. The Atlas tab
+   for Beyond is called "Dimensions".
+10. **Testing:** one full suite run per push, not after every egg or change.
+11. **Commits end with** `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
+    `Claude-Session: https://claude.ai/code/session_01AurYACoMfLQPryHrWzYCaz`. Never put model names in commits or files.
+
+The full list, with the reasons behind each rule, is in the Reference under "Standing rules from the owner", "What the owner cares
+about" and "Mistakes not to repeat".
+
+## Designing an egg (the owner's rules)
+
+1. **Mock it before building it.** "Keep" in the Egg Plan means mock first; nothing goes into the app until the owner approves the
+   mockup.
+2. **Show it, never describe it.** Record it in the real app (the test build) at phone size, with a fingertip showing the gesture.
+3. **Don't half-do it.** A weak mockup pushes an egg toward a cut.
+4. **Fix exactly what the note says.** "No shake on break", "start the burn in the center" or "remove the lines" means that change
+   only; keep the rest as approved.
+5. **Spread eggs evenly** across pages and across sagas, films and shows. New eggs go to the least-represented places. Moving an egg
+   needs a real new home and a plan, not just "move it to their file".
+6. **Spread the triggers over the whole file,** not just names and connection webs: the ID card's rows, chips, the file number, items
+   on file, scrolling past the top or bottom, two-finger gestures, leaving the file untouched.
+7. **Tell the real moment, accurately.** Look the scene up and get its point right.
+   - Hela's ceiling: Odin hid that the two of them conquered together.
+   - Red Skull: his title card is taken up the blue pillar.
+   - The Ten Rings sign: the two sabers in the middle.
+8. **A full scene with many moving parts that tells a story** (the Champions, the Hex, Black Widow), never a picture popping in and
+   out.
+9. **Build real assets for it.** Don't lean only on the app's existing pieces (network nodes, file boxes, bouncing elements).
+10. **No default style.** Each egg gets the look that fits its own moment, even one no egg has used before. Earlier eggs show that
+    eggs vary; they aren't a menu to copy.
+11. **A hold is not a tap.** Letting go after a hold never opens or triggers what's underneath.
+12. **Every egg gets its Agent File entry:** its sector and place, "[ Classified ]" while locked, a hint after 10 taps and the exact
+    steps after 20.
+
+Not the owner's rule; a limit on my side: don't draw Marvel's own character designs (Loki's horned helmet, Hela's antler crown, the
+film's Mandarin). Norse-myth figures and details (Odin's eye and spear, Thor's hammer, winged helmets) and original figures are fine.
+
+**Open question, not a rule:** many eggs wait until their title is watched (the Hydra barcode, Goose, Extremis, Drax, the Atlas
+dimensions, the sling ring, and the three just pushed). The owner never asked for that; earlier sessions did it. The owner was asked
+whether eggs should work from the start. Don't add a new "after the title" wait until that's answered.
+
+**Superseded:** the 13 November note "never put an egg inside one file or one connection". The owner later moved eggs into files and
+approved file eggs (Drax, Extremis and the three above).
+
+## Egg status (28 November 2026)
+
+- **Pushed:** the dance, the Expo model (Howard), I'm the Mandarin (Killian).
+- **Mocked, waiting on the owner:** Ned (the Death Star, no shake), Hela (the painted ceiling with Odin, Thor and Loki over a gold
+  mural of Odin and Hela at the head of an army), Red Skull (his title card up the blue pillar; Vormir left out), Namor (Talokan,
+  Namor swimming past), Groot (the potted dancer), Rocket (the grabber takes Bucky's arm), the High Evolutionary (specimen tags),
+  Gorr (ink), Ronan (the dance floor), Pierce (the Insight targeting display), Kaecilius (the Mirror Dimension fold), Agatha (purple
+  ink, Agnes to Agatha).
+- **Parked:** Selvig. The owner said it "needs more work"; ask what looks bad.
+- **Still to mock:**
+  - Villains: Stane, Vanko, Cross, Ego, Killmonger, the Supreme Intelligence, Dreykov, Fisk, Kilgrave, Cassandra Nova.
+  - Objects: Mjolnir, Stormbreaker, the Orb, Iron Man's armor, Spider-Man's suits, the Nano Gauntlet, Kamala's bangle, the Aether,
+    Daredevil's billy clubs, the Widow's Bite, Terrigen, the reset charges, Gambit's cards, the arc reactor, the Silver Surfer's
+    board.
+- **Triggers chosen for the villains still to mock:**
+  - Stane: hold "Sonic paralysis device". Cross: hold "Armored M.O.D.O.K. body". Kilgrave: hold "Mind control by voice".
+  - Killmonger: hold "Wakanda" under Factions. Dreykov: taps slide away until you find Natasha.
+  - Ego: hold "Ego's planet" under Last known location. Vanko: swipe across the file.
+  - Cassandra Nova: hold two fingers on her file. The Supreme Intelligence and Fisk: just opening the file, or leaving it still.
+- **Also waiting:** 92 Egg Plan picks; 11 eggs moving to new homes still need mockups (the jacket to Coulson's file, among others).
+- **The mockup code** lives only in the session scratchpad (`eggs/`: `rec.js` records an MP4; `e_<egg>.js` holds each egg's effect
+  and its recorded gesture). It's gone when the session ends. The three pushed eggs are in `index.html` ("three more eggs in the
+  files"). Ask the owner before committing the rest to the working branch.
+
+## Build, test, push
+
+- **Build:** `bash mockup-data/tools/rebuild.sh`. It builds main, the Network, the test build and the split `out/mainroot`, and it
+  stops on any "no step", "no file" or "dup" line.
+- **Test:** `cd mockup-data && bash tools/suite.sh <log>` (45 checks, about 12 minutes, log in `/tmp/<log>.log`). Run one test the
+  way the suite does: `ROOT=$PWD/out/mainroot node tests/ctNN.js $PWD/out/mainroot/index.html`. Run the content check with
+  `ROOT=<root> node tests/content.js <out.json> --full`.
+- **Push main** (only on "push"):
+  1. Make a worktree from `origin/main`.
+  2. `git rm data.*.js` in it.
+  3. Copy `mockup-data/out/mainroot/{index.html,network.html,data.*.js}` into it.
+  4. Commit, then `git push origin HEAD:main`.
+  5. Check that each file matches the build (`cmp`).
+  6. Update "Where things stand" above and "Main's pushes" in the Reference.
+  7. On the working branch: `git merge -s ours origin/main`, then push all four branches.
+- **When eggs change,** update ct72's sector counts. It counts eggs per sector, and the Compound now has 4 and the Raft 1.
+
+## Open items
+
+- The question above: should eggs wait for their titles?
+- VisionQuest episode 8: still no readable transcript (foreverdreaming loads by script).
+- The record slips left for the owner (in the Reference under "Record slips left for the owner").
+- Parked on purpose (don't raise unasked): the Time Machine, landscape, the Play page.
+
+---
+
+# Reference: every older note, word for word
+
+
 A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). This page is everything a new chat needs to pick up the
 work. **Read all of it before changing anything, above all "Standing rules from the owner" and "Mistakes not to repeat".**
 
