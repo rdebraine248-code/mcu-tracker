@@ -5639,12 +5639,15 @@ const helaCeil = (() => {
     g.strokeStyle = '#C9A040'; g.lineWidth = 1.1; [-1, 1].forEach(m => { g.beginPath(); g.moveTo(m * 6, 1); g.lineTo(m * 13, 65); g.stroke(); });
     // his hands, resting at his sides
     [-1, 1].forEach(m => { g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(m * 40, 25, 5, 3.2, 0, 0, 7); g.fill(); g.strokeStyle = '#B8923A'; g.lineWidth = .8; g.stroke(); });
-    // the head: face, glowing eyes, the cap and topknot with its pin, the long pointed beard
+    // the head: face, glowing eyes, the cap and topknot with its pin, the long pointed beard; drawn larger than the body's scale, grown from
+    // the neck (owner, 28 November 2026: make the head and its features bigger, so the body reads smaller)
+    g.save(); g.translate(0, -1); g.scale(1.4, 1.4); g.translate(0, 1);
     g.fillStyle = '#E2BC8A'; g.beginPath(); g.arc(0, -13, 8, 0, 7); g.fill();
     g.fillStyle = '#FFE3A8'; [-3.3, 3.3].forEach(ex => { g.beginPath(); g.ellipse(ex, -13.5, 1.4, .8, 0, 0, 7); g.fill(); });
     g.fillStyle = '#100A08'; g.beginPath(); g.ellipse(0, -19.5, 7.6, 3.6, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -25, 3.5, 0, 7); g.fill();
     g.strokeStyle = '#D8A84A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5.5, -25); g.lineTo(5.5, -25); g.stroke();
     g.fillStyle = '#100A08'; g.beginPath(); g.moveTo(-6, -8); g.quadraticCurveTo(-5, 10, 0, 29); g.quadraticCurveTo(5, 10, 6, -8); g.quadraticCurveTo(0, -4, -6, -8); g.fill();
+    g.restore();
     g.restore(); };
   const clapper = (g, x, y, open) => { g.save(); g.translate(x, y);
     g.fillStyle = '#16161A'; g.fillRect(-62, -18, 124, 70); g.strokeStyle = '#EDEDED'; g.lineWidth = 1; g.strokeRect(-62, -18, 124, 70);
