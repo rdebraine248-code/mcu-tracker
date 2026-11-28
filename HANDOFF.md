@@ -1145,8 +1145,10 @@ insignia celebration covers the page.
   the Expo model). One rule at the top of the CSS: everything `user-select:none` and `-webkit-touch-callout:none`; inputs, text areas,
   selects and contenteditable stay editable. ct75 checks Story and a file have nothing selectable.
 - **Added 28 November 2026: the Mandarin sits on his throne in I'm the Mandarin** (owner, with a video of the earlier version: "The Killian egg
-  thats in main is missing this figure on the chair. Add it and push"). `mandarin()` draws the robe with its gold trim, the hands on the
-  arms, the face, the topknot and the long beard again, on the broadcast and after the clapperboard. This overrides the earlier note to
+  thats in main is missing this figure on the chair. Add it and push"). `mandarin()` draws the robe with its gold trim, the hands at his sides,
+  the face, the topknot and the long beard again, on the broadcast and after the clapperboard, sized and placed as in the owner's
+  video (his head at the top of the throne, below the swords; the throne only a faint shape behind him, no gold outline or armrests: the
+  first redraw was too big and too wide, on main's solid throne). This overrides the earlier note to
   leave the MCU Mandarin undrawn.
 - **Added 28 November 2026: an egg a hold starts plays through.** Letting go must not stop or reverse it (owner, on the Expo model
   folding away on release: "why does it stop when i let go? Thatd a stupid decision"). The Expo model now builds, records the egg, turns

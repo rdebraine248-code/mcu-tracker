@@ -5628,24 +5628,21 @@ const helaCeil = (() => {
     g.restore(); };
   // the Mandarin on his throne: robe, long beard, topknot, lit from behind (owner, 28 November 2026: put him back on the chair)
   const mandarin = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
-    const tg = g.createLinearGradient(-58, 0, 58, 0); tg.addColorStop(0, '#2A160C'); tg.addColorStop(.5, '#4E2A16'); tg.addColorStop(1, '#22120A'); g.fillStyle = tg;
-    g.beginPath(); g.moveTo(-58, 40); g.lineTo(-54, -10); g.quadraticCurveTo(-56, -50, -36, -56); g.lineTo(36, -56); g.quadraticCurveTo(56, -50, 54, -10); g.lineTo(58, 40); g.closePath(); g.fill();
-    g.strokeStyle = '#B8923A'; g.lineWidth = 1.4; g.stroke(); g.fillStyle = '#3A1E10'; g.fillRect(-40, 4, 80, 14); g.strokeRect(-40, 4, 80, 14);
-    g.fillStyle = '#1A0E08'; g.fillRect(-34, -44, 68, 48); g.strokeStyle = 'rgba(184,146,58,.6)'; g.strokeRect(-34, -44, 68, 48);
-    [-50, 50].forEach(hx => { g.fillStyle = '#5A3018'; g.beginPath(); g.roundRect(hx - 7, -16, 14, 34, 4); g.fill(); g.strokeStyle = '#B8923A'; g.stroke(); g.fillStyle = '#D8A84A'; g.beginPath(); g.arc(hx, -18, 4, 0, 7); g.fill(); });
-    // the robe: broad rounded shoulders, gold trim down the front, sleeves out to the throne's arms
-    const rg = g.createLinearGradient(0, -46, 0, 40); rg.addColorStop(0, '#4A5646'); rg.addColorStop(1, '#2C352C'); g.fillStyle = rg;
-    g.beginPath(); g.moveTo(-44, 40); g.lineTo(-41, -24); g.quadraticCurveTo(-40, -42, -22, -45); g.lineTo(22, -45); g.quadraticCurveTo(40, -42, 41, -24); g.lineTo(44, 40); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(255,170,90,.35)'; g.lineWidth = 1.2; g.stroke();   // lit from behind: a warm rim
-    [-1, 1].forEach(m => { g.fillStyle = '#3B463A'; g.beginPath(); g.moveTo(m * 30, -36); g.quadraticCurveTo(m * 46, -30, m * 44, -14); g.lineTo(m * 34, -12); g.closePath(); g.fill();
-      g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(m * 41, -14, 5, 3.6, 0, 0, 7); g.fill(); g.strokeStyle = '#B8923A'; g.lineWidth = .8; g.stroke(); });   // the hands on the arms
-    g.strokeStyle = '#C9A040'; g.lineWidth = 1.3; [-1, 1].forEach(m => { g.beginPath(); g.moveTo(m * 5, -43); g.lineTo(m * 7, 40); g.stroke(); });
-    // the head: face, glowing eyes, the topknot with its pin, the long pointed beard
-    g.fillStyle = '#E2BC8A'; g.beginPath(); g.arc(0, -55, 9, 0, 7); g.fill();
-    g.fillStyle = '#FFE3A8'; [-3.2, 3.2].forEach(ex => { g.beginPath(); g.ellipse(ex, -56, 1.5, .9, 0, 0, 7); g.fill(); });
-    g.fillStyle = '#100A08'; g.beginPath(); g.ellipse(0, -63, 7.5, 3.4, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -67, 3.6, 0, 7); g.fill();
-    g.strokeStyle = '#D8A84A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-6, -67); g.lineTo(6, -67); g.stroke();
-    g.fillStyle = '#100A08'; g.beginPath(); g.moveTo(-7, -51); g.quadraticCurveTo(-6, -32, 0, -14); g.quadraticCurveTo(6, -32, 7, -51); g.quadraticCurveTo(0, -47, -7, -51); g.fill();
+    // the throne: only a dark shape behind him, lit from behind
+    g.fillStyle = 'rgba(92,52,30,.42)'; g.beginPath(); g.moveTo(-52, -14); g.lineTo(52, -14); g.lineTo(57, 65); g.lineTo(-57, 65); g.closePath(); g.fill();
+    // the robe: rounded shoulders, a lighter front between two lines of gold trim
+    const rg = g.createLinearGradient(0, 0, 0, 65); rg.addColorStop(0, '#4A5646'); rg.addColorStop(1, '#2E382E'); g.fillStyle = rg;
+    g.beginPath(); g.moveTo(-43, 65); g.lineTo(-43, 22); g.quadraticCurveTo(-42, 1, -26, -1); g.lineTo(26, -1); g.quadraticCurveTo(42, 1, 43, 22); g.lineTo(43, 65); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(150,170,135,.16)'; g.beginPath(); g.moveTo(-6, -1); g.lineTo(6, -1); g.lineTo(13, 65); g.lineTo(-13, 65); g.closePath(); g.fill();
+    g.strokeStyle = '#C9A040'; g.lineWidth = 1.1; [-1, 1].forEach(m => { g.beginPath(); g.moveTo(m * 6, -1); g.lineTo(m * 13, 65); g.stroke(); });
+    // his hands, resting at his sides
+    [-1, 1].forEach(m => { g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(m * 40, 25, 5, 3.2, 0, 0, 7); g.fill(); g.strokeStyle = '#B8923A'; g.lineWidth = .8; g.stroke(); });
+    // the head: face, glowing eyes, the cap and topknot with its pin, the long pointed beard
+    g.fillStyle = '#E2BC8A'; g.beginPath(); g.arc(0, -13, 8, 0, 7); g.fill();
+    g.fillStyle = '#FFE3A8'; [-3.3, 3.3].forEach(ex => { g.beginPath(); g.ellipse(ex, -13.5, 1.4, .8, 0, 0, 7); g.fill(); });
+    g.fillStyle = '#100A08'; g.beginPath(); g.ellipse(0, -19.5, 7.6, 3.6, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -25, 3.5, 0, 7); g.fill();
+    g.strokeStyle = '#D8A84A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5.5, -25); g.lineTo(5.5, -25); g.stroke();
+    g.fillStyle = '#100A08'; g.beginPath(); g.moveTo(-6, -8); g.quadraticCurveTo(-5, 10, 0, 29); g.quadraticCurveTo(5, 10, 6, -8); g.quadraticCurveTo(0, -4, -6, -8); g.fill();
     g.restore(); };
   const clapper = (g, x, y, open) => { g.save(); g.translate(x, y);
     g.fillStyle = '#16161A'; g.fillRect(-62, -18, 124, 70); g.strokeStyle = '#EDEDED'; g.lineWidth = 1; g.strokeRect(-62, -18, 124, 70);
