@@ -16,8 +16,9 @@ part wins.
 
 ## Where things stand (28 November 2026)
 
-- **main is at `555032d`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
-- **Main's last three pushes, all 28 November 2026:**
+- **main is at `df3ad75`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
+- **Main's last pushes, all 28 November 2026:**
+  - `df3ad75`: the Mandarin's figure and throne redrawn to the owner's reference (see the rule below).
   - `555032d`: I'm the Mandarin has the Mandarin on his throne again: robe with gold trim, hands on the arms, face, topknot, long beard
     (owner, with a video of the earlier version: "missing this figure on the chair. Add it and push").
   - `3afe4cc`: Hela's ceiling. After Thor: Ragnarok, pull her Raft file down from its very top to uncover Odin's ceiling; hold
