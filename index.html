@@ -445,6 +445,19 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .fx-crack{ position:fixed; z-index:99; pointer-events:none; height:1.6px; transform-origin:0 50%; background:linear-gradient(90deg, rgba(255,255,255,.95), rgba(210,225,255,.55)); box-shadow:0 0 4px rgba(200,220,255,.9); }
 .fx-shard{ position:fixed; inset:0; z-index:98; pointer-events:none; overflow:hidden; }
 .fx-lock{ position:fixed; inset:0; z-index:100; touch-action:none; }
+/* Hela's ceiling (her Raft file, pulled down): pinned to the top of the screen and uncovered as the page slides down. The painted ceiling is
+   the canvas over the mural (.hc-under); the scene is centred, its sky and border carried out to the sides on a wide screen */
+.hc-sky{ position:fixed; top:0; z-index:64; height:0; overflow:hidden; pointer-events:none; --hsw:100vw;
+  background:linear-gradient(180deg, #8FB0DA, #D3DAD3 calc(var(--hsw) * .365), #EBDAB5 calc(var(--hsw) * .626)); }
+.hc-sky[hidden]{ display:none; }
+.hc-sky::before{ content:""; position:absolute; left:0; right:0; top:0; height:calc(var(--hsw) * 18.6 / 460); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18.6' width='24' height='18.6' preserveAspectRatio='none'%3E%3Crect width='24' height='16' fill='%232B5E6D'/%3E%3Cpath d='M5 8L12 4.2L19 8L12 11.8Z' fill='%23D8B24C'/%3E%3Crect y='16' width='24' height='2.6' fill='%23D8B24C'/%3E%3C/svg%3E") var(--hcx, 0px) 0 / calc(var(--hsw) * 24 / 460) 100% repeat-x; }   /* the border's diamonds, lined up with the scene's */
+.hc-sky.hc-mural{ background:#7E2620; }
+.hc-in{ position:absolute; top:0; left:50%; width:var(--hsw); aspect-ratio:460/400; transform:translateX(-50%); }
+.hc-sky.hc-wide .hc-in{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }   /* drawn smaller on a wide screen: its clouds fade into the sky beside it */
+.hc-under, .hc-under svg, .hc-in canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.hc-sky:not(.hc-ok) .hc-under{ visibility:hidden; }
+.hc-sky:not(.hc-mural) .hc-under{ clip-path:inset(0 1.5px); }   /* the painted edge's anti-aliasing would show a hairline of the mural at the scene's sides */
+.hc-sky::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:22px; background:linear-gradient(rgba(8,11,18,0), rgba(8,11,18,.7)); }
 /* Extremis in Pepper's file: red heat glowing inside every item, a crisp burning line round each, the text burning with it. --xh is how hot */
 .xm-hot{ --xh:0; }
 .xm-hot::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:min(1, var(--xh));
@@ -5085,6 +5098,348 @@ function extremis() {
 }
 { const rc0 = renderColl; renderColl = function () { const o = rc0.apply(this, arguments); draxArm(); return o; }; }
 
+/* ---------- Hela's file in the Raft: the ceiling (owner, 28 November 2026, from the mockup https://claude.ai/artifact/3yxijBu7pkjg94hCQjqaG8) ----------
+   After Thor: Ragnarok, pull her file down from its very top, as if to refresh it: the page slides down and uncovers Odin's ceiling, pinned to
+   the top of the screen (Thor, Odin and Loki on the Bifrost: the owner's design). Pull it all the way and hold: it cracks from the middle and
+   comes down, and under the plaster is what Odin painted over, Hela at his side with Mjolnir raised. That records the egg. Let go and the page
+   springs back; the ceiling is painted over again for next time */
+const helaCeil = (() => {
+  const W = 460, H = 400, GOLD = "#D8B24C", SKIN = "#F2C9A1";   // the ceiling is drawn on a 460 by 400 plan
+  function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function band(){
+    let d = ""; for (let x = 12; x < 460; x += 24) d += `<path d="M${x-7} 8L${x} 4.2L${x+7} 8L${x} 11.8Z" fill="${GOLD}"/>`;
+    return `<rect width="460" height="16" fill="#2B5E6D"/>${d}<rect y="16" width="460" height="2.6" fill="${GOLD}"/>`;
+  }
+  function cape(cx, top, bot, ht, hb, outer, inner, bt, bb, trim){
+    // the cape: narrow and square at the top, flaring out like a bell; the body: a narrow column in front with a rounded top
+    const body = `M${cx-bt} ${top+6}C${cx-bt} ${top-4} ${cx-bt*.5} ${top-7} ${cx} ${top-7}C${cx+bt*.5} ${top-7} ${cx+bt} ${top-4} ${cx+bt} ${top+6}L${cx+bb} ${bot}L${cx-bb} ${bot}Z`;
+    return `<path d="M${cx-ht} ${top}L${cx+ht} ${top}C${cx+ht+10} ${top+25} ${cx+hb} ${top+60} ${cx+hb} ${bot-7}Q${cx+hb} ${bot} ${cx+hb-7} ${bot}L${cx-hb+7} ${bot}Q${cx-hb} ${bot} ${cx-hb} ${bot-7}C${cx-hb} ${top+60} ${cx-ht-10} ${top+25} ${cx-ht} ${top}Z" fill="${outer}"/>`
+         + `<path d="${body}" fill="${inner}"${trim ? ` stroke="${trim}" stroke-width="1.4"` : ""}/>`;
+  }
+  function collar(cx, y, w, fill){ // a band across the top of the body, dipping where the body's rounded top sits
+    return `<path d="M${cx-w-.5} ${y}Q${cx} ${y+9} ${cx+w+.5} ${y}L${cx+w+1.5} ${y+21}Q${cx} ${y+23} ${cx-w-1.5} ${y+21}Z" fill="${fill}"/>`;
+  }
+  // Mjolnir as the app draws it (Thor's emblem: strap, wrapped handle, collar, head, faces, knotwork, shine)
+  function mjolnir(id, hx, hy, s, rot){ // hand at hx,hy grips the handle; the head is above
+    const lin = (n, a, st) => { const r = a * Math.PI / 180, sx = Math.sin(r) / 2, cy = Math.cos(r) / 2;
+      return `<linearGradient id="${id}${n}" x1="${.5 - sx}" y1="${.5 + cy}" x2="${.5 + sx}" y2="${.5 - cy}">${st.map(([c, o]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`; };
+    const defs = lin(0, 160, [["#B07A48", 0], ["#6E4424", 1]])
+      + `<linearGradient id="${id}1" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="1.06" y2="2.91"><stop offset="0" stop-color="#9A6A3E"/><stop offset=".71" stop-color="#9A6A3E"/><stop offset=".71" stop-color="#4A2E18"/><stop offset="1" stop-color="#4A2E18"/></linearGradient>`
+      + lin(2, 90, [["#7E8794", 0], ["#E9EDF2", .5], ["#7E8794", 1]])
+      + lin(3, 180, [["#F4F6F9", 0], ["#C2C9D2", .45], ["#8C949F", 1]])
+      + lin(4, 90, [["#8C949F", 0], ["#D6DCE3", .3], ["#D6DCE3", .7], ["#8C949F", 1]]);
+    const fill = ["url(#" + id + "0)", "url(#" + id + "1)", "url(#" + id + "2)", "url(#" + id + "3)", "url(#" + id + "4)", "#4A515C", "#fff\" fill-opacity=\".55"];
+    return `<g transform="translate(${hx} ${hy}) rotate(${rot}) scale(${s}) translate(-32 -36)"><defs>${defs}</defs>${EMBLEMS.mjolnir.l.map((L, i) => L.d).map((d, i) => `<path d="${d}" fill="${fill[i]}"/>`).join("")}</g>`;
+  }
+  function spear(x, y1, y2){
+    return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${GOLD}" stroke-width="2.6"/><path d="M${x} ${y1-13}L${x+5} ${y1+3}L${x} ${y1}L${x-5} ${y1+3}Z" fill="${GOLD}"/>`;
+  }
+
+  // the ceiling Asgard looks up at (the owner's design): Odin on the Bifrost between his sons
+  function ceiling1(p){
+    const bow = ["#A99BE0","#8DB4E6","#9DD39A","#EED77A","#F2B36E","#EE8A7C"].map((c, i) => `<circle cx="230" cy="700" r="${410 + i*2.5}" stroke="${c}"/>`).join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" width="460" height="400">
+    <defs>
+      <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0DA"/><stop offset=".42" stop-color="#D3DAD3"/><stop offset=".72" stop-color="#EBDAB5"/><stop offset="1" stop-color="#EFDFBC"/></linearGradient>
+      <radialGradient id="${p}glow" cx="232" cy="150" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFBE6" stop-opacity=".95"/><stop offset="1" stop-color="#FFFBE6" stop-opacity="0"/></radialGradient>
+      <filter id="${p}soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="${p}bow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".8"/></filter>
+    </defs>
+    <rect width="460" height="400" fill="url(#${p}sky)"/>
+    <circle cx="232" cy="150" r="130" fill="url(#${p}glow)"/>
+    <g fill="#fff" opacity=".85" filter="url(#${p}soft)"><ellipse cx="62" cy="128" rx="85" ry="17"/><ellipse cx="398" cy="98" rx="80" ry="20"/><ellipse cx="78" cy="270" rx="90" ry="15"/><ellipse cx="420" cy="262" rx="75" ry="14"/></g>
+    <g fill="none" stroke-width="2.8" opacity=".92" filter="url(#${p}bow)">${bow}</g>
+    <circle cx="230" cy="700" r="409" fill="#F0E1BE"/>
+    <ellipse cx="230" cy="300" rx="170" ry="8" fill="#fff" opacity=".75" filter="url(#${p}soft)"/>
+    ${cape(134, 166, 285, 30, 44, "#8F2B23", "#B23F30", 18, 26)}
+    ${collar(134, 170, 18, "#CDD1D8")}
+    <line x1="120" y1="178" x2="106" y2="129" stroke="#B23F30" stroke-width="7" stroke-linecap="round"/>
+    ${mjolnir(p + "t", 105.5, 127, .8, -8)}
+    <circle cx="105.5" cy="127" r="3.6" fill="${SKIN}"/>
+    <circle cx="134" cy="153" r="12.5" fill="${SKIN}"/>
+    <path d="M121.5 150A12.5 12.5 0 0 1 146.5 150Z" fill="#CDD1D8"/>
+    <path d="M123 146Q113 140 109 131Q118 135 126 142Z" fill="#F4F4F2"/>
+    <path d="M144 145Q156 134 163 121Q160 136 147 148Z" fill="#F4F4F2"/>
+    ${cape(232, 161, 291, 34, 49, "#C9A447", "#3E5D8C", 20, 28)}
+    ${collar(232, 165, 20, GOLD)}
+    ${spear(271, 82, 302)}
+    <circle cx="232" cy="146" r="12.5" fill="${SKIN}"/>
+    <path d="M220.5 148Q222 163 232 165Q242 163 243.5 148Q238 154 232 154Q226 154 220.5 148Z" fill="#F7F6F2"/>
+    <line x1="219.5" y1="142.5" x2="244.5" y2="139" stroke="#1E1E1E" stroke-width="1.6"/>
+    <ellipse cx="226" cy="144" rx="4.6" ry="3.3" fill="#1E1E1E"/>
+    <path d="M219.5 142A12.5 12.5 0 0 1 244.5 142L244.5 144L219.5 144Z" fill="${GOLD}"/>
+    <path d="M221 138Q209 128 205 114Q216 122 225 133Z" fill="#F4F4F2"/>
+    <path d="M243 138Q255 128 259 114Q248 122 239 133Z" fill="#F4F4F2"/>
+    ${cape(334, 166, 285, 30, 45, "#1F4E34", "#2F6F4A", 18, 26)}
+    ${collar(334, 170, 18, GOLD)}
+    <circle cx="334" cy="153" r="12.5" fill="${SKIN}"/>
+    <path d="M321 158L321 148A13 13 0 0 1 347 148L347 158L344 158L344 150L324 150L324 158Z" fill="${GOLD}"/>
+    <path d="M326 141Q313 133 309 112Q321 125 331 137Z" fill="${GOLD}"/>
+    <path d="M342 141Q355 133 359 112Q347 125 337 137Z" fill="${GOLD}"/>
+    <path d="M331 139L328 128M337 139L340 128" stroke="${GOLD}" stroke-width="1.6"/>
+    ${band()}
+  </svg>`;
+  }
+
+  // under the plaster, what Odin painted over: Hela at his side with Mjolnir, the blades behind them, the Einherjar below
+  function ceiling2(p){
+    const R = rng(11), cx = 232, cy = 135;
+    let rays = "", blades = "", blot = "", army = "";
+    for (let i = 0; i < 28; i++) { const a = i * Math.PI * 2 / 28, w = .045;
+      rays += `<path d="M${cx} ${cy}L${(cx + 420*Math.cos(a-w)).toFixed(1)} ${(cy + 420*Math.sin(a-w)).toFixed(1)}L${(cx + 420*Math.cos(a+w)).toFixed(1)} ${(cy + 420*Math.sin(a+w)).toFixed(1)}Z"/>`; }
+    for (let i = 0; i < 15; i++) { const ang = -180 + i * 180 / 14;
+      const sword = `<path d="M60 -3.3L180 -3.7L200 0L180 3.7L60 3.3Z" fill="#4C5462"/><path d="M62 0L198 0" stroke="#6E7787" stroke-width="1"/>`;
+      const lance = `<rect x="60" y="-1.4" width="112" height="2.8" fill="#353B45"/><path d="M166 -5.5L200 0L166 5.5L172 0Z" fill="#4C5462"/>`;
+      blades += `<g transform="translate(${cx} ${cy}) rotate(${ang.toFixed(1)})">${i % 2 ? lance : sword}</g>`; }
+    for (let i = 0; i < 9; i++) blot += `<ellipse cx="${(R()*460).toFixed(0)}" cy="${(30 + R()*250).toFixed(0)}" rx="${(14 + R()*40).toFixed(0)}" ry="${(8 + R()*22).toFixed(0)}"/>`;
+    const rows = [[298, .6, 19, 4], [324, .78, 23, 14], [357, .98, 29, 2]];
+    for (const [y, s, sp, off] of rows) for (let x = off; x < 470; x += sp) army += `<use href="#${p}sol" transform="translate(${(x + (R()-.5)*3).toFixed(1)} ${(y + (R()-.5)*3).toFixed(1)}) scale(${s})"/>`;
+    const prongs = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = -170 + i * 160 / 7, L = [30, 38, 46, 52, 52, 46, 38, 30][i]; // eight blades, longest in the middle, rooted under the band
+      return `<g transform="translate(185 145) rotate(${a.toFixed(2)})"><path d="M7 -2.3L${L-7} -1.6L${L} 0L${L-7} 1.6L7 2.3Z" fill="#0E1517"/><path d="M12 -.6L${L-3} -.3" stroke="#7C8C92" stroke-width=".7"/></g>`; }).join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" width="460" height="400">
+    <defs>
+      <radialGradient id="${p}bg" cx="${cx}" cy="${cy}" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6D27A"/><stop offset=".16" stop-color="#EDA54B"/><stop offset=".42" stop-color="#D3653A"/><stop offset=".78" stop-color="#A8382A"/><stop offset="1" stop-color="#7E2620"/></radialGradient>
+      <g id="${p}sol">
+        <line x1="9" y1="34" x2="9" y2="-36" stroke="#5B6270" stroke-width="1.4"/>
+        <path d="M9 -45L11.6 -35L9 -36.6L6.4 -35Z" fill="#8E96A3"/>
+        <path d="M-11 42L-11 8Q-11 0 -3 0L3 0Q11 0 11 8L11 42Z" fill="#1F4744"/>
+        <path d="M-5 0L5 0L6 42L-6 42Z" fill="#2B615C"/>
+        <circle cx="0" cy="-7" r="6.6" fill="#2A5B57"/>
+        <rect x="-6.6" y="-6.6" width="13.2" height="2.6" fill="#C99A3E"/>
+        <path d="M-4.5 -12Q-10 -16 -9.5 -22Q-6.5 -15.5 -2.5 -13Z" fill="#C99A3E"/>
+        <path d="M4.5 -12Q10 -16 9.5 -22Q6.5 -15.5 2.5 -13Z" fill="#C99A3E"/>
+        <circle cx="-1" cy="17" r="8.2" fill="#C99A3E"/>
+        <circle cx="-1" cy="17" r="5.3" fill="none" stroke="#8C6729" stroke-width="1.2"/>
+        <circle cx="-1" cy="17" r="1.9" fill="#8C6729"/>
+      </g>
+    </defs>
+    <rect width="460" height="400" fill="url(#${p}bg)"/>
+    <g fill="#FFE7A8" opacity=".13">${rays}</g>
+    <g fill="#5A1A14" opacity=".12">${blot}</g>
+    ${blades}
+    ${cape(185, 165, 330, 28, 42, "#121D1B", "#1F3A33", 16, 24, "#4F8C74")}
+    ${collar(185, 169, 16, "#1A2F2A")}
+  
+    <circle cx="185" cy="149" r="12" fill="#E7D3C3"/>
+    <g fill="#101719">${prongs}</g>
+    <path d="M172.6 151Q172 136 185 134.5Q198 136 197.4 151L193.5 146.5L185 144.5L176.5 146.5Z" fill="#101719"/><path d="M174 143.5Q185 137.5 196 143.5" fill="none" stroke="#4F8C74" stroke-width="1.2"/>
+    <line x1="171" y1="177" x2="157" y2="128" stroke="#1A2B28" stroke-width="7" stroke-linecap="round"/>
+    ${mjolnir(p + "h", 156.5, 126, .8, -8)}
+    <circle cx="156.5" cy="126" r="3.7" fill="#101719"/>
+    ${cape(262, 158, 330, 34, 50, "#A63427", "#CFA349", 19, 28)}
+    <path d="M242 186L282 186M241 200L283 200" stroke="#A87F33" stroke-width="1.4"/>
+    ${collar(262, 162, 19, "#E0BC5A")}
+    <line x1="280" y1="171" x2="300" y2="104" stroke="#CFA349" stroke-width="7" stroke-linecap="round"/>
+    ${spear(300, 30, 262)}
+    <circle cx="300" cy="102" r="3.7" fill="${SKIN}"/>
+    <circle cx="262" cy="142" r="12.5" fill="${SKIN}"/>
+    <path d="M250 143Q249 169 262 183Q275 169 274 143Q268 151 262 151Q256 151 250 143Z" fill="#ECEAE4"/>
+    <path d="M258 158L260 176M266 158L264 176" stroke="#C9C6BE" stroke-width="1"/>
+    <path d="M249.5 139A12.5 12.5 0 0 1 274.5 139L274.5 142L249.5 142Z" fill="${GOLD}"/>
+    <path d="M251.5 133Q240 125 238 104Q246.5 117 255.5 129Z" fill="${GOLD}"/>
+    <path d="M272.5 133Q284 125 286 104Q277.5 117 268.5 129Z" fill="${GOLD}"/>
+
+    <rect y="288" width="460" height="112" fill="#5A1C16" opacity=".45"/>
+    ${army}
+    ${band()}
+  </svg>`;
+  }
+
+  /* the plaster: one fixed breaking pattern, the same every time. Cracks run out from the middle like spokes and rings join them, at a
+     steady pace; each piece is exactly a shape the cracks enclose. It gives way from the middle outward but not in order: wedges go in
+     clumps, some pieces hang on and drop late, each tumbles as it falls (new timings every time) */
+  const OX = 232, OY = 168, PLASTER = ["#ECE2CC", "#DDD0B4", "#C9B898", "#B5A27F"];
+  let sky = null, cv = null, ctx = null, img = null, plaster = null, pctx = null;
+  let k = 1, hs = "intact", p = 0, holding = false, fallT = 0, alpha = 1, last = 0, raf = 0;
+  let groups = [], cracks = [[], [], []], crumbs = [], dust = [];
+  function build() {
+    const R = rng(4242), TMAX = 330;
+    const RAD = [0, 20, 46, 80, 122, 172, 236, 320, 430], NB = RAD.length - 1, NS = 24;
+    const STEP = b => b < 2 ? 4 : b < 4 ? 2 : 1;          // the spokes split as they run outward: 6, then 12, then 24
+    const ringStep = k => STEP(Math.min(k, NB - 1));
+    const ang = [], node = [];
+    for (let j = 0; j < NS; j++) { ang[j] = []; const a0 = .13 + j * Math.PI * 2 / NS; let d = 0; for (let k = 0; k <= NB; k++) { ang[j][k] = a0 + d; d = Math.max(-.08, Math.min(.08, d + (R() - .5) * .1)); } }   // each spoke keeps to its own lane, so no two cross
+    for (let k = 0; k <= NB; k++) { node[k] = []; for (let j = 0; j < NS; j++) {
+      const r = RAD[k] * (1 + (R() - .5) * .16); node[k][j] = k ? [OX + r * Math.cos(ang[j][k]), OY + r * Math.sin(ang[j][k])] : [OX, OY]; } }
+    const jagLine = (a, b, amp) => { const out = [a], n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 9)), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      for (let s = 1; s < n; s++) { const o = (R() - .5) * amp; out.push([a[0] + dx * s / n - dy / L * o, a[1] + dy * s / n + dx / L * o]); } out.push(b); return out; };
+    const seg = [], arc = [];
+    for (let k = 0; k < NB; k++) { seg[k] = []; for (let j = 0; j < NS; j += STEP(k)) seg[k][j] = jagLine(node[k][j], node[k+1][j], 5); }
+    for (let k = 1; k <= NB; k++) { arc[k] = []; const st = ringStep(k);
+      for (let j = 0; j < NS; j += st) { const j2 = (j + st) % NS, A = node[k][j], B = node[k][j2];
+        let a1 = Math.atan2(A[1] - OY, A[0] - OX), a2 = Math.atan2(B[1] - OY, B[0] - OX); while (a2 <= a1) a2 += Math.PI * 2;
+        const r1 = Math.hypot(A[0] - OX, A[1] - OY), r2 = Math.hypot(B[0] - OX, B[1] - OY), n = Math.max(2, Math.round((a2 - a1) * (r1 + r2) / 2 / 9)), pts = [A];
+        for (let s = 1; s < n; s++) { const f = s / n, r = r1 + (r2 - r1) * f + (R() - .5) * 5, a = a1 + (a2 - a1) * f; pts.push([OX + r * Math.cos(a), OY + r * Math.sin(a)]); }
+        pts.push(B); arc[k][j] = pts; } }
+    groups = [];
+    for (let k = 0; k < NB; k++) { const st = STEP(k), so = ringStep(k + 1);
+      for (let a = 0; a < NS; a += st) { const b = (a + st) % NS;
+        const inner = k ? arc[k][a] : [[OX, OY]];
+        let outer = []; for (let j = a; j !== b; j = (j + so) % NS) outer = outer.concat(outer.length ? arc[k+1][j].slice(1) : arc[k+1][j]);
+        const poly = [...inner, ...seg[k][b].slice(1), ...[...outer].reverse().slice(1), ...[...seg[k][a]].reverse().slice(1, -1)];
+        const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]);
+        const minx = Math.max(-6, Math.min(...xs) - 4), maxx = Math.min(W + 6, Math.max(...xs) + 5), miny = Math.max(-6, Math.min(...ys) - 4), maxy = Math.min(H + 6, Math.max(...ys) + 6);
+        if (minx >= maxx || miny >= maxy) continue;                       // entirely off the ceiling
+        const mx = xs.reduce((u, v) => u + v) / xs.length, my = ys.reduce((u, v) => u + v) / ys.length;
+        groups.push({ polys: [poly], cx: (minx + maxx) / 2, cy: (miny + maxy) / 2, minx, miny, maxx, maxy,
+          dist: Math.hypot(mx - OX, my - OY), sector: a, on: false, done: false, t: 0, pc: null, pk: 1 }); } }
+    const lag = {};
+    groups.forEach(g => { const w = g.sector >> 2; if (lag[w] == null) lag[w] = Math.random() * .4;
+      g.delay = Math.pow(g.dist / TMAX, .9) * 2 + lag[w] + Math.random() * .5 + (Math.random() < .15 ? .3 + Math.random() * .5 : 0);
+      g.va = (Math.random() - .5) * 5; g.vx = (Math.random() - .5) * 50; g.vy = Math.random() * 30; });
+    groups.sort((x, y) => x.delay - y.delay);
+    // the cracks are those same lines, growing outward from the middle
+    cracks = [[], [], []];
+    const add = (pts, b, bump) => { for (let q = 0; q < pts.length - 1; q++) { const [x1, y1] = pts[q], [x2, y2] = pts[q+1];
+      const t = Math.max(Math.hypot(x1 - OX, y1 - OY), Math.hypot(x2 - OX, y2 - OY)) / TMAX + bump; cracks[b].push([x1, y1, x2, y2, Math.min(1, t), b]); } };
+    for (let k = 0; k < NB; k++) for (let j = 0; j < NS; j += STEP(k)) add(seg[k][j], k < 3 ? 0 : 1, 0);
+    for (let k = 1; k <= NB; k++) for (const j in arc[k]) add(arc[k][j], k < 4 ? 1 : 2, .025);
+    crumbs = []; dust = [];
+  }
+  function polysPath(c, polys) { c.beginPath(); for (const q of polys) { c.moveTo(q[0][0], q[0][1]); for (let n = 1; n < q.length; n++) c.lineTo(q[n][0], q[n][1]); c.closePath(); } }
+  function drawCracks(c, upto) {
+    c.lineCap = "round"; c.lineJoin = "round";
+    const W0 = [1.3, .95, .8];
+    for (const pass of [0, 1]) for (let b = 0; b < 3; b++) {
+      c.lineWidth = W0[b] * (pass ? 1 : 1.1); c.strokeStyle = pass ? "rgba(52,38,26,.82)" : "rgba(255,249,234,.45)";
+      const o = pass ? 0 : .7; c.beginPath();
+      for (const s of cracks[b]) if (s[4] <= upto) { c.moveTo(s[0] + o, s[1] + o); c.lineTo(s[2] + o, s[3] + o); }
+      c.stroke(); }
+  }
+  function bake() {   // the plaster as it stands: painted, cracked, with holes where pieces have gone
+    plaster.width = cv.width; plaster.height = cv.height;
+    pctx.setTransform(k, 0, 0, k, 0, 0); pctx.drawImage(img, 0, 0, W, H); drawCracks(pctx, 1);
+    for (const g of groups) if (g.on) hole(g);
+  }
+  function hole(g) {
+    pctx.setTransform(k, 0, 0, k, 0, 0);
+    pctx.globalCompositeOperation = "destination-out"; polysPath(pctx, g.polys); pctx.fill(); pctx.lineWidth = 1.2; pctx.stroke();
+    pctx.globalCompositeOperation = "source-atop"; polysPath(pctx, g.polys);   // a broken plaster rim round the hole
+    pctx.lineWidth = 2.4; pctx.strokeStyle = "#E3D7BD"; pctx.stroke();
+    pctx.lineWidth = 1; pctx.strokeStyle = "rgba(120,104,80,.7)"; pctx.stroke();
+    pctx.globalCompositeOperation = "source-over";
+  }
+  function cut(g) {   // the piece itself: its painted face and a sliver of plaster underneath
+    const bw = g.maxx - g.minx, bh = g.maxy - g.miny, c = document.createElement("canvas");
+    c.width = Math.max(1, Math.ceil(bw * k)); c.height = Math.max(1, Math.ceil(bh * k));
+    const x = c.getContext("2d");
+    x.setTransform(k, 0, 0, k, -g.minx * k, -g.miny * k);
+    x.save(); x.translate(.9, 1.8); polysPath(x, g.polys); x.fillStyle = "#C7B693"; x.fill(); x.restore();
+    x.save(); polysPath(x, g.polys); x.clip();
+    x.setTransform(1, 0, 0, 1, -g.minx * k, -g.miny * k); x.drawImage(plaster, 0, 0);
+    x.setTransform(k, 0, 0, k, -g.minx * k, -g.miny * k); x.lineWidth = .9; x.strokeStyle = "rgba(236,226,204,.7)"; x.stroke(); x.restore();
+    g.pc = c; g.pk = k;
+  }
+  function crumb(x, y, vy) { crumbs.push({ x, y, vx: (Math.random() - .5) * 26, vy, r: .7 + Math.random() * 1.9, c: PLASTER[Math.random() * 4 | 0], l: 1, a: Math.random() * 3 }); }
+  function puff(x, y, big) { dust.push({ x, y, r: big ? 4 : 2, vr: big ? 12 + Math.random() * 8 : 6, vy: 6 + Math.random() * 10, a: big ? .07 : .06, l: 1 }); }
+  function drawBits() {
+    for (const d of dust) { ctx.globalAlpha = Math.max(0, d.a * d.l); ctx.fillStyle = "#EEE6D4"; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill(); }
+    for (const q of crumbs) { ctx.globalAlpha = Math.max(0, Math.min(1, q.l * 1.5)); ctx.fillStyle = q.c;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a); ctx.fillRect(-q.r / 2, -q.r / 2, q.r, q.r * .75); ctx.restore(); }
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!img || !img.complete || !img.naturalWidth || hs === "revealed") return;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (hs === "intact" || hs === "cracking") { ctx.drawImage(img, 0, 0, W, H); if (p > 0) drawCracks(ctx, p); drawBits(); return; }
+    if (hs === "fading") { ctx.globalAlpha = alpha; ctx.drawImage(img, 0, 0, W, H); drawCracks(ctx, 1); ctx.globalAlpha = 1; return; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(plaster, 0, 0); ctx.setTransform(k, 0, 0, k, 0, 0);
+    for (const g of groups) if (g.on && !g.done) { const t = g.t, s = 1 + .25 * t * t;
+      ctx.save(); ctx.globalAlpha = t < .3 ? 1 : Math.max(0, 1 - (t - .3) / .45);
+      ctx.translate(g.cx + g.vx * t, g.cy + g.vy * t + 300 * t * t); ctx.rotate(g.va * t); ctx.scale(s, s); ctx.translate(-g.cx, -g.cy);
+      ctx.drawImage(g.pc, g.minx, g.miny, g.pc.width / g.pk, g.pc.height / g.pk); ctx.restore(); }
+    drawBits();
+  }
+  function stepBits(dt) {
+    for (const q of crumbs) { q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += 4 * dt; q.l -= dt / 1.4; }
+    for (const d of dust) { d.r += d.vr * dt; d.vr *= .97; d.y += d.vy * dt; d.l -= dt / 1.8; }
+    crumbs = crumbs.filter(q => q.l > 0 && q.y < H + 10); dust = dust.filter(d => d.l > 0);
+  }
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; let go = true;
+    stepBits(dt);
+    if (hs === "cracking") {
+      p += dt / 1.4;                                        // the cracks run at a steady pace
+      if (p > .08 && Math.random() < dt * 26) { const pool = cracks[0].concat(cracks[1]).filter(s => s[4] <= p); if (pool.length) { const s = pool[Math.random() * pool.length | 0]; crumb(s[2], s[3], 10); if (Math.random() < .3) puff(s[2], s[3], false); } }
+      if (p >= 1) { p = 1; haptic([20, 30, 40]); if (REDUCED) { hs = "fading"; alpha = 1; } else { hs = "falling"; fallT = 0; bake(); } }
+    } else if (hs === "falling") {
+      fallT += dt; let left = 0;
+      for (const g of groups) {
+        if (!g.on && fallT >= g.delay) { cut(g); hole(g); g.on = true;
+          for (let n = 0; n < 2; n++) crumb(g.cx + (Math.random() - .5) * 16, g.cy + (Math.random() - .5) * 14, 20 + Math.random() * 40);
+          if (Math.random() < .12) puff(g.cx, g.cy, true); }
+        if (g.on && !g.done) { g.t += dt; if (g.t > .78) { g.done = true; g.pc = null; } }
+        if (!g.done) left++; }
+      if (!left && !crumbs.length && !dust.length) { hs = "revealed"; go = false; uncovered(); }
+    } else if (hs === "fading") {
+      alpha -= dt / .7; if (alpha <= 0) { alpha = 0; hs = "revealed"; go = false; uncovered(); }
+    } else if (!crumbs.length && !dust.length) go = false;
+    draw(); raf = go ? requestAnimationFrame(tick) : 0;
+  }
+  function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function uncovered() { sky.classList.add("hc-mural"); found("hela"); }
+
+  /* her file pulled down from its very top, as if to refresh it: the page slides down and the ceiling is uncovered above it, pinned to the
+     top of the screen; pulled all the way and held, it breaks; let go and the page springs back, the ceiling painted over for next time */
+  const cp = document.getElementById("collPanel");
+  const here = () => collOpen && collMode === "raft" && collRec === "hela" && !cp.hidden && atlSeenT("Thor: Ragnarok");
+  const moving = () => [cp.querySelector(".maptop"), document.getElementById("collView")];
+  let pull = 0, closing = 0, sw = 0, eat = 0;
+  function mount() {
+    if (!sky) {
+      sky = document.createElement("div"); sky.className = "hc-sky"; sky.setAttribute("aria-hidden", "true"); sky.hidden = true;
+      sky.innerHTML = '<div class="hc-in"><div class="hc-under">' + ceiling2("hcm") + '</div><canvas></canvas></div>';
+      document.body.appendChild(sky); cv = sky.querySelector("canvas"); ctx = cv.getContext("2d");
+      plaster = document.createElement("canvas"); pctx = plaster.getContext("2d");
+      img = new Image(); img.onload = () => { sky.classList.add("hc-ok"); draw(); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ceiling1("hcp"));
+      build();
+    }
+    // the ceiling spans the page; on a wide screen it's drawn smaller, so a full pull still shows the figures
+    const r = cp.getBoundingClientRect(), w = Math.round(Math.min(r.width, innerHeight * .46 / .74 * W / H));
+    sky.style.left = r.left + "px"; sky.style.width = r.width + "px"; sky.style.setProperty("--hsw", w + "px"); sky.style.setProperty("--hcx", (r.width - w) / 2 + "px"); sky.classList.toggle("hc-wide", w < r.width - 1);
+    if (w !== sw) { sw = w; const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(w * H / W * dpr)); k = cv.width / W; draw(); }
+  }
+  const maxPull = () => sw * H / W * .74;
+  function setPull(v, ease) {
+    pull = v; sky.hidden = !v && !ease; sky.style.transition = ease ? "height .45s cubic-bezier(.2,.9,.25,1)" : "none"; sky.style.height = v.toFixed(1) + "px";
+    moving().forEach(e => { if (!e) return; e.style.transition = ease ? "transform .45s cubic-bezier(.2,.9,.25,1)" : "none"; e.style.transform = v ? `translateY(${v.toFixed(1)}px)` : ""; });
+  }
+  function repaint() { hs = "intact"; p = 0; alpha = 1; holding = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (sky) { sky.classList.remove("hc-mural"); sky.hidden = true; } build(); draw(); }
+  function grab() { clearTimeout(closing); mount(); if (hs !== "intact" && !pull) repaint(); }
+  function drag(d) {   // d: how far the finger has come down; the page follows it at a little under one to one, and resists past a full pull
+    const m = maxPull(), v = d * .8; setPull(v <= m ? v : m + (v - m) * .15, false);
+    if (v >= m * .97 && hs === "intact") { holding = true; hs = "cracking"; haptic(25); run(); }
+  }
+  function letGo() { if (!sky) return; if (pull > 6) eat = performance.now(); holding = false;
+    setPull(0, !REDUCED); clearTimeout(closing); closing = setTimeout(repaint, REDUCED ? 0 : 470); }
+  function off() { if (!sky || (!pull && sky.hidden)) return; clearTimeout(closing); setPull(0, false); repaint(); tch = null; mouse = null; }
+  // a finger: only a pull that starts at the very top and goes down; anything else scrolls the file as usual
+  let tch = null, mouse = null;
+  cp.addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() && cp.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; }, { passive: true });
+  cp.addEventListener("touchmove", e => { if (!tch) return; const t = e.touches[0], dy = t.clientY - tch.y, dx = t.clientX - tch.x;
+    if (!tch.on) { if (Math.abs(dy) < 5 && Math.abs(dx) < 5) return;
+      if (dy <= 0 || Math.abs(dx) > dy || cp.scrollTop > 0 || e.touches.length > 1) { tch = null; return; }
+      tch.on = true; tch.y = t.clientY; grab(); }
+    e.preventDefault(); drag(t.clientY - tch.y); }, { passive: false });
+  ["touchend", "touchcancel"].forEach(n => cp.addEventListener(n, () => { if (tch && tch.on) letGo(); tch = null; }, { passive: true }));
+  // a mouse: the same pull, pressed and dragged
+  cp.addEventListener("pointerdown", e => { mouse = e.pointerType === "mouse" && e.button === 0 && here() && cp.scrollTop <= 0 ? { y: e.clientY, on: false } : null; });
+  addEventListener("pointermove", e => { if (!mouse || e.pointerType !== "mouse") return; const dy = e.clientY - mouse.y;
+    if (!mouse.on) { if (dy < 5) { if (dy < -5) mouse = null; return; } mouse.on = true; mouse.y = e.clientY; grab(); cp.style.userSelect = "none"; }
+    drag(e.clientY - mouse.y); });
+  addEventListener("pointerup", e => { if (!mouse || e.pointerType !== "mouse") return; if (mouse.on) { letGo(); cp.style.userSelect = ""; } mouse = null; });
+  cp.addEventListener("click", ev => { if (performance.now() - eat < 600) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // the pull isn't a tap on what it started on
+  return { off, here };
+})();
+// another file, another index or the panel closing ends a pull and paints the ceiling back over
+{ const rc0 = renderColl; renderColl = function () { const o = rc0.apply(this, arguments); if (!helaCeil.here()) helaCeil.off(); return o; }; }
+{ const cc0 = closeColl; closeColl = function () { const o = cc0.apply(this, arguments); if (!collOpen) helaCeil.off(); return o; }; }
+
 /* ---------- the Collector's archive, every object: the third index, beside the Raft's villains and the Compound's heroes. Every object gets
    a case the first time it's seen, and its card follows it title by title: who holds it, and whether it's in use, locked away, lost or destroyed.
    No drawings: each case shows the mark of its kind */
@@ -7915,12 +8270,13 @@ const EGGS = [
   ["postcredits", "Post-credits", "Stay until the very end.", "When the Chapters, Sacred Timeline or Characters page reads Multiverse Completed, scroll to the very end of it and wait.", 2],
   ["extremis", "Extremis", "Something in Pepper's file is burning up.", "After Iron Man 3, hold Pepper Potts's name in her file in the Compound.", 1],
   ["civilwar", "Civil War", "Two of them split, and everyone takes a side.", "After Captain America: Civil War, in the Network, open how Steve and Tony are connected, hold their names, then tap the room.", 1],
-  ["drax", "Invisible", "Drax has mastered standing so still he can't be seen.", "After Avengers: Infinity War, open Drax's file in the Compound and don't touch anything for a few seconds.", 1]
+  ["drax", "Invisible", "Drax has mastered standing so still he can't be seen.", "After Avengers: Infinity War, open Drax's file in the Compound and don't touch anything for a few seconds.", 1],
+  ["hela", "The ceiling", "Odin painted over Asgard's past. It's right above Hela's file.", "After Thor: Ragnarok, open Hela's file in the Raft and pull it down from the very top, all the way, and hold.", 1]
 ];
 // Classified, by where each egg lives (owner, 16 November 2026: "Ohhh thats a very very cool idea yea"; "i want a pop up over the screen";
 // "No i like the full sized pop up for consistency"): its sector, then the spot a found egg says it was found in. An egg that moves to a
 // new home (the egg plan) changes its sector here. A locked egg shows nothing of where it is: no lead ("thats a hint before the hint")
-const EGG_AT = {"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"incursion":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"extremis":["compound","Pepper Potts's file"],"civilwar":["netcomms","Steve and Tony, in the Network"],"drax":["compound","Drax's file"]};
+const EGG_AT = {"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"incursion":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"extremis":["compound","Pepper Potts's file"],"civilwar":["netcomms","Steve and Tony, in the Network"],"hela":["raft","Hela's file"],"drax":["compound","Drax's file"]};
 const EGG_SECS = [["compound", "The Compound", "Personnel", "#7FA6D8"], ["raft", "The Raft", "Threats", "#E8826E"], ["collection", "The Collection", "Lots", "#E3B65A"], ["story", "Story", "Boxes", "#A7B9E6"],
   ["atlas", "Atlas", "Places", "#6FC9C3"], ["logs", "Character logs", "Logs", "#B79DEB"], ["netcomms", "Network & Comms", "Signals", "#7FCB8F"], ["else", "Elsewhere", "Datapad", "#AEB6C2"]];
 // each Avengers film is a mission, named for what the team had to do (Doomsday and Secret Wars keep their titles until they are out)
