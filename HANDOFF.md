@@ -16,13 +16,15 @@ part wins.
 
 ## Where things stand (28 November 2026)
 
-- **main is at `3afe4cc`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
-- **Main's last two pushes, both 28 November 2026:**
+- **main is at `555032d`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
+- **Main's last three pushes, all 28 November 2026:**
+  - `555032d`: I'm the Mandarin has the Mandarin on his throne again: robe with gold trim, hands on the arms, face, topknot, long beard
+    (owner, with a video of the earlier version: "missing this figure on the chair. Add it and push").
   - `3afe4cc`: Hela's ceiling. After Thor: Ragnarok, pull her Raft file down from its very top to uncover Odin's ceiling; hold
     the full pull and it breaks to the mural. Also: no text can be selected anywhere in the app, and the Expo model plays through once
     a hold starts it.
   - `647071b`: three file eggs. *The dance:* in Steve's connections hold Peggy, or Steve in hers. *The Expo model:* hold Howard's
-    connections. *I'm the Mandarin:* in Killian's Raft file hold his alias; the broadcast shows the throne empty.
+    connections. *I'm the Mandarin:* in Killian's Raft file hold his alias (the throne was empty here; the figure is back since `555032d`).
 - **Two sessions worked in parallel on 28 November.** Their branches were merged, so all four branches carry both. Before pushing,
   fetch the branches and main, and merge anything new.
 - **Test build:** https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. After any rebuild, republish `mockup-data/out/datapad-test.html`
@@ -78,6 +80,8 @@ about" and "Mistakes not to repeat".
 
 Not the owner's rule; a limit on my side: don't draw Marvel's own character designs (Loki's horned helmet, Hela's antler crown, the
 film's Mandarin). Norse-myth figures and details (Odin's eye and spear, Thor's hammer, winged helmets) and original figures are fine.
+The owner's own calls override it where made: Hela's ceiling is the owner's design (Loki's horned helmet, Hela's crown of blades), and
+the Mandarin's figure on the throne went back in at the owner's request (`555032d`).
 
 **Open question, not a rule:** many eggs wait until their title is watched (the Hydra barcode, Goose, Extremis, Drax, the Atlas
 dimensions, the sling ring, and the four pushed on 28 November). The owner never asked for that; earlier sessions did it. The owner was asked
