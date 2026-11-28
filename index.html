@@ -222,6 +222,10 @@ body[data-mode="timeline"] .mast h1::before{ color:rgba(255,150,40,.6); }
 .tile h2.anon, #panelTitle.anon{ visibility:hidden; }   /* a box not yet met keeps its name's space, empty: it opens straight away, so nothing on it says Classified */
 .pquote.pending{ opacity:0; }
 .pquote{ margin:0; text-align:center; font-size:15px; line-height:1.35; font-style:italic; opacity:.9; text-transform:none; letter-spacing:.2px; }
+/* no text is selectable anywhere in the app (owner, 28 November 2026: "I dont think text should he selectable anywhere in the app point blank
+   period. It interferes too often with egg activation"): a long press selects nothing and calls up no menu. What you type in stays editable */
+*, *::before, *::after{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+input, textarea, select, [contenteditable="true"]{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 /* quotes and titles can be held for easter eggs: pressing them shouldn't select text */
 .pin .pquote, #panelTitle{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 .pin .pquote.cq{ margin:12px 0 0; text-align:left; font-size:16.5px; line-height:1.4; max-width:34em; }
@@ -5495,7 +5499,8 @@ const helaCeil = (() => {
 })();
 /* The Expo model (Iron Man 2): after Iron Man 2, hold Howard's connections. His web gives way to the 1974 Stark Expo model, built on its
    base at an angle, a pavilion for each of his people; the view tips until you look straight down and the walks are an atom, and a scan
-   turns it into Tony's hologram of the new element, turning while you hold */
+   turns it into Tony's hologram of the new element, turning for a few seconds before it folds back. Once the hold starts it, it plays through
+   (owner, 28 November 2026: letting go stopped it, "Thatd a stupid decision") */
 (() => {
   const IVORY = '#EEE7D6', SIDE = '#BDB39C', SHADOW = 'rgba(8,10,16,.38)', BASE = '#1D2633', BASE_E = '#C9BFA8', TREE = '#9DAE93', TREE_D = '#6F8068', CYAN = '#7FE9FF';
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), out = t => 1 - Math.pow(1 - t, 3);
@@ -5587,17 +5592,17 @@ const helaCeil = (() => {
       if (scan < 1) { g.save(); g.beginPath(); g.rect(0, sy, Wc, Hc); g.clip(); draw(0); g.restore(); }
       if (scan > 0) { g.save(); g.beginPath(); g.rect(0, 0, Wc, sy); g.clip(); draw(1); g.restore();
         if (scan < 1) { const lg = g.createLinearGradient(0, sy - 14, 0, sy + 2); lg.addColorStop(0, 'rgba(127,233,255,0)'); lg.addColorStop(1, 'rgba(127,233,255,.5)'); g.fillStyle = lg; g.fillRect(0, sy - 14, Wc, 16); g.fillStyle = '#DDFBFF'; g.fillRect(0, sy - 1, Wc, 1.5); } }
-      if (run.held && holo >= 1 && !run.got) { run.got = 1; found("expo"); }
+      if (holo >= 1 && !run.got) { run.got = 1; found("expo"); }
+      if (run.held && t > 9800) { run.held = false; run.rel = now; }   // the hologram turns a few seconds, then it folds back on its own
       if (run.held || gone < 1) requestAnimationFrame(frame);
       else { cv.remove(); svg.style.opacity = ''; legend.forEach(e => e.style.opacity = ''); box.style.backgroundColor = ''; run = null; } };
     requestAnimationFrame(frame); }
-  const stop = () => { if (run && run.held) { run.held = false; run.rel = performance.now(); } };
   let ht = null, held = false;
   document.addEventListener('pointerdown', ev => { const card = ev.target.closest && ev.target.closest('#collView .to-net'), svg = card && card.querySelector('.npweb'); if (!svg) return; held = false;
     if (ev.button > 0 || ev.target.closest('.np-open') || !collOpen || collMode !== "cp" || collRec !== "howard-stark" || !atlSeenT("Iron Man 2")) return;
     if (REDUCED) { ht = setTimeout(() => found("expo"), 450); return; }
     ht = setTimeout(() => { held = true; start(card, svg); }, 450); }, true);
-  ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => { clearTimeout(ht); stop(); }, true));
+  ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => clearTimeout(ht), true));   // letting go before it starts: nothing
   document.addEventListener('click', ev => { if (held && ev.target.closest && ev.target.closest('#collView .to-net')) { ev.stopPropagation(); ev.preventDefault(); held = false; } }, true);
 })();
 /* I'm the Mandarin (Iron Man 3): after Iron Man 3, in Killian's Raft file, hold his alias, The Mandarin. A broadcast hijacks the card: static,
