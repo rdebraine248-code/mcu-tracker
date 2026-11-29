@@ -1697,8 +1697,6 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
 .fx-cocoon.crack{ background-image:linear-gradient(118deg,transparent 48%,rgba(200,235,255,.9) 49%,transparent 50%),linear-gradient(64deg,transparent 47%,rgba(200,235,255,.8) 48%,transparent 49%),linear-gradient(160deg,transparent 52%,rgba(200,235,255,.7) 53%,transparent 54%),radial-gradient(ellipse at 50% 45%,rgba(60,56,52,0) 0,rgba(86,80,74,.92) 38%,rgba(52,48,45,.98) 70%); }
 .fx-count{ position:fixed; z-index:97; transform:translate(-50%,-50%); pointer-events:none; color:#FFB04A; font:700 54px/1 'Share Tech Mono','Courier New',monospace; text-shadow:0 0 18px #FF8A1F; }
 .fx-gcard{ position:fixed; left:0; top:0; z-index:97; width:28px; height:40px; border-radius:3px; pointer-events:none; background:linear-gradient(135deg,#FFE0F7,#FF7BE0); border:1px solid #fff; box-shadow:0 0 14px #FF4FD8, 0 0 30px rgba(255,79,216,.6); }
-.co-rec.arcon h3, .co-rec.arcon .uf-facts dd, .co-rec.arcon .co-chain p{ text-shadow:0 0 calc(var(--arc) * 12px) rgba(150,215,255,calc(var(--arc) * .85)); }
-.co-rec.arcon .uf-card{ border-color:color-mix(in srgb,#9FD6FF calc(var(--arc) * 70%),#232D42); }
 /* MOCKUP END */
 /* MOCKUP BEGIN timemachine */
 /* the Time Machine (a mockup, November 2026): a band over the dock that steps back through story order. Every page that goes by what
@@ -14502,7 +14500,7 @@ const CXB = [
   ["terrigen", "Terrigen", "The crystals have to break before anything changes.", "In the Collection, tap the Terrigen crystals three times.", "The Terrigen crystals"],
   ["reset-charges", "Reset charges", "The TVA has a way of dealing with branches. Arm one.", "In the Collection, tap the reset charges and let the countdown run.", "The reset charges"],
   ["fox-anim-gambit-cards", "Gambit's cards", "Shuffle the deck. Gambit charges the rest.", "In the Collection, drag back and forth across Gambit's playing cards.", "Gambit's cards"],
-  ["arc", "The arc reactor", "Tony's heart runs on it. Give it a charge.", "In the Collection, hold the arc reactor until it's charged.", "The arc reactor"],
+  ["arc", "The arc reactor", "Pepper's gift still sits in its case.", "In the arc reactor's file in the Collection, hold the line \"Proof that Tony Stark has a heart\".", "The arc reactor's file"],
   ["surfer-board", "The board", "The Surfer rides fast. Send her board across.", "In the Collection, swipe fast across the Silver Surfer's board.", "The Silver Surfer's board"]];
 CXB.forEach(([id, t, h, x, at]) => { EGGS.push(["cx-" + id, t, h, x, 1]); EGG_AT["cx-" + id] = ["collection", at]; });
 { const h0 = cxHandled; cxHandled = function (id, ms) { h0(id, ms); if (CXB.some(e => e[0] === id)) found("cx-" + id, ms); }; }
@@ -14514,27 +14512,6 @@ const cxDrag = (ev, done) => { const x0 = ev.clientX, y0 = ev.clientY, t0 = perf
 const cxJolt = n => document.getElementById("app").animate([{ transform: "none" }, { transform: `translate(${-n}px,${n * .6}px)` }, { transform: `translate(${n * .8}px,${-n * .4}px)` }, { transform: "none" }], { duration: 220 + n * 20 });
 const cxObj = b => cxCenter(b.querySelector(".cx-obj") || b);
 const cxOnce = (b, k, ms) => { if (b["_" + k]) return false; b["_" + k] = 1; setTimeout(() => b["_" + k] = 0, ms); return true; };
-/* ---------- the arc reactor: hold it and it powers up, lighting the file around it; let go and it powers down ---------- */
-function cxArc(b, ev) {
-  if (REDUCED) { cxHold(ev, 1400, () => cxHandled("arc")); return; }   // with reduced motion, a held charge still counts, without the light
-  if (b._arc) return;
-  const rec = b.closest(".co-rec"), obj = b.querySelector(".cx-obj"), glow = document.createElement("div");
-  glow.className = "fxl"; glow.style.cssText = "z-index:96;mix-blend-mode:screen"; document.body.appendChild(glow); rec.classList.add("arcon"); b._arc = 1;
-  let c = 0, up = false, last = performance.now(), hum = 0, full = false;
-  const frame = now => {
-    const dt = now - last; last = now; c = up ? Math.max(0, c - dt / 450) : Math.min(1, c + dt / 1400);
-    const cc = c < .97 && !up ? c * (.9 + .1 * Math.random()) : c, [cx, cy] = cxCenter(obj);
-    glow.style.background = `radial-gradient(circle at ${cx}px ${cy}px, rgba(235,250,255,${.5 * cc}) 0, rgba(140,210,255,${.3 * cc}) ${30 + 80 * cc}px, rgba(80,160,255,${.1 * cc}) ${90 + 260 * cc}px, rgba(80,160,255,0) ${160 + 560 * cc}px)`;
-    rec.style.setProperty("--arc", cc.toFixed(3));
-    obj.style.color = `rgb(${Math.round(190 + 65 * cc)},${Math.round(225 + 30 * cc)},255)`; obj.style.filter = `drop-shadow(0 0 ${6 + 22 * cc}px rgba(160,220,255,${.5 + .5 * cc})) brightness(${1 + .8 * cc})`;
-    if (!up && !full && c >= 1) { full = true; fxRing(cx, cy, 130, "#BFE6FF", 700, 0, 3); haptic([20, 30, 40]); cxHandled("arc", 900); }
-    if (!up && !full && now - hum > 150) { hum = now; haptic(6); }
-    if (up && c <= 0) { glow.remove(); rec.classList.remove("arcon"); rec.style.removeProperty("--arc"); obj.style.color = obj.style.filter = ""; b._arc = 0; return; }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-  cxTrack(ev, () => {}, () => { up = true; });
-}
 /* ---------- the Aether: touch it and it pours out after your finger, a dark red liquid that won't stay still; let go and it drains back in ---------- */
 function cxAether(b, ev) {
   if (REDUCED) { const [hx, hy] = cxCenter(b.querySelector(".cx-obj")); let far = 0; cxTrack(ev, e => { far = Math.max(far, Math.hypot(e.clientX - hx, e.clientY - hy)); }, () => { if (far > 140) cxHandled("aether"); }); return; }   // drawn out, without the liquid
@@ -14648,8 +14625,92 @@ function cxBoard(b, dir) {
     if (f < 1 || S.some(s => s.l > 0)) requestAnimationFrame(frame); else cv.remove(); };
   requestAnimationFrame(frame); haptic([5, 20, 5, 20, 5]); cxHandled("surfer-board", dur + 300);
 }
+/* the arc reactor, as a scene (owner, 29 November 2026: a full scene that tells the real moment, with its own pieces). Iron Man: Obadiah pulls
+   the reactor out of Tony's chest; Tony gets back to the lab, where Pepper's gift waits in its glass case, his first reactor, engraved "Proof
+   that Tony Stark has a heart", and breaks the glass to save himself. In the file: hold that line. Stane's name takes the reactor out of the
+   file's mark and the file loses its power; the case rises out of the line, the glass breaks, and the old reactor goes into the mark and
+   powers the file back up */
+function arcReactor(g, x, y, r, kind, light) {   // kind "mk1": Tony's first, copper coils round a white core; "mk2": the slimmer one in his chest
+  g.save(); g.translate(x, y);
+  if (light > 0) { g.shadowColor = "rgba(150,225,255," + (.9 * light) + ")"; g.shadowBlur = r * 1.4 * light; }
+  g.fillStyle = kind === "mk1" ? "#26292E" : "#B9C4CE"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowBlur = 0;
+  if (kind === "mk1") {
+    g.fillStyle = "#3A3F46"; g.beginPath(); g.arc(0, 0, r * .9, 0, 7); g.fill();
+    for (let i = 0; i < 10; i++) { g.save(); g.rotate(i * Math.PI / 5); const cw = r * .3, chh = r * .22, cg = g.createLinearGradient(-cw / 2, 0, cw / 2, 0);
+      cg.addColorStop(0, "#8C4A1E"); cg.addColorStop(.5, "#E39A55"); cg.addColorStop(1, "#8C4A1E"); g.fillStyle = cg; g.fillRect(-cw / 2, -r * .86, cw, chh);
+      g.strokeStyle = "rgba(60,25,8,.75)"; g.lineWidth = Math.max(.6, r * .018); for (let k = 1; k < 4; k++) { const yy = -r * .86 + chh * k / 4; g.beginPath(); g.moveTo(-cw / 2, yy); g.lineTo(cw / 2, yy); g.stroke(); } g.restore(); }
+    g.fillStyle = "#9AA3AD"; g.beginPath(); g.arc(0, 0, r * .52, 0, 7); g.fill();
+  } else {
+    g.strokeStyle = "#E7EEF4"; g.lineWidth = r * .08; g.beginPath(); g.arc(0, 0, r * .82, 0, 7); g.stroke();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.strokeStyle = "rgba(210,240,255," + (.4 + .6 * light) + ")"; g.lineWidth = r * .12; g.beginPath(); g.arc(0, 0, r * .62, a + .08, a + Math.PI / 5 - .08); g.stroke(); }
+    g.fillStyle = "#6E7984"; g.beginPath(); g.arc(0, 0, r * .46, 0, 7); g.fill();
+  }
+  const cg = g.createRadialGradient(0, 0, 0, 0, 0, r * .4); cg.addColorStop(0, `rgba(255,255,255,${.25 + .75 * light})`); cg.addColorStop(.55, `rgba(150,225,255,${.15 + .75 * light})`); cg.addColorStop(1, `rgba(60,150,230,${.1 + .4 * light})`);
+  g.fillStyle = cg; g.beginPath(); g.arc(0, 0, r * .38, 0, 7); g.fill();
+  g.restore();
+}
+function arcHeart(rec) {
+  if (rec._ah) return; rec._ah = 1; haptic(20);
+  const mk = rec.querySelector(".uf-mark"), qt = rec.querySelector(".uf-quote"), st = [...rec.querySelectorAll(".cx-hands button")].find(b => /Obadiah/.test(b.textContent));
+  const mr = mk.getBoundingClientRect(), qr = qt.getBoundingClientRect(), sr = st ? st.getBoundingClientRect() : null;
+  const M = [mr.left + mr.width / 2, mr.top + mr.height / 2], MR = mr.width * .34, Q = [qr.left + qr.width / 2, qr.top + qr.height / 2], SP = sr ? [sr.left + sr.width / 2, sr.top + sr.height / 2] : [M[0], -80];
+  const { cv, g } = cxCanvas(), W = innerWidth, H = innerHeight, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you only watch: taps don't reach the file
+  const glyph = mk.querySelector(".cx-obj"); glyph.style.opacity = 0;
+  const cw = Math.min(220, W * .58), ch = cw * 1.02, CX = W / 2, CY = Math.max(H * .36, Math.min(H * .5, Q[1] - 30));
+  const cl = v => Math.max(0, Math.min(1, v)), io = v => v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2, out = v => 1 - Math.pow(1 - v, 3), lerp = (a, b, k) => a + (b - a) * k;
+  // the crack: lines out from where the glass is struck, low on its left side
+  const hit = [-.22, .18], cracks = [...Array(9)].map((_, i) => { const a = i / 9 * Math.PI * 2 + Math.random() * .4; let x = hit[0], y = hit[1]; const p = [[x, y]];
+    for (let k = 0; k < 5; k++) { x += Math.cos(a + (Math.random() - .5) * .7) * .14; y += Math.sin(a + (Math.random() - .5) * .7) * .14; p.push([x, y]); } return p; });
+  let shards = null, got = false;
+  const glass = (x, y, w, h, a, crack) => {   // the case: a glass box on a black plinth with Pepper's engraved plate
+    const bh = h * .26, gy = y - h / 2, gh = h - bh;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = "#121418"; g.fillRect(x - w * .58, gy + gh, w * 1.16, bh); g.fillStyle = "#1E2228"; g.fillRect(x - w * .58, gy + gh, w * 1.16, bh * .14);
+    const pw = w * .78, ph = bh * .62, px = x - pw / 2, py = gy + gh + bh * .24, pg = g.createLinearGradient(px, py, px + pw, py + ph); pg.addColorStop(0, "#8A6A2C"); pg.addColorStop(.5, "#E3C276"); pg.addColorStop(1, "#8A6A2C");
+    g.fillStyle = pg; g.fillRect(px, py, pw, ph); g.fillStyle = "#2B1E08"; g.textAlign = "center"; g.font = `600 ${Math.max(6, ph * .22)}px Georgia, serif`;
+    ["PROOF THAT", "TONY STARK", "HAS A HEART"].forEach((l, i) => g.fillText(l, x, py + ph * (.3 + i * .29)));
+    if (!shards) { g.fillStyle = "rgba(190,225,255,.07)"; g.fillRect(x - w / 2, gy, w, gh); g.strokeStyle = "rgba(225,242,255,.65)"; g.lineWidth = 1.2; g.strokeRect(x - w / 2, gy, w, gh);
+      g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x - w * .34, gy + gh * .08); g.lineTo(x - w * .1, gy + gh * .36); g.moveTo(x + w * .18, gy + gh * .1); g.lineTo(x + w * .36, gy + gh * .32); g.stroke();
+      if (crack > 0) { g.strokeStyle = "rgba(240,250,255,.9)"; g.lineWidth = 1; cracks.forEach(p => { const n = Math.max(1, Math.round(crack * (p.length - 1))); g.beginPath(); g.moveTo(x + p[0][0] * w, y + p[0][1] * h); for (let k = 1; k <= n; k++) g.lineTo(x + p[k][0] * w, y + p[k][1] * h); g.stroke(); }); } }
+    g.restore(); return [x, gy + gh * .55];   // where the old reactor sits inside
+  };
+  fxRun(7400, t => {
+    if (!rec.isConnected) return true;
+    g.clearRect(0, 0, W, H);
+    // 1. Stane takes the reactor out of the file's mark, and the file loses its power
+    const pull = io(cl((t - 250) / 1250)), dim = cl((t - 200) / 1300), back = cl((t - 5000) / 1100);
+    rec.style.filter = `brightness(${(1 - .62 * dim + .62 * back).toFixed(3)}) saturate(${(1 - .5 * dim + .5 * back).toFixed(3)})`;
+    if (t < 1750) { const k = t < 1500 ? 1 : 1 - (t - 1500) / 250, r = MR * (1 - .25 * pull); arcReactor(g, lerp(M[0], SP[0], pull), lerp(M[1], SP[1], pull), r, "mk2", (1 - .85 * pull) * (.85 + .15 * Math.sin(t / 60)) * k);
+      if (t > 400 && t < 420 || t > 1100 && t < 1120) haptic([30, 120, 20]); }
+    // 2. Pepper's case rises out of the line, his first reactor faint inside
+    const rise = out(cl((t - 1750) / 1100));
+    if (t > 1750 && t < 4200) { const sc = .25 + .75 * rise, x = lerp(Q[0], CX, rise), y = lerp(Q[1], CY, rise), w = cw * sc, h = ch * sc;
+      const crack = cl((t - 3150) / 420), [rx, ry] = glass(x, y, w, h, Math.min(1, rise * 1.6), crack);
+      if (t < 3650) arcReactor(g, rx, ry, w * .22, "mk1", .22 + .1 * Math.sin(t / 90));
+      if (crack > 0 && t < 3180) haptic(15); }
+    // 3. the glass breaks
+    if (t >= 3650 && !shards) { shards = [...Array(34)].map(() => { const x = CX + (Math.random() - .5) * cw, y = CY - ch / 2 + Math.random() * ch * .74, a = Math.atan2(y - (CY + hit[1] * ch), x - (CX + hit[0] * cw));
+      return { x, y, vx: Math.cos(a) * (2 + Math.random() * 5), vy: Math.sin(a) * (2 + Math.random() * 4) - 2, r: Math.random() * 6, s: 6 + Math.random() * 16, va: (Math.random() - .5) * .3 }; });
+      haptic([40, 20, 60]); }
+    if (shards) { shards.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.r += p.va; const a = cl(1 - (t - 3650) / 1500); if (a <= 0) return;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = a; g.fillStyle = "rgba(200,230,255,.18)"; g.strokeStyle = "rgba(235,248,255,.85)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, -p.s / 2); g.lineTo(p.s * .45, p.s * .3); g.lineTo(-p.s * .4, p.s * .45); g.closePath(); g.fill(); g.stroke(); g.restore(); });
+      if (t < 5400) glass(CX, CY, cw, ch, 1 - cl((t - 4300) / 900), 0); }
+    // 4. the old reactor goes into the mark and powers the file back up
+    if (t >= 3650) { const k = io(cl((t - 3800) / 1200)), [sx, sy] = [CX, CY - ch / 2 + (ch * .74) * .55];
+      const x = lerp(sx, M[0], k), y = lerp(sy, M[1], k) - Math.sin(k * Math.PI) * 50, r = lerp(cw * .22, MR, k), light = Math.min(1, .3 + .7 * cl((t - 4700) / 500));
+      if (k >= 1 && !got) { got = true; haptic([20, 40, 80]); cxHandled("arc", 400); }
+      if (back > 0) { const R = 30 + back * Math.hypot(W, H); g.save(); g.globalCompositeOperation = "lighter"; const rg = g.createRadialGradient(M[0], M[1], R * .6, M[0], M[1], R);
+        rg.addColorStop(0, "rgba(120,200,255,0)"); rg.addColorStop(.85, `rgba(120,200,255,${.28 * (1 - back)})`); rg.addColorStop(1, "rgba(120,200,255,0)"); g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore(); }
+      const fade = cl((t - 6600) / 600); if (fade > 0) glyph.style.opacity = fade;
+      g.save(); g.globalAlpha = 1 - fade; arcReactor(g, x, y, r, "mk1", light * (.92 + .08 * Math.sin(t / 70))); g.restore(); }
+  }, () => { cv.remove(); lock.remove(); rec.style.filter = ""; glyph.style.opacity = ""; rec._ah = 0; });
+}
+document.getElementById("collView").addEventListener("pointerdown", ev => {
+  const q = ev.target.closest && ev.target.closest("#collView .uf-quote"); if (!q || ev.button > 0 || collMode !== "coll" || collRec !== "arc") return;
+  const rec = q.closest(".co-rec"); cxHold(ev, 600, () => { rec._ahEat = performance.now() + 900; REDUCED ? cxHandled("arc") : arcHeart(rec); }); });
+document.getElementById("collView").addEventListener("click", ev => { const r = ev.target.closest && ev.target.closest(".co-rec"); if (r && r._ahEat > performance.now()) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
 Object.assign(CX_LIVE, {
-  arc: (b, ev) => cxArc(b, ev),
   aether: (b, ev) => cxAether(b, ev),
   "widows-bite": (b, ev) => cxTaps(b, 2, () => REDUCED ? cxHandled("widows-bite") : cxOnce(b, "wb", 1400) && cxBite(b)),
   "st-billyclub": (b, ev) => cxDrag(ev, r => { if (Math.hypot(r.dx, r.dy) > 50 && cxOnce(b, "bc", 3000)) REDUCED ? cxHandled("st-billyclub") : cxClub(b, r); }),
