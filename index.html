@@ -16458,20 +16458,24 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
 /* --- egg: vanko --- */
 /* ---------- Ivan Vanko's whips, as a scene (Iron Man 2). At the Monaco Historic Grand Prix Vanko walks out onto the track in a harness
    powered by his own crude arc reactor, two electrified whips hanging from his hands, and as Tony's car comes at him he slices it clean
-   in two: the halves skid apart down the track in a spray of sparks. In the file: hold anywhere until his whip comes in crackling, its tip
-   on your finger, then slash across the file (owner, December 2026: a plain swipe was taken for the phone's back swipe, or missed); everything the cut crosses splits along your line,
+   in two: the halves skid apart down the track in a spray of sparks. In the file: swipe from anywhere in it, one straight stroke in any
+   direction but straight up or down (that's a scroll): his whip comes in on your finger, cracks, and cuts that line straight through
+   the file (owner, December 2026: "bring back the swipe ... from anywhere in the box in a single direction and it cuts along that line"); everything the cut crosses splits along it,
    the halves slide apart with molten edges and sparks, and then they weld back shut, the seam cooling from white to nothing. A tap, a slow
    drag or a scroll up and down does what it always did ---------- */
-EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, hold anywhere until his whip crackles in your hand, then slide across or down the file: the cut follows your finger until you let go.", 1]);
+EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, swipe from anywhere in it in one straight stroke: the whip cuts the file along that line.", 1]);
 EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
 (() => {
   const ID = "ivan-vanko";
   const cl = v => Math.max(0, Math.min(1, v)), eo = v => 1 - Math.pow(1 - cl(v), 3), eio = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
   const here = () => collOpen && collMode === "raft" && collRec === ID && !document.getElementById("collPanel").hidden && atlSeenT("Iron Man 2");
   const cv0 = document.getElementById("collView");
-  let on = false, eatUntil = 0, grab = false;
-  // once the whip is in your hand the page holds still: moving up or down cuts, it doesn't scroll
-  document.addEventListener("touchmove", e => { if (grab && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+  let on = false, eatUntil = 0, tch = null;
+  // a stroke that isn't heading straight up or down is the whip's, not a scroll: once it's clearly going that way, the page holds still
+  document.addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, k: 0 } : null; }, { passive: true, capture: true });
+  document.addEventListener("touchmove", e => { if (!tch || e.touches.length !== 1) return; const dx = e.touches[0].clientX - tch.x, dy = e.touches[0].clientY - tch.y;
+    if (!tch.k && Math.hypot(dx, dy) > 8) tch.k = Math.abs(dy) > 1.6 * Math.abs(dx) ? "scroll" : "whip";
+    if (tch.k === "whip" && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
 
   // molten metal: white-hot, through yellow and orange, to a dull red, to nothing
   const heat = h => { h = cl(h); const r = 255, gg = Math.round(60 + 195 * Math.min(1, h * 1.3)), b = Math.round(Math.max(0, h - .6) / .4 * 230); return `rgba(${r},${gg},${b},${Math.min(1, h * 1.6).toFixed(3)})`; };
@@ -16486,7 +16490,6 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     let fx = ev.clientX, fy = ev.clientY, held = true, rel = 0, crackAt = 0, engaged = false, lock = null, got = false, t0 = performance.now(), endAt = 0;
     const rec0 = rec.getBoundingClientRect().top, shift = () => rec.getBoundingClientRect().top - rec0;
     const ox0 = cv0.style.overflowX, pos0 = rec.style.position, us0 = rec.style.userSelect, wus0 = rec.style.webkitUserSelect;
-    if (getComputedStyle(rec).position === "static") rec.style.position = "relative";
     const cuts = [], sparks = [], smoke = [], done = new Set();
     // the lash: a chain of points from his hand, off the side of the screen, to its tip on your finger
     const N = 30, rope = [], prev = [];
@@ -16581,27 +16584,36 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       g.strokeStyle = heat(hot); g.lineWidth = 1.2 + 2.2 * hot; g.shadowColor = hot > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 6 + 12 * hot; g.stroke();
     };
 
-    // the gesture: the hold has charged the whip; it hangs crackling on your finger until you slash (36px sideways starts the cut)
-    let slash = false, chargedAt = 0;
+    // the gesture: a quick stroke that isn't straight up or down puts the whip on your finger; letting go cracks it, and it cuts the
+    // straight line from where the stroke began to where it ended, carried on right through the file
+    let slash = false, dead = false; const T0 = performance.now(), hist = [[ev.clientX, ev.clientY, T0]];
+    const straight = (a, b) => { const A = [AL(a), AC(a)], B = [AL(b), AC(b)], k = (B[1] - A[1]) / ((B[0] - A[0]) || 1); return { yAt: x => A[1] + (x - A[0]) * k, x0: -1e5, x1: 1e5 }; };
     cxTrack(ev, e => {
-      fx = e.clientX; fy = e.clientY; if (!held) return; path.push([fx, fy]);
-      const dx = fx - path[0][0], dy = fy - path[0][1];
-      if (!slash && Math.hypot(dx, dy) > 36) { slash = true; haptic([10, 10, 18]); }
-    }, () => { if (held) release(); });
-    const abort = () => {};
-    const engage = () => {
-      engaged = true; dir.v = fx < W / 2 ? 1 : -1; ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]); fxRing(fx, fy, 30, "#BFE6FF", 420, 0, 2);
+      fx = e.clientX; fy = e.clientY; if (!held || dead) return; path.push([fx, fy]);
+      const now = performance.now(), dx = fx - path[0][0], dy = fy - path[0][1]; hist.push([fx, fy, now]); while (hist.length > 2 && now - hist[1][2] > 100) hist.shift();
+      if (!engaged) {
+        if (Math.hypot(dx, dy) > 8 && Math.abs(dy) > 1.6 * Math.abs(dx)) { abort(); return; }   // straight up or down: a scroll
+        const v = Math.hypot(fx - hist[0][0], fy - hist[0][1]) / Math.max(16, now - hist[0][2]);
+        if (Math.hypot(dx, dy) > 22 && v > .35) engage(dx);
+        else if (now - T0 > 900) abort();   // a slow drag isn't a whip
+      }
+    }, () => { if (!engaged) { abort(); return; } if (held) release(); });
+    const abort = () => { if (engaged || dead) return; dead = true; held = false; on = false; };   // nothing was touched yet
+    const engage = dx => {
+      engaged = true; slash = true; dir.v = Math.sign(dx) || 1; ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]); eatUntil = performance.now() + 60000;
       try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
+      if (getComputedStyle(rec).position === "static") rec.style.position = "relative";
       if (REDUCED) { held = false; finish(); found("vanko"); return; }
-      t0 = performance.now(); chargedAt = 0; grab = true; fxRun(60000, frame, finish);
+      t0 = performance.now(); fxRun(60000, frame, finish);
     };
     const release = () => {
-      held = false; grab = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
+      held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
       lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
-      eatUntil = performance.now() + 700; if (!slash) return;   // no slash: he just pulls the whip back
-      { const xs = path.map(p => p[0]), ys = path.map(p => p[1]), wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys), a = path[0], b = path[path.length - 1];
-        ax = wx >= wy ? "h" : "v"; dir.v = Math.sign(ax === "h" ? b[0] - a[0] : b[1] - a[1]) || 1; }
-      const ln = line(); if (ln) pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((a, b) => (box(a.getBoundingClientRect()).a0 - box(b.getBoundingClientRect()).a0) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
+      const a = path[0], b = path[path.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
+      if (Math.hypot(dx, dy) < 40) return;   // too short to cut: he just pulls the whip back
+      ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1;
+      const ln = straight(a, b); path.length = 0; path.push(a, b);
+      pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((p, q) => (box(p.getBoundingClientRect()).a0 - box(q.getBoundingClientRect()).a0) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
       const tp = rope[N - 1]; fxRing(tp[0], tp[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(tp[0], tp[1], dir.v * 4, -2, 16, true);
     };
     let tipX = 0, tipY = 0;
@@ -16671,21 +16683,20 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       if (!held) { const a = t - crackAt; if (a < 90) { tx = fx + dir.v * 70; ty = fy - 30; } else { const k = eio((a - 90) / 520); tx = fx + (A[0] - fx) * k; ty = fy + (A[1] + 60 - fy) * k; } ra = 1 - cl((a - 380) / 260);
         if (a < 140) { const tp = rope[N - 1], f = 1 - a / 140, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(tp[0] - 90, tp[1] - 90, 180, 180); } }
       stepRope(tx, ty, dt); drawRope(ra, t);
-      if (held && !slash && t > 6000) release();   // a whip held still, never swung, is pulled back; a slash lasts until you let go
+      if (held && t > 2500) release();   // nobody swipes that long: crack it anyway
       return !held && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
     };
     const finish = () => {
       cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
-      grab = false; cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
+      cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
     };
-    engage();
   }
 
-  // hold still anywhere on his file (a scroll or a tap does what it always did); then the whip is in your hand
+  // a stroke starting anywhere on his file (a tap, a slow drag or a scroll does what it always did)
   document.addEventListener("pointerdown", ev => {
     if (on || ev.button > 0 || !ev.isPrimary || !here()) return;
     const rec = ev.target.closest && ev.target.closest("#collView .co-rec"); if (!rec) return;
-    cxHold(ev, 420, () => { if (!on && here() && rec.isConnected) { eatUntil = performance.now() + 60000; whip(rec, ev); } });
+    whip(rec, ev);
   }, true);
   // a swipe is not a tap: whatever the stroke started on doesn't open
   document.addEventListener("click", ev => { if (eatUntil > performance.now() && ev.target.closest && ev.target.closest("#collView")) { ev.stopPropagation(); ev.preventDefault(); eatUntil = 0; } }, true);
