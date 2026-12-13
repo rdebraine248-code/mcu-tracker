@@ -16586,7 +16586,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     cxTrack(ev, e => {
       fx = e.clientX; fy = e.clientY; if (!held) return; path.push([fx, fy]);
       const dx = fx - path[0][0], dy = fy - path[0][1];
-      if (!slash && Math.hypot(dx, dy) > 36) { slash = true; ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1; haptic([10, 10, 18]); }
+      if (!slash && Math.hypot(dx, dy) > 36) { slash = true; haptic([10, 10, 18]); }
     }, () => { if (held) release(); });
     const abort = () => {};
     const engage = () => {
@@ -16599,6 +16599,8 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       held = false; grab = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
       lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
       eatUntil = performance.now() + 700; if (!slash) return;   // no slash: he just pulls the whip back
+      { const xs = path.map(p => p[0]), ys = path.map(p => p[1]), wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys), a = path[0], b = path[path.length - 1];
+        ax = wx >= wy ? "h" : "v"; dir.v = Math.sign(ax === "h" ? b[0] - a[0] : b[1] - a[1]) || 1; }
       const ln = line(); if (ln) pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((a, b) => (box(a.getBoundingClientRect()).a0 - box(b.getBoundingClientRect()).a0) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
       const tp = rope[N - 1]; fxRing(tp[0], tp[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(tp[0], tp[1], dir.v * 4, -2, 16, true);
     };
@@ -16609,8 +16611,6 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       g.clearRect(0, 0, W, H);
       // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
       if (held && slash) {
-        const ln = line();
-        if (ln) pieces(rec).forEach(el => { if (done.has(el) || !crossed(el, ln)) return; const B = box(el.getBoundingClientRect()), fa = AL([fx, fy]), fc = AC([fx, fy]), past = dir.v > 0 ? fa > B.a1 + 4 : fa < B.a0 - 4, off = fc < B.c0 - 6 || fc > B.c1 + 6; if (past || off) split(el, ln, t); });
         // what's been cut so far but hasn't come apart yet: a white-hot score under your stroke
         g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "rgba(255,236,190,.9)"; g.shadowColor = "#FF9A3A"; g.shadowBlur = 12; g.lineWidth = 2.2; g.beginPath(); path.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore();
         const inPiece = pieces(rec).some(el => { const R = el.getBoundingClientRect(); return fx > R.left && fx < R.right && fy > R.top && fy < R.bottom; });
