@@ -16274,7 +16274,9 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
     g.fillStyle = "#33383F"; g.fillRect(-w * .6, -bh, w * 1.2, Math.max(1, bh * .12));
     const pw = w * .74, ph = bh * .56, gp = g.createLinearGradient(-pw / 2, 0, pw / 2, 0); gp.addColorStop(0, "#8A6A2C"); gp.addColorStop(.5, "#EBCB82"); gp.addColorStop(1, "#8A6A2C");
     g.fillStyle = gp; g.fillRect(-pw / 2, -bh * .78, pw, ph);
-    g.strokeStyle = "rgba(60,40,10,.75)"; g.lineWidth = Math.max(.5, ph * .07); [.3, .52, .74].forEach((f, i) => { const ww = pw * [.5, .64, .58][i]; g.beginPath(); g.moveTo(-ww / 2, -bh * .78 + ph * f); g.lineTo(ww / 2, -bh * .78 + ph * f); g.stroke(); });
+    if (pw > 46) { g.fillStyle = "rgba(55,35,8,.9)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.max(4, ph * .3).toFixed(1)}px "IBM Plex Sans Condensed","Arial Narrow",sans-serif`;
+      g.fillText("PROOF THAT TONY STARK", 0, -bh * .78 + ph * .3); g.fillText("HAS A HEART", 0, -bh * .78 + ph * .72); }
+    else { g.strokeStyle = "rgba(60,40,10,.75)"; g.lineWidth = Math.max(.5, ph * .07); [.3, .52, .74].forEach((f, i) => { const ww = pw * [.5, .64, .58][i]; g.beginPath(); g.moveTo(-ww / 2, -bh * .78 + ph * f); g.lineTo(ww / 2, -bh * .78 + ph * f); g.stroke(); }); }
     g.restore();
   }
   function glassAt(g, x, yb, w, h, a, rot) {
@@ -16296,7 +16298,12 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
     const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute("cx"), y: +C[i].getAttribute("cy"), n: T[i * 2 + 1].textContent, s0: C[i].getAttribute("stroke") }));
     const me = { c: C[C.length - 1], ti: T[T.length - 1], x: 160, y: 92 }, tony = nodes[k], pep = nodes.find(n => n.n === "Pepper"), others = nodes.filter(n => n !== tony && n !== pep);
     const chip = [...rec.querySelectorAll(".rf-opps button, .rf-opps a, .rf-opps span")].find(b => /^\s*Tony Stark\s*$/.test(b.textContent)), mark = rec.querySelector(".uf-mark");
-    const bc0 = getComputedStyle(card).borderColor, keep = [card, chip, mark].filter(Boolean).map(e => [e, e.getAttribute("style")]);
+    const rest = [...new Set([...svg.parentElement.children, ...card.children])].filter(e => e !== svg && !e.contains(svg));
+    const bc0 = getComputedStyle(card).borderColor, keep = [card, chip, mark, svg, ...rest].filter(Boolean).map(e => [e, e.getAttribute("style")]);
+    const ZC = [105, 93], ZM = 1.55, W0 = svg.getBoundingClientRect().width, k0 = W0 / 320, H0 = svg.getBoundingClientRect().height;
+    card.style.overflow = "hidden"; svg.style.position = "relative"; svg.style.zIndex = "1"; svg.style.transformOrigin = "0 0";
+    const cam = z => { const f = cl((z - 1) / (ZM - 1)), dx = (W0 / 2 - ZC[0] * k0 * z) * f, dy = (H0 / 2 - ZC[1] * k0 * z) * f;
+      svg.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(3)})`; rest.forEach(e => e.style.opacity = (1 - f).toFixed(2)); };
     const { cv, g } = cxCanvas(), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
     // the finger: drag it toward Stane and the reactor comes with it
     let fx = fp.x, fy = fp.y, down = true, lift = 0;
@@ -16311,7 +16318,7 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
     const bez = u => { const [cx, cy] = ctrl(), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return [a * 160 + b * cx + c * tx, a * 92 + b * cy + c * ty]; };
     const setLine = () => { const [cx, cy] = ctrl(); tony.path.setAttribute("d", `M160 92 Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`); };
     const putT = (x, y) => { tony.c.setAttribute("cx", x.toFixed(1)); tony.c.setAttribute("cy", y.toFixed(1)); tony.ti.setAttribute("x", x.toFixed(1)); tony.ti.setAttribute("y", (y + 3.5).toFixed(1)); tony.tn.setAttribute("x", x.toFixed(1)); tony.tn.setAttribute("y", (y + 21).toFixed(1)); };
-    const CASE = { x: 72, yb: 64 }, GO = [72, 106], trail = [];   // the case over Pepper's shoulder, and where Tony drags himself under it
+    const CASE = { x: 72, yb: 74 }, GO = [72, 106], trail = [];   // the case over Pepper's shoulder, and where Tony drags himself under it
 
     let s = 0, sd = 0, snapped = false, tArr = 0, fell = false, revived = false, done = false, autoAt = 0;
     const flow = [], sparks = [], shards = [], stubs = [];
@@ -16321,10 +16328,12 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
       if (!svg.isConnected || !collOpen || collRec !== "obadiah-stane") { finish(false); return; }
       const R = svg.getBoundingClientRect(), K = R.width / 320, S = (x, y) => [R.left + x * K, R.top + y * K];
       g.clearRect(0, 0, innerWidth, innerHeight);
+      const zIn = io(t / 700), zOut = revived ? io((t - revived - 2500) / 900) : 0; cam(1 + (ZM - 1) * zIn * (1 - zOut));
+      g.save(); { const cr = card.getBoundingClientRect(); g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }
       // everyone else steps back into the dark
-      const dimIn = cl(t / 500), dimOut = tArr ? cl((t - tArr - 6300) / 900) : 0, dim = dimIn * (1 - dimOut);
+      const dimIn = cl(t / 500), dimOut = tArr ? cl((t - tArr - 7300) / 900) : 0, dim = dimIn * (1 - dimOut);
       others.forEach(n => [n.path, n.c, n.ti, n.tn].forEach(e => e.style.opacity = (1 - .7 * dim).toFixed(3)));
-      { const pd = dim * (1 - (tArr ? cl((t - tArr - 900) / 500) : 0)); [pep.path, pep.c, pep.ti, pep.tn].forEach(e => e.style.opacity = (1 - .7 * pd).toFixed(3)); }
+      { const pd = dim * (1 - (tArr ? cl((t - tArr - 1900) / 500) : 0)); [pep.path, pep.c, pep.ti, pep.tn].forEach(e => e.style.opacity = (1 - .7 * pd).toFixed(3)); }
 
       // 1. the sonic paralyser: Stane puts it to Tony's ear and the whine runs down the line
       for (let i = 0; i < 5; i++) { const u = (t - i * 140) / 520; if (u < 0 || u > 1) continue;
@@ -16354,7 +16363,7 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
       if (chip) chip.style.filter = `grayscale(${(drain * (1 - life)).toFixed(2)}) brightness(${(1 - .45 * drain * (1 - life)).toFixed(2)})`;
 
       // 3. once it's his, Stane holds it up over his own ring, the card in its blue, then keeps it
-      const held = tArr ? io((t - tArr) / 700) * (1 - io((t - tArr - 1900) / 600)) : 0, glowS = tArr ? cl((t - tArr) / 500) * (1 - cl((t - tArr - 6200) / 1000)) : cl(sd - .6) * .6;
+      const held = tArr ? io((t - tArr) / 700) * (1 - io((t - tArr - 1900) / 600)) : 0, glowS = tArr ? cl((t - tArr) / 500) * (1 - cl((t - tArr - 7200) / 1000)) : cl(sd - .6) * .6;
       me.c.style.stroke = mix("#E9C46A", "#8FE3FF", glowS); me.c.style.fill = mix("#13203A", "#0D3550", glowS); me.ti.style.fill = mix("#E8EDF5", "#E6FBFF", glowS);
       card.style.backgroundColor = glowS > 0 ? `color-mix(in srgb, #0B3A5C ${Math.round(glowS * 55)}%, transparent)` : "";
       card.style.borderColor = glowS > 0 ? `color-mix(in srgb, #4FC3FF ${Math.round(glowS * 100)}%, ${bc0})` : ""; card.style.boxShadow = glowS > 0 ? `0 0 ${Math.round(26 * glowS)}px rgba(${BLUE},${(.35 * glowS).toFixed(2)}) inset` : "";
@@ -16378,13 +16387,13 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
         let x, y, r = 8.2 * K, light = 1, spin = t / 900;
         if (!tArr) { [x, y] = sd > 0 ? S(...bez(1 - sd)) : [TX, TY]; r *= 1 + .25 * Math.sin(Math.PI * sd); light = .75 + .25 * Math.sin(t / 50); }
         else { const [X, Y] = S(160, 92), sink = io((t - tArr - 1900) / 600); x = X; y = Y - 40 * K * held; r = L(8.2 * K, 27 * K, held) * (1 - .1 * sink); spin = t / 700; light = .9 + .1 * Math.sin(t / 70); if (sink >= 1) r = 9.5 * K; }
-        if (!tArr || t < tArr + 6600) { g.save(); g.globalAlpha = tArr ? 1 - cl((t - tArr - 5800) / 800) : 1; mk2(g, x, y, r, light, spin); g.restore(); }
+        if (!tArr || t < tArr + 7600) { g.save(); g.globalAlpha = tArr ? 1 - cl((t - tArr - 6800) / 800) : 1; mk2(g, x, y, r, light, spin); g.restore(); }
       }
       if (!tArr || t < tArr + 1200) putT(tx + jx, ty + jy);
 
       // 4. Pepper's case rises out of her ring
       if (tArr) {
-        const a = t - tArr, rise = out((a - 1300) / 900), [PX, PY] = S(pep.x, pep.y), [CX, CB] = S(CASE.x, CASE.yb), w = 38 * K, h = 58 * K;
+        const a = t - tArr - 1000, rise = out((a - 1300) / 900), [PX, PY] = S(pep.x, pep.y), [CX, CB] = S(CASE.x, CASE.yb), w = 36 * K, h = 50 * K;
         const pw = cl((a - 1100) / 400) * (1 - cl((a - 6000) / 800)); pep.c.style.stroke = mix(pep.s0, "#F2C46B", pw);
         if (pw > 0) { const hg = g.createRadialGradient(PX, PY, 0, PX, PY, 26 * K); hg.addColorStop(0, `rgba(255,205,120,${.3 * pw})`); hg.addColorStop(1, "rgba(255,205,120,0)"); g.fillStyle = hg; g.beginPath(); g.arc(PX, PY, 26 * K, 0, 7); g.fill(); }
         // 5. Tony drags himself over to it, in fits
@@ -16417,6 +16426,7 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
         putT(tx, ty);
         if (revived && t - revived > 3600 && !done) { done = true; finish(true); return; }
       }
+      g.restore();
       setLine();
       requestAnimationFrame(frame);
     };
@@ -16448,11 +16458,11 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
 /* --- egg: vanko --- */
 /* ---------- Ivan Vanko's whips, as a scene (Iron Man 2). At the Monaco Historic Grand Prix Vanko walks out onto the track in a harness
    powered by his own crude arc reactor, two electrified whips hanging from his hands, and as Tony's car comes at him he slices it clean
-   in two: the halves skid apart down the track in a spray of sparks. In the file: swipe fast across it sideways and you crack his whip.
-   The lash comes in from off the side of the screen, crackling, its tip on your finger; everything the cut crosses splits along your line,
+   in two: the halves skid apart down the track in a spray of sparks. In the file: hold anywhere until his whip comes in crackling, its tip
+   on your finger, then slash across the file (owner, December 2026: a plain swipe was taken for the phone's back swipe, or missed); everything the cut crosses splits along your line,
    the halves slide apart with molten edges and sparks, and then they weld back shut, the seam cooling from white to nothing. A tap, a slow
    drag or a scroll up and down does what it always did ---------- */
-EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, open Ivan Vanko's Raft file and swipe fast sideways across it.", 1]);
+EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, hold anywhere until his whip crackles in your hand, then slash across the file.", 1]);
 EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
 (() => {
   const ID = "ivan-vanko";
@@ -16543,7 +16553,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       el.style.transition = "none"; el.style.clipPath = el.style.webkitClipPath = top; c.style.clipPath = c.style.webkitClipPath = bot;
       const a = Math.atan2(pts[K][1] - pts[0][1], pts[K][0] - pts[0][0]), u = [Math.cos(a), Math.sin(a)], nrm = [-u[1], u[0]], mid = pts[K >> 1];
       el.style.transformOrigin = c.style.transformOrigin = `${mid[0].toFixed(1)}px ${mid[1].toFixed(1)}px`;
-      const big = Math.min(1, w / 300), cut = { el, c, R, pts, u, nrm, bx, by, t, s0, w, h, slide: (18 + 16 * big) * dir.v, gap: 6 + 7 * big, rot: (1.6 + Math.random() * 1.4) * dir.v, open: 0, weld: 0, gone: false };
+      const big = Math.min(1, w / 300), cut = { el, c, R, pts, u, nrm, bx, by, t, s0, w, h, slide: (18 + 16 * big) * dir.v, gap: 6 + 7 * big, rot: (1.6 + Math.random() * 1.4) * dir.v, open: 0, weld: 0, gone: false, k: cuts.length };
       cuts.push(cut); haptic([18, 12, 30]);
       // the cut throws a fan of sparks out of the far end of the line, along the stroke
       pts.forEach((p, i) => { if (i % 3 || p[1] < -4 || p[1] > h + 4) return; spark(R.left + p[0], R.top + p[1], dir.v * (2 + Math.random() * 5), -1 - Math.random() * 3, 2, true); });
@@ -16563,29 +16573,24 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       g.strokeStyle = heat(hot); g.lineWidth = 1.2 + 2.2 * hot; g.shadowColor = hot > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 6 + 12 * hot; g.stroke();
     };
 
-    // the gesture: fast and sideways, or it's a scroll (or a tap) and nothing happens
-    const hist = [[ev.clientX, performance.now()]];
+    // the gesture: the hold has charged the whip; it hangs crackling on your finger until you slash (36px sideways starts the cut)
+    let slash = false, chargedAt = 0;
     cxTrack(ev, e => {
       fx = e.clientX; fy = e.clientY; if (!held) return; path.push([fx, fy]);
-      const dx = fx - path[0][0], dy = fy - path[0][1], now = performance.now(); hist.push([fx, now]); while (hist.length > 2 && now - hist[1][1] > 110) hist.shift();
-      if (!engaged) {
-        if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * .8) { abort(); return; }
-        // a whip is a flick: at least about 0.6 px a millisecond sideways over the last tenth of a second
-        const v = Math.abs(fx - hist[0][0]) / Math.max(16, now - hist[0][1]);
-        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.6 && v > .6) engage(dx); else if (Math.abs(dx) > 90) abort();
-      }
-    }, () => { if (!engaged) { abort(); return; } release(); });
-    let dead = false;
-    const abort = () => { if (engaged || dead) return; dead = true; held = false; rec.style.position = pos0; on = false; };
-    const engage = dx => {
-      engaged = true; dir.v = Math.sign(dx); ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]);
-      try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip";   // halves sliding off the side never widen the page rec.style.userSelect = rec.style.webkitUserSelect = "none";
+      const dx = fx - path[0][0];
+      if (!slash && Math.abs(dx) > 36) { slash = true; dir.v = Math.sign(dx); haptic([10, 10, 18]); }
+    }, () => { if (held) release(); });
+    const abort = () => {};
+    const engage = () => {
+      engaged = true; dir.v = fx < W / 2 ? 1 : -1; ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]); fxRing(fx, fy, 30, "#BFE6FF", 420, 0, 2);
+      try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
       if (REDUCED) { held = false; finish(); found("vanko"); return; }
-      t0 = performance.now(); fxRun(12000, frame, finish);
+      t0 = performance.now(); chargedAt = 0; fxRun(16000, frame, finish);
     };
     const release = () => {
       held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
       lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
+      eatUntil = performance.now() + 700; if (!slash) return;   // no slash: he just pulls the whip back
       const ln = line(); if (ln) pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((a, b) => (a.getBoundingClientRect().left - b.getBoundingClientRect().left) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
       const tp = rope[N - 1]; fxRing(tp[0], tp[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(tp[0], tp[1], dir.v * 4, -2, 16, true);
     };
@@ -16595,7 +16600,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       const sh = 0;
       g.clearRect(0, 0, W, H);
       // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
-      if (held) {
+      if (held && slash) {
         const ln = line();
         if (ln) pieces(rec).forEach(el => { if (done.has(el) || !crossed(el, ln)) return; const R = el.getBoundingClientRect(), past = dir.v > 0 ? fx > R.right + 4 : fx < R.left - 4, off = fy < R.top - 6 || fy > R.bottom + 6; if (past || off) split(el, ln, t); });
         // what's been cut so far but hasn't come apart yet: a white-hot score under your stroke
@@ -16605,8 +16610,10 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       }
       // the pieces: open fast like a slice, sit apart with their edges glowing, then close and weld
       cuts.forEach(cut => { if (cut.gone) return; const a = t - cut.t;
-        const open = a < 1150 ? eo(a / 260) : 1 - eio((a - 1150) / 480); cut.open = open; place(cut, t, sh);
-        const hot = a < 1150 ? 1 - .45 * cl(a / 1100) : a < 1630 ? .55 : 0;
+        const SHUT = 1300, MET = 1750, WS = MET + 120 + cut.k * 200, WD = Math.max(900, cut.w / .3), COOL = 1500;
+        const open = a < SHUT ? eo(a / 260) : 1 - eio((a - SHUT) / (MET - SHUT)); cut.open = open; place(cut, t, sh);
+        const hot = a < SHUT ? 1 - .45 * cl(a / 1100) : a < MET ? .55 : 0;
+        if (a >= MET && !cut.met) { cut.met = 1; haptic([25, 15, 10]); cut.pts.forEach((p, i) => { if (i % 4 || p[1] < 0 || p[1] > cut.h) return; spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 3, -2, 1, true); }); }
         // the instant of the cut: a white flash the length of the line, and the whip's current still crawling along it
         if (a < 380) { const { R, pts, w, h } = cut; g.save(); g.lineCap = "round";
           if (a < 90) { g.strokeStyle = `rgba(255,255,255,${(1 - a / 90).toFixed(3)})`; g.lineWidth = 5; g.shadowColor = "#BFE6FF"; g.shadowBlur = 22; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(R.left + p[0], R.top + p[1]) : g.moveTo(R.left + p[0], R.top + p[1])); g.stroke(); }
@@ -16617,18 +16624,30 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
           g.restore(); }
         g.save(); g.lineCap = "round"; g.lineJoin = "round"; edge(cut, -1, hot, sh); edge(cut, 1, hot, sh); g.restore();
         if (a < 700 && Math.random() < .5) { const p = cut.pts[1 + (Math.random() * (cut.pts.length - 2) | 0)]; if (p[1] > 0 && p[1] < cut.h) spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 2, -1, 1, false); }
-        // the weld: a blue-white arc runs along the closed seam, and the seam behind it cools
-        if (a >= 1630) { const wk = cl((a - 1630) / 420), cool = cl((a - 2050) / 700), { R, pts, w, h } = cut, n = pts.length - 1, bead = dir.v > 0 ? wk * n : (1 - wk) * n;
-          g.save(); g.lineCap = "round"; for (let i = 0; i < n; i++) { const p = pts[i], q = pts[i + 1]; if (p[0] < 0 || q[0] > w || p[1] < 0 || p[1] > h || q[1] < 0 || q[1] > h) continue;
-            const behind = dir.v > 0 ? i < bead : i > bead;
-            if (!behind) { g.strokeStyle = "rgba(255,120,50,.55)"; g.lineWidth = 1.2; g.shadowColor = "#FF5A1A"; g.shadowBlur = 4; g.beginPath(); g.moveTo(R.left + p[0], R.top + p[1] + sh); g.lineTo(R.left + q[0], R.top + q[1] + sh); g.stroke(); continue; } const hh = (.9 - .5 * Math.abs(i - bead) / n) * (1 - cool); if (hh <= 0) continue;
-            g.strokeStyle = heat(hh); g.lineWidth = 1 + 2 * hh; g.shadowColor = "#FF7A2A"; g.shadowBlur = 8 * hh; g.beginPath(); g.moveTo(R.left + p[0], R.top + p[1] + sh); g.lineTo(R.left + q[0], R.top + q[1] + sh); g.stroke(); }
-          if (wk < 1) { const i = Math.max(0, Math.min(n, Math.round(bead))), p = pts[i]; if (p[0] >= 0 && p[0] <= w) { const x = R.left + p[0], y = R.top + p[1] + sh, rg = g.createRadialGradient(x, y, 0, x, y, 16);
-            rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.4, "rgba(150,215,255,.75)"); rg.addColorStop(1, "rgba(80,140,255,0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill();
-            g.strokeStyle = "rgba(190,230,255,.9)"; g.lineWidth = 1; g.shadowColor = "#7FC8FF"; g.shadowBlur = 8; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(x, y); for (let s = 1; s < 4; s++) g.lineTo(x + (Math.random() - .5) * 26, y + (Math.random() - .5) * 18); g.stroke(); }
-            if (Math.random() < .6) spark(x, y, (Math.random() - .5) * 3, -1.5, 1, true); if (Math.random() < .08) haptic(6); } }
+        // the weld: the halves meet, and a welding arc crawls the length of the seam, blue-white and spitting; behind it the seam glows
+        // white-hot, then orange, then red, and cools to nothing; ahead of it the closed seam is still a dark crack
+        if (a >= MET) { const { R, pts, w, h } = cut, n = pts.length - 1, wk = cl((a - WS) / WD), bead = dir.v > 0 ? wk * n : (1 - wk) * n;
+          const tw = i => WS + WD * (dir.v > 0 ? i / n : 1 - i / n);
+          g.save(); g.lineCap = "round";
+          for (let i = 0; i < n; i++) { const p = pts[i], q = pts[i + 1]; if (p[0] < 0 || q[0] > w || p[1] < 0 || p[1] > h || q[1] < 0 || q[1] > h) continue;
+            const x0 = R.left + p[0], y0 = R.top + p[1] + sh, x1 = R.left + q[0], y1 = R.top + q[1] + sh, since = a - tw(i + (dir.v > 0 ? 0 : 1));
+            if (since < 0) { g.strokeStyle = "rgba(20,8,4,.85)"; g.lineWidth = 2.4; g.shadowBlur = 0; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+              g.strokeStyle = "rgba(255,110,40,.6)"; g.lineWidth = 1; g.shadowColor = "#FF5A1A"; g.shadowBlur = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); continue; }
+            const hh = 1 - cl(since / COOL); if (hh <= 0) continue;
+            g.strokeStyle = heat(hh); g.lineWidth = 1.5 + 3.5 * hh; g.shadowColor = hh > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 4 + 14 * hh; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+          // the arc itself: a flickering blue-white star, its light thrown on the file, arcs jumping off it, sparks dripping from it
+          if (a >= WS && wk < 1) { const i = Math.max(0, Math.min(n, Math.round(bead))), p = pts[i];
+            if (p[0] >= 0 && p[0] <= w) { const x = R.left + p[0], y = R.top + p[1] + sh, fl = .75 + Math.random() * .5;
+              let rg = g.createRadialGradient(x, y, 0, x, y, 90); rg.addColorStop(0, `rgba(190,225,255,${(.32 * fl).toFixed(3)})`); rg.addColorStop(1, "rgba(120,170,255,0)"); g.fillStyle = rg; g.fillRect(x - 90, y - 90, 180, 180);
+              rg = g.createRadialGradient(x, y, 0, x, y, 26 * fl); rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.3, "rgba(215,238,255,.95)"); rg.addColorStop(.6, "rgba(130,190,255,.55)"); rg.addColorStop(1, "rgba(90,140,255,0)");
+              g.fillStyle = rg; g.beginPath(); g.arc(x, y, 26 * fl, 0, 7); g.fill();
+              g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x, y, 13 * fl, 2.2, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y, 2.2, 9 * fl, 0, 0, 7); g.fill();
+              g.strokeStyle = "rgba(200,230,255,.95)"; g.lineWidth = 1.1; g.shadowColor = "#7FC8FF"; g.shadowBlur = 10;
+              for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x, y); let px = x, py = y; const ang = Math.random() * Math.PI * 2, L = 14 + Math.random() * 22; for (let s2 = 1; s2 <= 4; s2++) { px = x + Math.cos(ang) * L * s2 / 4 + (Math.random() - .5) * 8; py = y + Math.sin(ang) * L * s2 / 4 + (Math.random() - .5) * 8; g.lineTo(px, py); } g.stroke(); }
+              for (let k = 0; k < 3; k++) sparks.push({ x, y, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 3, l: 1, d: .02 + Math.random() * .03, h: .9 });
+              if (Math.random() < .18) haptic(5); } }
           g.restore(); }
-        if (a > 2750) restore(cut);
+        if (a > WS + WD + COOL + 150) restore(cut);
       });
       if (!got && cuts.some(c => t - c.t > 300)) { got = true; found("vanko"); }
       // smoke off the cut metal and the sparks
@@ -16644,19 +16663,21 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       if (!held) { const a = t - crackAt; if (a < 90) { tx = fx + dir.v * 70; ty = fy - 30; } else { const k = eio((a - 90) / 520); tx = fx + (A[0] - fx) * k; ty = fy + (A[1] + 60 - fy) * k; } ra = 1 - cl((a - 380) / 260);
         if (a < 140) { const tp = rope[N - 1], f = 1 - a / 140, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(tp[0] - 90, tp[1] - 90, 180, 180); } }
       stepRope(tx, ty, dt); drawRope(ra, t);
-      if (held && t > 2600) release();   // nobody swipes that long: crack it anyway
+      if (held && (slash ? t - (chargedAt || (chargedAt = t)) > 1800 : t > 5000)) release();   // a slash ends on its own; a whip held still is pulled back
       return !held && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
     };
     const finish = () => {
       cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
       cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
     };
+    engage();
   }
 
+  // hold still anywhere on his file (a scroll or a tap does what it always did); then the whip is in your hand
   document.addEventListener("pointerdown", ev => {
     if (on || ev.button > 0 || !ev.isPrimary || !here()) return;
     const rec = ev.target.closest && ev.target.closest("#collView .co-rec"); if (!rec) return;
-    whip(rec, ev);
+    cxHold(ev, 420, () => { if (!on && here() && rec.isConnected) { eatUntil = performance.now() + 60000; whip(rec, ev); } });
   }, true);
   // a swipe is not a tap: whatever the stroke started on doesn't open
   document.addEventListener("click", ev => { if (eatUntil > performance.now() && ev.target.closest && ev.target.closest("#collView")) { ev.stopPropagation(); ev.preventDefault(); eatUntil = 0; } }, true);
