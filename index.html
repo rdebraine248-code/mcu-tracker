@@ -17997,35 +17997,41 @@ EGG_AT["nova"] = ["raft", "Cassandra Nova's file"];
   }
 
   // her hand, as in a hand reaching at a camera: palm toward you, fingers spread, the two long ones up, the ring and little finger out
-  // to the left, the thumb low on the right. In units of the screen's width, from the middle of the palm: [base, tip, radius at the
-  // base, at the tip, height at the base, at the tip]; the height is how far it pushes the screen out toward you
-  const HAND = [
-    [[-.17, -.18], [-.33, -.65], .066, .074, .52, .86],   // index
-    [[.06, -.23], [.09, -.69], .068, .076, .52, .82],     // middle
-    [[-.23, -.12], [-.48, -.30], .064, .074, .50, .95],   // ring, toward you
-    [[-.22, .10], [-.48, .10], .060, .072, .48, 1],       // little finger, closest
-    [[.12, .31], [.20, .16], .085, .095, .45, 1]];        // thumb
-  const PALM = [0, 0, .28, .27, .5], WRIST = [[.02, .12], [.09, .75], .2, .22, .42, 0];
-  // the screen over her hand, a low-resolution height map (cells of C px): each part a rounded ridge, the palm a dome, then blurred,
-  // so the screen drapes over it like stretched skin, tenting out round it
-  const C = 4;
+  // to the left and toward you, the thumb low on the right. In units of the hand's width, from the middle of the palm: each finger
+  // [knuckle, tip, half-width at the knuckle, at the tip, how far out at the knuckle, at the tip]; a finger is three bones, with a
+  // crease at each joint and a pad at its tip
+  const HAND = [   // measured off a hand held up to a camera, in units of the hand's width
+    [[-.19, -.30], [-.42, -.86], .090, .086, .62, .82],   // index
+    [[.07, -.31], [.08, -.90], .086, .083, .62, .80],     // middle
+    [[-.27, -.19], [-.60, -.42], .085, .085, .60, .90],   // ring, toward you
+    [[-.31, .10], [-.62, .07], .076, .075, .58, .95],     // little finger, closest
+    [[.17, .37], [.22, .21], .118, .138, .62, 1]];        // thumb, pointing at you: two bones
+  const PALM = [.0, .02, .33, .36, .62], HEEL = [.17, .28, .16, .15, .66], WRIST = [[.06, .30], [.12, .95], .27, .29, .5, 0];
+  const C = 3;   // the height map's cells, in px
+  const sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   function field(cw, ch, W, ox, oy, push, palmK, t, flex) {
-    const h = new Float32Array(cw * ch), seg = (px, py, [a, b, r0, r1, h0, h1]) => {
+    const h = new Float32Array(cw * ch);
+    const bone = (px, py, a, b, r0, r1, h0, h1, thumb) => {
       const ax = a[0] * W, ay = a[1] * W, bx = b[0] * W, by = b[1] * W, vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy;
-      const k = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2)), dx = px - ax - vx * k, dy = py - ay - vy * k, r = (r0 + (r1 - r0) * k) * W, q = 1 - (dx * dx + dy * dy) / (r * r);
-      return q > 0 ? (h0 + (h1 - h0) * k) * Math.sqrt(q) : 0; };
-    const parts = HAND.map((p, i) => { const w = flex * Math.sin(t / 320 + i * 1.9) * .012, z = flex * Math.sin(t / 410 + i * 2.3) * .06;
-      return [p[0], [p[1][0] + w, p[1][1] - w], p[2], p[3], p[4] * push, Math.max(0, p[5] + z) * push]; });
-    const wr = [WRIST[0], WRIST[1], WRIST[2], WRIST[3], WRIST[4] * palmK, 0];
+      const k = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2)), dx = px - ax - vx * k, dy = py - ay - vy * k;
+      // narrower just past each joint, a little fuller at the pad
+      const joints = thumb ? [.5] : [.45, .74], pinch = joints.reduce((m, j) => m * (1 - .04 * Math.exp(-(((k - j) / .05) ** 2))), 1);
+      const r = (r0 + (r1 - r0) * k) * W * pinch * (1 + .08 * Math.exp(-(((k - .9) / .08) ** 2))), q = 1 - (dx * dx + dy * dy) / (r * r);
+      if (q <= 0) return 0;
+      const crease = joints.reduce((m, j) => m * (1 - .035 * Math.exp(-(((k - j) / .022) ** 2))), 1);
+      return (h0 + (h1 - h0) * k) * crease * Math.pow(q, .42); };
+    const dome = (px, py, [x, y, rx, ry, hh]) => { const ex = (px - x * W) / (rx * W), ey = (py - y * W) / (ry * W), q = 1 - ex * ex - ey * ey; return q > 0 ? hh * Math.pow(q, .5) : 0; };
+    const F = HAND.map((p, i) => { const w = flex * Math.sin(t / 300 + i * 1.9) * .015, z = flex * Math.sin(t / 380 + i * 2.3) * .07;
+      return [p[0], [p[1][0] + w, p[1][1] - w], p[2], p[3], p[4] * push, Math.max(0, p[5] + z) * push, i === 4]; });
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
       const px = i * C - ox, py = j * C - oy; let v = 0;
-      for (const p of parts) v = Math.max(v, seg(px, py, p));
-      v = Math.max(v, seg(px, py, wr));
-      const ex = px / (PALM[2] * W), ey = py / (PALM[3] * W), q = 1 - ex * ex - ey * ey; if (q > 0) v = Math.max(v, PALM[4] * palmK * Math.sqrt(q));
+      for (const f of F) v = Math.max(v, bone(px, py, f[0], f[1], f[2], f[3], f[4], f[5], f[6]));
+      v = Math.max(v, bone(px, py, WRIST[0], WRIST[1], WRIST[2], WRIST[3], WRIST[4] * palmK, 0, true) * .9);
+      v = Math.max(v, dome(px, py, PALM) * palmK, dome(px, py, HEEL) * palmK);
       h[j * cw + i] = v; }
-    // drape: blur it twice (a tent round the hand) and keep a little of the sharp shape on top
-    const b = blur(blur(h, cw, ch, 3), cw, ch, 3), out = new Float32Array(cw * ch);
-    for (let n = 0; n < h.length; n++) out[n] = b[n] * .75 + h[n] * .25;
+    // stretched tight: the outline stays sharp, with only a narrow skirt where the screen is pulled up round it
+    const b1 = blur(h, cw, ch, 1), b2 = blur(blur(h, cw, ch, 5), cw, ch, 5), out = new Float32Array(cw * ch);
+    for (let n = 0; n < h.length; n++) out[n] = Math.max(b1[n] * .65 + h[n] * .35, b2[n] * .55);
     return out;
   }
   function blur(a, w, hh, r) {
@@ -18036,12 +18042,11 @@ EGG_AT["nova"] = ["raft", "Cassandra Nova's file"];
       for (let j = 0; j < hh; j++) { o[j * w + i] = s / n; s += t[Math.min(hh - 1, j + r + 1) * w + i] - t[Math.max(0, j - r) * w + i]; } }
     return o;
   }
-
   function reach(rec) {
     busy = true; haptic([18, 50, 18]);
     const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you only watch: taps don't reach the file
     const pr = cp.getBoundingClientRect(), W = Math.round(pr.width), H = Math.round(pr.height);
-    const cw = Math.ceil(W / C) + 1, ch = Math.ceil(H / C) + 1, ox = W * .62, oy = H * .6;   // where her palm is, on the screen
+    const cw = Math.ceil(W / C) + 1, ch = Math.ceil(H / C) + 1, ox = W * .66, oy = H * .62, HW = W * .8;   // HW: her hand's width   // where her palm is, on the screen
     const R = yourRecord(), { cv, g } = cxCanvas();
 
     // the screen is the skin: a displacement map that pulls what's on it out over her fingers, and light and shadow across the bulges
@@ -18052,17 +18057,17 @@ EGG_AT["nova"] = ["raft", "Cassandra Nova's file"];
     const sc = document.createElement("canvas"); sc.width = cw; sc.height = ch; const sg = sc.getContext("2d"), sd = sg.createImageData(cw, ch);
     const LX = -.46, LY = -.62, LZ = .64;   // the light, from the top left
     const paint = (push, palmK, t, flex) => {
-      const f = field(cw, ch, W * .86, ox, oy, push, palmK, t, flex), A = 42;   // A: how far, in px, the tips come out
+      const f = field(cw, ch, HW, ox, oy, push, palmK, t, flex), A = 40;   // A: how far, in px, the tips come out
       for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const n = j * cw + i;
         const gx = (f[j * cw + Math.min(cw - 1, i + 1)] - f[j * cw + Math.max(0, i - 1)]) / (2 * C) * A, gy = (f[Math.min(ch - 1, j + 1) * cw + i] - f[Math.max(0, j - 1) * cw + i]) / (2 * C) * A;
         // what's on the screen is pulled out over the bulge, toward its top
-        const dx = Math.max(-31, Math.min(31, gx * 9)), dy = Math.max(-31, Math.min(31, gy * 9));
+        const dx = Math.max(-31, Math.min(31, gx * 6)), dy = Math.max(-31, Math.min(31, gy * 6));
         md.data[n * 4] = 128 + dx * 4; md.data[n * 4 + 1] = 128 + dy * 4; md.data[n * 4 + 2] = 128; md.data[n * 4 + 3] = 255;
         // light: lit where it faces the light, shadowed on the far side, a sheen where it's stretched tight
         const nl = Math.hypot(gx, gy, 1), d = (-gx * LX - gy * LY + LZ) / nl - LZ, hx = -gx / nl, hy = -gy / nl, hz = 1 / nl;
         const rz = 2 * (hx * LX + hy * LY + hz * LZ) * hz - LZ, spec = Math.pow(Math.max(0, rz), 24) * Math.min(1, f[n] * 3);
-        if (d > 0) { const a = Math.min(.5, d * 1.3 + spec * .5); sd.data[n * 4] = 226; sd.data[n * 4 + 1] = 232; sd.data[n * 4 + 2] = 246; sd.data[n * 4 + 3] = a * 255; }
-        else { const a = Math.min(.5, -d * 1.15); sd.data[n * 4] = 4; sd.data[n * 4 + 1] = 6; sd.data[n * 4 + 2] = 12; sd.data[n * 4 + 3] = a * 255; } }
+        if (d > 0) { const a = Math.min(.55, d * 1.5 + spec * .6); sd.data[n * 4] = 226; sd.data[n * 4 + 1] = 232; sd.data[n * 4 + 2] = 246; sd.data[n * 4 + 3] = a * 255; }
+        else { const a = Math.min(.62, -d * 1.5); sd.data[n * 4] = 4; sd.data[n * 4 + 1] = 6; sd.data[n * 4 + 2] = 12; sd.data[n * 4 + 3] = a * 255; } }
       mg.putImageData(md, 0, 0); img.setAttribute("href", mc.toDataURL()); sg.putImageData(sd, 0, 0); };
 
     const q = s => rec.querySelector(s), dts = [...rec.querySelectorAll(".uf-facts > div")];
@@ -18094,8 +18099,7 @@ EGG_AT["nova"] = ["raft", "Cassandra Nova's file"];
       const t = now - T0; g.clearRect(0, 0, innerWidth, innerHeight);
       // timeline: her fingertips touch the back of the screen and press it out; the palm follows; she reads, her fingers working; she
       // draws back, and the screen goes flat again
-      const touch = io(cl((t - 200) / 900)), deep = io(cl((t - 1000) / 1100)), back = io(cl((t - 6600) / 1100));
-      const push = (.35 * touch + .65 * deep) * (1 - back), palmK = io(cl((t - 700) / 1400)) * (1 - io(cl((t - 6400) / 1000)));
+      const back = io(cl((t - 6600) / 1100)), push = io(cl((t - 200) / 1800)) * (1 - back), palmK = io(cl((t - 350) / 1800)) * (1 - io(cl((t - 6500) / 1100)));
       const reading = t > 2300 && t < 6500, flex = cl((t - 2000) / 500) * (1 - cl((t - 6300) / 400));
       paint(push, palmK, t, flex);
       if (push > .002 || palmK > .002) { g.save(); g.imageSmoothingEnabled = true; g.drawImage(sc, pr.left, pr.top, cw * C, ch * C); g.restore(); }
