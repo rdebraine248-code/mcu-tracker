@@ -16494,10 +16494,10 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     // the lash: a chain of points from his hand, off the side of the screen, to its tip on your finger
     const N = 30, rope = [], prev = [];
     let A = [0, 0], L = 0;
-    const startRope = () => {
-      A = [dir.v > 0 ? -70 : W + 70, Math.min(H + 40, fy + 240)];
-      L = Math.hypot(fx - A[0], fy - A[1]) * 1.12;
-      for (let i = 0; i < N; i++) { const k = i / (N - 1), x = A[0] + (fx - A[0]) * k, y = A[1] + (fy - A[1]) * k + Math.sin(k * Math.PI) * 60; rope.push([x, y]); prev.push([x, y]); }
+    const startRope = (x0, y0, side) => {
+      A = [side > 0 ? -70 : W + 70, Math.min(H + 40, y0 + 240)];
+      L = Math.hypot(x0 - A[0], y0 - A[1]) * 1.12;
+      for (let i = 0; i < N; i++) { const k = i / (N - 1), x = A[0] + (x0 - A[0]) * k, y = A[1] + (y0 - A[1]) * k + Math.sin(k * Math.PI) * 60; rope.push([x, y]); prev.push([x, y]); }
     };
     const stepRope = (tx, ty, dt) => {
       L = Math.max(L, Math.hypot(tx - A[0], ty - A[1]) * 1.04); const seg = L / (N - 1), sub = 2;
@@ -16586,7 +16586,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
 
     // the gesture: a quick stroke that isn't straight up or down puts the whip on your finger; letting go cracks it, and it cuts the
     // straight line from where the stroke began to where it ended, carried on right through the file
-    let slash = false, dead = false; const T0 = performance.now(), hist = [[ev.clientX, ev.clientY, T0]];
+    let slash = false, dead = false, cracked = 0; const T0 = performance.now(), hist = [[ev.clientX, ev.clientY, T0]];
     const straight = (a, b) => { const A = [AL(a), AC(a)], B = [AL(b), AC(b)], k = (B[1] - A[1]) / ((B[0] - A[0]) || 1); return { yAt: x => A[1] + (x - A[0]) * k, x0: -1e5, x1: 1e5 }; };
     cxTrack(ev, e => {
       fx = e.clientX; fy = e.clientY; if (!held || dead) return; path.push([fx, fy]);
@@ -16600,7 +16600,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     }, () => { if (!engaged) { abort(); return; } if (held) release(); });
     const abort = () => { if (engaged || dead) return; dead = true; held = false; on = false; };   // nothing was touched yet
     const engage = dx => {
-      engaged = true; slash = true; dir.v = Math.sign(dx) || 1; ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]); eatUntil = performance.now() + 60000;
+      engaged = true; slash = true; dir.v = Math.sign(dx) || 1; ({ cv, g } = fxCanvas(97)); haptic(8); eatUntil = performance.now() + 60000;
       try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
       if (getComputedStyle(rec).position === "static") rec.style.position = "relative";
       if (REDUCED) { held = false; finish(); found("vanko"); return; }
@@ -16609,25 +16609,25 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     const release = () => {
       held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
       lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
-      const a = path[0], b = path[path.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
-      if (Math.hypot(dx, dy) < 40) return;   // too short to cut: he just pulls the whip back
+      const a = path[0], b = path[path.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 40) return;   // too short to cut: nothing comes
       ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1;
-      const ln = straight(a, b); path.length = 0; path.push(a, b);
-      pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((p, q) => (box(p.getBoundingClientRect()).a0 - box(q.getBoundingClientRect()).a0) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
-      const tp = rope[N - 1]; fxRing(tp[0], tp[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(tp[0], tp[1], dir.v * 4, -2, 16, true);
+      const ln = straight(a, b), u = [dx / len, dy / len]; path.length = 0; path.push(a, b);
+      P0 = [a[0] - u[0] * 50, a[1] - u[1] * 50]; P1 = [b[0] + u[0] * 110, b[1] + u[1] * 110];
+      const span = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
+      startRope(P0[0], P0[1], u[0] >= 0 ? 1 : -1); haptic([8, 16, 8, 16, 22]);
+      pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).forEach(el => { const R = el.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2,
+        f = cl(((cx - P0[0]) * u[0] + (cy - P0[1]) * u[1]) / span - .15); pend.push({ el, ln, at: rel + SW * f }); });
     };
+    let P0 = null, P1 = null; const SW = 260, pend = [];
     let tipX = 0, tipY = 0;
     const frame = (t, dt) => {
       if (!rec.isConnected || !here()) return true;
       const sh = 0;
       g.clearRect(0, 0, W, H);
       // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
-      if (held && slash) {
-        // what's been cut so far but hasn't come apart yet: a white-hot score under your stroke
-        g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "rgba(255,236,190,.9)"; g.shadowColor = "#FF9A3A"; g.shadowBlur = 12; g.lineWidth = 2.2; g.beginPath(); path.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore();
-        const inPiece = pieces(rec).some(el => { const R = el.getBoundingClientRect(); return fx > R.left && fx < R.right && fy > R.top && fy < R.bottom; });
-        if (inPiece && Math.random() < .9) spark(fx, fy, -dir.v * (2 + Math.random() * 3), -2, 2, true);
-      }
+      // the lash's cuts, piece by piece as it reaches them
+      pend.forEach(q => { if (!q.done && t >= q.at) { q.done = 1; split(q.el, q.ln, t); } });
       // the pieces: open fast like a slice, sit apart with their edges glowing, then close and weld
       cuts.forEach(cut => { if (cut.gone) return; const a = t - cut.t;
         const SHUT = 1300, MET = 1750, WS = MET + 120 + cut.k * 200, WD = Math.max(900, cut.w / .3), COOL = 1500;
@@ -16679,12 +16679,15 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].l <= 0) sparks.splice(i, 1);
       for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].l <= 0) smoke.splice(i, 1);
       // the lash: on your finger while you swipe; on release it cracks, then he pulls it back off the screen
-      let tx = fx, ty = fy, ra = 1;
-      if (!held) { const a = t - crackAt; if (a < 90) { tx = fx + dir.v * 70; ty = fy - 30; } else { const k = eio((a - 90) / 520); tx = fx + (A[0] - fx) * k; ty = fy + (A[1] + 60 - fy) * k; } ra = 1 - cl((a - 380) / 260);
-        if (a < 140) { const tp = rope[N - 1], f = 1 - a / 140, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(tp[0] - 90, tp[1] - 90, 180, 180); } }
-      stepRope(tx, ty, dt); drawRope(ra, t);
+      let tx = 0, ty = 0, ra = 0;
+      if (!held && P0) { const a = t - crackAt; ra = 1 - cl((a - SW - 380) / 260);
+        if (a < SW) { const k = a / SW; tx = P0[0] + (P1[0] - P0[0]) * k; ty = P0[1] + (P1[1] - P0[1]) * k; }
+        else { const k = eio((a - SW - 60) / 520); tx = P1[0] + (A[0] - P1[0]) * k; ty = P1[1] + (A[1] + 60 - P1[1]) * k;
+          if (!cracked) { cracked = 1; fxRing(P1[0], P1[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(P1[0], P1[1], dir.v * 4, -2, 16, true); } }
+        if (a >= SW && a < SW + 140) { const f = 1 - (a - SW) / 140, rg = g.createRadialGradient(P1[0], P1[1], 0, P1[0], P1[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(P1[0] - 90, P1[1] - 90, 180, 180); } }
+      if (rope.length && ra > 0) { stepRope(tx, ty, dt); drawRope(ra, t); }
       if (held && t > 2500) release();   // nobody swipes that long: crack it anyway
-      return !held && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
+      return !held && pend.every(q => q.done) && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
     };
     const finish = () => {
       cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
