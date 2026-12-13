@@ -16462,14 +16462,16 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
    on your finger, then slash across the file (owner, December 2026: a plain swipe was taken for the phone's back swipe, or missed); everything the cut crosses splits along your line,
    the halves slide apart with molten edges and sparks, and then they weld back shut, the seam cooling from white to nothing. A tap, a slow
    drag or a scroll up and down does what it always did ---------- */
-EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, hold anywhere until his whip crackles in your hand, then slash across the file.", 1]);
+EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, hold anywhere until his whip crackles in your hand, then slide across or down the file: the cut follows your finger until you let go.", 1]);
 EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
 (() => {
   const ID = "ivan-vanko";
   const cl = v => Math.max(0, Math.min(1, v)), eo = v => 1 - Math.pow(1 - cl(v), 3), eio = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
   const here = () => collOpen && collMode === "raft" && collRec === ID && !document.getElementById("collPanel").hidden && atlSeenT("Iron Man 2");
   const cv0 = document.getElementById("collView");
-  let on = false, eatUntil = 0;
+  let on = false, eatUntil = 0, grab = false;
+  // once the whip is in your hand the page holds still: moving up or down cuts, it doesn't scroll
+  document.addEventListener("touchmove", e => { if (grab && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
 
   // molten metal: white-hot, through yellow and orange, to a dull red, to nothing
   const heat = h => { h = cl(h); const r = 255, gg = Math.round(60 + 195 * Math.min(1, h * 1.3)), b = Math.round(Math.max(0, h - .6) / .4 * 230); return `rgba(${r},${gg},${b},${Math.min(1, h * 1.6).toFixed(3)})`; };
@@ -16524,9 +16526,13 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     };
     const spark = (x, y, vx, vy, n, hot) => { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: vx + (Math.random() - .5) * 6, vy: vy + (Math.random() - .5) * 6 - 1.5, l: 1, d: .012 + Math.random() * .03, h: hot ? .85 + Math.random() * .15 : .5 + Math.random() * .4 }); };
 
-    // the cut line, from your finger's path: one height for every point across, carried on past both ends of the stroke
+    // the cut line, from your finger's path, along the stroke's own axis (sideways, or up and down the file): one offset for every point
+    // along it, carried on past both ends of the stroke
+    let ax = "h";
+    const AL = p => ax === "h" ? p[0] : p[1], AC = p => ax === "h" ? p[1] : p[0];
+    const box = R => ax === "h" ? { a0: R.left, a1: R.right, c0: R.top, c1: R.bottom } : { a0: R.top, a1: R.bottom, c0: R.left, c1: R.right };
     const line = () => {
-      const pts = []; path.forEach(p => { if (!pts.length || (p[0] - pts[pts.length - 1][0]) * dir.v > .5) pts.push(p.slice()); });
+      const pts = []; path.forEach(p => { const q = [AL(p), AC(p)]; if (!pts.length || (q[0] - pts[pts.length - 1][0]) * dir.v > .5) pts.push(q); });
       if (pts.length < 2) return null; if (dir.v < 0) pts.reverse();
       for (let i = 1; i < pts.length - 1; i++) pts[i][1] = (pts[i - 1][1] + 2 * pts[i][1] + pts[i + 1][1]) / 4;
       const slope = (a, b) => Math.max(-.7, Math.min(.7, (b[1] - a[1]) / ((b[0] - a[0]) || 1)));
@@ -16536,16 +16542,18 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
         for (let i = 1; i <= n; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], f = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; } return pts[n][1]; };
       return { yAt, x0: pts[0][0], x1: pts[pts.length - 1][0] };
     };
-    const crossed = (el, ln) => { const R = el.getBoundingClientRect(), a = Math.max(R.left, ln.x0), b = Math.min(R.right, ln.x1); if (b <= a) return false;
-      for (let x = a; x <= b; x += 6) { const y = ln.yAt(x); if (y > R.top + 2 && y < R.bottom - 2) return true; } return false; };
+    const crossed = (el, ln) => { const B = box(el.getBoundingClientRect()), a = Math.max(B.a0, ln.x0), b = Math.min(B.a1, ln.x1); if (b <= a) return false;
+      for (let x = a; x <= b; x += 6) { const y = ln.yAt(x); if (y > B.c0 + 2 && y < B.c1 - 2) return true; } return false; };
 
     // split one of the file's pieces along the line: the piece keeps the top half, a copy of it laid exactly over it keeps the bottom
     const split = (el, ln, t) => {
       if (done.has(el)) return; done.add(el);
       const R = el.getBoundingClientRect(), w = R.width, h = R.height, K = 28, pts = [];
-      for (let i = 0; i <= K; i++) { const x = -14 + (w + 28) * i / K; pts.push([x, ln.yAt(R.left + x) - R.top]); }
+      if (ax === "h") for (let i = 0; i <= K; i++) { const x = -14 + (w + 28) * i / K; pts.push([x, ln.yAt(R.left + x) - R.top]); }
+      else for (let i = 0; i <= K; i++) { const y = -14 + (h + 28) * i / K; pts.push([ln.yAt(R.top + y) - R.left, y]); }
       const fmt = p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`;
-      const top = `polygon(-60px -900px, ${pts.map(fmt).join(", ")}, ${w + 60}px -900px)`, bot = `polygon(${pts.map(fmt).join(", ")}, ${w + 60}px ${h + 900}px, -60px ${h + 900}px)`;
+      const P = pts.map(fmt).join(", "), top = ax === "h" ? `polygon(-60px -900px, ${P}, ${w + 60}px -900px)` : `polygon(${P}, ${w + 900}px ${h + 60}px, ${w + 900}px -60px)`,
+        bot = ax === "h" ? `polygon(${P}, ${w + 60}px ${h + 900}px, -60px ${h + 900}px)` : `polygon(-900px -60px, ${P}, -900px ${h + 60}px)`;
       const c = el.cloneNode(true); c.dataset.vkc = "1"; c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(q => q.removeAttribute("id")); c.setAttribute("aria-hidden", "true");
       c.style.cssText += `;position:absolute;left:0;top:0;margin:0;width:${w}px;height:${h}px;box-sizing:border-box;pointer-events:none;transition:none;animation:none`;
       rec.appendChild(c); const r2 = c.getBoundingClientRect(), bx = R.left - r2.left, by = R.top - r2.top;
@@ -16577,21 +16585,21 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
     let slash = false, chargedAt = 0;
     cxTrack(ev, e => {
       fx = e.clientX; fy = e.clientY; if (!held) return; path.push([fx, fy]);
-      const dx = fx - path[0][0];
-      if (!slash && Math.abs(dx) > 36) { slash = true; dir.v = Math.sign(dx); haptic([10, 10, 18]); }
+      const dx = fx - path[0][0], dy = fy - path[0][1];
+      if (!slash && Math.hypot(dx, dy) > 36) { slash = true; ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1; haptic([10, 10, 18]); }
     }, () => { if (held) release(); });
     const abort = () => {};
     const engage = () => {
       engaged = true; dir.v = fx < W / 2 ? 1 : -1; ({ cv, g } = fxCanvas(97)); startRope(); haptic([8, 16, 8, 16, 22]); fxRing(fx, fy, 30, "#BFE6FF", 420, 0, 2);
       try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
       if (REDUCED) { held = false; finish(); found("vanko"); return; }
-      t0 = performance.now(); chargedAt = 0; fxRun(16000, frame, finish);
+      t0 = performance.now(); chargedAt = 0; grab = true; fxRun(60000, frame, finish);
     };
     const release = () => {
-      held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
+      held = false; grab = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
       lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
       eatUntil = performance.now() + 700; if (!slash) return;   // no slash: he just pulls the whip back
-      const ln = line(); if (ln) pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((a, b) => (a.getBoundingClientRect().left - b.getBoundingClientRect().left) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
+      const ln = line(); if (ln) pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).sort((a, b) => (box(a.getBoundingClientRect()).a0 - box(b.getBoundingClientRect()).a0) * dir.v).forEach((el, i) => split(el, ln, rel + i * 40));
       const tp = rope[N - 1]; fxRing(tp[0], tp[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(tp[0], tp[1], dir.v * 4, -2, 16, true);
     };
     let tipX = 0, tipY = 0;
@@ -16602,7 +16610,7 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
       if (held && slash) {
         const ln = line();
-        if (ln) pieces(rec).forEach(el => { if (done.has(el) || !crossed(el, ln)) return; const R = el.getBoundingClientRect(), past = dir.v > 0 ? fx > R.right + 4 : fx < R.left - 4, off = fy < R.top - 6 || fy > R.bottom + 6; if (past || off) split(el, ln, t); });
+        if (ln) pieces(rec).forEach(el => { if (done.has(el) || !crossed(el, ln)) return; const B = box(el.getBoundingClientRect()), fa = AL([fx, fy]), fc = AC([fx, fy]), past = dir.v > 0 ? fa > B.a1 + 4 : fa < B.a0 - 4, off = fc < B.c0 - 6 || fc > B.c1 + 6; if (past || off) split(el, ln, t); });
         // what's been cut so far but hasn't come apart yet: a white-hot score under your stroke
         g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "rgba(255,236,190,.9)"; g.shadowColor = "#FF9A3A"; g.shadowBlur = 12; g.lineWidth = 2.2; g.beginPath(); path.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore();
         const inPiece = pieces(rec).some(el => { const R = el.getBoundingClientRect(); return fx > R.left && fx < R.right && fy > R.top && fy < R.bottom; });
@@ -16663,12 +16671,12 @@ EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
       if (!held) { const a = t - crackAt; if (a < 90) { tx = fx + dir.v * 70; ty = fy - 30; } else { const k = eio((a - 90) / 520); tx = fx + (A[0] - fx) * k; ty = fy + (A[1] + 60 - fy) * k; } ra = 1 - cl((a - 380) / 260);
         if (a < 140) { const tp = rope[N - 1], f = 1 - a / 140, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(tp[0] - 90, tp[1] - 90, 180, 180); } }
       stepRope(tx, ty, dt); drawRope(ra, t);
-      if (held && (slash ? t - (chargedAt || (chargedAt = t)) > 1800 : t > 5000)) release();   // a slash ends on its own; a whip held still is pulled back
+      if (held && !slash && t > 6000) release();   // a whip held still, never swung, is pulled back; a slash lasts until you let go
       return !held && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
     };
     const finish = () => {
       cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
-      cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
+      grab = false; cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
     };
     engage();
   }
