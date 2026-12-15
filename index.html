@@ -830,12 +830,14 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .afp .top .af-tk{ gap:3px; } .afp .top .af-tk i{ max-width:16px; height:5px; }
 .afp .cls{ position:absolute; right:12px; top:12px; width:34px; height:34px; border-radius:50%; border:1px solid color-mix(in srgb, var(--c) 40%, #2A3346); background:rgba(10,15,24,.6); color:#C9D4E6; font:18px/1 sans-serif; cursor:pointer; touch-action:manipulation; }
 .afp .stamp{ position:absolute; right:56px; top:22px; transform:rotate(-10deg); font:700 13px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; color:var(--c); border:2px solid var(--c); padding:5px 9px 4px; border-radius:4px; }
-.afp .body{ flex:1; overflow:auto; overscroll-behavior:contain; padding:14px 14px 18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:start; grid-auto-rows:max-content; }   /* a scrolling grid squeezes its rows to the cards' min-height otherwise, and two-line text spills */
+.afp .body{ flex:1; overflow:auto; overscroll-behavior:contain; padding:14px 14px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-content:start; grid-auto-rows:max-content; }   /* a scrolling grid squeezes its rows to the cards' min-height otherwise, and two-line text spills */
 .afp .cd{ text-align:left; border:1px solid #1E283A; border-radius:10px; padding:10px 11px; background:rgba(255,255,255,.02); color:#E6EDF8; font:inherit; min-height:74px; display:block; opacity:0; transform:translateY(6px); transition:opacity .3s ease, transform .3s ease, border-color .2s; }
 .afp.on .cd{ opacity:1; transform:none; } .afp .cd > *{ display:block; } .afp .cd > * + *{ margin-top:3px; }
 .afp .cd.f{ border-color:color-mix(in srgb, var(--c) 70%, #1E283A); background:linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, transparent), transparent); box-shadow:0 0 12px color-mix(in srgb, var(--c) 14%, transparent); }
 .afp .cd .lb{ font:10px/1.3 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; color:var(--c); text-transform:uppercase; }
 .afp .cd .nm{ font:600 15px/1.2 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; }
+.afp .cd .chp{ font:10px/1.3 'Share Tech Mono','Courier New',monospace; letter-spacing:.3px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:color-mix(in srgb, var(--c) 75%, #8A98B0); }   /* the egg's chapter, by name */
+.afp .body > .cd{ min-width:0; }
 .afp .cd .wh{ font:12px/1.3 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; color:#8A98B0; }
 .afp .cd.lk{ cursor:pointer; touch-action:manipulation; display:flex; flex-direction:column; justify-content:center; } .afp .cd.lk .nm{ font:12px/1.3 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; color:#6E7C94; text-transform:uppercase; }
 .afp .cd.lk small{ display:block; font:12px/1.35 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; color:#C9D4E6; }
@@ -8914,7 +8916,7 @@ function renderFile(fresh) {
     return `<button type="button" class="ach${ok ? " done" : ""}${a.final ? " final" : ""}" data-ach="${esc(a.id)}">${ok ? `<span class="st">Complete</span>` : ""}<b>${esc(nm)}</b><small>${esc(note)}</small></button>`; };
   const classPart = () => { const L = A.filter(a => a.sec === "classified"), got = L.filter(a => earned(a.id)).length, secs = EGG_SECS.filter(([k]) => L.some(a => afSecOf(a) === k));
     const cleared = secs.filter(([k]) => L.filter(a => afSecOf(a) === k).every(a => earned(a.id))).length;
-    const tile = ([k, n, sub, c]) => { const S = L.filter(a => afSecOf(a) === k), g = S.filter(a => earned(a.id)).length;
+    const tile = ([k, n, sub, c]) => { const S = afInSec(L, k), g = S.filter(a => earned(a.id)).length;
       return `<button type="button" class="af-s" data-afs="${k}" style="--c:${c}"><small>${sub}</small><b>${n}</b><span class="n">${g}/${S.length}</span><span class="af-tk">${S.map(a => `<i${earned(a.id) ? ' class="on"' : ""}></i>`).join("")}</span>${g === S.length ? '<span class="stamp">CLEARED</span>' : ""}</button>`; };
     return `<section class="hf-sec" data-hfsec="classified"><h3><span>Classified</span><span>${got}/${L.length}</span></h3><p class="af-sum"><b>${got}</b> of ${L.length} recovered · <b>${cleared}</b> of ${secs.length} sectors cleared</p><div class="af-grid">${secs.map(tile).join("")}</div></section>`; };
   const part = (key, title, mini) => { const L = A.filter(a => a.sec === key); return `<section class="hf-sec" data-hfsec="${key}"><h3><span>${title}</span><span>${L.filter(a => earned(a.id)).length}/${L.length}</span></h3><div class="hf-grid${mini ? " mini" : ""}">${L.map(card).join("")}</div></section>`; };
@@ -8937,16 +8939,24 @@ function renderFile(fresh) {
 // a sector's eggs, over the Agent File: found ones with where they were found, the rest [ Classified ] (ten taps for the hint, twenty for the
 // answer, as before). It grows out of its tile; back, the ✕ or a tap outside closes it
 const afSecOf = a => (EGG_AT[a.id.slice(4)] || ["else"])[0];
+// the three archives follow Story's chapters (owner, 15 December 2026: "Remove Ch X"): each card names its egg's chapter, the name alone, and
+// they run in story order, so a missing one says which chapter it's in and nothing more (which file, and what to do, wait for the hint)
+const EGG_CH = { expo: 1, extremis: 3, lastdance: 6, stane: 1, vanko: 1, ego: 2, supreme: 2, mandarin: 3, killmonger: 4, dreykov: 4, fisk: 5, kilgrave: 5, hela: 6, modok: 11,
+  "cx-arc": 1, iknewit: 1, "cx-aether": 2, orb: 2, cleanslate: 3, "cx-terrigen": 3, accords: 4, "cx-widows-bite": 4, "cx-st-billyclub": 5, iamironman: 6, stormbreaker: 6,
+  darkhold: 7, "cx-reset-charges": 7, entangled: 9, "cx-surfer-board": 11 };
+const afChOf = a => EGG_CH[a.id.slice(4)] || 0;
+const afChName = a => { const c = afChOf(a) && DATA.chapters.find(x => x.id === "ch-" + afChOf(a)); return c ? c.title : ""; };
+const afInSec = (L, k) => { const S = L.filter(a => afSecOf(a) === k); return /^(compound|raft|collection)$/.test(k) ? S.sort((x, y) => (afChOf(x) || 99) - (afChOf(y) || 99)) : S; };
 let afPop = null;
 function afSecOpen(k, from, glow) { if (afPop) afShut(true); const s = EGG_SECS.find(x => x[0] === k); if (!s) return;
-  const L = achList().filter(a => a.sec === "classified" && afSecOf(a) === k), g = L.filter(a => earned(a.id)).length;
+  const L = afInSec(achList().filter(a => a.sec === "classified"), k), g = L.filter(a => earned(a.id)).length;
   const bd = document.createElement("div"), pn = document.createElement("div"); bd.className = "afp-bd"; pn.className = "afp"; pn.style.setProperty("--c", s[3]);
   pn.setAttribute("role", "dialog"); pn.setAttribute("aria-label", s[1] + ", classified");
   if (from) { const r = from.getBoundingClientRect(), t = innerHeight * .07; pn.style.setProperty("--ox", (r.left + r.width / 2 - Math.max(14, innerWidth / 2 - 380)) + "px"); pn.style.setProperty("--oy", (r.top + r.height / 2 - t) + "px"); }
-  const card = (a, i) => { const d = `style="transition-delay:${120 + Math.min(i, 24) * 22}ms"`;
-    if (earned(a.id)) return `<div class="cd f" data-ach="${esc(a.id)}" ${d}><span class="lb">Recovered</span><span class="nm">${esc(a.t)}</span><span class="wh">${esc((EGG_AT[a.id.slice(4)] || [])[1] || "")}</span></div>`;
+  const card = (a, i) => { const d = `style="transition-delay:${120 + Math.min(i, 24) * 22}ms"`, cn = afChName(a), ch = cn ? `<span class="chp">${esc(cn)}</span>` : "";
+    if (earned(a.id)) return `<div class="cd f" data-ach="${esc(a.id)}" ${d}>${ch}<span class="lb">Recovered</span><span class="nm">${esc(a.t)}</span><span class="wh">${esc((EGG_AT[a.id.slice(4)] || [])[1] || "")}</span></div>`;
     const n = achTaps[a.id] || 0, tip = n >= 20 ? a.x : n >= 10 ? a.h : "";
-    return `<button type="button" class="cd lk cl" data-ach="${esc(a.id)}" ${d}><span class="nm">[ Classified ]</span>${tip ? `<small>${esc(tip)}</small>` : ""}</button>`; };
+    return `<button type="button" class="cd lk cl" data-ach="${esc(a.id)}" ${d}>${ch}<span class="nm">[ Classified ]</span>${tip ? `<small>${esc(tip)}</small>` : ""}</button>`; };
   pn.innerHTML = `<div class="top"><small>Classified · ${esc(s[2])}</small><h4>${esc(s[1])}</h4><div class="cnt">${g} of ${L.length} recovered</div><div class="af-tk">${L.map(a => `<i${earned(a.id) ? ' class="on"' : ""}></i>`).join("")}</div>${g === L.length ? '<span class="stamp">CLEARED</span>' : ""}<button type="button" class="cls" aria-label="Close">✕</button></div>
     <div class="body">${L.map(card).join("")}</div>`;   // the cards in the dots' order, found or not, so each dot is its card (owner, 16 November 2026)
   document.body.append(bd, pn); afPop = { bd, pn };   // over everything, the dock and the ticker too
