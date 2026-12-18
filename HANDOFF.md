@@ -14,10 +14,21 @@ part wins.
 - There is only this one handoff file. Don't make another.
 - Read "The owner's rules" and "Designing an egg" below before changing anything. Before touching an area, read its notes in the Reference.
 
-## Where things stand (28 November 2026)
+## Where things stand (18 December 2026)
 
-- **main is at `07e1cf2`.** Nothing is waiting on "push". Full suite: 47 of 47 (ct74 and ct75 added).
-- **Main's last pushes, all 28 November 2026:**
+- **main is at `80e1c25`** (18 December 2026, the owner's "Go on step 1"). Nothing else is waiting on "push". Full suite: 0 fails
+  (ct76 added; ct61 and ct72 updated).
+- **`80e1c25`:** Stane's reactor, Vanko's whips and Killmonger's "Is this your king?" in the Raft (now 5: Mandarin, Hela, Stane, Vanko,
+  Killmonger); the Darkhold and the Accords moved off the MoM and Civil War rows into their own Collection files (hold the Darkhold's
+  mark; hold the Accords' heading to sign). Also on main with it: rule names on tiles, chapter labels on archive cards, Drax's egg cut,
+  the dance in Peggy's file, the FoX-Men box with Apocalypse and Dark Phoenix.
+- **Test build only:** the rest of the new eggs (MOCKUP neweggs, MODOK onward) and Battleworld (MOCKUP battleworld, Avengers: Doomsday:
+  pull past the bottom of Characters and hold), waiting on the owner.
+- **Avengers: Doomsday is out (18 December 2026).** Draft text for every place it touches is on a review page for the owner (boxes,
+  rows, Chapter 11, Atlas, Damage Control, mission name): https://claude.ai/artifact/67zcYrHczwNSZ35ADtECRX . Nothing of it is in the
+  source yet. The owner dislikes eggs gated behind watch progress and never wants one to switch off; the Mjolnir egg won't change for
+  Doomsday, it needs other edits the owner will come back to.
+- **Main's pushes before that, all 28 November 2026:**
   - `07e1cf2`: the Mandarin's head, cap, topknot and beard 40% larger than the body's scale, the chin resting on the collar (owner:
     make the head and its features bigger so the body reads smaller; then lower it, it looked disconnected).
   - `df3ad75`: the Mandarin's figure and throne redrawn to the owner's reference (see the rule below).
