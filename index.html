@@ -14473,6 +14473,182 @@ document.getElementById("netFrame").addEventListener("load", () => { const w = d
 // the test build hands you the six Stones, so the Gauntlet's Snap is there to try (main never sees this block)
 { const S = state.stones = state.stones || {}; STONES.forEach(st => { S[st.id] = 1; }); }
 /* MOCKUP END */
+/* MOCKUP BEGIN battleworld */
+/* Battleworld (Avengers: Doomsday): at the bottom of Characters, pull past the end and hold. Doom rises from under the Incursions, the
+   Sony Spider-Men, the FoX-Men, the Avengers and the Fantastic Four line up against him, and they fall the way they do in the film:
+   the Spider-Men's world is destroyed by the X-Men's bomb; Doom turns the cannon on the X-Men's world; Thor charges, sees Tony's face under the
+   mask and is struck down; the last two worlds, the Avengers' and the Fantastic Four's, collide; Doom builds Battleworld from what's left,
+   with the Fantastic Four serving him. Then the list is back. No watch progress needed */
+EGGS.push(["battleworld", "Battleworld", "Every team against one man, at the very end of the line.", "At the bottom of Characters, pull past the end and hold.", 2]);
+EGG_AT.battleworld = ["story", "The bottom of Characters"];
+const battleworld = (() => {
+  const TEAMS = ["cx-the-sony-spider-men", "cx-the-fox-men", "cx-the-avengers", "cx-the-fantastic-four"];
+  const AMBER = "#E8A33D", GREEN = "#5BE08A";
+  let busy = false, glow = null, tch = null, mouse = null, holdT = null, eat = 0;
+  const here = () => state.mode === "chars" && !busy && !document.querySelector(".fx-canvas") && innerHeight + scrollY >= document.documentElement.scrollHeight - 3;
+  const view = () => document.getElementById("view");
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const anim = (el, kf, o) => el.animate(kf, Object.assign({ fill: "forwards", easing: "cubic-bezier(.3,.7,.2,1)" }, o));
+
+  // Doom's mask: an iron faceplate, eye slits, the ridge of the nose and the grille of the mouth
+  const MASK = `<svg viewBox="0 0 80 96" width="62" height="74" aria-hidden="true"><defs><linearGradient id="bwM" x1="0" x2="1"><stop offset="0" stop-color="#5E6670"/><stop offset=".45" stop-color="#D3D9E0"/><stop offset="1" stop-color="#6A727C"/></linearGradient></defs>
+    <path d="M40 2C60 2 74 14 74 38C74 66 62 88 40 94C18 88 6 66 6 38C6 14 20 2 40 2Z" fill="url(#bwM)" stroke="#2C3238" stroke-width="2"/>
+    <path d="M16 36L34 38L32 44L15 42Z M64 36L46 38L48 44L65 42Z" fill="#0B0F0C"/><path d="M40 30L43 58L37 58Z" fill="#9AA3AD"/>
+    <path d="M26 66H54L52 78H28Z" fill="#1A1F1B"/><path d="M30 67V77M35 67V78M40 67V78M45 67V78M50 67V77" stroke="#8C949F" stroke-width="1.6"/>
+    <path d="M10 22C20 14 30 12 40 12" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/></svg>`;
+  // Tony's face under it: the red and gold of the Iron Man box, where the mask slides off
+  const TONY = `<div style="position:absolute;right:22px;top:38px;width:62px;height:74px;border-radius:40% 40% 46% 46%;background:linear-gradient(160deg,#E2B04A,#8B1A1A 70%);box-shadow:inset 0 0 0 2px #5C1010"></div>`;
+  function doomTile(w, h) {
+    const d = document.createElement("div");
+    d.className = "tile"; d.style.cssText = `position:absolute;width:${w}px;height:${h}px;background:radial-gradient(120% 90% at 85% 40%,#24432C,#0E1A12 70%);border:3px solid #8C949F;padding:14px 16px 13px;display:flex;flex-direction:column;color:#C9D1D9;box-sizing:border-box;overflow:hidden`;
+    d.innerHTML = `<div aria-hidden="true" style="height:8px;margin:-14px -16px 10px;background:linear-gradient(90deg,#2F6B3F 0 70%,#8C949F 70%)"></div>${TONY}
+      <div class="bwm" style="position:absolute;right:22px;top:38px">${MASK}</div>
+      <div class="tbody" style="margin-top:auto"><h2 style="margin:0;font:700 27px/1.1 'Cinzel',Georgia,serif;color:#DCE3EA;letter-spacing:1px;text-transform:uppercase">Doctor Doom</h2>
+      <div style="margin-top:6px;font:12px/1.3 'Share Tech Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:${GREEN}" class="bwsub">Latveria</div></div>`;
+    return d;
+  }
+  // a tile in pieces: copies of it, each cut to one wedge around the point it was hit, thrown away from that point
+  function shatter(stage, el, at, o) {
+    const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect(), x0 = r.left - sr.left, y0 = r.top - sr.top, w = r.width, h = r.height;
+    const n = 14, ix = (at ? at[0] : .5) * 100, iy = (at ? at[1] : .5) * 100, rim = [];
+    for (let k = 0; k < n; k++) { const a = (k + Math.random() * .6) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), t = Math.min(c ? (c > 0 ? 100 - ix : -ix) / c : 1e9, s ? (s > 0 ? 100 - iy : -iy) / s : 1e9); rim.push([ix + c * t, iy + s * t, a]); }
+    const nw = el.offsetWidth || w, kk = w / nw;
+    const out = rim.map((p, k) => { const q = rim[(k + 1) % n], f = document.createElement("div"), c = el.cloneNode(true);
+      f.style.cssText = `position:absolute;left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;transform-origin:${ix}% ${iy}%;clip-path:polygon(${ix}% ${iy}%,${p[0]}% ${p[1]}%,${q[0]}% ${q[1]}%);pointer-events:none`;
+      c.style.left = "0px"; c.style.top = "0px"; c.style.transform = `scale(${kk})`; c.style.transformOrigin = "0 0"; c.style.visibility = "visible";
+      f.style.filter = o.tint || el.style.filter || ""; f.appendChild(c); stage.appendChild(f);
+      const a = (p[2] + q[2]) / 2 + (k === n - 1 ? Math.PI : 0), d = (o.far || 160) * (.6 + Math.random() * .7);
+      const end = o.to ? `translate(${o.to[0] - x0 - w / 2}px,${o.to[1] - y0 - h / 2}px) scale(.08) rotate(${(Math.random() - .5) * 720}deg)`
+        : `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + (o.fall || 0)}px) rotate(${(Math.random() - .5) * (o.spin || 160)}deg) scale(${o.shrink || .9})`;
+      anim(f, [{ transform: "none", opacity: 1 }, { transform: end, opacity: o.keep ? 1 : 0 }], { duration: o.ms || 1100, easing: o.to ? "cubic-bezier(.5,0,.2,1)" : "cubic-bezier(.15,.7,.3,1)", delay: o.to ? Math.random() * 250 : 0 });
+      return f; });
+    el.style.visibility = "hidden"; return out;
+  }
+  function flash(stage, x, y, col, size, ms) {
+    const f = document.createElement("div"); f.style.cssText = `position:absolute;left:${x - size}px;top:${y - size}px;width:${size * 2}px;height:${size * 2}px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,${col} 30%,transparent 70%);pointer-events:none`;
+    stage.appendChild(f); anim(f, [{ transform: "scale(.1)", opacity: 1 }, { transform: "scale(1)", opacity: .95, offset: .3 }, { transform: "scale(1.4)", opacity: 0 }], { duration: ms || 700 }).onfinish = () => f.remove();
+  }
+  function beam(stage, a, b, col, ms) {   // a straight bolt of light from a to b
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, f = document.createElement("div");
+    f.style.cssText = `position:absolute;left:${a[0]}px;top:${a[1] - 7}px;width:${L}px;height:14px;transform-origin:0 50%;transform:rotate(${ang}deg) scaleX(0);border-radius:7px;background:linear-gradient(180deg,transparent,${col} 30%,#fff 50%,${col} 70%,transparent);pointer-events:none`;
+    stage.appendChild(f); anim(f, [{ transform: `rotate(${ang}deg) scaleX(0)` }, { transform: `rotate(${ang}deg) scaleX(1)`, offset: .25 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .8 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 0 }], { duration: ms || 900, easing: "linear" }).onfinish = () => f.remove();
+  }
+  const at = (c, dx, dy) => `translate(${c._x + (dx || 0)}px,${c._y + (dy || 0)}px) scale(${c._k})`;
+  const ctr = (el, sr) => { const r = el.getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; };
+  const shake = (el, px) => anim(el, [{ transform: "translate(0,0)" }, { transform: `translate(${px}px,${-px / 2}px)`, offset: .2 }, { transform: `translate(${-px}px,${px / 3}px)`, offset: .45 }, { transform: `translate(${px / 2}px,0)`, offset: .7 }, { transform: "translate(0,0)" }], { duration: 420, fill: "none", easing: "linear", composite: "add" });
+
+  async function play() {
+    busy = true; found("battleworld", 1500);
+    if (REDUCED) { busy = false; return; }
+    const W = innerWidth, H = innerHeight, tw = Math.min(350, W - 40), th = 150, s = .5;
+    const stage = document.createElement("div"); stage.className = "fx-stage";
+    stage.style.cssText = `position:fixed;inset:0;z-index:95;overflow:hidden;pointer-events:auto;touch-action:none;background:rgba(4,8,6,0)`;
+    document.body.appendChild(stage); const sr = stage.getBoundingClientRect();
+    anim(stage, [{ background: "rgba(4,8,6,0)" }, { background: "rgba(4,8,6,.9)" }], { duration: 900 });
+    // Doom comes up from under the end of the list
+    const doom = doomTile(tw, th); doom.style.left = (W - tw) / 2 + "px"; doom.style.top = H + "px"; stage.appendChild(doom);
+    haptic([60, 40, 120]);
+    const dTop = Math.max(70, H * .1);
+    await anim(doom, [{ transform: "none" }, { transform: `translateY(${dTop - H}px)` }], { duration: 1300, easing: "cubic-bezier(.2,.8,.2,1)" }).finished;
+    // the four teams come out of the list and line up against him, two by two
+    const gx = (W - 2 * tw * s - 14) / 2, gy = H * .52, slots = [[gx, gy], [gx + tw * s + 14, gy], [gx, gy + th * s + 14], [gx + tw * s + 14, gy + th * s + 14]];
+    const T = TEAMS.map((id, k) => { const src = document.querySelector(`.tile[data-id="${id}"]`); const r = src ? src.getBoundingClientRect() : { left: (W - tw) / 2, top: k < 2 ? -th : H, width: tw, height: th };
+      const c = src ? src.cloneNode(true) : doomTile(tw, th); c.style.cssText += `;position:absolute;margin:0;left:0;top:0;width:${r.width}px;height:${r.height}px;box-sizing:border-box;transform-origin:0 0`;
+      const from = `translate(${r.left}px,${Math.max(-r.height, Math.min(H, r.top))}px)`, to = `translate(${slots[k][0]}px,${slots[k][1]}px) scale(${s * tw / r.width})`;
+      c._x = slots[k][0]; c._y = slots[k][1]; c._k = s * tw / r.width;
+      c.style.transform = from; stage.appendChild(c); anim(c, [{ transform: from }, { transform: to }], { duration: 900, delay: k * 160 }).onfinish = () => { c.style.transform = to; };
+      return c; });
+    await wait(900 + 3 * 160 + 500);
+    const [sp, xm, av, ff] = T;
+    // 1. the Spider-Men's world and the X-Men's touch: an incursion. Magneto sets off the bomb, and the Spider-Men's world is gone
+    const spC = ctr(sp, sr), xmC = ctr(xm, sr), mid = [(spC[0] + xmC[0]) / 2, spC[1]];
+    const nudge = (el, dx) => anim(el, [{ transform: at(el) }, { transform: at(el, dx) }], { duration: 900, easing: "ease-in" });
+    nudge(sp, 6); nudge(xm, -6);
+    const seam = document.createElement("div"); seam.style.cssText = `position:absolute;left:${mid[0] - 3}px;top:${spC[1] - 40}px;width:6px;height:80px;border-radius:3px;background:${AMBER};box-shadow:0 0 18px 6px ${AMBER};opacity:0`;
+    stage.appendChild(seam); anim(seam, [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    await wait(1000);
+    flash(stage, xmC[0], xmC[1], "#E0215A", 90, 600); haptic([30, 20, 60]); await wait(300);
+    flash(stage, spC[0], spC[1], "#FFF6E0", 150, 900); shake(stage, 6); seam.remove();
+    shatter(stage, sp, [.9, .5], { far: 220, ms: 1300, tint: "brightness(1.8) saturate(.3)" });
+    await wait(1500);
+    // 2. Doom turns the cannon on the X-Men's own world
+    const dC = ctr(doom, sr); beam(stage, [dC[0] + tw * .3, dC[1] + 20], xmC, GREEN, 1000); haptic([20, 20, 20, 20, 120]);
+    anim(xm, [{ filter: "none" }, { filter: "brightness(1.6) sepia(1) hue-rotate(60deg) saturate(3)" }], { duration: 600 });
+    await wait(700); flash(stage, xmC[0], xmC[1], GREEN, 120, 800); shake(stage, 5);
+    shatter(stage, xm, [.3, .2], { far: 90, fall: 420, spin: 260, ms: 1500, tint: "brightness(.7) sepia(.6) hue-rotate(60deg)" });
+    await wait(1700);
+    // 3. Thor, with the Odinforce, goes at Doom. The mask comes off, it's Tony's face, he hesitates, and Doom strikes him down
+    const avT = at(av);
+    anim(av, [{ boxShadow: "0 0 0 0 #FFD86B" }, { boxShadow: "0 0 26px 8px #FFD86B" }], { duration: 500 });
+    const lunge = at(av, 20, -150);
+    await anim(av, [{ transform: avT }, { transform: lunge }], { duration: 650, easing: "cubic-bezier(.5,0,.6,1)" }).finished;
+    flash(stage, ctr(av, sr)[0], ctr(av, sr)[1] - 30, "#FFD86B", 80, 500); shake(doom, 7);
+    const mask = doom.querySelector(".bwm"); anim(mask, [{ transform: "none" }, { transform: "translate(26px,-60px) rotate(38deg)", opacity: 0 }], { duration: 700, easing: "ease-out" });
+    const nm = doom.querySelector("h2"), nm0 = nm.style.cssText;
+    nm.textContent = "Tony Stark"; nm.style.cssText = nm0 + ";font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700;color:#E2B04A";
+    anim(nm, [{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "none" });
+    await wait(1000);   // the hesitation
+    nm.textContent = "Doctor Doom"; nm.style.cssText = nm0;
+    anim(av, [{ boxShadow: "0 0 26px 8px #FFD86B" }, { boxShadow: "0 0 0 0 #FFD86B" }], { duration: 300 });
+    const avC = ctr(av, sr); beam(stage, [dC[0], dC[1] + 30], avC, GREEN, 700); await wait(250);
+    flash(stage, avC[0], avC[1], GREEN, 90, 600); shake(stage, 4);
+    anim(av, [{ transform: lunge, filter: "none" }, { transform: avT, filter: "grayscale(1) brightness(.55)" }], { duration: 700, easing: "ease-in" });
+    anim(mask, [{ transform: "translate(26px,-60px) rotate(38deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 500, delay: 300 });
+    await wait(1100);
+    // 4. the last two worlds, the Avengers' and the Fantastic Four's, collide
+    const ffT = at(ff), ffC = ctr(ff, sr), avC2 = ctr(av, sr), meet = (avC2[0] + ffC[0]) / 2;
+    const seam2 = document.createElement("div"); seam2.style.cssText = `position:absolute;left:${meet - 3}px;top:${avC2[1] - 40}px;width:6px;height:80px;border-radius:3px;background:${AMBER};box-shadow:0 0 22px 8px ${AMBER};opacity:0`;
+    stage.appendChild(seam2); anim(seam2, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+    anim(av, [{ transform: avT }, { transform: at(av, 40) }], { duration: 800, easing: "cubic-bezier(.6,0,1,1)" });
+    await anim(ff, [{ transform: ffT }, { transform: at(ff, -40) }], { duration: 800, easing: "cubic-bezier(.6,0,1,1)" }).finished;
+    seam2.remove(); flash(stage, meet, avC2[1], "#FFF1D6", 200, 1000); haptic([80, 30, 200]); shake(stage, 9);
+    // 5. Doom builds one world out of what's left, and the Fantastic Four serve him
+    const bwY = dTop + th + 30, bw = document.createElement("div");
+    bw.style.cssText = `position:absolute;left:${(W - tw) / 2}px;top:${bwY}px;width:${tw}px;height:${th * .9}px;border:3px solid #8C949F;box-sizing:border-box;overflow:hidden;opacity:0;
+      background:#0E1A12`;
+    const PATCH = ["0 0,46% 0,38% 52%,0 64%", "46% 0,100% 0,100% 40%,58% 58%,38% 52%", "0 64%,38% 52%,58% 58%,52% 100%,0 100%", "58% 58%,100% 40%,100% 100%,52% 100%"];
+    bw.innerHTML = TEAMS.map((id, k) => { const t = document.querySelector(`.tile[data-id="${id}"]`); if (!t) return "";
+      const c = t.cloneNode(true); c.style.cssText += `;position:absolute;left:0;top:0;margin:0;width:${t.offsetWidth}px;height:${t.offsetHeight}px;box-sizing:border-box;transform-origin:0 0;transform:scale(${tw / t.offsetWidth},${th * .9 / t.offsetHeight})`;
+      return `<div style="position:absolute;inset:0;clip-path:polygon(${PATCH[k]})">${c.outerHTML}</div>`; }).join("")
+      + `<svg style="position:absolute;inset:0" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M46 0L38 52L0 64M38 52L58 58L100 40M58 58L52 100" stroke="#8C949F" stroke-width="1.4" vector-effect="non-scaling-stroke" fill="none"/></svg><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,18,0) 40%,rgba(14,26,18,.8))"></div><h2 style="position:absolute;left:16px;bottom:14px;margin:0;font:700 26px/1.1 'Cinzel',Georgia,serif;color:#fff;letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 8px #000">Battleworld</h2>`;
+    stage.appendChild(bw);
+    const toBw = [W / 2, bwY + th * .45];
+    shatter(stage, av, [.85, .5], { to: toBw, ms: 1200, tint: "grayscale(.5)" });
+    shatter(stage, ff, [.15, .5], { to: toBw, ms: 1200 });
+    await wait(1100); anim(bw, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.4,.4,1)" });
+    const sub = doom.querySelector(".bwsub"); anim(sub, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => { sub.textContent = "God Emperor"; anim(sub, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); };
+    // the Fantastic Four come back changed, in his colours, at his side
+    const f4 = TEAMS[3] && document.querySelector(`.tile[data-id="${TEAMS[3]}"]`), f4c = f4 ? f4.cloneNode(true) : doomTile(tw, th), k4 = .42;
+    f4c.style.cssText += `;position:absolute;margin:0;left:0;top:0;width:${tw}px;height:${th}px;box-sizing:border-box;transform-origin:0 0;opacity:0;transform:translate(${(W - tw * k4) / 2}px,${H}px) scale(${k4});filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(1.6) brightness(.8)`;
+    stage.appendChild(f4c); const f4at = `translate(${(W - tw * k4) / 2}px,${bwY + th * .9 + 26}px) scale(${k4})`;
+    anim(f4c, [{ transform: `translate(${(W - tw * k4) / 2}px,${H}px) scale(${k4})`, opacity: 0 }, { transform: f4at, opacity: 1 }], { duration: 900, delay: 400 });
+    await wait(3200);
+    anim(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 }).onfinish = () => { stage.remove(); busy = false; };
+  }
+
+  // the pull: at the very bottom of Characters, keep pulling up. The list rides up a little and green comes up from under it; hold there
+  function grab() { glow = document.createElement("div"); glow.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:0;z-index:40;pointer-events:none;background:linear-gradient(0deg,rgba(91,224,138,.55),rgba(91,224,138,0))`; document.body.appendChild(glow); }
+  function drag(dy) { const p = Math.min(1, -dy / 170), y = -150 * (1 - Math.pow(1 - p, 2)); view().style.transform = `translateY(${y}px)`; glow.style.height = -y * 1.6 + "px";
+    clearTimeout(holdT); if (p >= 1) holdT = setTimeout(() => { haptic(25); letGo(true); play(); }, 700); }
+  function letGo(fired) { clearTimeout(holdT); eat = performance.now(); const v = view(), y = v.style.transform;
+    if (y) anim(v, [{ transform: y }, { transform: "none" }], { duration: fired ? 200 : 380, fill: "none", easing: "cubic-bezier(.2,1.3,.4,1)" }); v.style.transform = "";
+    if (glow) { const g = glow; glow = null; anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => g.remove(); } }
+  addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; }, { passive: true });
+  addEventListener("touchmove", e => { if (!tch) return; const t = e.touches[0], dy = t.clientY - tch.y, dx = t.clientX - tch.x;
+    if (!tch.on) { if (Math.abs(dy) < 5 && Math.abs(dx) < 5) return;
+      if (dy >= 0 || Math.abs(dx) > -dy || !here() || e.touches.length > 1) { tch = null; return; }
+      tch.on = true; tch.y = t.clientY; grab(); }
+    e.preventDefault(); drag(t.clientY - tch.y); }, { passive: false });
+  ["touchend", "touchcancel"].forEach(n => addEventListener(n, () => { if (tch && tch.on) letGo(); tch = null; }, { passive: true }));
+  addEventListener("pointerdown", e => { mouse = e.pointerType === "mouse" && e.button === 0 && here() ? { y: e.clientY, on: false } : null; });
+  addEventListener("pointermove", e => { if (!mouse || e.pointerType !== "mouse") return; const dy = e.clientY - mouse.y;
+    if (!mouse.on) { if (dy > -5) { if (dy > 5) mouse = null; return; } mouse.on = true; mouse.y = e.clientY; grab(); }
+    drag(e.clientY - mouse.y); });
+  addEventListener("pointerup", e => { if (!mouse || e.pointerType !== "mouse") return; if (mouse.on) letGo(); mouse = null; });
+  addEventListener("click", ev => { if (performance.now() - eat < 600) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // the pull isn't a tap on the tile it started on
+  return { play };
+})();
+/* MOCKUP END */
 
 /* MOCKUP BEGIN cxback */
 /* the eight Collection cases coming back (owner, 14 November 2026: "Aether, Billy clubs, widows bite, terrigen, reset charges, gambit cards,
