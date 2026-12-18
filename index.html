@@ -14187,6 +14187,771 @@ function shatter(x, y) {
     }, 3800);
   }, 650);
 };
+/* ---------- the Raft's first villains, pushed (owner, 18 December 2026: "Go on step 1"): Stane, Vanko, Killmonger ---------- */
+/* --- egg: stane --- */
+/* ---------- The reactor (Iron Man): after Iron Man, in Obadiah Stane's Raft file, hold Tony in his connections. Stane's sonic paralyser
+   freezes him (the whine runs down the line and Tony's ring locks up, shaking); drag your finger toward Stane and you pull the arc reactor
+   out of Tony's chest along the line, its wires snapping, his light streaming after it. Tony's ring goes grey and still and the "Tony Stark"
+   chip with it, while Stane holds the reactor up over his own ring and the card floods with its blue ("Oh, it's beautiful"). Then Tony
+   crawls: Pepper's gift rises out of her ring, his first reactor in its glass case; he drags himself under it, it falls and breaks, and the
+   old Mark I goes into his chest and his light comes back. Let go any time after the hold and it plays through ---------- */
+(() => {
+  EGGS.push(["stane", "The reactor", "Obadiah only ever wanted the one thing Tony kept in his chest.", "After Iron Man, in Obadiah Stane's Raft file, hold Tony's ring in his Connections, then drag toward Stane to pull the reactor out.", 1]);
+  EGG_AT["stane"] = ["raft", "Obadiah Stane's file"];
+
+  const cl = v => Math.max(0, Math.min(1, v)), io = v => (v = cl(v), v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2), out = v => 1 - Math.pow(1 - cl(v), 3), L = (a, b, k) => a + (b - a) * k;
+  const mix = (c1, c2, k) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = h(c1), b = h(c2); return "#" + a.map((v, i) => Math.round(L(v, b[i], cl(k))).toString(16).padStart(2, "0")).join(""); };
+  const BLUE = "120,215,255";
+
+  // the reactor in his chest (the slim one): a steel collar, ten glowing coil segments, a lens over the core
+  function mk2(g, x, y, r, light, spin) {
+    g.save(); g.translate(x, y);
+    if (light > .05) { const h = g.createRadialGradient(0, 0, r * .3, 0, 0, r * 2.6); h.addColorStop(0, `rgba(${BLUE},${.55 * light})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(0, 0, r * 2.6, 0, 7); g.fill(); }
+    const st = g.createLinearGradient(-r, -r, r, r); st.addColorStop(0, "#E9EEF3"); st.addColorStop(.45, "#8D98A4"); st.addColorStop(1, "#4B535C");
+    g.fillStyle = st; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+    g.fillStyle = "#20262D"; g.beginPath(); g.arc(0, 0, r * .84, 0, 7); g.fill();
+    g.rotate(spin || 0);
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.save(); g.rotate(a);
+      const lg = g.createLinearGradient(0, -r * .8, 0, -r * .48); lg.addColorStop(0, `rgba(190,240,255,${.25 + .75 * light})`); lg.addColorStop(1, `rgba(60,160,230,${.15 + .6 * light})`);
+      g.fillStyle = lg; g.beginPath(); g.moveTo(-r * .17, -r * .79); g.lineTo(r * .17, -r * .79); g.lineTo(r * .11, -r * .5); g.lineTo(-r * .11, -r * .5); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(20,30,40,.7)"; g.lineWidth = Math.max(.4, r * .025); for (let k = 1; k < 4; k++) { const yy = -r * .79 + r * .29 * k / 4; g.beginPath(); g.moveTo(-r * .15, yy); g.lineTo(r * .15, yy); g.stroke(); }
+      g.restore(); }
+    g.rotate(-(spin || 0));
+    g.strokeStyle = "#AEB8C2"; g.lineWidth = r * .07; g.beginPath(); g.arc(0, 0, r * .47, 0, 7); g.stroke();
+    const c = g.createRadialGradient(0, 0, 0, 0, 0, r * .44); c.addColorStop(0, `rgba(255,255,255,${.3 + .7 * light})`); c.addColorStop(.5, `rgba(170,235,255,${.2 + .7 * light})`); c.addColorStop(1, `rgba(40,120,200,${.15 + .5 * light})`);
+    g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * .43, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(-r * .14, -r * .16, r * .14, r * .07, -.6, 0, 7); g.fill();
+    g.restore();
+  }
+  // his first one, built in the cave: a dark housing, copper wire wound round a ring, bolts, a white core
+  function mk1(g, x, y, r, light, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot || 0);
+    if (light > .05) { const h = g.createRadialGradient(0, 0, r * .3, 0, 0, r * 2.8); h.addColorStop(0, `rgba(${BLUE},${.6 * light})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(0, 0, r * 2.8, 0, 7); g.fill(); }
+    g.fillStyle = "#2A2D32"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+    g.strokeStyle = "#4A4F57"; g.lineWidth = r * .06; g.beginPath(); g.arc(0, 0, r * .95, 0, 7); g.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; g.fillStyle = "#7E858E"; g.beginPath(); g.arc(Math.cos(a) * r * .9, Math.sin(a) * r * .9, r * .05, 0, 7); g.fill(); }
+    for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * Math.PI / 6);
+      const w = r * .26, cg = g.createLinearGradient(-w / 2, 0, w / 2, 0); cg.addColorStop(0, "#7A3D14"); cg.addColorStop(.5, "#E8A060"); cg.addColorStop(1, "#7A3D14");
+      g.fillStyle = cg; g.fillRect(-w / 2, -r * .82, w, r * .28);
+      g.strokeStyle = "rgba(55,22,6,.8)"; g.lineWidth = Math.max(.4, r * .02); for (let k = 1; k < 5; k++) { const yy = -r * .82 + r * .28 * k / 5; g.beginPath(); g.moveTo(-w / 2, yy); g.lineTo(w / 2, yy); g.stroke(); }
+      g.restore(); }
+    g.fillStyle = "#8F98A2"; g.beginPath(); g.arc(0, 0, r * .5, 0, 7); g.fill();
+    const c = g.createRadialGradient(0, 0, 0, 0, 0, r * .42); c.addColorStop(0, `rgba(255,255,255,${.25 + .75 * light})`); c.addColorStop(.55, `rgba(160,230,255,${.15 + .75 * light})`); c.addColorStop(1, `rgba(50,140,220,${.1 + .5 * light})`);
+    g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * .4, 0, 7); g.fill();
+    g.restore();
+  }
+  // Pepper's gift: the glass case on its black plinth, a gold plate on the front
+  function caseAt(g, x, yb, w, h, a, rot) {   // x centre, yb the bottom of the plinth
+    g.save(); g.globalAlpha *= a; g.translate(x, yb); g.rotate(rot || 0);
+    const bh = h * .27, gh = h - bh;
+    const pl = g.createLinearGradient(0, -bh, 0, 0); pl.addColorStop(0, "#22262C"); pl.addColorStop(1, "#0C0E11"); g.fillStyle = pl; g.fillRect(-w * .6, -bh, w * 1.2, bh);
+    g.fillStyle = "#33383F"; g.fillRect(-w * .6, -bh, w * 1.2, Math.max(1, bh * .12));
+    const pw = w * .74, ph = bh * .56, gp = g.createLinearGradient(-pw / 2, 0, pw / 2, 0); gp.addColorStop(0, "#8A6A2C"); gp.addColorStop(.5, "#EBCB82"); gp.addColorStop(1, "#8A6A2C");
+    g.fillStyle = gp; g.fillRect(-pw / 2, -bh * .78, pw, ph);
+    if (pw > 46) { g.fillStyle = "rgba(55,35,8,.9)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.max(4, ph * .3).toFixed(1)}px "IBM Plex Sans Condensed","Arial Narrow",sans-serif`;
+      g.fillText("PROOF THAT TONY STARK", 0, -bh * .78 + ph * .3); g.fillText("HAS A HEART", 0, -bh * .78 + ph * .72); }
+    else { g.strokeStyle = "rgba(60,40,10,.75)"; g.lineWidth = Math.max(.5, ph * .07); [.3, .52, .74].forEach((f, i) => { const ww = pw * [.5, .64, .58][i]; g.beginPath(); g.moveTo(-ww / 2, -bh * .78 + ph * f); g.lineTo(ww / 2, -bh * .78 + ph * f); g.stroke(); }); }
+    g.restore();
+  }
+  function glassAt(g, x, yb, w, h, a, rot) {
+    const bh = h * .27, gh = h - bh;
+    g.save(); g.globalAlpha *= a; g.translate(x, yb); g.rotate(rot || 0);
+    g.fillStyle = "rgba(190,225,255,.08)"; g.fillRect(-w / 2, -h, w, gh);
+    g.strokeStyle = "rgba(225,242,255,.7)"; g.lineWidth = 1; g.strokeRect(-w / 2, -h, w, gh);
+    g.strokeStyle = "rgba(225,242,255,.3)"; g.beginPath(); g.moveTo(-w / 2, -h); g.lineTo(-w * .38, -h - gh * .06); g.lineTo(w * .62, -h - gh * .06); g.lineTo(w / 2, -h); g.moveTo(w / 2, -bh); g.lineTo(w * .62, -bh - gh * .06); g.lineTo(w * .62, -h - gh * .06); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-w * .36, -h + gh * .1); g.lineTo(-w * .12, -h + gh * .42); g.moveTo(w * .16, -h + gh * .12); g.lineTo(w * .34, -h + gh * .34); g.stroke();
+    g.restore();
+  }
+
+  let busy = false;
+  function scene(svg, k, fp) {
+    if (busy) return; busy = true; haptic([60, 30, 60]);
+    const card = svg.closest(".to-net"), rec = svg.closest(".co-rec") || document, kids = [...svg.children];
+    const snap = kids.map(e => [e, ["d", "cx", "cy", "r", "x", "y", "style"].map(a => [a, e.getAttribute(a)])]);
+    const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], T = [...svg.querySelectorAll(":scope > text")];
+    const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute("cx"), y: +C[i].getAttribute("cy"), n: T[i * 2 + 1].textContent, s0: C[i].getAttribute("stroke") }));
+    const me = { c: C[C.length - 1], ti: T[T.length - 1], x: 160, y: 92 }, tony = nodes[k], pep = nodes.find(n => n.n === "Pepper"), others = nodes.filter(n => n !== tony && n !== pep);
+    const chip = [...rec.querySelectorAll(".rf-opps button, .rf-opps a, .rf-opps span")].find(b => /^\s*Tony Stark\s*$/.test(b.textContent)), mark = rec.querySelector(".uf-mark");
+    const rest = [...new Set([...svg.parentElement.children, ...card.children])].filter(e => e !== svg && !e.contains(svg));
+    const bc0 = getComputedStyle(card).borderColor, keep = [card, chip, mark, svg, ...rest].filter(Boolean).map(e => [e, e.getAttribute("style")]);
+    const ZC = [105, 93], ZM = 1.55, W0 = svg.getBoundingClientRect().width, k0 = W0 / 320, H0 = svg.getBoundingClientRect().height;
+    card.style.overflow = "hidden"; svg.style.position = "relative"; svg.style.zIndex = "1"; svg.style.transformOrigin = "0 0";
+    const cam = z => { const f = cl((z - 1) / (ZM - 1)), dx = (W0 / 2 - ZC[0] * k0 * z) * f, dy = (H0 / 2 - ZC[1] * k0 * z) * f;
+      svg.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(3)})`; rest.forEach(e => e.style.opacity = (1 - f).toFixed(2)); };
+    const { cv, g } = cxCanvas(), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+    // the finger: drag it toward Stane and the reactor comes with it
+    let fx = fp.x, fy = fp.y, down = true, lift = 0;
+    const mv = ev => { const q = ev.touches ? ev.touches[0] : ev; if (!q || !down) return; fx = q.clientX; fy = q.clientY; if (ev.cancelable && ev.touches) ev.preventDefault(); };
+    const up = () => { down = false; };
+    addEventListener("pointermove", mv, true); addEventListener("touchmove", mv, { passive: false, capture: true });
+    ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(n => addEventListener(n, up, true));
+    const unhook = () => { removeEventListener("pointermove", mv, true); removeEventListener("touchmove", mv, { capture: true }); ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(n => removeEventListener(n, up, true)); };
+
+    let tx = tony.x, ty = tony.y;   // where Tony's ring is now (he crawls)
+    const ctrl = () => [(160 + tx) / 2, (92 + ty) / 2 - 14];
+    const bez = u => { const [cx, cy] = ctrl(), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return [a * 160 + b * cx + c * tx, a * 92 + b * cy + c * ty]; };
+    const setLine = () => { const [cx, cy] = ctrl(); tony.path.setAttribute("d", `M160 92 Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`); };
+    const putT = (x, y) => { tony.c.setAttribute("cx", x.toFixed(1)); tony.c.setAttribute("cy", y.toFixed(1)); tony.ti.setAttribute("x", x.toFixed(1)); tony.ti.setAttribute("y", (y + 3.5).toFixed(1)); tony.tn.setAttribute("x", x.toFixed(1)); tony.tn.setAttribute("y", (y + 21).toFixed(1)); };
+    const CASE = { x: 72, yb: 74 }, GO = [72, 106], trail = [];   // the case over Pepper's shoulder, and where Tony drags himself under it
+
+    let s = 0, sd = 0, snapped = false, tArr = 0, fell = false, revived = false, done = false, autoAt = 0;
+    const flow = [], sparks = [], shards = [], stubs = [];
+    const T0 = performance.now();
+    const frame = () => {
+      const t = performance.now() - T0;
+      if (!svg.isConnected || !collOpen || collRec !== "obadiah-stane") { finish(false); return; }
+      const R = svg.getBoundingClientRect(), K = R.width / 320, S = (x, y) => [R.left + x * K, R.top + y * K];
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      const zIn = io(t / 700), zOut = revived ? io((t - revived - 2500) / 900) : 0; cam(1 + (ZM - 1) * zIn * (1 - zOut));
+      g.save(); { const cr = card.getBoundingClientRect(); g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }
+      // everyone else steps back into the dark
+      const dimIn = cl(t / 500), dimOut = tArr ? cl((t - tArr - 7300) / 900) : 0, dim = dimIn * (1 - dimOut);
+      others.forEach(n => [n.path, n.c, n.ti, n.tn].forEach(e => e.style.opacity = (1 - .7 * dim).toFixed(3)));
+      { const pd = dim * (1 - (tArr ? cl((t - tArr - 1900) / 500) : 0)); [pep.path, pep.c, pep.ti, pep.tn].forEach(e => e.style.opacity = (1 - .7 * pd).toFixed(3)); }
+
+      // 1. the sonic paralyser: Stane puts it to Tony's ear and the whine runs down the line
+      for (let i = 0; i < 5; i++) { const u = (t - i * 140) / 520; if (u < 0 || u > 1) continue;
+        const [x, y] = bez(u), [x2, y2] = bez(Math.min(1, u + .02)), a = Math.atan2(y2 - y, x2 - x), [X, Y] = S(x, y);
+        g.save(); g.translate(X, Y); g.rotate(a); g.strokeStyle = `rgba(232,238,255,${.85 * (1 - u * .4)})`; g.lineWidth = 1.6; g.shadowColor = "rgba(200,215,255,.9)"; g.shadowBlur = 6;
+        [0, 5].forEach(o => { g.beginPath(); g.arc(-o, 0, 7 + u * 5, -.9, .9); g.stroke(); }); g.restore(); }
+      if (t > 520 && t < 540) haptic([10, 10, 10, 10, 10, 10, 10, 10, 10]);
+      const drain = cl(sd * 1.3), shake = t > 520 && drain < 1 ? (1 - drain) * 1.6 + .5 : 0;
+      if (t > 500 && t < 1400) { const [X, Y] = S(tx, ty); for (let j = 0; j < 2; j++) { const f = ((t - 500) / 450 + j * .5) % 1; g.strokeStyle = `rgba(225,232,255,${.5 * (1 - f)})`; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, (12 + f * 16) * K, 0, 7); g.stroke(); } }
+
+      // 2. the pull: the finger along the line (or, once you let go or wait, it pulls itself)
+      if (t > 700 && sd < 1) {
+        if (down) { let best = 0, bd = 1e9; for (let i = 0; i <= 40; i++) { const [x, y] = S(...bez(1 - i / 40)), d = Math.hypot(x - fx, y - fy); if (d < bd) { bd = d; best = i / 40; } } s = Math.max(s, best); }
+        if (!down || t > 2400) { autoAt = autoAt || t; s = Math.max(s, Math.min(1, s + .012 + .02 * cl((t - autoAt) / 600))); }
+        if (!snapped) s = Math.min(s, .3);
+        sd += (s - sd) * .18; if (s >= 1 && sd > .985) sd = 1;
+        if (!snapped && sd > .28) { snapped = true; haptic([40, 20, 25]); const [X, Y] = S(...bez(1 - .22));
+          for (let i = 0; i < 26; i++) sparks.push({ x: X, y: Y, vx: (Math.random() - .5) * 5, vy: (Math.random() - .8) * 4, l: 1 });
+          stubs.push({ a: 2.2, l: 1 }, { a: 1.2, l: 1 }); }
+      }
+      if (sd >= 1 && !tArr) { tArr = t; haptic([20, 40, 90]); }
+      // his ring: red to grey, shaking, then still
+      const life = revived ? cl((t - revived) / 500) : 0;
+      if (!revived) { tony.c.style.stroke = mix(tony.s0, "#5A626C", drain); tony.c.style.fill = mix("#13203A", "#1A1D22", drain); tony.ti.style.fill = mix("#E8EDF5", "#6D747D", drain); tony.tn.style.fill = mix("#C9D6E8", "#5F666F", drain); tony.path.style.stroke = mix(tony.s0, "#4A5058", drain); tony.ti.style.opacity = (1 - .85 * cl(1 - drain * 3)).toFixed(2); }
+      else { tony.c.style.stroke = mix("#9FE6FF", tony.s0, cl((t - revived - 600) / 1400)); tony.c.style.fill = mix("#1A1D22", "#13203A", life); tony.ti.style.fill = mix("#6D747D", "#E8EDF5", life); tony.tn.style.fill = mix("#5F666F", "#C9D6E8", life); tony.path.style.stroke = mix("#4A5058", tony.s0, life); }
+      const jx = shake ? (Math.random() - .5) * shake : 0, jy = shake ? (Math.random() - .5) * shake : 0;
+      if (chip) chip.style.filter = `grayscale(${(drain * (1 - life)).toFixed(2)}) brightness(${(1 - .45 * drain * (1 - life)).toFixed(2)})`;
+
+      // 3. once it's his, Stane holds it up over his own ring, the card in its blue, then keeps it
+      const held = tArr ? io((t - tArr) / 700) * (1 - io((t - tArr - 1900) / 600)) : 0, glowS = tArr ? cl((t - tArr) / 500) * (1 - cl((t - tArr - 7200) / 1000)) : cl(sd - .6) * .6;
+      me.c.style.stroke = mix("#E9C46A", "#8FE3FF", glowS); me.c.style.fill = mix("#13203A", "#0D3550", glowS); me.ti.style.fill = mix("#E8EDF5", "#E6FBFF", glowS);
+      card.style.backgroundColor = glowS > 0 ? `color-mix(in srgb, #0B3A5C ${Math.round(glowS * 55)}%, transparent)` : "";
+      card.style.borderColor = glowS > 0 ? `color-mix(in srgb, #4FC3FF ${Math.round(glowS * 100)}%, ${bc0})` : ""; card.style.boxShadow = glowS > 0 ? `0 0 ${Math.round(26 * glowS)}px rgba(${BLUE},${(.35 * glowS).toFixed(2)}) inset` : "";
+      if (mark) mark.style.boxShadow = glowS > 0 ? `0 0 ${Math.round(22 * glowS)}px rgba(${BLUE},${(.8 * glowS).toFixed(2)})` : "";
+      { const [X, Y] = S(160, 92); if (glowS > 0) { const h = g.createRadialGradient(X, Y, 0, X, Y, 70 * K); h.addColorStop(0, `rgba(${BLUE},${.35 * glowS})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(X, Y, 70 * K, 0, 7); g.fill(); } }
+
+      // Tony's line while the light runs out of him along it
+      if (sd > 0 && !tArr) { for (let i = 0; i < 3; i++) flow.push({ u: 1, v: .012 + Math.random() * .012, o: (Math.random() - .5) * 3, l: 1 }); }
+      g.save(); g.globalCompositeOperation = "lighter";
+      for (let i = flow.length - 1; i >= 0; i--) { const p = flow[i]; p.u -= p.v; if (p.u < 1 - sd + .02 || p.u <= 0) p.l -= .12; if (p.l <= 0) { flow.splice(i, 1); continue; }
+        const [x, y] = bez(Math.max(0, p.u)), [X, Y] = S(x, y); g.fillStyle = `rgba(${BLUE},${.75 * p.l})`; g.beginPath(); g.arc(X + p.o, Y + p.o * .6, 1.7, 0, 7); g.fill(); g.fillStyle = `rgba(230,250,255,${.8 * p.l})`; g.beginPath(); g.arc(X + p.o, Y + p.o * .6, .8, 0, 7); g.fill(); }
+      g.restore();
+      // the wires he tears it free of
+      const [TX, TY] = S(tx + jx, ty + jy);
+      if (!tArr && sd > 0 && !snapped) { const [X, Y] = S(...bez(1 - sd)); [["#7A1F1F", -3], ["#C27A3A", 3]].forEach(([c, o]) => { g.strokeStyle = c; g.lineWidth = 1.3; g.beginPath(); g.moveTo(TX + o * .5, TY); g.quadraticCurveTo((TX + X) / 2 + o, (TY + Y) / 2 + 4, X, Y); g.stroke(); }); }
+      stubs.forEach((w, i) => { w.l -= .012; if (w.l <= 0 || revived) return; g.strokeStyle = i ? `rgba(194,122,58,${w.l})` : `rgba(140,40,40,${w.l})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(TX, TY); g.quadraticCurveTo(TX + Math.cos(w.a) * 6, TY + 4, TX + Math.cos(w.a) * 9, TY + Math.sin(w.a) * 8 + 4 * (1 - w.l)); g.stroke(); });
+      for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .25; p.l -= .04; if (p.l <= 0) { sparks.splice(i, 1); continue; } g.fillStyle = `rgba(255,${200 + 55 * p.l | 0},150,${p.l})`; g.fillRect(p.x, p.y, 1.6, 1.6); }
+
+      // the stolen reactor itself
+      {
+        let x, y, r = 8.2 * K, light = 1, spin = t / 900;
+        if (!tArr) { [x, y] = sd > 0 ? S(...bez(1 - sd)) : [TX, TY]; r *= 1 + .25 * Math.sin(Math.PI * sd); light = .75 + .25 * Math.sin(t / 50); }
+        else { const [X, Y] = S(160, 92), sink = io((t - tArr - 1900) / 600); x = X; y = Y - 40 * K * held; r = L(8.2 * K, 27 * K, held) * (1 - .1 * sink); spin = t / 700; light = .9 + .1 * Math.sin(t / 70); if (sink >= 1) r = 9.5 * K; }
+        if (!tArr || t < tArr + 7600) { g.save(); g.globalAlpha = tArr ? 1 - cl((t - tArr - 6800) / 800) : 1; mk2(g, x, y, r, light, spin); g.restore(); }
+      }
+      if (!tArr || t < tArr + 1200) putT(tx + jx, ty + jy);
+
+      // 4. Pepper's case rises out of her ring
+      if (tArr) {
+        const a = t - tArr - 1000, rise = out((a - 1300) / 900), [PX, PY] = S(pep.x, pep.y), [CX, CB] = S(CASE.x, CASE.yb), w = 36 * K, h = 50 * K;
+        const pw = cl((a - 1100) / 400) * (1 - cl((a - 6000) / 800)); pep.c.style.stroke = mix(pep.s0, "#F2C46B", pw);
+        if (pw > 0) { const hg = g.createRadialGradient(PX, PY, 0, PX, PY, 26 * K); hg.addColorStop(0, `rgba(255,205,120,${.3 * pw})`); hg.addColorStop(1, "rgba(255,205,120,0)"); g.fillStyle = hg; g.beginPath(); g.arc(PX, PY, 26 * K, 0, 7); g.fill(); }
+        // 5. Tony drags himself over to it, in fits
+        if (a > 1900 && a < 3900) { const steps = 4, f = (a - 1900) / 2000, i = Math.min(steps - 1, Math.floor(f * steps)), sub = out(cl((f * steps - i) * 1.6));
+          const p0 = (i) / steps, p1 = (i + sub) / steps; tx = L(tony.x, GO[0], p1) + Math.sin(p1 * Math.PI) * -8; ty = L(tony.y, GO[1], p1); if (sub > 0 && sub < .05) haptic(12); if (sub < 1) trail.push([tx, ty, a]); }
+        for (const q of trail) { const al = .22 * (1 - cl((a - q[2]) / 900)); if (al <= 0) continue; const [X, Y] = S(q[0], q[1] + 4); g.fillStyle = `rgba(120,128,138,${al})`; g.beginPath(); g.ellipse(X, Y, 6 * K, 3 * K, 0, 0, 7); g.fill(); }
+        if (a >= 3900 && !revived) { tx = GO[0]; ty = GO[1]; }
+        // the fall: it slides off its stand and drops onto him
+        const drop = cl((a - 3900) / 380), dropY = CB + (S(0, GO[1] - 12)[1] - CB) * drop * drop, rot = .5 * drop;
+        if (rise > 0 && !fell) { const sc = .25 + .75 * rise, x = L(PX, CX, rise), yb = L(PY, CB, rise) + (dropY - CB);
+          caseAt(g, x, yb, w * sc, h * sc, Math.min(1, rise * 1.5), rot); mk1(g, x + Math.sin(rot) * h * .5 * sc, yb - h * .58 * sc, 11 * K * sc, .2 + .08 * Math.sin(t / 90), rot); glassAt(g, x, yb, w * sc, h * sc, Math.min(1, rise * 1.5), rot);
+          if (drop >= 1) { fell = a; haptic([50, 20, 70]);
+            for (let i = 0; i < 30; i++) { const sx = x + (Math.random() - .5) * w, sy = yb - h * .3 - Math.random() * h * .7, an = Math.atan2(sy - yb, sx - x) + (Math.random() - .5);
+              shards.push({ x: sx, y: sy, vx: Math.cos(an) * (1.5 + Math.random() * 3.5), vy: -1.5 - Math.random() * 3, r: Math.random() * 6, va: (Math.random() - .5) * .35, s: 3 + Math.random() * 8 }); }
+            for (let i = 0; i < 2; i++) shards.push({ x, y: yb - h * .1, vx: (i ? 1 : -1) * 1.2, vy: -1, r: 0, va: (i ? 1 : -1) * .06, s: w * .55, plinth: 1 }); } }
+        for (const p of shards) { p.x += p.vx; p.y += p.vy; p.vy += .3; p.r += p.va; const al = cl(1 - (a - fell) / 1100); if (al <= 0) continue;
+          g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = al;
+          if (p.plinth) { g.fillStyle = "#15181C"; g.fillRect(-p.s / 2, -3, p.s, 6); g.fillStyle = "#C9A85A"; g.fillRect(-p.s * .3, -1.5, p.s * .6, 3); }
+          else { g.fillStyle = "rgba(200,230,255,.2)"; g.strokeStyle = "rgba(235,248,255,.9)"; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -p.s / 2); g.lineTo(p.s * .45, p.s * .3); g.lineTo(-p.s * .4, p.s * .45); g.closePath(); g.fill(); g.stroke(); }
+          g.restore(); }
+        // 6. the old reactor goes into his chest and his light comes back
+        if (fell) { const b = a - fell, k2 = io(b / 520), [X, Y] = S(tx, ty), sx = CX + Math.sin(.5) * h * .5, sy = dropY - h * .58,
+            x = L(sx, X, k2), y = L(sy, Y, k2) - Math.sin(k2 * Math.PI) * 10, r = L(11 * K, 9.5 * K, k2), light = k2 < 1 ? .25 : Math.min(1, .3 + .7 * cl((b - 520) / 300)), fade = cl((b - 2700) / 700);
+          if (k2 >= 1 && !revived) { revived = t; haptic([25, 70, 25, 200, 40]); fxRing(X, Y, 60, "#8FE3FF", 700, 0, 3); fxRing(X, Y, 120, "#8FE3FF", 900, 120, 2); }
+          if (fade < 1) { g.save(); g.globalAlpha = 1 - fade; mk1(g, x, y, r, light * (.92 + .08 * Math.sin(t / 60)), (1 - k2) * 3); g.restore(); }
+          if (revived) tony.ti.style.opacity = cl((b - 2700) / 700).toFixed(2);
+          if (revived) { const hb = t - revived, beat = Math.max(0, Math.sin(cl(hb / 260) * Math.PI)) + .7 * Math.max(0, Math.sin(cl((hb - 420) / 260) * Math.PI)); tony.c.setAttribute("r", (11 + 4 * beat).toFixed(2));
+            const hm = io((t - revived - 900) / 1200), hx = L(GO[0], tony.x, hm), hy = L(GO[1], tony.y, hm); tx = hx; ty = hy;
+            const lp = cl((t - revived) / 900); if (lp < 1) { g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 18; i++) { const u = 1 - (lp * 1.4 - i * .03); if (u < 0 || u > 1) continue; const [px, py] = S(...bez(u)); g.fillStyle = `rgba(${BLUE},${.6 * (1 - i / 18)})`; g.beginPath(); g.arc(px, py, 2.2 - i * .08, 0, 7); g.fill(); } g.restore(); } } }
+        putT(tx, ty);
+        if (revived && t - revived > 3600 && !done) { done = true; finish(true); return; }
+      }
+      g.restore();
+      setLine();
+      requestAnimationFrame(frame);
+    };
+    function finish(ok) {
+      unhook(); cv.remove(); lock.remove();
+      snap.forEach(([e, at]) => { e.getAttribute("style"); at.forEach(([a, v]) => v == null ? e.removeAttribute(a) : e.setAttribute(a, v)); });   // read first: a style changed from script is only written back to the attribute when read
+      keep.forEach(([e, v]) => { e.getAttribute("style"); if (v == null) e.removeAttribute("style"); else e.setAttribute("style", v); });
+      busy = false; eat = performance.now() + 700;
+      if (ok && svg.isConnected && collOpen && collRec === "obadiah-stane") found("stane");
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // hold Tony's ring for a moment (still, about half a second). A hold is not a tap: what's underneath doesn't open
+  let eat = 0;
+  document.addEventListener("pointerdown", ev => {
+    if (ev.button > 0 || busy || !collOpen || collMode !== "raft" || collRec !== "obadiah-stane" || !atlSeenT("Iron Man")) return;
+    const svg = ev.target.closest && ev.target.closest("#collView .npweb"); if (!svg) return;
+    const r = svg.getBoundingClientRect(), sx = 320 / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
+    const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], N = [...svg.querySelectorAll(":scope > text.npn")];
+    const k = P.findIndex((p, i) => N[i] && N[i].textContent === "Tony" && Math.hypot(+C[i].getAttribute("cx") - x, +C[i].getAttribute("cy") - y) < 20); if (k < 0) return;
+    const fp = { x: ev.clientX, y: ev.clientY };
+    cxTrack(ev, e => { fp.x = e.clientX; fp.y = e.clientY; }, () => {});
+    cxHold(ev, 550, () => { eat = performance.now() + 100000; if (!svg.isConnected || collRec !== "obadiah-stane") { eat = 0; return; } if (REDUCED) { found("stane"); eat = performance.now() + 700; return; } scene(svg, k, fp); });
+  }, true);
+  document.addEventListener("click", ev => { if (performance.now() < eat && ev.target.closest && ev.target.closest("#collView, .fx-lock")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  document.addEventListener("pointerup", () => { if (!busy && eat > performance.now() + 50000) eat = performance.now() + 700; }, true);
+})();
+/* --- egg: vanko --- */
+/* ---------- Ivan Vanko's whips, as a scene (Iron Man 2). At the Monaco Historic Grand Prix Vanko walks out onto the track in a harness
+   powered by his own crude arc reactor, two electrified whips hanging from his hands, and as Tony's car comes at him he slices it clean
+   in two: the halves skid apart down the track in a spray of sparks. In the file: swipe from anywhere in it, one straight stroke in any
+   direction but straight up or down (that's a scroll): his whip comes in on your finger, cracks, and cuts that line straight through
+   the file (owner, December 2026: "bring back the swipe ... from anywhere in the box in a single direction and it cuts along that line"); everything the cut crosses splits along it,
+   the halves slide apart with molten edges and sparks, and then they weld back shut, the seam cooling from white to nothing. A tap, a slow
+   drag or a scroll up and down does what it always did ---------- */
+EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, swipe from anywhere in it in one straight stroke: the whip cuts the file along that line.", 1]);
+EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
+(() => {
+  const ID = "ivan-vanko";
+  const cl = v => Math.max(0, Math.min(1, v)), eo = v => 1 - Math.pow(1 - cl(v), 3), eio = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+  const here = () => collOpen && collMode === "raft" && collRec === ID && !document.getElementById("collPanel").hidden && atlSeenT("Iron Man 2");
+  const cv0 = document.getElementById("collView");
+  let on = false, eatUntil = 0, tch = null;
+  // a stroke that isn't heading straight up or down is the whip's, not a scroll: once it's clearly going that way, the page holds still
+  document.addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, k: 0 } : null; }, { passive: true, capture: true });
+  document.addEventListener("touchmove", e => { if (!tch || e.touches.length !== 1) return; const dx = e.touches[0].clientX - tch.x, dy = e.touches[0].clientY - tch.y;
+    if (!tch.k && Math.hypot(dx, dy) > 8) tch.k = Math.abs(dy) > 1.6 * Math.abs(dx) ? "scroll" : "whip";
+    if (tch.k === "whip" && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+
+  // molten metal: white-hot, through yellow and orange, to a dull red, to nothing
+  const heat = h => { h = cl(h); const r = 255, gg = Math.round(60 + 195 * Math.min(1, h * 1.3)), b = Math.round(Math.max(0, h - .6) / .4 * 230); return `rgba(${r},${gg},${b},${Math.min(1, h * 1.6).toFixed(3)})`; };
+
+  // the record's own pieces the whip can cut
+  const pieces = rec => [...rec.children].filter(e => !e.dataset.vkc && e.getBoundingClientRect().height > 6);
+
+  function whip(rec, ev) {
+    if (on) return; on = true;
+    let cv = null, g = null; const W = innerWidth, H = innerHeight;
+    const path = [[ev.clientX, ev.clientY]], dir = { v: 0 };
+    let fx = ev.clientX, fy = ev.clientY, held = true, rel = 0, crackAt = 0, engaged = false, lock = null, got = false, t0 = performance.now(), endAt = 0;
+    const rec0 = rec.getBoundingClientRect().top, shift = () => rec.getBoundingClientRect().top - rec0;
+    const ox0 = cv0.style.overflowX, pos0 = rec.style.position, us0 = rec.style.userSelect, wus0 = rec.style.webkitUserSelect;
+    const cuts = [], sparks = [], smoke = [], done = new Set();
+    // the lash: a chain of points from his hand, off the side of the screen, to its tip on your finger
+    const N = 56, rope = [], prev = [];
+    let A = [0, 0], L = 0;
+    const startRope = (x0, y0, side) => {
+      A = [side > 0 ? -70 : W + 70, Math.min(H + 40, y0 + 240)];
+      L = Math.hypot(x0 - A[0], y0 - A[1]) * 1.12;
+      for (let i = 0; i < N; i++) { const k = i / (N - 1), x = A[0] + (x0 - A[0]) * k, y = A[1] + (y0 - A[1]) * k + Math.sin(k * Math.PI) * 60; rope.push([x, y]); prev.push([x, y]); }
+    };
+    const stepRope = (tx, ty, dt) => {
+      L = Math.max(L, Math.hypot(tx - A[0], ty - A[1]) * 1.04); const seg = L / (N - 1), sub = 2;
+      for (let s = 0; s < sub; s++) {
+        for (let i = 1; i < N - 1; i++) { const p = rope[i], q = prev[i], vx = (p[0] - q[0]) * .965, vy = (p[1] - q[1]) * .965; q[0] = p[0]; q[1] = p[1]; p[0] += vx; p[1] += vy + .22; }
+        rope[0][0] = A[0]; rope[0][1] = A[1]; const tp = rope[N - 1]; prev[N - 1][0] = tp[0]; prev[N - 1][1] = tp[1]; tp[0] += (tx - tp[0]) * .7; tp[1] += (ty - tp[1]) * .7;
+        for (let it = 0; it < 10; it++) for (let i = 0; i < N - 1; i++) { const a = rope[i], b = rope[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; if (d <= seg) continue;
+          const k = (d - seg) / d, wa = i === 0 ? 0 : i + 1 === N - 1 ? 1 : .5, wb = i + 1 === N - 1 ? 0 : i === 0 ? 1 : .5;
+          a[0] += dx * k * wa; a[1] += dy * k * wa; b[0] -= dx * k * wb; b[1] -= dy * k * wb; }
+      }
+    };
+    const drawRope = (alpha, t) => {
+      if (alpha <= 0) return; g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round";
+      const pass = (w0, w1, col, blur) => { g.strokeStyle = col; g.shadowColor = "#5FC4FF"; g.shadowBlur = blur;
+        for (let i = 0; i < N - 1; i++) { const k = i / (N - 2), a = rope[i], b = rope[i + 1], m0 = i ? [(rope[i - 1][0] + a[0]) / 2, (rope[i - 1][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          g.lineWidth = w0 + (w1 - w0) * k; g.beginPath(); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); g.stroke(); } };
+      pass(13, 5, "rgba(70,150,255,.28)", 22);
+      pass(6, 2.4, "rgba(170,225,255,.85)", 10);
+      pass(2.4, 1, "#FFFFFF", 0);
+      // electricity crawling along the lash, jumping off it
+      g.shadowColor = "#9C7BFF"; g.shadowBlur = 10;
+      for (let k = 0; k < 6; k++) { const i = 2 + (Math.random() * (N - 6) | 0), j = Math.min(N - 1, i + 2 + (Math.random() * 4 | 0)), a = rope[i], b = rope[j];
+        g.strokeStyle = Math.random() < .5 ? "rgba(200,180,255,.9)" : "rgba(160,230,255,.95)"; g.lineWidth = .8 + Math.random(); g.beginPath(); g.moveTo(a[0], a[1]);
+        for (let s = 1; s < 6; s++) { const f = s / 6; g.lineTo(a[0] + (b[0] - a[0]) * f + (Math.random() - .5) * 22, a[1] + (b[1] - a[1]) * f + (Math.random() - .5) * 22); } g.lineTo(b[0], b[1]); g.stroke(); }
+      // the tip: a hot spark of plasma
+      const tp = rope[N - 1], fl = 9 + Math.random() * 5, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], fl * 2.2);
+      rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.35, "rgba(170,225,255,.8)"); rg.addColorStop(1, "rgba(80,150,255,0)"); g.shadowBlur = 0; g.fillStyle = rg; g.beginPath(); g.arc(tp[0], tp[1], fl * 2.2, 0, 7); g.fill();
+      g.restore();
+    };
+    const spark = (x, y, vx, vy, n, hot) => { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: vx + (Math.random() - .5) * 6, vy: vy + (Math.random() - .5) * 6 - 1.5, l: 1, d: .012 + Math.random() * .03, h: hot ? .85 + Math.random() * .15 : .5 + Math.random() * .4 }); };
+
+    // the cut line, from your finger's path, along the stroke's own axis (sideways, or up and down the file): one offset for every point
+    // along it, carried on past both ends of the stroke
+    let ax = "h";
+    const AL = p => ax === "h" ? p[0] : p[1], AC = p => ax === "h" ? p[1] : p[0];
+    const box = R => ax === "h" ? { a0: R.left, a1: R.right, c0: R.top, c1: R.bottom } : { a0: R.top, a1: R.bottom, c0: R.left, c1: R.right };
+    const line = () => {
+      const pts = []; path.forEach(p => { const q = [AL(p), AC(p)]; if (!pts.length || (q[0] - pts[pts.length - 1][0]) * dir.v > .5) pts.push(q); });
+      if (pts.length < 2) return null; if (dir.v < 0) pts.reverse();
+      for (let i = 1; i < pts.length - 1; i++) pts[i][1] = (pts[i - 1][1] + 2 * pts[i][1] + pts[i + 1][1]) / 4;
+      const slope = (a, b) => Math.max(-.7, Math.min(.7, (b[1] - a[1]) / ((b[0] - a[0]) || 1)));
+      const far = (from, step) => { let j = from + step; while (j > 0 && j < pts.length - 1 && Math.abs(pts[j][0] - pts[from][0]) < 40) j += step; return Math.max(0, Math.min(pts.length - 1, j)); };
+      const s0 = slope(pts[0], pts[far(0, 1)]), s1 = slope(pts[far(pts.length - 1, -1)], pts[pts.length - 1]);
+      const yAt = x => { if (x <= pts[0][0]) return pts[0][1] + (x - pts[0][0]) * s0; const n = pts.length - 1; if (x >= pts[n][0]) return pts[n][1] + (x - pts[n][0]) * s1;
+        for (let i = 1; i <= n; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], f = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; } return pts[n][1]; };
+      return { yAt, x0: pts[0][0], x1: pts[pts.length - 1][0] };
+    };
+    const crossed = (el, ln) => { const B = box(el.getBoundingClientRect()), a = Math.max(B.a0, ln.x0), b = Math.min(B.a1, ln.x1); if (b <= a) return false;
+      for (let x = a; x <= b; x += 6) { const y = ln.yAt(x); if (y > B.c0 + 2 && y < B.c1 - 2) return true; } return false; };
+
+    // split one of the file's pieces along the line: the piece keeps the top half, a copy of it laid exactly over it keeps the bottom
+    const split = (el, ln, t) => {
+      if (done.has(el)) return; done.add(el);
+      const R = el.getBoundingClientRect(), w = R.width, h = R.height, K = 28, pts = [];
+      if (ax === "h") for (let i = 0; i <= K; i++) { const x = -14 + (w + 28) * i / K; pts.push([x, ln.yAt(R.left + x) - R.top]); }
+      else for (let i = 0; i <= K; i++) { const y = -14 + (h + 28) * i / K; pts.push([ln.yAt(R.top + y) - R.left, y]); }
+      const fmt = p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`;
+      const P = pts.map(fmt).join(", "), top = ax === "h" ? `polygon(-60px -900px, ${P}, ${w + 60}px -900px)` : `polygon(${P}, ${w + 900}px ${h + 60}px, ${w + 900}px -60px)`,
+        bot = ax === "h" ? `polygon(${P}, ${w + 60}px ${h + 900}px, -60px ${h + 900}px)` : `polygon(-900px -60px, ${P}, -900px ${h + 60}px)`;
+      const c = el.cloneNode(true); c.dataset.vkc = "1"; c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(q => q.removeAttribute("id")); c.setAttribute("aria-hidden", "true");
+      c.style.cssText += `;position:absolute;left:0;top:0;margin:0;width:${w}px;height:${h}px;box-sizing:border-box;pointer-events:none;transition:none;animation:none`;
+      rec.appendChild(c); const r2 = c.getBoundingClientRect(), bx = R.left - r2.left, by = R.top - r2.top;
+      const s0 = { cp: el.style.clipPath, wcp: el.style.webkitClipPath, tf: el.style.transform, to: el.style.transformOrigin, tr: el.style.transition, z: el.style.zIndex, pos: el.style.position };
+      el.style.transition = "none"; el.style.clipPath = el.style.webkitClipPath = top; c.style.clipPath = c.style.webkitClipPath = bot;
+      const a = Math.atan2(pts[K][1] - pts[0][1], pts[K][0] - pts[0][0]), u = [Math.cos(a), Math.sin(a)], nrm = [-u[1], u[0]], mid = pts[K >> 1];
+      el.style.transformOrigin = c.style.transformOrigin = `${mid[0].toFixed(1)}px ${mid[1].toFixed(1)}px`;
+      const big = Math.min(1, w / 300), cut = { el, c, R, pts, u, nrm, bx, by, t, s0, w, h, slide: (18 + 16 * big) * dir.v, gap: 6 + 7 * big, rot: (1.6 + Math.random() * 1.4) * dir.v, open: 0, weld: 0, gone: false, k: cuts.length };
+      cuts.push(cut); haptic([18, 12, 30]);
+      // the cut throws a fan of sparks out of the far end of the line, along the stroke
+      pts.forEach((p, i) => { if (i % 3 || p[1] < -4 || p[1] > h + 4) return; spark(R.left + p[0], R.top + p[1], dir.v * (2 + Math.random() * 5), -1 - Math.random() * 3, 2, true); });
+      for (let k = 0; k < 4; k++) smoke.push({ x: R.left + Math.random() * w, y: R.top + ln.yAt(R.left + Math.random() * w) - R.top, r: 8 + Math.random() * 10, l: 1, vx: dir.v * .4, vy: -.35 - Math.random() * .3 });
+    };
+    const place = (cut, t, sh) => {
+      const { el, c, u, nrm } = cut, k = cut.open, s = cut.slide * k, gp = cut.gap * k, r = cut.rot * k;
+      el.style.transform = `translate(${(u[0] * s - nrm[0] * gp).toFixed(2)}px, ${(u[1] * s - nrm[1] * gp).toFixed(2)}px) rotate(${(-r * .6).toFixed(3)}deg)`;
+      c.style.transform = `translate(${(cut.bx - u[0] * s * .55 + nrm[0] * gp).toFixed(2)}px, ${(cut.by - u[1] * s * .55 + nrm[1] * gp).toFixed(2)}px) rotate(${(r * .4).toFixed(3)}deg)`;
+    };
+    const restore = cut => { const { el, c, s0 } = cut; c.remove(); el.style.clipPath = s0.cp; el.style.webkitClipPath = s0.wcp; el.style.transform = s0.tf; el.style.transformOrigin = s0.to; el.style.transition = s0.tr; cut.gone = true; };
+    // the edges of a cut: the line, moved with its half, glowing as hot as the metal is
+    const edge = (cut, side, hot, sh) => {
+      if (hot <= 0) return; const { R, pts, u, nrm, w, h } = cut, k = cut.open, s = cut.slide * k, gp = cut.gap * k;
+      const ox = side < 0 ? u[0] * s - nrm[0] * gp : -u[0] * s * .55 + nrm[0] * gp, oy = side < 0 ? u[1] * s - nrm[1] * gp : -u[1] * s * .55 + nrm[1] * gp;
+      g.beginPath(); let pen = false; pts.forEach(p => { const inside = p[0] >= 0 && p[0] <= w && p[1] >= -1 && p[1] <= h + 1, x = R.left + p[0] + ox, y = R.top + p[1] + oy + sh; if (!inside) { pen = false; return; } pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
+      g.strokeStyle = heat(hot); g.lineWidth = 1.2 + 2.2 * hot; g.shadowColor = hot > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 6 + 12 * hot; g.stroke();
+    };
+
+    // the gesture: a quick stroke that isn't straight up or down puts the whip on your finger; letting go cracks it, and it cuts the
+    // straight line from where the stroke began to where it ended, carried on right through the file
+    let slash = false, dead = false, cracked = 0; const T0 = performance.now(), hist = [[ev.clientX, ev.clientY, T0]];
+    const straight = (a, b) => { const A = [AL(a), AC(a)], B = [AL(b), AC(b)], k = (B[1] - A[1]) / ((B[0] - A[0]) || 1); return { yAt: x => A[1] + (x - A[0]) * k, x0: -1e5, x1: 1e5 }; };
+    cxTrack(ev, e => {
+      fx = e.clientX; fy = e.clientY; if (!held || dead) return; path.push([fx, fy]);
+      const now = performance.now(), dx = fx - path[0][0], dy = fy - path[0][1]; hist.push([fx, fy, now]); while (hist.length > 2 && now - hist[1][2] > 100) hist.shift();
+      if (!engaged) {
+        if (Math.hypot(dx, dy) > 8 && Math.abs(dy) > 1.6 * Math.abs(dx)) { abort(); return; }   // straight up or down: a scroll
+        const v = Math.hypot(fx - hist[0][0], fy - hist[0][1]) / Math.max(16, now - hist[0][2]);
+        if (Math.hypot(dx, dy) > 22 && v > .35) engage(dx);
+        else if (now - T0 > 900) abort();   // a slow drag isn't a whip
+      }
+    }, () => { if (!engaged) { abort(); return; } if (held) release(); });
+    const abort = () => { if (engaged || dead) return; dead = true; held = false; on = false; };   // nothing was touched yet
+    const engage = dx => {
+      engaged = true; slash = true; dir.v = Math.sign(dx) || 1; ({ cv, g } = fxCanvas(97)); haptic(8); eatUntil = performance.now() + 60000;
+      try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
+      if (getComputedStyle(rec).position === "static") rec.style.position = "relative";
+      if (REDUCED) { held = false; finish(); found("vanko"); return; }
+      t0 = performance.now(); fxRun(60000, frame, finish);
+    };
+    const release = () => {
+      held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
+      lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
+      const a = path[0], b = path[path.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      if (len < 40) return;   // too short to cut: nothing comes
+      ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1;
+      const ln = straight(a, b), u = [dx / len, dy / len]; path.length = 0; path.push(a, b);
+      P0 = [a[0] - u[0] * 50, a[1] - u[1] * 50]; P1 = [b[0] + u[0] * 110, b[1] + u[1] * 110];
+      const span = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
+      // the handle, in his hand off the screen, back along the line; the lash runs from it to just past the stroke's end
+      Hh = P0.slice(); while (Hh[0] > -30 && Hh[0] < W + 30 && Hh[1] > -30 && Hh[1] < H + 30) { Hh[0] -= u[0] * 10; Hh[1] -= u[1] * 10; } Hh[0] -= u[0] * 30; Hh[1] -= u[1] * 30;
+      UU = u; NN = Math.abs(u[0]) > .3 ? (u[0] > 0 ? [u[1], -u[0]] : [-u[1], u[0]]) : (u[1] > 0 ? [-u[1], u[0]] : [u[1], -u[0]]);   // the loop rides on the upper side
+      LT = Math.hypot(P1[0] - Hh[0], P1[1] - Hh[1]); for (let i = 0; i < N; i++) rope[i] = [Hh[0], Hh[1]];
+      haptic([8, 16, 8, 16, 22]);
+      pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).forEach(el => { const R = el.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2,
+        sp = cl(((cx - Hh[0]) * u[0] + (cy - Hh[1]) * u[1]) / LT); pend.push({ el, ln, at: rel + SW * Math.pow(sp, 1 / 1.6) }); });
+    };
+    let P0 = null, P1 = null, Hh = null, UU = null, NN = null, LT = 0; const SW = 320, pend = [];
+    let tipX = 0, tipY = 0;
+    const frame = (t, dt) => {
+      if (!rec.isConnected || !here()) return true;
+      const sh = 0;
+      g.clearRect(0, 0, W, H);
+      // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
+      // the lash's cuts, piece by piece as it reaches them
+      pend.forEach(q => { if (!q.done && t >= q.at) { q.done = 1; split(q.el, q.ln, t); } });
+      // the pieces: open fast like a slice, sit apart with their edges glowing, then close and weld
+      cuts.forEach(cut => { if (cut.gone) return; const a = t - cut.t;
+        const SHUT = 1300, MET = 1750, WS = MET + 120 + cut.k * 200, WD = Math.max(900, cut.w / .3), COOL = 1500;
+        const open = a < SHUT ? eo(a / 260) : 1 - eio((a - SHUT) / (MET - SHUT)); cut.open = open; place(cut, t, sh);
+        const hot = a < SHUT ? 1 - .45 * cl(a / 1100) : a < MET ? .55 : 0;
+        if (a >= MET && !cut.met) { cut.met = 1; haptic([25, 15, 10]); cut.pts.forEach((p, i) => { if (i % 4 || p[1] < 0 || p[1] > cut.h) return; spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 3, -2, 1, true); }); }
+        // the instant of the cut: a white flash the length of the line, and the whip's current still crawling along it
+        if (a < 380) { const { R, pts, w, h } = cut; g.save(); g.lineCap = "round";
+          if (a < 90) { g.strokeStyle = `rgba(255,255,255,${(1 - a / 90).toFixed(3)})`; g.lineWidth = 5; g.shadowColor = "#BFE6FF"; g.shadowBlur = 22; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(R.left + p[0], R.top + p[1]) : g.moveTo(R.left + p[0], R.top + p[1])); g.stroke(); }
+          g.shadowColor = "#8F7BFF"; g.shadowBlur = 10; g.lineWidth = 1.1; const f = 1 - a / 380;
+          for (let k = 0; k < 4; k++) { const i = 1 + (Math.random() * (pts.length - 6) | 0), p = pts[i], q = pts[i + 4]; if (p[1] < 0 || p[1] > h) continue;
+            g.strokeStyle = `rgba(${Math.random() < .5 ? "200,185,255" : "165,230,255"},${(.95 * f).toFixed(3)})`; g.beginPath(); g.moveTo(R.left + p[0], R.top + p[1]);
+            for (let s = 1; s <= 4; s++) g.lineTo(R.left + p[0] + (q[0] - p[0]) * s / 4 + (Math.random() - .5) * 8, R.top + p[1] + (q[1] - p[1]) * s / 4 + (Math.random() - .5) * 14); g.stroke(); }
+          g.restore(); }
+        g.save(); g.lineCap = "round"; g.lineJoin = "round"; edge(cut, -1, hot, sh); edge(cut, 1, hot, sh); g.restore();
+        if (a < 700 && Math.random() < .5) { const p = cut.pts[1 + (Math.random() * (cut.pts.length - 2) | 0)]; if (p[1] > 0 && p[1] < cut.h) spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 2, -1, 1, false); }
+        // the weld: the halves meet, and a welding arc crawls the length of the seam, blue-white and spitting; behind it the seam glows
+        // white-hot, then orange, then red, and cools to nothing; ahead of it the closed seam is still a dark crack
+        if (a >= MET) { const { R, pts, w, h } = cut, n = pts.length - 1, wk = cl((a - WS) / WD), bead = dir.v > 0 ? wk * n : (1 - wk) * n;
+          const tw = i => WS + WD * (dir.v > 0 ? i / n : 1 - i / n);
+          g.save(); g.lineCap = "round";
+          for (let i = 0; i < n; i++) { const p = pts[i], q = pts[i + 1]; if (p[0] < 0 || q[0] > w || p[1] < 0 || p[1] > h || q[1] < 0 || q[1] > h) continue;
+            const x0 = R.left + p[0], y0 = R.top + p[1] + sh, x1 = R.left + q[0], y1 = R.top + q[1] + sh, since = a - tw(i + (dir.v > 0 ? 0 : 1));
+            if (since < 0) { g.strokeStyle = "rgba(20,8,4,.85)"; g.lineWidth = 2.4; g.shadowBlur = 0; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+              g.strokeStyle = "rgba(255,110,40,.6)"; g.lineWidth = 1; g.shadowColor = "#FF5A1A"; g.shadowBlur = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); continue; }
+            const hh = 1 - cl(since / COOL); if (hh <= 0) continue;
+            g.strokeStyle = heat(hh); g.lineWidth = 1.5 + 3.5 * hh; g.shadowColor = hh > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 4 + 14 * hh; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+          // the arc itself: a flickering blue-white star, its light thrown on the file, arcs jumping off it, sparks dripping from it
+          if (a >= WS && wk < 1) { const i = Math.max(0, Math.min(n, Math.round(bead))), p = pts[i];
+            if (p[0] >= 0 && p[0] <= w) { const x = R.left + p[0], y = R.top + p[1] + sh, fl = .75 + Math.random() * .5;
+              let rg = g.createRadialGradient(x, y, 0, x, y, 90); rg.addColorStop(0, `rgba(190,225,255,${(.32 * fl).toFixed(3)})`); rg.addColorStop(1, "rgba(120,170,255,0)"); g.fillStyle = rg; g.fillRect(x - 90, y - 90, 180, 180);
+              rg = g.createRadialGradient(x, y, 0, x, y, 26 * fl); rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.3, "rgba(215,238,255,.95)"); rg.addColorStop(.6, "rgba(130,190,255,.55)"); rg.addColorStop(1, "rgba(90,140,255,0)");
+              g.fillStyle = rg; g.beginPath(); g.arc(x, y, 26 * fl, 0, 7); g.fill();
+              g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x, y, 13 * fl, 2.2, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y, 2.2, 9 * fl, 0, 0, 7); g.fill();
+              g.strokeStyle = "rgba(200,230,255,.95)"; g.lineWidth = 1.1; g.shadowColor = "#7FC8FF"; g.shadowBlur = 10;
+              for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x, y); let px = x, py = y; const ang = Math.random() * Math.PI * 2, L = 14 + Math.random() * 22; for (let s2 = 1; s2 <= 4; s2++) { px = x + Math.cos(ang) * L * s2 / 4 + (Math.random() - .5) * 8; py = y + Math.sin(ang) * L * s2 / 4 + (Math.random() - .5) * 8; g.lineTo(px, py); } g.stroke(); }
+              for (let k = 0; k < 3; k++) sparks.push({ x, y, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 3, l: 1, d: .02 + Math.random() * .03, h: .9 });
+              if (Math.random() < .18) haptic(5); } }
+          g.restore(); }
+        if (a > WS + WD + COOL + 150) restore(cut);
+      });
+      if (!got && cuts.some(c => t - c.t > 300)) { got = true; found("vanko"); }
+      // smoke off the cut metal and the sparks
+      const puff = puffSprite("130,126,134"); smoke.forEach(s => { s.x += s.vx * dt * 60; s.y += s.vy * dt * 60; s.r += .35 * dt * 60; s.l -= .012 * dt * 60; if (s.l <= 0) return; g.globalAlpha = .22 * s.l; g.drawImage(puff, s.x - s.r * 1.6, s.y - s.r * 1.6, s.r * 3.2, s.r * 3.2); }); g.globalAlpha = 1;
+      g.save(); g.lineCap = "round";
+      sparks.forEach(p => { p.x += p.vx * dt * 60; p.y += p.vy * dt * 60; p.vy += .28 * dt * 60; p.vx *= .985; p.l -= p.d * dt * 60; if (p.l <= 0) return;
+        g.strokeStyle = heat(p.h * (.4 + .6 * p.l)); g.lineWidth = 1.4; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 1.6, p.y - p.vy * 1.6); g.stroke(); });
+      g.restore();
+      for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].l <= 0) sparks.splice(i, 1);
+      for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].l <= 0) smoke.splice(i, 1);
+      // the lash: on your finger while you swipe; on release it cracks, then he pulls it back off the screen
+      // the lash, the way a whip moves: the handle throws a loop that rolls down the lash, the lash lies down straight along the line
+      // behind it, the loop tightens and speeds up, and the tip snaps last, past the end of the stroke (the crack). Then it goes slack
+      // and is pulled back off the screen
+      if (!held && P0) { const a = t - crackAt, u = UU, n = NN;
+        if (a < SW) { const w = Math.pow(a / SW, 1.6), r = 18 - 12 * w, F = [Hh[0] + u[0] * LT * w, Hh[1] + u[1] * LT * w];
+          for (let i = 0; i < N; i++) { const s2 = i / (N - 1);
+            if (s2 <= w) { const back = (w - s2) * LT, rip = 4 * Math.sin(back / 9) * Math.exp(-back / 60); rope[i] = [Hh[0] + u[0] * LT * s2 + n[0] * rip, Hh[1] + u[1] * LT * s2 + n[1] * rip]; }
+            else { const d = (s2 - w) * LT;
+              if (d < Math.PI * r) { const th = d / r; rope[i] = [F[0] + u[0] * r * Math.sin(th) + n[0] * r * (1 - Math.cos(th)), F[1] + u[1] * r * Math.sin(th) + n[1] * r * (1 - Math.cos(th))]; }
+              else { const e = d - Math.PI * r; rope[i] = [F[0] + n[0] * 2 * r - u[0] * e, F[1] + n[1] * 2 * r - u[1] * e]; } } }
+          drawRope(1, t); }
+        else { const k = eio((a - SW - 40) / 560), al = 1 - cl((a - SW - 300) / 300);
+          if (!cracked) { cracked = 1; fxRing(P1[0], P1[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(P1[0], P1[1], u[0] * 4, -2, 16, true); }
+          for (let i = 0; i < N; i++) { const s2 = i / (N - 1), m = s2 * (1 - .9 * k), sag = Math.sin(Math.PI * s2) * (10 + 50 * k) * (1 - .3 * k), whipback = Math.sin(s2 * 6 - a / 40) * 6 * (1 - k);
+            rope[i] = [Hh[0] + u[0] * LT * m + n[0] * (whipback - sag * .2), Hh[1] + u[1] * LT * m + n[1] * whipback + sag]; }
+          if (al > 0) drawRope(al, t);
+          if (a < SW + 140) { const f = 1 - (a - SW) / 140, rg = g.createRadialGradient(P1[0], P1[1], 0, P1[0], P1[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(P1[0] - 90, P1[1] - 90, 180, 180); } } }
+      if (held && t > 2500) release();   // nobody swipes that long: crack it anyway
+      return !held && pend.every(q => q.done) && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
+    };
+    const finish = () => {
+      cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
+      cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
+    };
+  }
+
+  // a stroke starting anywhere on his file (a tap, a slow drag or a scroll does what it always did)
+  document.addEventListener("pointerdown", ev => {
+    if (on || ev.button > 0 || !ev.isPrimary || !here()) return;
+    const rec = ev.target.closest && ev.target.closest("#collView .co-rec"); if (!rec) return;
+    whip(rec, ev);
+  }, true);
+  // a swipe is not a tap: whatever the stroke started on doesn't open
+  document.addEventListener("click", ev => { if (eatUntil > performance.now() && ev.target.closest && ev.target.closest("#collView")) { ev.stopPropagation(); ev.preventDefault(); eatUntil = 0; } }, true);
+  // let a sideways swipe stay a swipe on this file (it still scrolls up and down)
+  new MutationObserver(() => { if (collMode !== "raft" || collRec !== ID) return; const r = cv0.querySelector(".co-rec"); if (r && r.style.touchAction !== "pan-y") r.style.touchAction = "pan-y"; })
+    .observe(cv0, { childList: true, subtree: true });
+})();
+/* --- egg: killmonger --- */
+/* "Is this your king?", as a scene (Black Panther). At Warrior Falls, in ritual combat for the throne, Killmonger beats T'Challa, holds him up
+   over the edge for the tribes to see ("Is this your king?!") and throws him over the falls; he takes the throne, and the gold suit with it.
+   T'Challa is found in the snow by the Jabari, healed with the heart-shaped herb, and comes back. In the file: hold T'Challa in Killmonger's
+   connections. The card becomes Warrior Falls (the cliffs lined with the tribes, the falls behind, the pool, and the drop over its lip that
+   pours on down the page into the mist). T'Challa's ring steps into the middle and Killmonger's circles him; they clash, Killmonger wins,
+   lifts him over the edge and throws him off the web: his name tumbles down the falls into the mist and out of sight. Killmonger's ring takes
+   the middle in gold and his lines go gold. Then the herb's purple light blooms in the mist, T'Challa climbs back up the falls, his ring
+   lands in its place, the gold drains away and the web goes back */
+EGGS.push(["killmonger", "Is this your king?", "In the challenger's web, the king is closest to the edge.", "After Black Panther, in Killmonger's file in the Raft, hold T'Challa in his connections.", 1]);
+EGG_AT["killmonger"] = ["raft", "Killmonger's file"];
+(() => {
+  const ID = "killmonger", NS = "http://www.w3.org/2000/svg";
+  const GOLD = "#F2C14E", GOLD2 = "#FFE7A3", PURP = "#A77CFF", PURP2 = "#E2D2FF";
+  const cl = v => Math.max(0, Math.min(1, v)), io = v => { v = cl(v); return v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; }, out3 = v => 1 - Math.pow(1 - cl(v), 3);
+  const L = (a, b, k) => a + (b - a) * k, R = (a, b) => a + Math.random() * (b - a);
+  const bump = (t, c, a, b) => t < c - a || t > c + b ? 0 : t < c ? 1 - (c - t) / a : 1 - (t - c) / b;   // up over a ms, down over b ms
+  let on = false, eat = 0;
+
+  // the web read back into its people (as the dance reads it): a line, a ring and two labels each, then the file's own person in the middle
+  const webOf = svg => { const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], T = [...svg.querySelectorAll(":scope > text")];
+    const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute("cx"), y: +C[i].getAttribute("cy"), n: T[i * 2 + 1].textContent }));
+    const mc = C[C.length - 1], mt = T[T.length - 1];
+    const me = { c: mc, ti: mt, x: +mc.getAttribute("cx"), y: +mc.getAttribute("cy") };
+    nodes.forEach(n => { n.di = +n.ti.getAttribute("y") - n.y; n.dn = +n.tn.getAttribute("y") - n.y; n.s0 = n.c.getAttribute("stroke"); n.p0 = n.path.getAttribute("stroke"); });
+    me.di = +mt.getAttribute("y") - me.y; me.s0 = mc.getAttribute("stroke"); me.f0 = mc.getAttribute("fill"); me.w0 = +mc.getAttribute("stroke-width") || 1.8; me.r0 = +mc.getAttribute("r") || 17;
+    return { nodes, me }; };
+  const put = (o, x, y, r) => { o.c.setAttribute("cx", x.toFixed(1)); o.c.setAttribute("cy", y.toFixed(1)); if (r) o.c.setAttribute("r", r.toFixed(1));
+    o.ti.setAttribute("x", x.toFixed(1)); o.ti.setAttribute("y", (y + o.di).toFixed(1)); if (o.tn) { o.tn.setAttribute("x", x.toFixed(1)); o.tn.setAttribute("y", (y + o.dn).toFixed(1)); } };
+  const line = (n, ax, ay, bx, by) => n.path.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)} Q ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2 - 14).toFixed(1)}, ${bx.toFixed(1)} ${by.toFixed(1)}`);
+  const mix = (a, b, k) => { if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return k < .5 ? a : b; const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(L(v, B[i], cl(k))).toString(16).padStart(2, "0")).join(""); };
+
+  // a ring of the web drawn on the canvas, for when it's off the web: thrown down the falls, and climbing back up
+  function ring(g, x, y, k, s, rot, a, stroke, glow, name) {
+    if (a <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.globalAlpha = a;
+    if (glow) { g.shadowColor = glow; g.shadowBlur = 16; }
+    g.fillStyle = "#13203A"; g.strokeStyle = stroke; g.lineWidth = 1.8 * k; g.beginPath(); g.arc(0, 0, 11 * k, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
+    g.textAlign = "center"; g.fillStyle = "#DCE8FA"; g.font = `400 ${9.5 * k}px Anton, Impact, sans-serif`; g.fillText("T", 0, 3.5 * k);
+    g.fillStyle = "#AEBBD0"; g.font = `600 ${8.5 * k}px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif`; g.fillText(name, 0, 21 * k);
+    g.restore();
+  }
+
+  function falls(card, svg) {
+    if (on) return; on = true; haptic([20, 40, 20]);
+    const W0 = webOf(svg), me = W0.me, T = W0.nodes.find(n => /^T'?Challa/.test(n.n)), others = W0.nodes.filter(n => n !== T), tName = T.tn.textContent;
+    // everything the scene touches, to put back exactly
+    const np = card.querySelector(".np"), keep = [card, np, svg, ...svg.children, ...card.querySelectorAll(".np > small, .npk")].filter(Boolean)
+      .map(el => ({ el, a: [...el.attributes].map(x => [x.name, x.value]) }));
+    const restore = () => keep.forEach(({ el, a }) => { [...el.attributes].forEach(x => { if (!a.some(y => y[0] === x.name)) el.removeAttribute(x.name); }); a.forEach(([n, v]) => { if (el.getAttribute(n) !== v) el.setAttribute(n, v); }); });
+    const dimmed = [...card.querySelectorAll(".np > small, .npk")];
+    // the card makes room for the falls below it: the panel scrolls up a little, and back at the end
+    const cp = document.getElementById("collPanel"), s0 = cp.scrollTop, H0 = innerHeight, cr0 = card.getBoundingClientRect();
+    const lift = Math.max(0, Math.min(cr0.bottom - H0 * .6, cr0.top - 70, cp.scrollHeight - cp.clientHeight - s0));
+    if (getComputedStyle(card).position === "static") card.style.position = "relative";
+    if (np) { np.style.position = "relative"; np.style.zIndex = "1"; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = card.clientWidth, ch = card.clientHeight;
+    const bg = document.createElement("canvas"); bg.width = Math.round(cw * dpr); bg.height = Math.round(ch * dpr);
+    bg.style.cssText = `position:absolute;left:0;top:0;width:${cw}px;height:${ch}px;border-radius:inherit;pointer-events:none;z-index:0;opacity:0`;
+    card.insertBefore(bg, card.firstChild); const b = bg.getContext("2d"); b.scale(dpr, dpr);
+    const { cv, g, W, H } = fxCanvas(97), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you only watch now
+    const puff = puffSprite("226,236,240"), puffP = puffSprite("170,120,255"), puffG = puffSprite("255,205,110");
+
+    // Warrior Falls, set once: the cliffs either side with the tribes along their ledges, the rock walls of the drop, the falls' streaks
+    const cliff = side => { const pts = []; for (let y = 0; y <= ch + 1; y += ch / 9) pts.push([cw * (.1 + R(-.025, .035)), y]); return pts.map(([x, y]) => [side ? cw - x : x, y]); };
+    const CL = [cliff(0), cliff(1)];
+    const ledges = [.2, .43, .66].map(f => f * ch), crowd = [];
+    CL.forEach((pts, side) => ledges.forEach(y => { const n = 3 + (Math.random() * 3 | 0), x0 = side ? cw - cw * .115 : 4, x1 = side ? cw - 4 : cw * .115;
+      for (let i = 0; i < n; i++) crowd.push({ x: L(x0, x1, (i + .5) / n) + R(-2, 2), y, h: R(.85, 1.15), sp: Math.random() < .3, ph: R(0, 6) }); }));
+    const streaks = [...Array(110)].map(() => ({ u: Math.random(), s: R(1, 1.8), o: R(0, 600), l: R(24, 80), a: R(.18, .62), w: Math.random() < .25 ? 2.4 : 1.2 }));
+    const bands = [...Array(48)].map(() => R(0, 1));   // the curtain of water: lighter and darker strands across it
+    const backS = [...Array(30)].map(() => ({ u: Math.random(), s: R(.5, 1), o: R(0, 300), l: R(10, 28), a: R(.12, .38) }));
+    const wallL = [...Array(30)].map(() => R(0, 14)), wallR = [...Array(30)].map(() => R(0, 14));
+    const mist = [...Array(16)].map(() => ({ u: Math.random(), s: R(70, 140), v: R(-8, 8), ph: R(0, 6) }));
+    const sparks = [], motes = [];
+    const spark = (x, y, n, col) => { for (let i = 0; i < n; i++) { const a = R(0, 6.28), v = R(120, 420); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0, life: R(260, 620), c: col || (Math.random() < .5 ? "255,240,200" : "255,180,90") }); } };
+
+    // where things stand in the web (viewBox units): the ring of the fight sits low in the pool, near its lip
+    const TH = [T.x, T.y], MID = [160, 124];
+    const CLASH = [1500, 2200, 2850, 3450], THROW = 4800, GOLDAT = 5500, HERB = 7500, CLIMB = 8200, TOP = 9900, HOME = 10550, END = 12100;
+    let shake = 0, thrownAt = null, fly = null, splashed = false, landed = false, crowned = false, clashed = new Set(), ended = false;
+    const cardBG0 = getComputedStyle(card).backgroundColor;
+
+    const frame = (t, dt) => {
+      if (!svg.isConnected || !collOpen || collRec !== ID) return true;   // the file closed under it: stop, everything goes back
+      // the panel lifts the card to make room for the drop, and settles back at the end
+      if (lift) cp.scrollTop = s0 + lift * (io(t / 700) - io((t - (END - 900)) / 800));
+      const amb = io(t / 900) * (1 - io((t - (END - 1100)) / 1000));
+      if (shake > 0) { shake = Math.max(0, shake - dt * 30); card.style.transform = shake ? `translate(${R(-shake, shake).toFixed(1)}px,${R(-shake * .6, shake * .6).toFixed(1)}px)` : ""; }
+      const sr = svg.getBoundingClientRect(), k = sr.width / 320, cr = card.getBoundingClientRect(), S = (x, y) => [sr.left + x * k, sr.top + y * k];
+      bg.style.opacity = amb.toFixed(3); dimmed.forEach(e => e.style.opacity = (1 - .75 * amb).toFixed(3));
+      card.style.borderColor = amb > .01 ? `color-mix(in srgb, #3E5A55 ${Math.round(amb * 100)}%, transparent)` : "";
+
+      // ---- the people of the web: the others step back to the edges (the tribes watching), the two of them meet in the pool
+      const gone = io(t / 900) * (1 - io((t - HOME + 200) / 900));
+      others.forEach(n => { const dx = n.x - 160, dy = n.y - 92, d = Math.hypot(dx, dy) || 1, s = 24 * gone; put(n, n.x + dx / d * s, n.y + dy / d * s);
+        [n.c, n.ti, n.tn].forEach(e => e.style.opacity = (1 - .72 * gone).toFixed(3)); });
+      let tx, ty, kx, ky, tr = 11, kr = me.r0, tA = 1;
+      const inn = io(t / 900);
+      if (t < 3600) {   // circling, then the clashes: each a lunge in to the middle and a stagger back
+        const a = Math.PI + (t - 900) / 2700 * Math.PI * .9, hit = Math.max(...CLASH.map(c => bump(t, c, 160, 260))), rad = 40 - 31 * hit;
+        const ox = Math.cos(a) * rad, oy = Math.sin(a) * rad * .45;
+        tx = L(TH[0], MID[0] + ox, inn); ty = L(TH[1], MID[1] + oy, inn); kx = L(me.x, MID[0] - ox, inn); ky = L(me.y, MID[1] - oy, inn);
+        CLASH.forEach((c, i) => { if (t >= c && !clashed.has(c)) { clashed.add(c); const [x, y] = S((tx + kx) / 2, (ty + ky) / 2); spark(x, y, 16 + i * 4); shake = 3 + i * 1.5; haptic(18 + i * 8);
+          if (i === CLASH.length - 1) fxRing(x, y, 30, "rgba(255,210,150,.9)", 380, 0, 2); } });
+      } else {   // he's down: Killmonger takes him to the lip and holds him up over the drop
+        const a = Math.PI + 2700 / 2700 * Math.PI * .9, ox = Math.cos(a) * 40, oy = Math.sin(a) * 40 * .45;
+        const sT = [MID[0] + ox, MID[1] + oy], sK = [MID[0] - ox, MID[1] - oy], go = io((t - 3600) / 700), up = io((t - 3950) / 500);
+        kx = L(sK[0], 182, go); ky = L(sK[1], 170, go);
+        tx = L(sT[0], 182, go); ty = L(L(sT[1], 170, go), 131, up) + (t > 4300 && t < THROW ? Math.sin(t / 30) * .8 : 0);
+        if (t > 3950 && t < 3990) haptic(30);
+      }
+      if (t >= THROW && thrownAt === null) { thrownAt = t; const [x, y] = S(tx, ty); fly = { x, y, vx: 70, vy: -260, rot: 0, s: 1 }; haptic([40, 30, 60]); spark(x, y, 8, "255,230,190"); }
+      // the throne: from the lip to the middle, in gold
+      const crown = io((t - GOLDAT) / 1000) * (1 - io((t - HOME) / 900));
+      if (t >= GOLDAT - 400) { const go = io((t - GOLDAT) / 1000); kx = L(182, 160, go); ky = L(170, 92, go); }
+      if (t >= HOME) { kx = 160; ky = 92; }
+      if (crown > .98 && !crowned) { crowned = true; const [x, y] = S(160, 92); fxRing(x, y, 70, "rgba(242,193,78,.95)", 700, 0, 3); fxRing(x, y, 120, "rgba(242,193,78,.6)", 1000, 120, 2); haptic([25, 50, 25]); }
+      kr = L(me.r0, 22, crown);
+      me.c.setAttribute("stroke", crown > 0 ? mix(me.s0, GOLD, crown) : me.s0);
+      me.c.setAttribute("stroke-width", (me.w0 + 1.4 * crown).toFixed(2)); me.c.setAttribute("fill", crown > 0 ? mix("#13203A", "#3A2A08", crown) : me.f0);
+      me.ti.style.fill = crown > 0 ? mix("#FFFFFF", GOLD2, crown) : ""; me.c.style.filter = crown > .02 ? `drop-shadow(0 0 ${(6 * crown).toFixed(1)}px ${GOLD})` : "";
+      put(me, kx, ky, kr);
+      // every line in the web now runs to him, and runs gold
+      others.forEach(n => { const dx = n.x - 160, dy = n.y - 92, d = Math.hypot(dx, dy) || 1, s = 24 * gone; line(n, kx, ky, n.x + dx / d * s, n.y + dy / d * s);
+        n.path.setAttribute("stroke", crown > 0 ? mix(n.p0, GOLD, crown) : n.p0); n.path.style.opacity = (1 - .78 * gone + .7 * crown * gone).toFixed(3);
+        n.c.setAttribute("stroke", crown > 0 ? mix(n.s0, GOLD, crown * .6) : n.s0); });
+
+      // T'Challa: on the web until the throw; off it (drawn) down the falls and back up; on it again in his place
+      const climbOn = t >= HERB, back = io((t - HOME) / 300);
+      if (thrownAt === null) { put(T, tx, ty); T.path.style.opacity = (1 - inn).toFixed(3); }
+      else if (t < HOME) { [T.c, T.ti, T.tn].forEach(e => e.style.opacity = "0"); T.path.style.opacity = "0"; }
+      else { put(T, TH[0], TH[1]); [T.c, T.ti, T.tn].forEach(e => e.style.opacity = ""); T.path.style.opacity = (io((t - HOME - 200) / 700) * .999).toFixed(3); line(T, kx, ky, TH[0], TH[1]);
+        const p = cl((t - HOME - 300) / 900); T.c.setAttribute("stroke", mix(PURP, T.s0, p)); T.c.style.filter = p < 1 ? `drop-shadow(0 0 ${(7 * (1 - p)).toFixed(1)}px ${PURP})` : "";
+        if (!landed) { landed = true; haptic([20, 30, 40]); const [x, y] = S(TH[0], TH[1]); fxRing(x, y, 34, "rgba(167,124,255,.95)", 520, 0, 3); } }
+      if (t < 3600 || thrownAt === null) T.c.style.filter = t > 3950 && thrownAt === null ? "brightness(.7)" : T.c.style.filter;
+
+      // ---- the canvas: the drop below the card, the fight's sparks, the thrown ring, the herb, the climb
+      g.clearRect(0, 0, W, H);
+      const lip = cr.bottom, xL = cr.left + 12, xR = cr.right - 12, reach = lip + (H - lip) * io(t / 1000);
+      if (amb > 0 && lip < H) {
+        g.save(); g.globalAlpha = amb;
+        g.fillStyle = "#05090B"; g.fillRect(0, lip, W, H - lip);
+        // the rock walls of the gorge
+        const wall = (x0, dir, J) => { g.beginPath(); g.moveTo(x0, lip); J.forEach((j, i) => g.lineTo(x0 + dir * (j - 4), lip + (H - lip) * i / (J.length - 1))); g.lineTo(dir < 0 ? 0 : W, H); g.lineTo(dir < 0 ? 0 : W, lip); g.closePath();
+          const rg = g.createLinearGradient(x0 + dir * 30, 0, x0, 0); rg.addColorStop(0, "#14110E"); rg.addColorStop(1, "#3A322A"); g.fillStyle = rg; g.fill();
+          g.strokeStyle = "rgba(120,104,86,.25)"; g.lineWidth = 1; for (let i = 1; i < 6; i++) { const y = lip + (H - lip) * i / 6; g.beginPath(); g.moveTo(x0 + dir * 2, y); g.lineTo(x0 + dir * 26, y + 6); g.stroke(); } };
+        wall(xL + 8, -1, wallL); wall(xR - 8, 1, wallR);
+        // the sheet of water over the lip, to wherever it has reached
+        const wg = g.createLinearGradient(0, lip, 0, H); wg.addColorStop(0, "#5E8E8C"); wg.addColorStop(.35, "#2E5A5C"); wg.addColorStop(.8, "#3F6D70"); wg.addColorStop(1, "#9DB9BC");
+        g.fillStyle = wg; g.fillRect(xL + 4, lip, xR - xL - 8, reach - lip);
+        const bw = (xR - xL - 8) / bands.length; bands.forEach((v, i) => { g.fillStyle = v > .5 ? `rgba(225,242,242,${((v - .5) * .34).toFixed(3)})` : `rgba(4,20,22,${((.5 - v) * .5).toFixed(3)})`; g.fillRect(xL + 4 + i * bw, lip, bw + .5, reach - lip); });
+        g.lineCap = "round";
+        streaks.forEach(s => { const x = L(xL + 6, xR - 6, s.u), per = H - lip + 80, y = lip + ((t * .5 * s.s + s.o) % per) - 40;
+          const y0 = Math.max(lip, y), y1 = Math.min(reach, y + s.l); if (y1 <= y0) return; g.strokeStyle = `rgba(240,250,250,${s.a})`; g.lineWidth = s.w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + .5, y1); g.stroke(); });
+        // the lip: white water breaking over the edge
+        g.fillStyle = "rgba(240,250,250,.75)"; g.beginPath(); g.moveTo(xL + 4, lip); for (let x = xL + 4; x <= xR - 4; x += 8) g.lineTo(x, lip + 3 + Math.sin(x * .3 + t / 120) * 1.6); g.lineTo(xR - 4, lip); g.closePath(); g.fill();
+        // the mist where it lands
+        if (reach > H - 60) mist.forEach(m => { const x = L(xL - 20, xR + 20, m.u) + Math.sin(t / 900 + m.ph) * 14, y = H - 26 + Math.sin(t / 700 + m.ph) * 6; g.globalAlpha = amb * .38 * cl((reach - H + 60) / 60); g.drawImage(puff, x - m.s / 2, y - m.s / 2, m.s, m.s); });
+        g.restore();
+      }
+      // sparks of the clashes
+      g.save(); g.lineCap = "round";
+      for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt * 1000; if (s.t > s.life) { sparks.splice(i, 1); continue; } s.vy += 700 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+        const a = 1 - s.t / s.life; g.strokeStyle = `rgba(${s.c},${a})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * .035, s.y - s.vy * .035); g.stroke(); }
+      g.restore();
+      // thrown: over the edge, tumbling down the falls, gone into the mist
+      if (fly && t < HERB) { fly.vy += 900 * dt; fly.x += fly.vx * dt; fly.y += fly.vy * dt; if (fly.y > lip) fly.vx *= .9; fly.rot += dt * 7; fly.s = L(1, .66, cl((fly.y - lip) / (H - lip)));
+        const a = 1 - cl((fly.y - (H - 110)) / 70); ring(g, fly.x, fly.y, k, fly.s, fly.rot, a, T.s0, null, tName);
+        if (!splashed && fly.y > H - 70) { splashed = true; haptic(40); for (let i = 0; i < 22; i++) { const an = R(-2.8, -.35), v = R(80, 260); sparks.push({ x: fly.x, y: H - 60, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, life: R(400, 800), c: "235,245,248" }); } } }
+      // the gold of the new king, washed over the pool
+      if (crown > 0) { const [x, y] = S(160, 92); g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .35 * crown * amb; g.drawImage(puffG, x - 90, y - 90, 180, 180); g.restore(); }
+      // the herb: a purple light in the mist, and him climbing back up the falls by it
+      if (climbOn && t < HOME) {
+        const glow = io((t - HERB) / 600) * (1 - io((t - TOP) / 500)), hx = (xL + xR) / 2 + 20, hy = H - 40;
+        g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .75 * glow; g.drawImage(puffP, hx - 70, hy - 70, 140, 140);
+        // the herb itself: a heart-shaped bulb, glowing
+        g.globalAlpha = glow; g.shadowColor = PURP; g.shadowBlur = 18; g.fillStyle = "rgba(196,160,255,.95)"; g.beginPath();
+        const hs = 9; g.moveTo(hx, hy + hs * .9); g.bezierCurveTo(hx - hs * 1.4, hy - hs * .1, hx - hs * .6, hy - hs * 1.2, hx, hy - hs * .45); g.bezierCurveTo(hx + hs * .6, hy - hs * 1.2, hx + hs * 1.4, hy - hs * .1, hx, hy + hs * .9); g.fill(); g.restore();
+        if (Math.random() < .5) motes.push({ x: hx + R(-30, 30), y: hy, vy: R(-40, -90), t: 0, life: R(900, 1600) });
+        // the climb: hand over hand, a pull and a pause, swinging side to side
+        const N = 5, p = cl((t - CLIMB) / (TOP - CLIMB)), step = Math.min(N - 1, Math.floor(p * N)), f = p * N - step, prog = (step + out3(cl(f * 1.6))) / N;
+        const y0 = H - 46, y1 = lip - 4, cx = L(hx, L(xL, xR, .62), prog) + (t < TOP ? (step % 2 ? 7 : -7) * Math.sin(Math.PI * cl(f * 1.6)) : 0);
+        let x = cx, y = L(y0, y1, prog), s = L(.66, 1, prog), a = io((t - CLIMB + 300) / 400);
+        if (t >= TOP) { const j = io((t - TOP) / (HOME - TOP)), [hx2, hy2] = S(TH[0], TH[1]); x = L(cx, hx2, j); y = L(y1, hy2, j) - Math.sin(j * Math.PI) * 40; s = 1; }
+        if (t >= CLIMB - 300) ring(g, x, y, k, s, 0, a, PURP, PURP, tName);
+        if (t > CLIMB && f < .1 && step !== (frame.st || 0)) { frame.st = step; haptic(12); }
+      }
+      g.save(); g.globalCompositeOperation = "lighter";
+      for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; m.t += dt * 1000; if (m.t > m.life) { motes.splice(i, 1); continue; } m.y += m.vy * dt; g.globalAlpha = .7 * (1 - m.t / m.life); g.fillStyle = PURP2; g.fillRect(m.x, m.y, 1.6, 1.6); }
+      g.restore();
+
+      // ---- Warrior Falls in the card, behind the web
+      b.clearRect(0, 0, cw, ch);
+      const sky = b.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, "#152A2E"); sky.addColorStop(.4, "#1D3B3C"); sky.addColorStop(.42, "#123335"); sky.addColorStop(1, "#0A2224");
+      b.fillStyle = sky; b.fillRect(0, 0, cw, ch);
+      // the falls behind, pouring into the pool
+      const fy = ch * .4; const fg = b.createLinearGradient(0, 0, 0, fy); fg.addColorStop(0, "rgba(170,210,210,.12)"); fg.addColorStop(1, "rgba(220,240,240,.3)"); b.fillStyle = fg; b.fillRect(cw * .1, 0, cw * .8, fy);
+      b.lineCap = "round"; backS.forEach(s => { const x = L(cw * .12, cw * .88, s.u), y = ((t * .2 * s.s + s.o) % (fy + 40)) - 30, y0 = Math.max(0, y), y1 = Math.min(fy, y + s.l); if (y1 <= y0) return;
+        b.strokeStyle = `rgba(235,248,248,${s.a})`; b.lineWidth = 1.2; b.beginPath(); b.moveTo(x, y0); b.lineTo(x, y1); b.stroke(); });
+      for (let i = 0; i < 9; i++) { const x = cw * (.12 + .76 * i / 8) + Math.sin(t / 500 + i) * 6; b.globalAlpha = .28; b.drawImage(puff, x - 26, fy - 22, 52, 34); } b.globalAlpha = 1;
+      // the pool: ripples drifting toward the lip
+      b.strokeStyle = "rgba(170,225,220,.14)"; b.lineWidth = 1; for (let i = 0; i < 16; i++) { const y = fy + 8 + ((i * 37 + t * .012) % (ch - fy - 10)), x = cw * (.15 + ((i * .37) % .6)); b.beginPath(); b.moveTo(x, y); b.lineTo(x + 14 + (i % 3) * 8, y); b.stroke(); }
+      // the gold over the pool when he's king, the purple from below when the herb lights
+      if (crown > 0) { const rg = b.createRadialGradient(cw / 2, ch * .4, 0, cw / 2, ch * .4, cw * .55); rg.addColorStop(0, `rgba(242,193,78,${.28 * crown})`); rg.addColorStop(1, "rgba(242,193,78,0)"); b.fillStyle = rg; b.fillRect(0, 0, cw, ch); }
+      // the cliffs, and the tribes along their ledges, watching
+      CL.forEach((pts, side) => { b.beginPath(); b.moveTo(side ? cw : 0, 0); pts.forEach(p => b.lineTo(p[0], p[1])); b.lineTo(side ? cw : 0, ch); b.closePath();
+        const rg = b.createLinearGradient(side ? cw : 0, 0, side ? cw * .86 : cw * .14, 0); rg.addColorStop(0, "#0E0C0A"); rg.addColorStop(1, "#3B3129"); b.fillStyle = rg; b.fill(); });
+      crowd.forEach(c => { const x = c.x + Math.sin(t / 260 + c.ph) * .5, y = c.y, s = c.h; b.fillStyle = crown > .5 ? "#1A1206" : "#080706";
+        b.fillRect(x - 6, y, 12, 2); b.beginPath(); b.moveTo(x - 2.4 * s, y); b.lineTo(x - 1.8 * s, y - 7 * s); b.lineTo(x + 1.8 * s, y - 7 * s); b.lineTo(x + 2.4 * s, y); b.fill(); b.beginPath(); b.arc(x, y - 9 * s, 2 * s, 0, 7); b.fill();
+        if (c.sp) { b.strokeStyle = "#080706"; b.lineWidth = .8; b.beginPath(); b.moveTo(x + 3 * s, y); b.lineTo(x + 3.4 * s, y - 16 * s); b.stroke(); } });
+      // the lip of the pool, where the water goes over
+      b.fillStyle = "rgba(235,248,248,.55)"; b.fillRect(cw * .04, ch - 3, cw * .92, 3);
+
+      if (t >= END && !ended) { ended = true; return true; }
+    };
+    fxRun(END + 400, frame, () => {
+      cv.remove(); lock.remove(); bg.remove(); restore(); if (lift && svg.isConnected) cp.scrollTop = s0; on = false;
+      if (ended && svg.isConnected && collOpen && collRec === ID) found(ID);
+    });
+  }
+
+  // hold T'Challa's ring (or his name under it) for a moment; a short tap still opens the Network, as always
+  const here = () => collOpen && collMode === "raft" && collRec === ID && atlSeenT("Black Panther");
+  document.addEventListener("pointerdown", ev => {
+    if (ev.button > 0 || on || !here()) return;
+    const svg = ev.target.closest && ev.target.closest("#collView .to-net .npweb"); if (!svg || ev.target.closest(".np-open")) return;
+    const W0 = webOf(svg), r = svg.getBoundingClientRect(), s = 320 / r.width, x = (ev.clientX - r.left) * s, y = (ev.clientY - r.top) * s;
+    const n = W0.nodes.find(n => /^T'?Challa/.test(n.n)); if (!n || Math.abs(x - n.x) > 20 || y < n.y - 16 || y > n.y + 27) return;
+    cxHold(ev, 550, () => { if (!here() || !svg.isConnected) return; eat = performance.now() + 1200; REDUCED ? found(ID) : falls(svg.closest(".to-net"), svg); });
+  }, true);
+  // a hold is not a tap: the click that ends it opens nothing
+  document.addEventListener("click", ev => { if (on || performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", ev => { if (on || performance.now() < eat) ev.preventDefault(); }, true);
+})();
+/* the Darkhold and the Sokovia Accords go back to their own Collection files: off their titles, onto their pages */
+delete ROW_EGGS["Doctor Strange in the Multiverse of Madness"]; delete ROW_EGGS["Captain America: Civil War"];
+EGG_AT.darkhold = ["collection", "The Darkhold's file"]; EGG_AT.accords = ["collection", "The Sokovia Accords' file"];
+EGGS.forEach(e => { if (e[0] === "darkhold") e[3] = "After Multiverse of Madness, in the Darkhold's Collection file, hold the book until the spell is cast.";
+  if (e[0] === "accords") e[3] = "After Civil War, in the Sokovia Accords' Collection file, hold its name, then sign or refuse."; });
+{ const st = document.createElement("style"); st.textContent = ".uf-mark .cx-obj.dk{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:var(--acc2); } .uf-mark .cx-obj.dk svg{ stroke:currentColor; }"; document.head.append(st); }
+// the Darkhold: hold the book on its own page and its script eats the file around it
+CX_LIVE.darkhold = (b, ev) => {
+  if (collMode !== "coll" || collRec !== "darkhold" || !atlSeenT("Doctor Strange in the Multiverse of Madness") || cxDarkOn) return;
+  const rec = b.closest(".co-rec"), obj = b.querySelector(".cx-obj"), y = ev.clientY; let letGo = null, lifted = false;
+  cxTrack(ev, () => {}, () => { lifted = true; if (letGo) letGo(); });
+  // the whole page, its title too: the title's glow follows its letters
+  const cp = document.getElementById("collPanel"), h2 = cp.querySelector(".maptop h2"), glow = h2 && h2.dataset.glow;
+  const sync = () => { if (!cxDarkOn || !h2) return; h2.dataset.glow = h2.textContent; requestAnimationFrame(sync); };
+  cxHold(ev, 350, () => { if (lifted) return; obj.classList.add("dk");
+    cxDark({ scope: cp, obj, top: y, release: fn => { letGo = fn; }, end: () => { obj.classList.remove("dk"); if (h2) h2.dataset.glow = glow; } }); requestAnimationFrame(sync); });
+};
+// the Sokovia Accords: hold its name on its own page, and they're put in front of you to sign or refuse
+document.getElementById("collView").addEventListener("pointerdown", ev => {
+  if (ev.button > 0 || collMode !== "coll" || collRec !== "sokovia-accords" || !atlSeenT("Captain America: Civil War")) return;
+  if (!(ev.target.closest && ev.target.closest(".co-rec .uf-who h3"))) return;
+  cxHold(ev, 500, () => { haptic(15); cxAccords(); });
+});
 /* MOCKUP BEGIN timemachine */
 // the Time Machine (a mockup, November 2026; owner's "next major update" idea 3): a slider through story order. The stops are the Sacred
 // Timeline's titles you've watched, in its order; at a stop, what you've watched counts only up to there, so the Atlas, the Network, the
@@ -16380,513 +17145,6 @@ document.getElementById("collView").addEventListener("click", ev => { const r = 
 /* MOCKUP END */
 /* MOCKUP BEGIN neweggs */
 /* ---------- the 17 new eggs (owner's egg plan, November 2026), mocked as scenes you take part in: ten in Raft files, seven in Collection cases ---------- */
-/* --- egg: stane --- */
-/* ---------- The reactor (Iron Man): after Iron Man, in Obadiah Stane's Raft file, hold Tony in his connections. Stane's sonic paralyser
-   freezes him (the whine runs down the line and Tony's ring locks up, shaking); drag your finger toward Stane and you pull the arc reactor
-   out of Tony's chest along the line, its wires snapping, his light streaming after it. Tony's ring goes grey and still and the "Tony Stark"
-   chip with it, while Stane holds the reactor up over his own ring and the card floods with its blue ("Oh, it's beautiful"). Then Tony
-   crawls: Pepper's gift rises out of her ring, his first reactor in its glass case; he drags himself under it, it falls and breaks, and the
-   old Mark I goes into his chest and his light comes back. Let go any time after the hold and it plays through ---------- */
-(() => {
-  EGGS.push(["stane", "The reactor", "Obadiah only ever wanted the one thing Tony kept in his chest.", "After Iron Man, in Obadiah Stane's Raft file, hold Tony's ring in his Connections, then drag toward Stane to pull the reactor out.", 1]);
-  EGG_AT["stane"] = ["raft", "Obadiah Stane's file"];
-
-  const cl = v => Math.max(0, Math.min(1, v)), io = v => (v = cl(v), v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2), out = v => 1 - Math.pow(1 - cl(v), 3), L = (a, b, k) => a + (b - a) * k;
-  const mix = (c1, c2, k) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = h(c1), b = h(c2); return "#" + a.map((v, i) => Math.round(L(v, b[i], cl(k))).toString(16).padStart(2, "0")).join(""); };
-  const BLUE = "120,215,255";
-
-  // the reactor in his chest (the slim one): a steel collar, ten glowing coil segments, a lens over the core
-  function mk2(g, x, y, r, light, spin) {
-    g.save(); g.translate(x, y);
-    if (light > .05) { const h = g.createRadialGradient(0, 0, r * .3, 0, 0, r * 2.6); h.addColorStop(0, `rgba(${BLUE},${.55 * light})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(0, 0, r * 2.6, 0, 7); g.fill(); }
-    const st = g.createLinearGradient(-r, -r, r, r); st.addColorStop(0, "#E9EEF3"); st.addColorStop(.45, "#8D98A4"); st.addColorStop(1, "#4B535C");
-    g.fillStyle = st; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-    g.fillStyle = "#20262D"; g.beginPath(); g.arc(0, 0, r * .84, 0, 7); g.fill();
-    g.rotate(spin || 0);
-    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.save(); g.rotate(a);
-      const lg = g.createLinearGradient(0, -r * .8, 0, -r * .48); lg.addColorStop(0, `rgba(190,240,255,${.25 + .75 * light})`); lg.addColorStop(1, `rgba(60,160,230,${.15 + .6 * light})`);
-      g.fillStyle = lg; g.beginPath(); g.moveTo(-r * .17, -r * .79); g.lineTo(r * .17, -r * .79); g.lineTo(r * .11, -r * .5); g.lineTo(-r * .11, -r * .5); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(20,30,40,.7)"; g.lineWidth = Math.max(.4, r * .025); for (let k = 1; k < 4; k++) { const yy = -r * .79 + r * .29 * k / 4; g.beginPath(); g.moveTo(-r * .15, yy); g.lineTo(r * .15, yy); g.stroke(); }
-      g.restore(); }
-    g.rotate(-(spin || 0));
-    g.strokeStyle = "#AEB8C2"; g.lineWidth = r * .07; g.beginPath(); g.arc(0, 0, r * .47, 0, 7); g.stroke();
-    const c = g.createRadialGradient(0, 0, 0, 0, 0, r * .44); c.addColorStop(0, `rgba(255,255,255,${.3 + .7 * light})`); c.addColorStop(.5, `rgba(170,235,255,${.2 + .7 * light})`); c.addColorStop(1, `rgba(40,120,200,${.15 + .5 * light})`);
-    g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * .43, 0, 7); g.fill();
-    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(-r * .14, -r * .16, r * .14, r * .07, -.6, 0, 7); g.fill();
-    g.restore();
-  }
-  // his first one, built in the cave: a dark housing, copper wire wound round a ring, bolts, a white core
-  function mk1(g, x, y, r, light, rot) {
-    g.save(); g.translate(x, y); g.rotate(rot || 0);
-    if (light > .05) { const h = g.createRadialGradient(0, 0, r * .3, 0, 0, r * 2.8); h.addColorStop(0, `rgba(${BLUE},${.6 * light})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(0, 0, r * 2.8, 0, 7); g.fill(); }
-    g.fillStyle = "#2A2D32"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-    g.strokeStyle = "#4A4F57"; g.lineWidth = r * .06; g.beginPath(); g.arc(0, 0, r * .95, 0, 7); g.stroke();
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; g.fillStyle = "#7E858E"; g.beginPath(); g.arc(Math.cos(a) * r * .9, Math.sin(a) * r * .9, r * .05, 0, 7); g.fill(); }
-    for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * Math.PI / 6);
-      const w = r * .26, cg = g.createLinearGradient(-w / 2, 0, w / 2, 0); cg.addColorStop(0, "#7A3D14"); cg.addColorStop(.5, "#E8A060"); cg.addColorStop(1, "#7A3D14");
-      g.fillStyle = cg; g.fillRect(-w / 2, -r * .82, w, r * .28);
-      g.strokeStyle = "rgba(55,22,6,.8)"; g.lineWidth = Math.max(.4, r * .02); for (let k = 1; k < 5; k++) { const yy = -r * .82 + r * .28 * k / 5; g.beginPath(); g.moveTo(-w / 2, yy); g.lineTo(w / 2, yy); g.stroke(); }
-      g.restore(); }
-    g.fillStyle = "#8F98A2"; g.beginPath(); g.arc(0, 0, r * .5, 0, 7); g.fill();
-    const c = g.createRadialGradient(0, 0, 0, 0, 0, r * .42); c.addColorStop(0, `rgba(255,255,255,${.25 + .75 * light})`); c.addColorStop(.55, `rgba(160,230,255,${.15 + .75 * light})`); c.addColorStop(1, `rgba(50,140,220,${.1 + .5 * light})`);
-    g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * .4, 0, 7); g.fill();
-    g.restore();
-  }
-  // Pepper's gift: the glass case on its black plinth, a gold plate on the front
-  function caseAt(g, x, yb, w, h, a, rot) {   // x centre, yb the bottom of the plinth
-    g.save(); g.globalAlpha *= a; g.translate(x, yb); g.rotate(rot || 0);
-    const bh = h * .27, gh = h - bh;
-    const pl = g.createLinearGradient(0, -bh, 0, 0); pl.addColorStop(0, "#22262C"); pl.addColorStop(1, "#0C0E11"); g.fillStyle = pl; g.fillRect(-w * .6, -bh, w * 1.2, bh);
-    g.fillStyle = "#33383F"; g.fillRect(-w * .6, -bh, w * 1.2, Math.max(1, bh * .12));
-    const pw = w * .74, ph = bh * .56, gp = g.createLinearGradient(-pw / 2, 0, pw / 2, 0); gp.addColorStop(0, "#8A6A2C"); gp.addColorStop(.5, "#EBCB82"); gp.addColorStop(1, "#8A6A2C");
-    g.fillStyle = gp; g.fillRect(-pw / 2, -bh * .78, pw, ph);
-    if (pw > 46) { g.fillStyle = "rgba(55,35,8,.9)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.max(4, ph * .3).toFixed(1)}px "IBM Plex Sans Condensed","Arial Narrow",sans-serif`;
-      g.fillText("PROOF THAT TONY STARK", 0, -bh * .78 + ph * .3); g.fillText("HAS A HEART", 0, -bh * .78 + ph * .72); }
-    else { g.strokeStyle = "rgba(60,40,10,.75)"; g.lineWidth = Math.max(.5, ph * .07); [.3, .52, .74].forEach((f, i) => { const ww = pw * [.5, .64, .58][i]; g.beginPath(); g.moveTo(-ww / 2, -bh * .78 + ph * f); g.lineTo(ww / 2, -bh * .78 + ph * f); g.stroke(); }); }
-    g.restore();
-  }
-  function glassAt(g, x, yb, w, h, a, rot) {
-    const bh = h * .27, gh = h - bh;
-    g.save(); g.globalAlpha *= a; g.translate(x, yb); g.rotate(rot || 0);
-    g.fillStyle = "rgba(190,225,255,.08)"; g.fillRect(-w / 2, -h, w, gh);
-    g.strokeStyle = "rgba(225,242,255,.7)"; g.lineWidth = 1; g.strokeRect(-w / 2, -h, w, gh);
-    g.strokeStyle = "rgba(225,242,255,.3)"; g.beginPath(); g.moveTo(-w / 2, -h); g.lineTo(-w * .38, -h - gh * .06); g.lineTo(w * .62, -h - gh * .06); g.lineTo(w / 2, -h); g.moveTo(w / 2, -bh); g.lineTo(w * .62, -bh - gh * .06); g.lineTo(w * .62, -h - gh * .06); g.stroke();
-    g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-w * .36, -h + gh * .1); g.lineTo(-w * .12, -h + gh * .42); g.moveTo(w * .16, -h + gh * .12); g.lineTo(w * .34, -h + gh * .34); g.stroke();
-    g.restore();
-  }
-
-  let busy = false;
-  function scene(svg, k, fp) {
-    if (busy) return; busy = true; haptic([60, 30, 60]);
-    const card = svg.closest(".to-net"), rec = svg.closest(".co-rec") || document, kids = [...svg.children];
-    const snap = kids.map(e => [e, ["d", "cx", "cy", "r", "x", "y", "style"].map(a => [a, e.getAttribute(a)])]);
-    const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], T = [...svg.querySelectorAll(":scope > text")];
-    const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute("cx"), y: +C[i].getAttribute("cy"), n: T[i * 2 + 1].textContent, s0: C[i].getAttribute("stroke") }));
-    const me = { c: C[C.length - 1], ti: T[T.length - 1], x: 160, y: 92 }, tony = nodes[k], pep = nodes.find(n => n.n === "Pepper"), others = nodes.filter(n => n !== tony && n !== pep);
-    const chip = [...rec.querySelectorAll(".rf-opps button, .rf-opps a, .rf-opps span")].find(b => /^\s*Tony Stark\s*$/.test(b.textContent)), mark = rec.querySelector(".uf-mark");
-    const rest = [...new Set([...svg.parentElement.children, ...card.children])].filter(e => e !== svg && !e.contains(svg));
-    const bc0 = getComputedStyle(card).borderColor, keep = [card, chip, mark, svg, ...rest].filter(Boolean).map(e => [e, e.getAttribute("style")]);
-    const ZC = [105, 93], ZM = 1.55, W0 = svg.getBoundingClientRect().width, k0 = W0 / 320, H0 = svg.getBoundingClientRect().height;
-    card.style.overflow = "hidden"; svg.style.position = "relative"; svg.style.zIndex = "1"; svg.style.transformOrigin = "0 0";
-    const cam = z => { const f = cl((z - 1) / (ZM - 1)), dx = (W0 / 2 - ZC[0] * k0 * z) * f, dy = (H0 / 2 - ZC[1] * k0 * z) * f;
-      svg.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(3)})`; rest.forEach(e => e.style.opacity = (1 - f).toFixed(2)); };
-    const { cv, g } = cxCanvas(), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
-    // the finger: drag it toward Stane and the reactor comes with it
-    let fx = fp.x, fy = fp.y, down = true, lift = 0;
-    const mv = ev => { const q = ev.touches ? ev.touches[0] : ev; if (!q || !down) return; fx = q.clientX; fy = q.clientY; if (ev.cancelable && ev.touches) ev.preventDefault(); };
-    const up = () => { down = false; };
-    addEventListener("pointermove", mv, true); addEventListener("touchmove", mv, { passive: false, capture: true });
-    ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(n => addEventListener(n, up, true));
-    const unhook = () => { removeEventListener("pointermove", mv, true); removeEventListener("touchmove", mv, { capture: true }); ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(n => removeEventListener(n, up, true)); };
-
-    let tx = tony.x, ty = tony.y;   // where Tony's ring is now (he crawls)
-    const ctrl = () => [(160 + tx) / 2, (92 + ty) / 2 - 14];
-    const bez = u => { const [cx, cy] = ctrl(), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return [a * 160 + b * cx + c * tx, a * 92 + b * cy + c * ty]; };
-    const setLine = () => { const [cx, cy] = ctrl(); tony.path.setAttribute("d", `M160 92 Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`); };
-    const putT = (x, y) => { tony.c.setAttribute("cx", x.toFixed(1)); tony.c.setAttribute("cy", y.toFixed(1)); tony.ti.setAttribute("x", x.toFixed(1)); tony.ti.setAttribute("y", (y + 3.5).toFixed(1)); tony.tn.setAttribute("x", x.toFixed(1)); tony.tn.setAttribute("y", (y + 21).toFixed(1)); };
-    const CASE = { x: 72, yb: 74 }, GO = [72, 106], trail = [];   // the case over Pepper's shoulder, and where Tony drags himself under it
-
-    let s = 0, sd = 0, snapped = false, tArr = 0, fell = false, revived = false, done = false, autoAt = 0;
-    const flow = [], sparks = [], shards = [], stubs = [];
-    const T0 = performance.now();
-    const frame = () => {
-      const t = performance.now() - T0;
-      if (!svg.isConnected || !collOpen || collRec !== "obadiah-stane") { finish(false); return; }
-      const R = svg.getBoundingClientRect(), K = R.width / 320, S = (x, y) => [R.left + x * K, R.top + y * K];
-      g.clearRect(0, 0, innerWidth, innerHeight);
-      const zIn = io(t / 700), zOut = revived ? io((t - revived - 2500) / 900) : 0; cam(1 + (ZM - 1) * zIn * (1 - zOut));
-      g.save(); { const cr = card.getBoundingClientRect(); g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }
-      // everyone else steps back into the dark
-      const dimIn = cl(t / 500), dimOut = tArr ? cl((t - tArr - 7300) / 900) : 0, dim = dimIn * (1 - dimOut);
-      others.forEach(n => [n.path, n.c, n.ti, n.tn].forEach(e => e.style.opacity = (1 - .7 * dim).toFixed(3)));
-      { const pd = dim * (1 - (tArr ? cl((t - tArr - 1900) / 500) : 0)); [pep.path, pep.c, pep.ti, pep.tn].forEach(e => e.style.opacity = (1 - .7 * pd).toFixed(3)); }
-
-      // 1. the sonic paralyser: Stane puts it to Tony's ear and the whine runs down the line
-      for (let i = 0; i < 5; i++) { const u = (t - i * 140) / 520; if (u < 0 || u > 1) continue;
-        const [x, y] = bez(u), [x2, y2] = bez(Math.min(1, u + .02)), a = Math.atan2(y2 - y, x2 - x), [X, Y] = S(x, y);
-        g.save(); g.translate(X, Y); g.rotate(a); g.strokeStyle = `rgba(232,238,255,${.85 * (1 - u * .4)})`; g.lineWidth = 1.6; g.shadowColor = "rgba(200,215,255,.9)"; g.shadowBlur = 6;
-        [0, 5].forEach(o => { g.beginPath(); g.arc(-o, 0, 7 + u * 5, -.9, .9); g.stroke(); }); g.restore(); }
-      if (t > 520 && t < 540) haptic([10, 10, 10, 10, 10, 10, 10, 10, 10]);
-      const drain = cl(sd * 1.3), shake = t > 520 && drain < 1 ? (1 - drain) * 1.6 + .5 : 0;
-      if (t > 500 && t < 1400) { const [X, Y] = S(tx, ty); for (let j = 0; j < 2; j++) { const f = ((t - 500) / 450 + j * .5) % 1; g.strokeStyle = `rgba(225,232,255,${.5 * (1 - f)})`; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, (12 + f * 16) * K, 0, 7); g.stroke(); } }
-
-      // 2. the pull: the finger along the line (or, once you let go or wait, it pulls itself)
-      if (t > 700 && sd < 1) {
-        if (down) { let best = 0, bd = 1e9; for (let i = 0; i <= 40; i++) { const [x, y] = S(...bez(1 - i / 40)), d = Math.hypot(x - fx, y - fy); if (d < bd) { bd = d; best = i / 40; } } s = Math.max(s, best); }
-        if (!down || t > 2400) { autoAt = autoAt || t; s = Math.max(s, Math.min(1, s + .012 + .02 * cl((t - autoAt) / 600))); }
-        if (!snapped) s = Math.min(s, .3);
-        sd += (s - sd) * .18; if (s >= 1 && sd > .985) sd = 1;
-        if (!snapped && sd > .28) { snapped = true; haptic([40, 20, 25]); const [X, Y] = S(...bez(1 - .22));
-          for (let i = 0; i < 26; i++) sparks.push({ x: X, y: Y, vx: (Math.random() - .5) * 5, vy: (Math.random() - .8) * 4, l: 1 });
-          stubs.push({ a: 2.2, l: 1 }, { a: 1.2, l: 1 }); }
-      }
-      if (sd >= 1 && !tArr) { tArr = t; haptic([20, 40, 90]); }
-      // his ring: red to grey, shaking, then still
-      const life = revived ? cl((t - revived) / 500) : 0;
-      if (!revived) { tony.c.style.stroke = mix(tony.s0, "#5A626C", drain); tony.c.style.fill = mix("#13203A", "#1A1D22", drain); tony.ti.style.fill = mix("#E8EDF5", "#6D747D", drain); tony.tn.style.fill = mix("#C9D6E8", "#5F666F", drain); tony.path.style.stroke = mix(tony.s0, "#4A5058", drain); tony.ti.style.opacity = (1 - .85 * cl(1 - drain * 3)).toFixed(2); }
-      else { tony.c.style.stroke = mix("#9FE6FF", tony.s0, cl((t - revived - 600) / 1400)); tony.c.style.fill = mix("#1A1D22", "#13203A", life); tony.ti.style.fill = mix("#6D747D", "#E8EDF5", life); tony.tn.style.fill = mix("#5F666F", "#C9D6E8", life); tony.path.style.stroke = mix("#4A5058", tony.s0, life); }
-      const jx = shake ? (Math.random() - .5) * shake : 0, jy = shake ? (Math.random() - .5) * shake : 0;
-      if (chip) chip.style.filter = `grayscale(${(drain * (1 - life)).toFixed(2)}) brightness(${(1 - .45 * drain * (1 - life)).toFixed(2)})`;
-
-      // 3. once it's his, Stane holds it up over his own ring, the card in its blue, then keeps it
-      const held = tArr ? io((t - tArr) / 700) * (1 - io((t - tArr - 1900) / 600)) : 0, glowS = tArr ? cl((t - tArr) / 500) * (1 - cl((t - tArr - 7200) / 1000)) : cl(sd - .6) * .6;
-      me.c.style.stroke = mix("#E9C46A", "#8FE3FF", glowS); me.c.style.fill = mix("#13203A", "#0D3550", glowS); me.ti.style.fill = mix("#E8EDF5", "#E6FBFF", glowS);
-      card.style.backgroundColor = glowS > 0 ? `color-mix(in srgb, #0B3A5C ${Math.round(glowS * 55)}%, transparent)` : "";
-      card.style.borderColor = glowS > 0 ? `color-mix(in srgb, #4FC3FF ${Math.round(glowS * 100)}%, ${bc0})` : ""; card.style.boxShadow = glowS > 0 ? `0 0 ${Math.round(26 * glowS)}px rgba(${BLUE},${(.35 * glowS).toFixed(2)}) inset` : "";
-      if (mark) mark.style.boxShadow = glowS > 0 ? `0 0 ${Math.round(22 * glowS)}px rgba(${BLUE},${(.8 * glowS).toFixed(2)})` : "";
-      { const [X, Y] = S(160, 92); if (glowS > 0) { const h = g.createRadialGradient(X, Y, 0, X, Y, 70 * K); h.addColorStop(0, `rgba(${BLUE},${.35 * glowS})`); h.addColorStop(1, `rgba(${BLUE},0)`); g.fillStyle = h; g.beginPath(); g.arc(X, Y, 70 * K, 0, 7); g.fill(); } }
-
-      // Tony's line while the light runs out of him along it
-      if (sd > 0 && !tArr) { for (let i = 0; i < 3; i++) flow.push({ u: 1, v: .012 + Math.random() * .012, o: (Math.random() - .5) * 3, l: 1 }); }
-      g.save(); g.globalCompositeOperation = "lighter";
-      for (let i = flow.length - 1; i >= 0; i--) { const p = flow[i]; p.u -= p.v; if (p.u < 1 - sd + .02 || p.u <= 0) p.l -= .12; if (p.l <= 0) { flow.splice(i, 1); continue; }
-        const [x, y] = bez(Math.max(0, p.u)), [X, Y] = S(x, y); g.fillStyle = `rgba(${BLUE},${.75 * p.l})`; g.beginPath(); g.arc(X + p.o, Y + p.o * .6, 1.7, 0, 7); g.fill(); g.fillStyle = `rgba(230,250,255,${.8 * p.l})`; g.beginPath(); g.arc(X + p.o, Y + p.o * .6, .8, 0, 7); g.fill(); }
-      g.restore();
-      // the wires he tears it free of
-      const [TX, TY] = S(tx + jx, ty + jy);
-      if (!tArr && sd > 0 && !snapped) { const [X, Y] = S(...bez(1 - sd)); [["#7A1F1F", -3], ["#C27A3A", 3]].forEach(([c, o]) => { g.strokeStyle = c; g.lineWidth = 1.3; g.beginPath(); g.moveTo(TX + o * .5, TY); g.quadraticCurveTo((TX + X) / 2 + o, (TY + Y) / 2 + 4, X, Y); g.stroke(); }); }
-      stubs.forEach((w, i) => { w.l -= .012; if (w.l <= 0 || revived) return; g.strokeStyle = i ? `rgba(194,122,58,${w.l})` : `rgba(140,40,40,${w.l})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(TX, TY); g.quadraticCurveTo(TX + Math.cos(w.a) * 6, TY + 4, TX + Math.cos(w.a) * 9, TY + Math.sin(w.a) * 8 + 4 * (1 - w.l)); g.stroke(); });
-      for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .25; p.l -= .04; if (p.l <= 0) { sparks.splice(i, 1); continue; } g.fillStyle = `rgba(255,${200 + 55 * p.l | 0},150,${p.l})`; g.fillRect(p.x, p.y, 1.6, 1.6); }
-
-      // the stolen reactor itself
-      {
-        let x, y, r = 8.2 * K, light = 1, spin = t / 900;
-        if (!tArr) { [x, y] = sd > 0 ? S(...bez(1 - sd)) : [TX, TY]; r *= 1 + .25 * Math.sin(Math.PI * sd); light = .75 + .25 * Math.sin(t / 50); }
-        else { const [X, Y] = S(160, 92), sink = io((t - tArr - 1900) / 600); x = X; y = Y - 40 * K * held; r = L(8.2 * K, 27 * K, held) * (1 - .1 * sink); spin = t / 700; light = .9 + .1 * Math.sin(t / 70); if (sink >= 1) r = 9.5 * K; }
-        if (!tArr || t < tArr + 7600) { g.save(); g.globalAlpha = tArr ? 1 - cl((t - tArr - 6800) / 800) : 1; mk2(g, x, y, r, light, spin); g.restore(); }
-      }
-      if (!tArr || t < tArr + 1200) putT(tx + jx, ty + jy);
-
-      // 4. Pepper's case rises out of her ring
-      if (tArr) {
-        const a = t - tArr - 1000, rise = out((a - 1300) / 900), [PX, PY] = S(pep.x, pep.y), [CX, CB] = S(CASE.x, CASE.yb), w = 36 * K, h = 50 * K;
-        const pw = cl((a - 1100) / 400) * (1 - cl((a - 6000) / 800)); pep.c.style.stroke = mix(pep.s0, "#F2C46B", pw);
-        if (pw > 0) { const hg = g.createRadialGradient(PX, PY, 0, PX, PY, 26 * K); hg.addColorStop(0, `rgba(255,205,120,${.3 * pw})`); hg.addColorStop(1, "rgba(255,205,120,0)"); g.fillStyle = hg; g.beginPath(); g.arc(PX, PY, 26 * K, 0, 7); g.fill(); }
-        // 5. Tony drags himself over to it, in fits
-        if (a > 1900 && a < 3900) { const steps = 4, f = (a - 1900) / 2000, i = Math.min(steps - 1, Math.floor(f * steps)), sub = out(cl((f * steps - i) * 1.6));
-          const p0 = (i) / steps, p1 = (i + sub) / steps; tx = L(tony.x, GO[0], p1) + Math.sin(p1 * Math.PI) * -8; ty = L(tony.y, GO[1], p1); if (sub > 0 && sub < .05) haptic(12); if (sub < 1) trail.push([tx, ty, a]); }
-        for (const q of trail) { const al = .22 * (1 - cl((a - q[2]) / 900)); if (al <= 0) continue; const [X, Y] = S(q[0], q[1] + 4); g.fillStyle = `rgba(120,128,138,${al})`; g.beginPath(); g.ellipse(X, Y, 6 * K, 3 * K, 0, 0, 7); g.fill(); }
-        if (a >= 3900 && !revived) { tx = GO[0]; ty = GO[1]; }
-        // the fall: it slides off its stand and drops onto him
-        const drop = cl((a - 3900) / 380), dropY = CB + (S(0, GO[1] - 12)[1] - CB) * drop * drop, rot = .5 * drop;
-        if (rise > 0 && !fell) { const sc = .25 + .75 * rise, x = L(PX, CX, rise), yb = L(PY, CB, rise) + (dropY - CB);
-          caseAt(g, x, yb, w * sc, h * sc, Math.min(1, rise * 1.5), rot); mk1(g, x + Math.sin(rot) * h * .5 * sc, yb - h * .58 * sc, 11 * K * sc, .2 + .08 * Math.sin(t / 90), rot); glassAt(g, x, yb, w * sc, h * sc, Math.min(1, rise * 1.5), rot);
-          if (drop >= 1) { fell = a; haptic([50, 20, 70]);
-            for (let i = 0; i < 30; i++) { const sx = x + (Math.random() - .5) * w, sy = yb - h * .3 - Math.random() * h * .7, an = Math.atan2(sy - yb, sx - x) + (Math.random() - .5);
-              shards.push({ x: sx, y: sy, vx: Math.cos(an) * (1.5 + Math.random() * 3.5), vy: -1.5 - Math.random() * 3, r: Math.random() * 6, va: (Math.random() - .5) * .35, s: 3 + Math.random() * 8 }); }
-            for (let i = 0; i < 2; i++) shards.push({ x, y: yb - h * .1, vx: (i ? 1 : -1) * 1.2, vy: -1, r: 0, va: (i ? 1 : -1) * .06, s: w * .55, plinth: 1 }); } }
-        for (const p of shards) { p.x += p.vx; p.y += p.vy; p.vy += .3; p.r += p.va; const al = cl(1 - (a - fell) / 1100); if (al <= 0) continue;
-          g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = al;
-          if (p.plinth) { g.fillStyle = "#15181C"; g.fillRect(-p.s / 2, -3, p.s, 6); g.fillStyle = "#C9A85A"; g.fillRect(-p.s * .3, -1.5, p.s * .6, 3); }
-          else { g.fillStyle = "rgba(200,230,255,.2)"; g.strokeStyle = "rgba(235,248,255,.9)"; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -p.s / 2); g.lineTo(p.s * .45, p.s * .3); g.lineTo(-p.s * .4, p.s * .45); g.closePath(); g.fill(); g.stroke(); }
-          g.restore(); }
-        // 6. the old reactor goes into his chest and his light comes back
-        if (fell) { const b = a - fell, k2 = io(b / 520), [X, Y] = S(tx, ty), sx = CX + Math.sin(.5) * h * .5, sy = dropY - h * .58,
-            x = L(sx, X, k2), y = L(sy, Y, k2) - Math.sin(k2 * Math.PI) * 10, r = L(11 * K, 9.5 * K, k2), light = k2 < 1 ? .25 : Math.min(1, .3 + .7 * cl((b - 520) / 300)), fade = cl((b - 2700) / 700);
-          if (k2 >= 1 && !revived) { revived = t; haptic([25, 70, 25, 200, 40]); fxRing(X, Y, 60, "#8FE3FF", 700, 0, 3); fxRing(X, Y, 120, "#8FE3FF", 900, 120, 2); }
-          if (fade < 1) { g.save(); g.globalAlpha = 1 - fade; mk1(g, x, y, r, light * (.92 + .08 * Math.sin(t / 60)), (1 - k2) * 3); g.restore(); }
-          if (revived) tony.ti.style.opacity = cl((b - 2700) / 700).toFixed(2);
-          if (revived) { const hb = t - revived, beat = Math.max(0, Math.sin(cl(hb / 260) * Math.PI)) + .7 * Math.max(0, Math.sin(cl((hb - 420) / 260) * Math.PI)); tony.c.setAttribute("r", (11 + 4 * beat).toFixed(2));
-            const hm = io((t - revived - 900) / 1200), hx = L(GO[0], tony.x, hm), hy = L(GO[1], tony.y, hm); tx = hx; ty = hy;
-            const lp = cl((t - revived) / 900); if (lp < 1) { g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 18; i++) { const u = 1 - (lp * 1.4 - i * .03); if (u < 0 || u > 1) continue; const [px, py] = S(...bez(u)); g.fillStyle = `rgba(${BLUE},${.6 * (1 - i / 18)})`; g.beginPath(); g.arc(px, py, 2.2 - i * .08, 0, 7); g.fill(); } g.restore(); } } }
-        putT(tx, ty);
-        if (revived && t - revived > 3600 && !done) { done = true; finish(true); return; }
-      }
-      g.restore();
-      setLine();
-      requestAnimationFrame(frame);
-    };
-    function finish(ok) {
-      unhook(); cv.remove(); lock.remove();
-      snap.forEach(([e, at]) => { e.getAttribute("style"); at.forEach(([a, v]) => v == null ? e.removeAttribute(a) : e.setAttribute(a, v)); });   // read first: a style changed from script is only written back to the attribute when read
-      keep.forEach(([e, v]) => { e.getAttribute("style"); if (v == null) e.removeAttribute("style"); else e.setAttribute("style", v); });
-      busy = false; eat = performance.now() + 700;
-      if (ok && svg.isConnected && collOpen && collRec === "obadiah-stane") found("stane");
-    }
-    requestAnimationFrame(frame);
-  }
-
-  // hold Tony's ring for a moment (still, about half a second). A hold is not a tap: what's underneath doesn't open
-  let eat = 0;
-  document.addEventListener("pointerdown", ev => {
-    if (ev.button > 0 || busy || !collOpen || collMode !== "raft" || collRec !== "obadiah-stane" || !atlSeenT("Iron Man")) return;
-    const svg = ev.target.closest && ev.target.closest("#collView .npweb"); if (!svg) return;
-    const r = svg.getBoundingClientRect(), sx = 320 / r.width, x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sx;
-    const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], N = [...svg.querySelectorAll(":scope > text.npn")];
-    const k = P.findIndex((p, i) => N[i] && N[i].textContent === "Tony" && Math.hypot(+C[i].getAttribute("cx") - x, +C[i].getAttribute("cy") - y) < 20); if (k < 0) return;
-    const fp = { x: ev.clientX, y: ev.clientY };
-    cxTrack(ev, e => { fp.x = e.clientX; fp.y = e.clientY; }, () => {});
-    cxHold(ev, 550, () => { eat = performance.now() + 100000; if (!svg.isConnected || collRec !== "obadiah-stane") { eat = 0; return; } if (REDUCED) { found("stane"); eat = performance.now() + 700; return; } scene(svg, k, fp); });
-  }, true);
-  document.addEventListener("click", ev => { if (performance.now() < eat && ev.target.closest && ev.target.closest("#collView, .fx-lock")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
-  document.addEventListener("pointerup", () => { if (!busy && eat > performance.now() + 50000) eat = performance.now() + 700; }, true);
-})();
-/* --- egg: vanko --- */
-/* ---------- Ivan Vanko's whips, as a scene (Iron Man 2). At the Monaco Historic Grand Prix Vanko walks out onto the track in a harness
-   powered by his own crude arc reactor, two electrified whips hanging from his hands, and as Tony's car comes at him he slices it clean
-   in two: the halves skid apart down the track in a spray of sparks. In the file: swipe from anywhere in it, one straight stroke in any
-   direction but straight up or down (that's a scroll): his whip comes in on your finger, cracks, and cuts that line straight through
-   the file (owner, December 2026: "bring back the swipe ... from anywhere in the box in a single direction and it cuts along that line"); everything the cut crosses splits along it,
-   the halves slide apart with molten edges and sparks, and then they weld back shut, the seam cooling from white to nothing. A tap, a slow
-   drag or a scroll up and down does what it always did ---------- */
-EGGS.push(["vanko", "The whips", "In Monaco he cut a race car in two. His own file is the next thing on the track.", "After Iron Man 2, in Ivan Vanko's Raft file, swipe from anywhere in it in one straight stroke: the whip cuts the file along that line.", 1]);
-EGG_AT["vanko"] = ["raft", "Ivan Vanko's file"];
-(() => {
-  const ID = "ivan-vanko";
-  const cl = v => Math.max(0, Math.min(1, v)), eo = v => 1 - Math.pow(1 - cl(v), 3), eio = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
-  const here = () => collOpen && collMode === "raft" && collRec === ID && !document.getElementById("collPanel").hidden && atlSeenT("Iron Man 2");
-  const cv0 = document.getElementById("collView");
-  let on = false, eatUntil = 0, tch = null;
-  // a stroke that isn't heading straight up or down is the whip's, not a scroll: once it's clearly going that way, the page holds still
-  document.addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, k: 0 } : null; }, { passive: true, capture: true });
-  document.addEventListener("touchmove", e => { if (!tch || e.touches.length !== 1) return; const dx = e.touches[0].clientX - tch.x, dy = e.touches[0].clientY - tch.y;
-    if (!tch.k && Math.hypot(dx, dy) > 8) tch.k = Math.abs(dy) > 1.6 * Math.abs(dx) ? "scroll" : "whip";
-    if (tch.k === "whip" && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
-
-  // molten metal: white-hot, through yellow and orange, to a dull red, to nothing
-  const heat = h => { h = cl(h); const r = 255, gg = Math.round(60 + 195 * Math.min(1, h * 1.3)), b = Math.round(Math.max(0, h - .6) / .4 * 230); return `rgba(${r},${gg},${b},${Math.min(1, h * 1.6).toFixed(3)})`; };
-
-  // the record's own pieces the whip can cut
-  const pieces = rec => [...rec.children].filter(e => !e.dataset.vkc && e.getBoundingClientRect().height > 6);
-
-  function whip(rec, ev) {
-    if (on) return; on = true;
-    let cv = null, g = null; const W = innerWidth, H = innerHeight;
-    const path = [[ev.clientX, ev.clientY]], dir = { v: 0 };
-    let fx = ev.clientX, fy = ev.clientY, held = true, rel = 0, crackAt = 0, engaged = false, lock = null, got = false, t0 = performance.now(), endAt = 0;
-    const rec0 = rec.getBoundingClientRect().top, shift = () => rec.getBoundingClientRect().top - rec0;
-    const ox0 = cv0.style.overflowX, pos0 = rec.style.position, us0 = rec.style.userSelect, wus0 = rec.style.webkitUserSelect;
-    const cuts = [], sparks = [], smoke = [], done = new Set();
-    // the lash: a chain of points from his hand, off the side of the screen, to its tip on your finger
-    const N = 56, rope = [], prev = [];
-    let A = [0, 0], L = 0;
-    const startRope = (x0, y0, side) => {
-      A = [side > 0 ? -70 : W + 70, Math.min(H + 40, y0 + 240)];
-      L = Math.hypot(x0 - A[0], y0 - A[1]) * 1.12;
-      for (let i = 0; i < N; i++) { const k = i / (N - 1), x = A[0] + (x0 - A[0]) * k, y = A[1] + (y0 - A[1]) * k + Math.sin(k * Math.PI) * 60; rope.push([x, y]); prev.push([x, y]); }
-    };
-    const stepRope = (tx, ty, dt) => {
-      L = Math.max(L, Math.hypot(tx - A[0], ty - A[1]) * 1.04); const seg = L / (N - 1), sub = 2;
-      for (let s = 0; s < sub; s++) {
-        for (let i = 1; i < N - 1; i++) { const p = rope[i], q = prev[i], vx = (p[0] - q[0]) * .965, vy = (p[1] - q[1]) * .965; q[0] = p[0]; q[1] = p[1]; p[0] += vx; p[1] += vy + .22; }
-        rope[0][0] = A[0]; rope[0][1] = A[1]; const tp = rope[N - 1]; prev[N - 1][0] = tp[0]; prev[N - 1][1] = tp[1]; tp[0] += (tx - tp[0]) * .7; tp[1] += (ty - tp[1]) * .7;
-        for (let it = 0; it < 10; it++) for (let i = 0; i < N - 1; i++) { const a = rope[i], b = rope[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; if (d <= seg) continue;
-          const k = (d - seg) / d, wa = i === 0 ? 0 : i + 1 === N - 1 ? 1 : .5, wb = i + 1 === N - 1 ? 0 : i === 0 ? 1 : .5;
-          a[0] += dx * k * wa; a[1] += dy * k * wa; b[0] -= dx * k * wb; b[1] -= dy * k * wb; }
-      }
-    };
-    const drawRope = (alpha, t) => {
-      if (alpha <= 0) return; g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round";
-      const pass = (w0, w1, col, blur) => { g.strokeStyle = col; g.shadowColor = "#5FC4FF"; g.shadowBlur = blur;
-        for (let i = 0; i < N - 1; i++) { const k = i / (N - 2), a = rope[i], b = rope[i + 1], m0 = i ? [(rope[i - 1][0] + a[0]) / 2, (rope[i - 1][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          g.lineWidth = w0 + (w1 - w0) * k; g.beginPath(); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); g.stroke(); } };
-      pass(13, 5, "rgba(70,150,255,.28)", 22);
-      pass(6, 2.4, "rgba(170,225,255,.85)", 10);
-      pass(2.4, 1, "#FFFFFF", 0);
-      // electricity crawling along the lash, jumping off it
-      g.shadowColor = "#9C7BFF"; g.shadowBlur = 10;
-      for (let k = 0; k < 6; k++) { const i = 2 + (Math.random() * (N - 6) | 0), j = Math.min(N - 1, i + 2 + (Math.random() * 4 | 0)), a = rope[i], b = rope[j];
-        g.strokeStyle = Math.random() < .5 ? "rgba(200,180,255,.9)" : "rgba(160,230,255,.95)"; g.lineWidth = .8 + Math.random(); g.beginPath(); g.moveTo(a[0], a[1]);
-        for (let s = 1; s < 6; s++) { const f = s / 6; g.lineTo(a[0] + (b[0] - a[0]) * f + (Math.random() - .5) * 22, a[1] + (b[1] - a[1]) * f + (Math.random() - .5) * 22); } g.lineTo(b[0], b[1]); g.stroke(); }
-      // the tip: a hot spark of plasma
-      const tp = rope[N - 1], fl = 9 + Math.random() * 5, rg = g.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], fl * 2.2);
-      rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.35, "rgba(170,225,255,.8)"); rg.addColorStop(1, "rgba(80,150,255,0)"); g.shadowBlur = 0; g.fillStyle = rg; g.beginPath(); g.arc(tp[0], tp[1], fl * 2.2, 0, 7); g.fill();
-      g.restore();
-    };
-    const spark = (x, y, vx, vy, n, hot) => { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: vx + (Math.random() - .5) * 6, vy: vy + (Math.random() - .5) * 6 - 1.5, l: 1, d: .012 + Math.random() * .03, h: hot ? .85 + Math.random() * .15 : .5 + Math.random() * .4 }); };
-
-    // the cut line, from your finger's path, along the stroke's own axis (sideways, or up and down the file): one offset for every point
-    // along it, carried on past both ends of the stroke
-    let ax = "h";
-    const AL = p => ax === "h" ? p[0] : p[1], AC = p => ax === "h" ? p[1] : p[0];
-    const box = R => ax === "h" ? { a0: R.left, a1: R.right, c0: R.top, c1: R.bottom } : { a0: R.top, a1: R.bottom, c0: R.left, c1: R.right };
-    const line = () => {
-      const pts = []; path.forEach(p => { const q = [AL(p), AC(p)]; if (!pts.length || (q[0] - pts[pts.length - 1][0]) * dir.v > .5) pts.push(q); });
-      if (pts.length < 2) return null; if (dir.v < 0) pts.reverse();
-      for (let i = 1; i < pts.length - 1; i++) pts[i][1] = (pts[i - 1][1] + 2 * pts[i][1] + pts[i + 1][1]) / 4;
-      const slope = (a, b) => Math.max(-.7, Math.min(.7, (b[1] - a[1]) / ((b[0] - a[0]) || 1)));
-      const far = (from, step) => { let j = from + step; while (j > 0 && j < pts.length - 1 && Math.abs(pts[j][0] - pts[from][0]) < 40) j += step; return Math.max(0, Math.min(pts.length - 1, j)); };
-      const s0 = slope(pts[0], pts[far(0, 1)]), s1 = slope(pts[far(pts.length - 1, -1)], pts[pts.length - 1]);
-      const yAt = x => { if (x <= pts[0][0]) return pts[0][1] + (x - pts[0][0]) * s0; const n = pts.length - 1; if (x >= pts[n][0]) return pts[n][1] + (x - pts[n][0]) * s1;
-        for (let i = 1; i <= n; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i], f = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; } return pts[n][1]; };
-      return { yAt, x0: pts[0][0], x1: pts[pts.length - 1][0] };
-    };
-    const crossed = (el, ln) => { const B = box(el.getBoundingClientRect()), a = Math.max(B.a0, ln.x0), b = Math.min(B.a1, ln.x1); if (b <= a) return false;
-      for (let x = a; x <= b; x += 6) { const y = ln.yAt(x); if (y > B.c0 + 2 && y < B.c1 - 2) return true; } return false; };
-
-    // split one of the file's pieces along the line: the piece keeps the top half, a copy of it laid exactly over it keeps the bottom
-    const split = (el, ln, t) => {
-      if (done.has(el)) return; done.add(el);
-      const R = el.getBoundingClientRect(), w = R.width, h = R.height, K = 28, pts = [];
-      if (ax === "h") for (let i = 0; i <= K; i++) { const x = -14 + (w + 28) * i / K; pts.push([x, ln.yAt(R.left + x) - R.top]); }
-      else for (let i = 0; i <= K; i++) { const y = -14 + (h + 28) * i / K; pts.push([ln.yAt(R.top + y) - R.left, y]); }
-      const fmt = p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`;
-      const P = pts.map(fmt).join(", "), top = ax === "h" ? `polygon(-60px -900px, ${P}, ${w + 60}px -900px)` : `polygon(${P}, ${w + 900}px ${h + 60}px, ${w + 900}px -60px)`,
-        bot = ax === "h" ? `polygon(${P}, ${w + 60}px ${h + 900}px, -60px ${h + 900}px)` : `polygon(-900px -60px, ${P}, -900px ${h + 60}px)`;
-      const c = el.cloneNode(true); c.dataset.vkc = "1"; c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(q => q.removeAttribute("id")); c.setAttribute("aria-hidden", "true");
-      c.style.cssText += `;position:absolute;left:0;top:0;margin:0;width:${w}px;height:${h}px;box-sizing:border-box;pointer-events:none;transition:none;animation:none`;
-      rec.appendChild(c); const r2 = c.getBoundingClientRect(), bx = R.left - r2.left, by = R.top - r2.top;
-      const s0 = { cp: el.style.clipPath, wcp: el.style.webkitClipPath, tf: el.style.transform, to: el.style.transformOrigin, tr: el.style.transition, z: el.style.zIndex, pos: el.style.position };
-      el.style.transition = "none"; el.style.clipPath = el.style.webkitClipPath = top; c.style.clipPath = c.style.webkitClipPath = bot;
-      const a = Math.atan2(pts[K][1] - pts[0][1], pts[K][0] - pts[0][0]), u = [Math.cos(a), Math.sin(a)], nrm = [-u[1], u[0]], mid = pts[K >> 1];
-      el.style.transformOrigin = c.style.transformOrigin = `${mid[0].toFixed(1)}px ${mid[1].toFixed(1)}px`;
-      const big = Math.min(1, w / 300), cut = { el, c, R, pts, u, nrm, bx, by, t, s0, w, h, slide: (18 + 16 * big) * dir.v, gap: 6 + 7 * big, rot: (1.6 + Math.random() * 1.4) * dir.v, open: 0, weld: 0, gone: false, k: cuts.length };
-      cuts.push(cut); haptic([18, 12, 30]);
-      // the cut throws a fan of sparks out of the far end of the line, along the stroke
-      pts.forEach((p, i) => { if (i % 3 || p[1] < -4 || p[1] > h + 4) return; spark(R.left + p[0], R.top + p[1], dir.v * (2 + Math.random() * 5), -1 - Math.random() * 3, 2, true); });
-      for (let k = 0; k < 4; k++) smoke.push({ x: R.left + Math.random() * w, y: R.top + ln.yAt(R.left + Math.random() * w) - R.top, r: 8 + Math.random() * 10, l: 1, vx: dir.v * .4, vy: -.35 - Math.random() * .3 });
-    };
-    const place = (cut, t, sh) => {
-      const { el, c, u, nrm } = cut, k = cut.open, s = cut.slide * k, gp = cut.gap * k, r = cut.rot * k;
-      el.style.transform = `translate(${(u[0] * s - nrm[0] * gp).toFixed(2)}px, ${(u[1] * s - nrm[1] * gp).toFixed(2)}px) rotate(${(-r * .6).toFixed(3)}deg)`;
-      c.style.transform = `translate(${(cut.bx - u[0] * s * .55 + nrm[0] * gp).toFixed(2)}px, ${(cut.by - u[1] * s * .55 + nrm[1] * gp).toFixed(2)}px) rotate(${(r * .4).toFixed(3)}deg)`;
-    };
-    const restore = cut => { const { el, c, s0 } = cut; c.remove(); el.style.clipPath = s0.cp; el.style.webkitClipPath = s0.wcp; el.style.transform = s0.tf; el.style.transformOrigin = s0.to; el.style.transition = s0.tr; cut.gone = true; };
-    // the edges of a cut: the line, moved with its half, glowing as hot as the metal is
-    const edge = (cut, side, hot, sh) => {
-      if (hot <= 0) return; const { R, pts, u, nrm, w, h } = cut, k = cut.open, s = cut.slide * k, gp = cut.gap * k;
-      const ox = side < 0 ? u[0] * s - nrm[0] * gp : -u[0] * s * .55 + nrm[0] * gp, oy = side < 0 ? u[1] * s - nrm[1] * gp : -u[1] * s * .55 + nrm[1] * gp;
-      g.beginPath(); let pen = false; pts.forEach(p => { const inside = p[0] >= 0 && p[0] <= w && p[1] >= -1 && p[1] <= h + 1, x = R.left + p[0] + ox, y = R.top + p[1] + oy + sh; if (!inside) { pen = false; return; } pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
-      g.strokeStyle = heat(hot); g.lineWidth = 1.2 + 2.2 * hot; g.shadowColor = hot > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 6 + 12 * hot; g.stroke();
-    };
-
-    // the gesture: a quick stroke that isn't straight up or down puts the whip on your finger; letting go cracks it, and it cuts the
-    // straight line from where the stroke began to where it ended, carried on right through the file
-    let slash = false, dead = false, cracked = 0; const T0 = performance.now(), hist = [[ev.clientX, ev.clientY, T0]];
-    const straight = (a, b) => { const A = [AL(a), AC(a)], B = [AL(b), AC(b)], k = (B[1] - A[1]) / ((B[0] - A[0]) || 1); return { yAt: x => A[1] + (x - A[0]) * k, x0: -1e5, x1: 1e5 }; };
-    cxTrack(ev, e => {
-      fx = e.clientX; fy = e.clientY; if (!held || dead) return; path.push([fx, fy]);
-      const now = performance.now(), dx = fx - path[0][0], dy = fy - path[0][1]; hist.push([fx, fy, now]); while (hist.length > 2 && now - hist[1][2] > 100) hist.shift();
-      if (!engaged) {
-        if (Math.hypot(dx, dy) > 8 && Math.abs(dy) > 1.6 * Math.abs(dx)) { abort(); return; }   // straight up or down: a scroll
-        const v = Math.hypot(fx - hist[0][0], fy - hist[0][1]) / Math.max(16, now - hist[0][2]);
-        if (Math.hypot(dx, dy) > 22 && v > .35) engage(dx);
-        else if (now - T0 > 900) abort();   // a slow drag isn't a whip
-      }
-    }, () => { if (!engaged) { abort(); return; } if (held) release(); });
-    const abort = () => { if (engaged || dead) return; dead = true; held = false; on = false; };   // nothing was touched yet
-    const engage = dx => {
-      engaged = true; slash = true; dir.v = Math.sign(dx) || 1; ({ cv, g } = fxCanvas(97)); haptic(8); eatUntil = performance.now() + 60000;
-      try { getSelection().removeAllRanges(); } catch (e) {} cv0.style.overflowX = "clip"; rec.style.userSelect = rec.style.webkitUserSelect = "none";
-      if (getComputedStyle(rec).position === "static") rec.style.position = "relative";
-      if (REDUCED) { held = false; finish(); found("vanko"); return; }
-      t0 = performance.now(); fxRun(60000, frame, finish);
-    };
-    const release = () => {
-      held = false; rel = performance.now() - t0; crackAt = rel; eatUntil = performance.now() + 700;
-      lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // from here you only watch
-      const a = path[0], b = path[path.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
-      if (len < 40) return;   // too short to cut: nothing comes
-      ax = Math.abs(dx) >= Math.abs(dy) ? "h" : "v"; dir.v = Math.sign(ax === "h" ? dx : dy) || 1;
-      const ln = straight(a, b), u = [dx / len, dy / len]; path.length = 0; path.push(a, b);
-      P0 = [a[0] - u[0] * 50, a[1] - u[1] * 50]; P1 = [b[0] + u[0] * 110, b[1] + u[1] * 110];
-      const span = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
-      // the handle, in his hand off the screen, back along the line; the lash runs from it to just past the stroke's end
-      Hh = P0.slice(); while (Hh[0] > -30 && Hh[0] < W + 30 && Hh[1] > -30 && Hh[1] < H + 30) { Hh[0] -= u[0] * 10; Hh[1] -= u[1] * 10; } Hh[0] -= u[0] * 30; Hh[1] -= u[1] * 30;
-      UU = u; NN = Math.abs(u[0]) > .3 ? (u[0] > 0 ? [u[1], -u[0]] : [-u[1], u[0]]) : (u[1] > 0 ? [-u[1], u[0]] : [u[1], -u[0]]);   // the loop rides on the upper side
-      LT = Math.hypot(P1[0] - Hh[0], P1[1] - Hh[1]); for (let i = 0; i < N; i++) rope[i] = [Hh[0], Hh[1]];
-      haptic([8, 16, 8, 16, 22]);
-      pieces(rec).filter(el => !done.has(el) && crossed(el, ln)).forEach(el => { const R = el.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2,
-        sp = cl(((cx - Hh[0]) * u[0] + (cy - Hh[1]) * u[1]) / LT); pend.push({ el, ln, at: rel + SW * Math.pow(sp, 1 / 1.6) }); });
-    };
-    let P0 = null, P1 = null, Hh = null, UU = null, NN = null, LT = 0; const SW = 320, pend = [];
-    let tipX = 0, tipY = 0;
-    const frame = (t, dt) => {
-      if (!rec.isConnected || !here()) return true;
-      const sh = 0;
-      g.clearRect(0, 0, W, H);
-      // the live seam: as the tip passes through a piece, the cut glows behind it; once it's through, the piece comes apart
-      // the lash's cuts, piece by piece as it reaches them
-      pend.forEach(q => { if (!q.done && t >= q.at) { q.done = 1; split(q.el, q.ln, t); } });
-      // the pieces: open fast like a slice, sit apart with their edges glowing, then close and weld
-      cuts.forEach(cut => { if (cut.gone) return; const a = t - cut.t;
-        const SHUT = 1300, MET = 1750, WS = MET + 120 + cut.k * 200, WD = Math.max(900, cut.w / .3), COOL = 1500;
-        const open = a < SHUT ? eo(a / 260) : 1 - eio((a - SHUT) / (MET - SHUT)); cut.open = open; place(cut, t, sh);
-        const hot = a < SHUT ? 1 - .45 * cl(a / 1100) : a < MET ? .55 : 0;
-        if (a >= MET && !cut.met) { cut.met = 1; haptic([25, 15, 10]); cut.pts.forEach((p, i) => { if (i % 4 || p[1] < 0 || p[1] > cut.h) return; spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 3, -2, 1, true); }); }
-        // the instant of the cut: a white flash the length of the line, and the whip's current still crawling along it
-        if (a < 380) { const { R, pts, w, h } = cut; g.save(); g.lineCap = "round";
-          if (a < 90) { g.strokeStyle = `rgba(255,255,255,${(1 - a / 90).toFixed(3)})`; g.lineWidth = 5; g.shadowColor = "#BFE6FF"; g.shadowBlur = 22; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(R.left + p[0], R.top + p[1]) : g.moveTo(R.left + p[0], R.top + p[1])); g.stroke(); }
-          g.shadowColor = "#8F7BFF"; g.shadowBlur = 10; g.lineWidth = 1.1; const f = 1 - a / 380;
-          for (let k = 0; k < 4; k++) { const i = 1 + (Math.random() * (pts.length - 6) | 0), p = pts[i], q = pts[i + 4]; if (p[1] < 0 || p[1] > h) continue;
-            g.strokeStyle = `rgba(${Math.random() < .5 ? "200,185,255" : "165,230,255"},${(.95 * f).toFixed(3)})`; g.beginPath(); g.moveTo(R.left + p[0], R.top + p[1]);
-            for (let s = 1; s <= 4; s++) g.lineTo(R.left + p[0] + (q[0] - p[0]) * s / 4 + (Math.random() - .5) * 8, R.top + p[1] + (q[1] - p[1]) * s / 4 + (Math.random() - .5) * 14); g.stroke(); }
-          g.restore(); }
-        g.save(); g.lineCap = "round"; g.lineJoin = "round"; edge(cut, -1, hot, sh); edge(cut, 1, hot, sh); g.restore();
-        if (a < 700 && Math.random() < .5) { const p = cut.pts[1 + (Math.random() * (cut.pts.length - 2) | 0)]; if (p[1] > 0 && p[1] < cut.h) spark(cut.R.left + p[0], cut.R.top + p[1], (Math.random() - .5) * 2, -1, 1, false); }
-        // the weld: the halves meet, and a welding arc crawls the length of the seam, blue-white and spitting; behind it the seam glows
-        // white-hot, then orange, then red, and cools to nothing; ahead of it the closed seam is still a dark crack
-        if (a >= MET) { const { R, pts, w, h } = cut, n = pts.length - 1, wk = cl((a - WS) / WD), bead = dir.v > 0 ? wk * n : (1 - wk) * n;
-          const tw = i => WS + WD * (dir.v > 0 ? i / n : 1 - i / n);
-          g.save(); g.lineCap = "round";
-          for (let i = 0; i < n; i++) { const p = pts[i], q = pts[i + 1]; if (p[0] < 0 || q[0] > w || p[1] < 0 || p[1] > h || q[1] < 0 || q[1] > h) continue;
-            const x0 = R.left + p[0], y0 = R.top + p[1] + sh, x1 = R.left + q[0], y1 = R.top + q[1] + sh, since = a - tw(i + (dir.v > 0 ? 0 : 1));
-            if (since < 0) { g.strokeStyle = "rgba(20,8,4,.85)"; g.lineWidth = 2.4; g.shadowBlur = 0; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-              g.strokeStyle = "rgba(255,110,40,.6)"; g.lineWidth = 1; g.shadowColor = "#FF5A1A"; g.shadowBlur = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); continue; }
-            const hh = 1 - cl(since / COOL); if (hh <= 0) continue;
-            g.strokeStyle = heat(hh); g.lineWidth = 1.5 + 3.5 * hh; g.shadowColor = hh > .6 ? "#FFC36A" : "#FF5A1A"; g.shadowBlur = 4 + 14 * hh; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
-          // the arc itself: a flickering blue-white star, its light thrown on the file, arcs jumping off it, sparks dripping from it
-          if (a >= WS && wk < 1) { const i = Math.max(0, Math.min(n, Math.round(bead))), p = pts[i];
-            if (p[0] >= 0 && p[0] <= w) { const x = R.left + p[0], y = R.top + p[1] + sh, fl = .75 + Math.random() * .5;
-              let rg = g.createRadialGradient(x, y, 0, x, y, 90); rg.addColorStop(0, `rgba(190,225,255,${(.32 * fl).toFixed(3)})`); rg.addColorStop(1, "rgba(120,170,255,0)"); g.fillStyle = rg; g.fillRect(x - 90, y - 90, 180, 180);
-              rg = g.createRadialGradient(x, y, 0, x, y, 26 * fl); rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(.3, "rgba(215,238,255,.95)"); rg.addColorStop(.6, "rgba(130,190,255,.55)"); rg.addColorStop(1, "rgba(90,140,255,0)");
-              g.fillStyle = rg; g.beginPath(); g.arc(x, y, 26 * fl, 0, 7); g.fill();
-              g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x, y, 13 * fl, 2.2, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y, 2.2, 9 * fl, 0, 0, 7); g.fill();
-              g.strokeStyle = "rgba(200,230,255,.95)"; g.lineWidth = 1.1; g.shadowColor = "#7FC8FF"; g.shadowBlur = 10;
-              for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x, y); let px = x, py = y; const ang = Math.random() * Math.PI * 2, L = 14 + Math.random() * 22; for (let s2 = 1; s2 <= 4; s2++) { px = x + Math.cos(ang) * L * s2 / 4 + (Math.random() - .5) * 8; py = y + Math.sin(ang) * L * s2 / 4 + (Math.random() - .5) * 8; g.lineTo(px, py); } g.stroke(); }
-              for (let k = 0; k < 3; k++) sparks.push({ x, y, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 3, l: 1, d: .02 + Math.random() * .03, h: .9 });
-              if (Math.random() < .18) haptic(5); } }
-          g.restore(); }
-        if (a > WS + WD + COOL + 150) restore(cut);
-      });
-      if (!got && cuts.some(c => t - c.t > 300)) { got = true; found("vanko"); }
-      // smoke off the cut metal and the sparks
-      const puff = puffSprite("130,126,134"); smoke.forEach(s => { s.x += s.vx * dt * 60; s.y += s.vy * dt * 60; s.r += .35 * dt * 60; s.l -= .012 * dt * 60; if (s.l <= 0) return; g.globalAlpha = .22 * s.l; g.drawImage(puff, s.x - s.r * 1.6, s.y - s.r * 1.6, s.r * 3.2, s.r * 3.2); }); g.globalAlpha = 1;
-      g.save(); g.lineCap = "round";
-      sparks.forEach(p => { p.x += p.vx * dt * 60; p.y += p.vy * dt * 60; p.vy += .28 * dt * 60; p.vx *= .985; p.l -= p.d * dt * 60; if (p.l <= 0) return;
-        g.strokeStyle = heat(p.h * (.4 + .6 * p.l)); g.lineWidth = 1.4; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 1.6, p.y - p.vy * 1.6); g.stroke(); });
-      g.restore();
-      for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].l <= 0) sparks.splice(i, 1);
-      for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].l <= 0) smoke.splice(i, 1);
-      // the lash: on your finger while you swipe; on release it cracks, then he pulls it back off the screen
-      // the lash, the way a whip moves: the handle throws a loop that rolls down the lash, the lash lies down straight along the line
-      // behind it, the loop tightens and speeds up, and the tip snaps last, past the end of the stroke (the crack). Then it goes slack
-      // and is pulled back off the screen
-      if (!held && P0) { const a = t - crackAt, u = UU, n = NN;
-        if (a < SW) { const w = Math.pow(a / SW, 1.6), r = 18 - 12 * w, F = [Hh[0] + u[0] * LT * w, Hh[1] + u[1] * LT * w];
-          for (let i = 0; i < N; i++) { const s2 = i / (N - 1);
-            if (s2 <= w) { const back = (w - s2) * LT, rip = 4 * Math.sin(back / 9) * Math.exp(-back / 60); rope[i] = [Hh[0] + u[0] * LT * s2 + n[0] * rip, Hh[1] + u[1] * LT * s2 + n[1] * rip]; }
-            else { const d = (s2 - w) * LT;
-              if (d < Math.PI * r) { const th = d / r; rope[i] = [F[0] + u[0] * r * Math.sin(th) + n[0] * r * (1 - Math.cos(th)), F[1] + u[1] * r * Math.sin(th) + n[1] * r * (1 - Math.cos(th))]; }
-              else { const e = d - Math.PI * r; rope[i] = [F[0] + n[0] * 2 * r - u[0] * e, F[1] + n[1] * 2 * r - u[1] * e]; } } }
-          drawRope(1, t); }
-        else { const k = eio((a - SW - 40) / 560), al = 1 - cl((a - SW - 300) / 300);
-          if (!cracked) { cracked = 1; fxRing(P1[0], P1[1], 54, "#BFE6FF", 380, 0, 3); haptic([30, 30, 50]); spark(P1[0], P1[1], u[0] * 4, -2, 16, true); }
-          for (let i = 0; i < N; i++) { const s2 = i / (N - 1), m = s2 * (1 - .9 * k), sag = Math.sin(Math.PI * s2) * (10 + 50 * k) * (1 - .3 * k), whipback = Math.sin(s2 * 6 - a / 40) * 6 * (1 - k);
-            rope[i] = [Hh[0] + u[0] * LT * m + n[0] * (whipback - sag * .2), Hh[1] + u[1] * LT * m + n[1] * whipback + sag]; }
-          if (al > 0) drawRope(al, t);
-          if (a < SW + 140) { const f = 1 - (a - SW) / 140, rg = g.createRadialGradient(P1[0], P1[1], 0, P1[0], P1[1], 90); rg.addColorStop(0, `rgba(255,255,255,${f})`); rg.addColorStop(.3, `rgba(170,220,255,${.6 * f})`); rg.addColorStop(1, "rgba(120,180,255,0)"); g.fillStyle = rg; g.fillRect(P1[0] - 90, P1[1] - 90, 180, 180); } } }
-      if (held && t > 2500) release();   // nobody swipes that long: crack it anyway
-      return !held && pend.every(q => q.done) && cuts.every(c => c.gone) && !sparks.length && t - crackAt > 900;
-    };
-    const finish = () => {
-      cuts.forEach(c => { if (!c.gone) restore(c); }); cv.remove(); if (lock) lock.remove();
-      cv0.style.overflowX = ox0; rec.style.position = pos0; rec.style.userSelect = us0; rec.style.webkitUserSelect = wus0; on = false;
-    };
-  }
-
-  // a stroke starting anywhere on his file (a tap, a slow drag or a scroll does what it always did)
-  document.addEventListener("pointerdown", ev => {
-    if (on || ev.button > 0 || !ev.isPrimary || !here()) return;
-    const rec = ev.target.closest && ev.target.closest("#collView .co-rec"); if (!rec) return;
-    whip(rec, ev);
-  }, true);
-  // a swipe is not a tap: whatever the stroke started on doesn't open
-  document.addEventListener("click", ev => { if (eatUntil > performance.now() && ev.target.closest && ev.target.closest("#collView")) { ev.stopPropagation(); ev.preventDefault(); eatUntil = 0; } }, true);
-  // let a sideways swipe stay a swipe on this file (it still scrolls up and down)
-  new MutationObserver(() => { if (collMode !== "raft" || collRec !== ID) return; const r = cv0.querySelector(".co-rec"); if (r && r.style.touchAction !== "pan-y") r.style.touchAction = "pan-y"; })
-    .observe(cv0, { childList: true, subtree: true });
-})();
 /* --- egg: modok --- */
 /* ---------- M.O.D.O.K. (Ant-Man and the Wasp: Quantumania), in Darren Cross's Raft file. Hold his name. Ant-Man (2015): Cross shrinks out of
    control in the Yellowjacket suit and is lost in the Quantum Realm; Quantumania: Kang rebuilds what's left of him into M.O.D.O.K., a giant head
@@ -17245,240 +17503,6 @@ EGG_AT["modok"] = ["raft", "Darren Cross's file"];
   }, true);
   ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => { if (eat > 1e14) eat = performance.now() + 400; }, true));
   document.addEventListener('click', ev => { if (performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
-})();
-/* --- egg: killmonger --- */
-/* "Is this your king?", as a scene (Black Panther). At Warrior Falls, in ritual combat for the throne, Killmonger beats T'Challa, holds him up
-   over the edge for the tribes to see ("Is this your king?!") and throws him over the falls; he takes the throne, and the gold suit with it.
-   T'Challa is found in the snow by the Jabari, healed with the heart-shaped herb, and comes back. In the file: hold T'Challa in Killmonger's
-   connections. The card becomes Warrior Falls (the cliffs lined with the tribes, the falls behind, the pool, and the drop over its lip that
-   pours on down the page into the mist). T'Challa's ring steps into the middle and Killmonger's circles him; they clash, Killmonger wins,
-   lifts him over the edge and throws him off the web: his name tumbles down the falls into the mist and out of sight. Killmonger's ring takes
-   the middle in gold and his lines go gold. Then the herb's purple light blooms in the mist, T'Challa climbs back up the falls, his ring
-   lands in its place, the gold drains away and the web goes back */
-EGGS.push(["killmonger", "Is this your king?", "In the challenger's web, the king is closest to the edge.", "After Black Panther, in Killmonger's file in the Raft, hold T'Challa in his connections.", 1]);
-EGG_AT["killmonger"] = ["raft", "Killmonger's file"];
-(() => {
-  const ID = "killmonger", NS = "http://www.w3.org/2000/svg";
-  const GOLD = "#F2C14E", GOLD2 = "#FFE7A3", PURP = "#A77CFF", PURP2 = "#E2D2FF";
-  const cl = v => Math.max(0, Math.min(1, v)), io = v => { v = cl(v); return v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; }, out3 = v => 1 - Math.pow(1 - cl(v), 3);
-  const L = (a, b, k) => a + (b - a) * k, R = (a, b) => a + Math.random() * (b - a);
-  const bump = (t, c, a, b) => t < c - a || t > c + b ? 0 : t < c ? 1 - (c - t) / a : 1 - (t - c) / b;   // up over a ms, down over b ms
-  let on = false, eat = 0;
-
-  // the web read back into its people (as the dance reads it): a line, a ring and two labels each, then the file's own person in the middle
-  const webOf = svg => { const P = [...svg.querySelectorAll(":scope > path")], C = [...svg.querySelectorAll(":scope > circle")], T = [...svg.querySelectorAll(":scope > text")];
-    const nodes = P.map((p, i) => ({ path: p, c: C[i], ti: T[i * 2], tn: T[i * 2 + 1], x: +C[i].getAttribute("cx"), y: +C[i].getAttribute("cy"), n: T[i * 2 + 1].textContent }));
-    const mc = C[C.length - 1], mt = T[T.length - 1];
-    const me = { c: mc, ti: mt, x: +mc.getAttribute("cx"), y: +mc.getAttribute("cy") };
-    nodes.forEach(n => { n.di = +n.ti.getAttribute("y") - n.y; n.dn = +n.tn.getAttribute("y") - n.y; n.s0 = n.c.getAttribute("stroke"); n.p0 = n.path.getAttribute("stroke"); });
-    me.di = +mt.getAttribute("y") - me.y; me.s0 = mc.getAttribute("stroke"); me.f0 = mc.getAttribute("fill"); me.w0 = +mc.getAttribute("stroke-width") || 1.8; me.r0 = +mc.getAttribute("r") || 17;
-    return { nodes, me }; };
-  const put = (o, x, y, r) => { o.c.setAttribute("cx", x.toFixed(1)); o.c.setAttribute("cy", y.toFixed(1)); if (r) o.c.setAttribute("r", r.toFixed(1));
-    o.ti.setAttribute("x", x.toFixed(1)); o.ti.setAttribute("y", (y + o.di).toFixed(1)); if (o.tn) { o.tn.setAttribute("x", x.toFixed(1)); o.tn.setAttribute("y", (y + o.dn).toFixed(1)); } };
-  const line = (n, ax, ay, bx, by) => n.path.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)} Q ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2 - 14).toFixed(1)}, ${bx.toFixed(1)} ${by.toFixed(1)}`);
-  const mix = (a, b, k) => { if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return k < .5 ? a : b; const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(L(v, B[i], cl(k))).toString(16).padStart(2, "0")).join(""); };
-
-  // a ring of the web drawn on the canvas, for when it's off the web: thrown down the falls, and climbing back up
-  function ring(g, x, y, k, s, rot, a, stroke, glow, name) {
-    if (a <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.globalAlpha = a;
-    if (glow) { g.shadowColor = glow; g.shadowBlur = 16; }
-    g.fillStyle = "#13203A"; g.strokeStyle = stroke; g.lineWidth = 1.8 * k; g.beginPath(); g.arc(0, 0, 11 * k, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
-    g.textAlign = "center"; g.fillStyle = "#DCE8FA"; g.font = `400 ${9.5 * k}px Anton, Impact, sans-serif`; g.fillText("T", 0, 3.5 * k);
-    g.fillStyle = "#AEBBD0"; g.font = `600 ${8.5 * k}px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif`; g.fillText(name, 0, 21 * k);
-    g.restore();
-  }
-
-  function falls(card, svg) {
-    if (on) return; on = true; haptic([20, 40, 20]);
-    const W0 = webOf(svg), me = W0.me, T = W0.nodes.find(n => /^T'?Challa/.test(n.n)), others = W0.nodes.filter(n => n !== T), tName = T.tn.textContent;
-    // everything the scene touches, to put back exactly
-    const np = card.querySelector(".np"), keep = [card, np, svg, ...svg.children, ...card.querySelectorAll(".np > small, .npk")].filter(Boolean)
-      .map(el => ({ el, a: [...el.attributes].map(x => [x.name, x.value]) }));
-    const restore = () => keep.forEach(({ el, a }) => { [...el.attributes].forEach(x => { if (!a.some(y => y[0] === x.name)) el.removeAttribute(x.name); }); a.forEach(([n, v]) => { if (el.getAttribute(n) !== v) el.setAttribute(n, v); }); });
-    const dimmed = [...card.querySelectorAll(".np > small, .npk")];
-    // the card makes room for the falls below it: the panel scrolls up a little, and back at the end
-    const cp = document.getElementById("collPanel"), s0 = cp.scrollTop, H0 = innerHeight, cr0 = card.getBoundingClientRect();
-    const lift = Math.max(0, Math.min(cr0.bottom - H0 * .6, cr0.top - 70, cp.scrollHeight - cp.clientHeight - s0));
-    if (getComputedStyle(card).position === "static") card.style.position = "relative";
-    if (np) { np.style.position = "relative"; np.style.zIndex = "1"; }
-    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = card.clientWidth, ch = card.clientHeight;
-    const bg = document.createElement("canvas"); bg.width = Math.round(cw * dpr); bg.height = Math.round(ch * dpr);
-    bg.style.cssText = `position:absolute;left:0;top:0;width:${cw}px;height:${ch}px;border-radius:inherit;pointer-events:none;z-index:0;opacity:0`;
-    card.insertBefore(bg, card.firstChild); const b = bg.getContext("2d"); b.scale(dpr, dpr);
-    const { cv, g, W, H } = fxCanvas(97), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you only watch now
-    const puff = puffSprite("226,236,240"), puffP = puffSprite("170,120,255"), puffG = puffSprite("255,205,110");
-
-    // Warrior Falls, set once: the cliffs either side with the tribes along their ledges, the rock walls of the drop, the falls' streaks
-    const cliff = side => { const pts = []; for (let y = 0; y <= ch + 1; y += ch / 9) pts.push([cw * (.1 + R(-.025, .035)), y]); return pts.map(([x, y]) => [side ? cw - x : x, y]); };
-    const CL = [cliff(0), cliff(1)];
-    const ledges = [.2, .43, .66].map(f => f * ch), crowd = [];
-    CL.forEach((pts, side) => ledges.forEach(y => { const n = 3 + (Math.random() * 3 | 0), x0 = side ? cw - cw * .115 : 4, x1 = side ? cw - 4 : cw * .115;
-      for (let i = 0; i < n; i++) crowd.push({ x: L(x0, x1, (i + .5) / n) + R(-2, 2), y, h: R(.85, 1.15), sp: Math.random() < .3, ph: R(0, 6) }); }));
-    const streaks = [...Array(110)].map(() => ({ u: Math.random(), s: R(1, 1.8), o: R(0, 600), l: R(24, 80), a: R(.18, .62), w: Math.random() < .25 ? 2.4 : 1.2 }));
-    const bands = [...Array(48)].map(() => R(0, 1));   // the curtain of water: lighter and darker strands across it
-    const backS = [...Array(30)].map(() => ({ u: Math.random(), s: R(.5, 1), o: R(0, 300), l: R(10, 28), a: R(.12, .38) }));
-    const wallL = [...Array(30)].map(() => R(0, 14)), wallR = [...Array(30)].map(() => R(0, 14));
-    const mist = [...Array(16)].map(() => ({ u: Math.random(), s: R(70, 140), v: R(-8, 8), ph: R(0, 6) }));
-    const sparks = [], motes = [];
-    const spark = (x, y, n, col) => { for (let i = 0; i < n; i++) { const a = R(0, 6.28), v = R(120, 420); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0, life: R(260, 620), c: col || (Math.random() < .5 ? "255,240,200" : "255,180,90") }); } };
-
-    // where things stand in the web (viewBox units): the ring of the fight sits low in the pool, near its lip
-    const TH = [T.x, T.y], MID = [160, 124];
-    const CLASH = [1500, 2200, 2850, 3450], THROW = 4800, GOLDAT = 5500, HERB = 7500, CLIMB = 8200, TOP = 9900, HOME = 10550, END = 12100;
-    let shake = 0, thrownAt = null, fly = null, splashed = false, landed = false, crowned = false, clashed = new Set(), ended = false;
-    const cardBG0 = getComputedStyle(card).backgroundColor;
-
-    const frame = (t, dt) => {
-      if (!svg.isConnected || !collOpen || collRec !== ID) return true;   // the file closed under it: stop, everything goes back
-      // the panel lifts the card to make room for the drop, and settles back at the end
-      if (lift) cp.scrollTop = s0 + lift * (io(t / 700) - io((t - (END - 900)) / 800));
-      const amb = io(t / 900) * (1 - io((t - (END - 1100)) / 1000));
-      if (shake > 0) { shake = Math.max(0, shake - dt * 30); card.style.transform = shake ? `translate(${R(-shake, shake).toFixed(1)}px,${R(-shake * .6, shake * .6).toFixed(1)}px)` : ""; }
-      const sr = svg.getBoundingClientRect(), k = sr.width / 320, cr = card.getBoundingClientRect(), S = (x, y) => [sr.left + x * k, sr.top + y * k];
-      bg.style.opacity = amb.toFixed(3); dimmed.forEach(e => e.style.opacity = (1 - .75 * amb).toFixed(3));
-      card.style.borderColor = amb > .01 ? `color-mix(in srgb, #3E5A55 ${Math.round(amb * 100)}%, transparent)` : "";
-
-      // ---- the people of the web: the others step back to the edges (the tribes watching), the two of them meet in the pool
-      const gone = io(t / 900) * (1 - io((t - HOME + 200) / 900));
-      others.forEach(n => { const dx = n.x - 160, dy = n.y - 92, d = Math.hypot(dx, dy) || 1, s = 24 * gone; put(n, n.x + dx / d * s, n.y + dy / d * s);
-        [n.c, n.ti, n.tn].forEach(e => e.style.opacity = (1 - .72 * gone).toFixed(3)); });
-      let tx, ty, kx, ky, tr = 11, kr = me.r0, tA = 1;
-      const inn = io(t / 900);
-      if (t < 3600) {   // circling, then the clashes: each a lunge in to the middle and a stagger back
-        const a = Math.PI + (t - 900) / 2700 * Math.PI * .9, hit = Math.max(...CLASH.map(c => bump(t, c, 160, 260))), rad = 40 - 31 * hit;
-        const ox = Math.cos(a) * rad, oy = Math.sin(a) * rad * .45;
-        tx = L(TH[0], MID[0] + ox, inn); ty = L(TH[1], MID[1] + oy, inn); kx = L(me.x, MID[0] - ox, inn); ky = L(me.y, MID[1] - oy, inn);
-        CLASH.forEach((c, i) => { if (t >= c && !clashed.has(c)) { clashed.add(c); const [x, y] = S((tx + kx) / 2, (ty + ky) / 2); spark(x, y, 16 + i * 4); shake = 3 + i * 1.5; haptic(18 + i * 8);
-          if (i === CLASH.length - 1) fxRing(x, y, 30, "rgba(255,210,150,.9)", 380, 0, 2); } });
-      } else {   // he's down: Killmonger takes him to the lip and holds him up over the drop
-        const a = Math.PI + 2700 / 2700 * Math.PI * .9, ox = Math.cos(a) * 40, oy = Math.sin(a) * 40 * .45;
-        const sT = [MID[0] + ox, MID[1] + oy], sK = [MID[0] - ox, MID[1] - oy], go = io((t - 3600) / 700), up = io((t - 3950) / 500);
-        kx = L(sK[0], 182, go); ky = L(sK[1], 170, go);
-        tx = L(sT[0], 182, go); ty = L(L(sT[1], 170, go), 131, up) + (t > 4300 && t < THROW ? Math.sin(t / 30) * .8 : 0);
-        if (t > 3950 && t < 3990) haptic(30);
-      }
-      if (t >= THROW && thrownAt === null) { thrownAt = t; const [x, y] = S(tx, ty); fly = { x, y, vx: 70, vy: -260, rot: 0, s: 1 }; haptic([40, 30, 60]); spark(x, y, 8, "255,230,190"); }
-      // the throne: from the lip to the middle, in gold
-      const crown = io((t - GOLDAT) / 1000) * (1 - io((t - HOME) / 900));
-      if (t >= GOLDAT - 400) { const go = io((t - GOLDAT) / 1000); kx = L(182, 160, go); ky = L(170, 92, go); }
-      if (t >= HOME) { kx = 160; ky = 92; }
-      if (crown > .98 && !crowned) { crowned = true; const [x, y] = S(160, 92); fxRing(x, y, 70, "rgba(242,193,78,.95)", 700, 0, 3); fxRing(x, y, 120, "rgba(242,193,78,.6)", 1000, 120, 2); haptic([25, 50, 25]); }
-      kr = L(me.r0, 22, crown);
-      me.c.setAttribute("stroke", crown > 0 ? mix(me.s0, GOLD, crown) : me.s0);
-      me.c.setAttribute("stroke-width", (me.w0 + 1.4 * crown).toFixed(2)); me.c.setAttribute("fill", crown > 0 ? mix("#13203A", "#3A2A08", crown) : me.f0);
-      me.ti.style.fill = crown > 0 ? mix("#FFFFFF", GOLD2, crown) : ""; me.c.style.filter = crown > .02 ? `drop-shadow(0 0 ${(6 * crown).toFixed(1)}px ${GOLD})` : "";
-      put(me, kx, ky, kr);
-      // every line in the web now runs to him, and runs gold
-      others.forEach(n => { const dx = n.x - 160, dy = n.y - 92, d = Math.hypot(dx, dy) || 1, s = 24 * gone; line(n, kx, ky, n.x + dx / d * s, n.y + dy / d * s);
-        n.path.setAttribute("stroke", crown > 0 ? mix(n.p0, GOLD, crown) : n.p0); n.path.style.opacity = (1 - .78 * gone + .7 * crown * gone).toFixed(3);
-        n.c.setAttribute("stroke", crown > 0 ? mix(n.s0, GOLD, crown * .6) : n.s0); });
-
-      // T'Challa: on the web until the throw; off it (drawn) down the falls and back up; on it again in his place
-      const climbOn = t >= HERB, back = io((t - HOME) / 300);
-      if (thrownAt === null) { put(T, tx, ty); T.path.style.opacity = (1 - inn).toFixed(3); }
-      else if (t < HOME) { [T.c, T.ti, T.tn].forEach(e => e.style.opacity = "0"); T.path.style.opacity = "0"; }
-      else { put(T, TH[0], TH[1]); [T.c, T.ti, T.tn].forEach(e => e.style.opacity = ""); T.path.style.opacity = (io((t - HOME - 200) / 700) * .999).toFixed(3); line(T, kx, ky, TH[0], TH[1]);
-        const p = cl((t - HOME - 300) / 900); T.c.setAttribute("stroke", mix(PURP, T.s0, p)); T.c.style.filter = p < 1 ? `drop-shadow(0 0 ${(7 * (1 - p)).toFixed(1)}px ${PURP})` : "";
-        if (!landed) { landed = true; haptic([20, 30, 40]); const [x, y] = S(TH[0], TH[1]); fxRing(x, y, 34, "rgba(167,124,255,.95)", 520, 0, 3); } }
-      if (t < 3600 || thrownAt === null) T.c.style.filter = t > 3950 && thrownAt === null ? "brightness(.7)" : T.c.style.filter;
-
-      // ---- the canvas: the drop below the card, the fight's sparks, the thrown ring, the herb, the climb
-      g.clearRect(0, 0, W, H);
-      const lip = cr.bottom, xL = cr.left + 12, xR = cr.right - 12, reach = lip + (H - lip) * io(t / 1000);
-      if (amb > 0 && lip < H) {
-        g.save(); g.globalAlpha = amb;
-        g.fillStyle = "#05090B"; g.fillRect(0, lip, W, H - lip);
-        // the rock walls of the gorge
-        const wall = (x0, dir, J) => { g.beginPath(); g.moveTo(x0, lip); J.forEach((j, i) => g.lineTo(x0 + dir * (j - 4), lip + (H - lip) * i / (J.length - 1))); g.lineTo(dir < 0 ? 0 : W, H); g.lineTo(dir < 0 ? 0 : W, lip); g.closePath();
-          const rg = g.createLinearGradient(x0 + dir * 30, 0, x0, 0); rg.addColorStop(0, "#14110E"); rg.addColorStop(1, "#3A322A"); g.fillStyle = rg; g.fill();
-          g.strokeStyle = "rgba(120,104,86,.25)"; g.lineWidth = 1; for (let i = 1; i < 6; i++) { const y = lip + (H - lip) * i / 6; g.beginPath(); g.moveTo(x0 + dir * 2, y); g.lineTo(x0 + dir * 26, y + 6); g.stroke(); } };
-        wall(xL + 8, -1, wallL); wall(xR - 8, 1, wallR);
-        // the sheet of water over the lip, to wherever it has reached
-        const wg = g.createLinearGradient(0, lip, 0, H); wg.addColorStop(0, "#5E8E8C"); wg.addColorStop(.35, "#2E5A5C"); wg.addColorStop(.8, "#3F6D70"); wg.addColorStop(1, "#9DB9BC");
-        g.fillStyle = wg; g.fillRect(xL + 4, lip, xR - xL - 8, reach - lip);
-        const bw = (xR - xL - 8) / bands.length; bands.forEach((v, i) => { g.fillStyle = v > .5 ? `rgba(225,242,242,${((v - .5) * .34).toFixed(3)})` : `rgba(4,20,22,${((.5 - v) * .5).toFixed(3)})`; g.fillRect(xL + 4 + i * bw, lip, bw + .5, reach - lip); });
-        g.lineCap = "round";
-        streaks.forEach(s => { const x = L(xL + 6, xR - 6, s.u), per = H - lip + 80, y = lip + ((t * .5 * s.s + s.o) % per) - 40;
-          const y0 = Math.max(lip, y), y1 = Math.min(reach, y + s.l); if (y1 <= y0) return; g.strokeStyle = `rgba(240,250,250,${s.a})`; g.lineWidth = s.w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + .5, y1); g.stroke(); });
-        // the lip: white water breaking over the edge
-        g.fillStyle = "rgba(240,250,250,.75)"; g.beginPath(); g.moveTo(xL + 4, lip); for (let x = xL + 4; x <= xR - 4; x += 8) g.lineTo(x, lip + 3 + Math.sin(x * .3 + t / 120) * 1.6); g.lineTo(xR - 4, lip); g.closePath(); g.fill();
-        // the mist where it lands
-        if (reach > H - 60) mist.forEach(m => { const x = L(xL - 20, xR + 20, m.u) + Math.sin(t / 900 + m.ph) * 14, y = H - 26 + Math.sin(t / 700 + m.ph) * 6; g.globalAlpha = amb * .38 * cl((reach - H + 60) / 60); g.drawImage(puff, x - m.s / 2, y - m.s / 2, m.s, m.s); });
-        g.restore();
-      }
-      // sparks of the clashes
-      g.save(); g.lineCap = "round";
-      for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt * 1000; if (s.t > s.life) { sparks.splice(i, 1); continue; } s.vy += 700 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-        const a = 1 - s.t / s.life; g.strokeStyle = `rgba(${s.c},${a})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * .035, s.y - s.vy * .035); g.stroke(); }
-      g.restore();
-      // thrown: over the edge, tumbling down the falls, gone into the mist
-      if (fly && t < HERB) { fly.vy += 900 * dt; fly.x += fly.vx * dt; fly.y += fly.vy * dt; if (fly.y > lip) fly.vx *= .9; fly.rot += dt * 7; fly.s = L(1, .66, cl((fly.y - lip) / (H - lip)));
-        const a = 1 - cl((fly.y - (H - 110)) / 70); ring(g, fly.x, fly.y, k, fly.s, fly.rot, a, T.s0, null, tName);
-        if (!splashed && fly.y > H - 70) { splashed = true; haptic(40); for (let i = 0; i < 22; i++) { const an = R(-2.8, -.35), v = R(80, 260); sparks.push({ x: fly.x, y: H - 60, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, life: R(400, 800), c: "235,245,248" }); } } }
-      // the gold of the new king, washed over the pool
-      if (crown > 0) { const [x, y] = S(160, 92); g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .35 * crown * amb; g.drawImage(puffG, x - 90, y - 90, 180, 180); g.restore(); }
-      // the herb: a purple light in the mist, and him climbing back up the falls by it
-      if (climbOn && t < HOME) {
-        const glow = io((t - HERB) / 600) * (1 - io((t - TOP) / 500)), hx = (xL + xR) / 2 + 20, hy = H - 40;
-        g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = .75 * glow; g.drawImage(puffP, hx - 70, hy - 70, 140, 140);
-        // the herb itself: a heart-shaped bulb, glowing
-        g.globalAlpha = glow; g.shadowColor = PURP; g.shadowBlur = 18; g.fillStyle = "rgba(196,160,255,.95)"; g.beginPath();
-        const hs = 9; g.moveTo(hx, hy + hs * .9); g.bezierCurveTo(hx - hs * 1.4, hy - hs * .1, hx - hs * .6, hy - hs * 1.2, hx, hy - hs * .45); g.bezierCurveTo(hx + hs * .6, hy - hs * 1.2, hx + hs * 1.4, hy - hs * .1, hx, hy + hs * .9); g.fill(); g.restore();
-        if (Math.random() < .5) motes.push({ x: hx + R(-30, 30), y: hy, vy: R(-40, -90), t: 0, life: R(900, 1600) });
-        // the climb: hand over hand, a pull and a pause, swinging side to side
-        const N = 5, p = cl((t - CLIMB) / (TOP - CLIMB)), step = Math.min(N - 1, Math.floor(p * N)), f = p * N - step, prog = (step + out3(cl(f * 1.6))) / N;
-        const y0 = H - 46, y1 = lip - 4, cx = L(hx, L(xL, xR, .62), prog) + (t < TOP ? (step % 2 ? 7 : -7) * Math.sin(Math.PI * cl(f * 1.6)) : 0);
-        let x = cx, y = L(y0, y1, prog), s = L(.66, 1, prog), a = io((t - CLIMB + 300) / 400);
-        if (t >= TOP) { const j = io((t - TOP) / (HOME - TOP)), [hx2, hy2] = S(TH[0], TH[1]); x = L(cx, hx2, j); y = L(y1, hy2, j) - Math.sin(j * Math.PI) * 40; s = 1; }
-        if (t >= CLIMB - 300) ring(g, x, y, k, s, 0, a, PURP, PURP, tName);
-        if (t > CLIMB && f < .1 && step !== (frame.st || 0)) { frame.st = step; haptic(12); }
-      }
-      g.save(); g.globalCompositeOperation = "lighter";
-      for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; m.t += dt * 1000; if (m.t > m.life) { motes.splice(i, 1); continue; } m.y += m.vy * dt; g.globalAlpha = .7 * (1 - m.t / m.life); g.fillStyle = PURP2; g.fillRect(m.x, m.y, 1.6, 1.6); }
-      g.restore();
-
-      // ---- Warrior Falls in the card, behind the web
-      b.clearRect(0, 0, cw, ch);
-      const sky = b.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, "#152A2E"); sky.addColorStop(.4, "#1D3B3C"); sky.addColorStop(.42, "#123335"); sky.addColorStop(1, "#0A2224");
-      b.fillStyle = sky; b.fillRect(0, 0, cw, ch);
-      // the falls behind, pouring into the pool
-      const fy = ch * .4; const fg = b.createLinearGradient(0, 0, 0, fy); fg.addColorStop(0, "rgba(170,210,210,.12)"); fg.addColorStop(1, "rgba(220,240,240,.3)"); b.fillStyle = fg; b.fillRect(cw * .1, 0, cw * .8, fy);
-      b.lineCap = "round"; backS.forEach(s => { const x = L(cw * .12, cw * .88, s.u), y = ((t * .2 * s.s + s.o) % (fy + 40)) - 30, y0 = Math.max(0, y), y1 = Math.min(fy, y + s.l); if (y1 <= y0) return;
-        b.strokeStyle = `rgba(235,248,248,${s.a})`; b.lineWidth = 1.2; b.beginPath(); b.moveTo(x, y0); b.lineTo(x, y1); b.stroke(); });
-      for (let i = 0; i < 9; i++) { const x = cw * (.12 + .76 * i / 8) + Math.sin(t / 500 + i) * 6; b.globalAlpha = .28; b.drawImage(puff, x - 26, fy - 22, 52, 34); } b.globalAlpha = 1;
-      // the pool: ripples drifting toward the lip
-      b.strokeStyle = "rgba(170,225,220,.14)"; b.lineWidth = 1; for (let i = 0; i < 16; i++) { const y = fy + 8 + ((i * 37 + t * .012) % (ch - fy - 10)), x = cw * (.15 + ((i * .37) % .6)); b.beginPath(); b.moveTo(x, y); b.lineTo(x + 14 + (i % 3) * 8, y); b.stroke(); }
-      // the gold over the pool when he's king, the purple from below when the herb lights
-      if (crown > 0) { const rg = b.createRadialGradient(cw / 2, ch * .4, 0, cw / 2, ch * .4, cw * .55); rg.addColorStop(0, `rgba(242,193,78,${.28 * crown})`); rg.addColorStop(1, "rgba(242,193,78,0)"); b.fillStyle = rg; b.fillRect(0, 0, cw, ch); }
-      // the cliffs, and the tribes along their ledges, watching
-      CL.forEach((pts, side) => { b.beginPath(); b.moveTo(side ? cw : 0, 0); pts.forEach(p => b.lineTo(p[0], p[1])); b.lineTo(side ? cw : 0, ch); b.closePath();
-        const rg = b.createLinearGradient(side ? cw : 0, 0, side ? cw * .86 : cw * .14, 0); rg.addColorStop(0, "#0E0C0A"); rg.addColorStop(1, "#3B3129"); b.fillStyle = rg; b.fill(); });
-      crowd.forEach(c => { const x = c.x + Math.sin(t / 260 + c.ph) * .5, y = c.y, s = c.h; b.fillStyle = crown > .5 ? "#1A1206" : "#080706";
-        b.fillRect(x - 6, y, 12, 2); b.beginPath(); b.moveTo(x - 2.4 * s, y); b.lineTo(x - 1.8 * s, y - 7 * s); b.lineTo(x + 1.8 * s, y - 7 * s); b.lineTo(x + 2.4 * s, y); b.fill(); b.beginPath(); b.arc(x, y - 9 * s, 2 * s, 0, 7); b.fill();
-        if (c.sp) { b.strokeStyle = "#080706"; b.lineWidth = .8; b.beginPath(); b.moveTo(x + 3 * s, y); b.lineTo(x + 3.4 * s, y - 16 * s); b.stroke(); } });
-      // the lip of the pool, where the water goes over
-      b.fillStyle = "rgba(235,248,248,.55)"; b.fillRect(cw * .04, ch - 3, cw * .92, 3);
-
-      if (t >= END && !ended) { ended = true; return true; }
-    };
-    fxRun(END + 400, frame, () => {
-      cv.remove(); lock.remove(); bg.remove(); restore(); if (lift && svg.isConnected) cp.scrollTop = s0; on = false;
-      if (ended && svg.isConnected && collOpen && collRec === ID) found(ID);
-    });
-  }
-
-  // hold T'Challa's ring (or his name under it) for a moment; a short tap still opens the Network, as always
-  const here = () => collOpen && collMode === "raft" && collRec === ID && atlSeenT("Black Panther");
-  document.addEventListener("pointerdown", ev => {
-    if (ev.button > 0 || on || !here()) return;
-    const svg = ev.target.closest && ev.target.closest("#collView .to-net .npweb"); if (!svg || ev.target.closest(".np-open")) return;
-    const W0 = webOf(svg), r = svg.getBoundingClientRect(), s = 320 / r.width, x = (ev.clientX - r.left) * s, y = (ev.clientY - r.top) * s;
-    const n = W0.nodes.find(n => /^T'?Challa/.test(n.n)); if (!n || Math.abs(x - n.x) > 20 || y < n.y - 16 || y > n.y + 27) return;
-    cxHold(ev, 550, () => { if (!here() || !svg.isConnected) return; eat = performance.now() + 1200; REDUCED ? found(ID) : falls(svg.closest(".to-net"), svg); });
-  }, true);
-  // a hold is not a tap: the click that ends it opens nothing
-  document.addEventListener("click", ev => { if (on || performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);
-  document.addEventListener("contextmenu", ev => { if (on || performance.now() < eat) ev.preventDefault(); }, true);
 })();
 /* --- egg: supreme --- */
 /* ---------- The one you admire (Captain Marvel): after Captain Marvel, the Supreme Intelligence's file in the Raft never shows its own face.
@@ -19651,31 +19675,6 @@ EGG_AT["entangled"] = ["collection", "Kamala's bangle file"];
   };
   document.getElementById("collView").addEventListener("click", ev => { if ((S || performance.now() < eat) && ev.target.closest && ev.target.closest(".uf-mark")) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // the tap is the bangle's, nothing else's
 })();
-/* MOCKUP END */
-/* MOCKUP BEGIN accdark */
-/* the Darkhold and the Sokovia Accords go back to their own Collection files: off their titles, onto their pages */
-delete ROW_EGGS["Doctor Strange in the Multiverse of Madness"]; delete ROW_EGGS["Captain America: Civil War"];
-EGG_AT.darkhold = ["collection", "The Darkhold's file"]; EGG_AT.accords = ["collection", "The Sokovia Accords' file"];
-EGGS.forEach(e => { if (e[0] === "darkhold") e[3] = "After Multiverse of Madness, in the Darkhold's Collection file, hold the book until the spell is cast.";
-  if (e[0] === "accords") e[3] = "After Civil War, in the Sokovia Accords' Collection file, hold its name, then sign or refuse."; });
-{ const st = document.createElement("style"); st.textContent = ".uf-mark .cx-obj.dk{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:var(--acc2); } .uf-mark .cx-obj.dk svg{ stroke:currentColor; }"; document.head.append(st); }
-// the Darkhold: hold the book on its own page and its script eats the file around it
-CX_LIVE.darkhold = (b, ev) => {
-  if (collMode !== "coll" || collRec !== "darkhold" || !atlSeenT("Doctor Strange in the Multiverse of Madness") || cxDarkOn) return;
-  const rec = b.closest(".co-rec"), obj = b.querySelector(".cx-obj"), y = ev.clientY; let letGo = null, lifted = false;
-  cxTrack(ev, () => {}, () => { lifted = true; if (letGo) letGo(); });
-  // the whole page, its title too: the title's glow follows its letters
-  const cp = document.getElementById("collPanel"), h2 = cp.querySelector(".maptop h2"), glow = h2 && h2.dataset.glow;
-  const sync = () => { if (!cxDarkOn || !h2) return; h2.dataset.glow = h2.textContent; requestAnimationFrame(sync); };
-  cxHold(ev, 350, () => { if (lifted) return; obj.classList.add("dk");
-    cxDark({ scope: cp, obj, top: y, release: fn => { letGo = fn; }, end: () => { obj.classList.remove("dk"); if (h2) h2.dataset.glow = glow; } }); requestAnimationFrame(sync); });
-};
-// the Sokovia Accords: hold its name on its own page, and they're put in front of you to sign or refuse
-document.getElementById("collView").addEventListener("pointerdown", ev => {
-  if (ev.button > 0 || collMode !== "coll" || collRec !== "sokovia-accords" || !atlSeenT("Captain America: Civil War")) return;
-  if (!(ev.target.closest && ev.target.closest(".co-rec .uf-who h3"))) return;
-  cxHold(ev, 500, () => { haptic(15); cxAccords(); });
-});
 /* MOCKUP END */
 </script>
 </body>

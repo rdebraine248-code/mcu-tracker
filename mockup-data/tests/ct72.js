@@ -12,15 +12,16 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   await ctx.addInitScript(s => { if (!sessionStorage.getItem('x')) { localStorage.setItem('mcu-watch-tracker-v1', s); sessionStorage.setItem('x', 1); } }, JSON.stringify({ entered: 1, booted: 1, orderPicked: 1, checks: {} }));
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(1800);
-  await p.evaluate(() => { state.eggs = { compound: 1, ironhud: 1, webs: 1, groot: 1, drax: 1, extremis: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
+  await p.evaluate(() => { state.eggs = { compound: 1, ironhud: 1, webs: 1, groot: 1, extremis: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
   ok(await p.evaluate(() => EGGS.every(e => EGG_AT[e[0]] && EGG_SECS.some(s => s[0] === EGG_AT[e[0]][0]) && EGG_AT[e[0]][1]) && Object.keys(EGG_AT).length === EGGS.length), 'an egg with no sector or place, or a place for no egg');
   await p.evaluate(() => openFile()); await sleep(600);
   const t = await p.evaluate(() => [...document.querySelectorAll('#fileView .af-s')].map(e => [e.dataset.afs, e.querySelector('.n').textContent, !!e.querySelector('.stamp')]));
   ok(t.reduce((n, x) => n + +x[1].split('/')[1], 0) === await p.evaluate(() => EGGS.length), 'the sectors don\'t add up to every egg ' + JSON.stringify(t));
-  ok(t.some(x => x[0] === 'compound' && x[1] === '2/4' && !x[2]) && t.some(x => x[0] === 'raft' && x[1] === '0/2') && t.some(x => x[0] === 'story' && x[1].startsWith('3/') && !x[2]), 'sector counts or cleared stamps wrong ' + JSON.stringify(t));
+  ok(t.some(x => x[0] === 'compound' && x[1] === '1/3' && !x[2]) && t.some(x => x[0] === 'raft' && x[1] === '0/5') && t.some(x => x[0] === 'story' && x[1].startsWith('3/') && !x[2]), 'sector counts or cleared stamps wrong ' + JSON.stringify(t));
   await p.tap('#fileView [data-afs=compound]'); await sleep(700);
-  const c = await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].map(e => e.textContent.trim()));
-  ok(c.length === 4 && c.filter(x => /^Recovered/.test(x)).length === 2 && c.filter(x => x === '[ Classified ]').length === 2 && c.some(x => /Drax's file/.test(x)), 'the Compound pop-up ' + JSON.stringify(c));
+  const c = await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('chp'))).map(n => n.textContent).join('').trim()));   // the archives' cards open with their chapter's name
+  ok(await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].every(e => e.querySelector('.chp') && e.querySelector('.chp').textContent)), 'an archive card without its chapter');
+  ok(c.length === 3 && c.filter(x => /^Recovered/.test(x)).length === 1 && c.filter(x => x === '[ Classified ]').length === 2 && c.some(x => /Pepper Potts's file/.test(x)), 'the Compound pop-up ' + JSON.stringify(c));
   await p.goBack(); await sleep(600); ok(await p.evaluate(() => !document.querySelector('.afp') && fileOpen), 'back did not close just the pop-up');
   // the cards keep the dots' order: a found egg stays where its dot is
   await p.tap('#fileView [data-afs=story]'); await sleep(700);
@@ -33,7 +34,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   ok(await p.evaluate(() => { const e = document.querySelector('.afp .cd.lk small'), a = achList().find(x => x.id === document.querySelector('.afp .cd.lk').dataset.ach); return e && a && e.textContent === a.h; }), 'ten taps gave no hint');
   ok(await p.evaluate(() => { const r = document.querySelector('.afp').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.bottom - 8); return !!e.closest('.afp'); }), 'something sits over the pop-up');
   await p.evaluate(() => closeFile()); await sleep(900); ok(await p.evaluate(() => !fileOpen && !document.querySelector('.afp, .afp-bd')), 'closing the Agent File left the pop-up');
-  await p.evaluate(() => fileAt(['Invisible'])); await sleep(1200);
-  ok(await p.evaluate(() => { const g = document.querySelector('.afp .cd.hf-glow'); return fileOpen && g && /Invisible/.test(g.textContent); }), 'a notification did not open the egg\'s sector on it');
+  await p.evaluate(() => fileAt(['Extremis'])); await sleep(1200);
+  ok(await p.evaluate(() => { const g = document.querySelector('.afp .cd.hf-glow'); return fileOpen && g && /Extremis/.test(g.textContent); }), 'a notification did not open the egg\'s sector on it');
   ok(!errs.length, 'page errors: ' + errs.slice(0, 2).join(' | '));
   await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: Classified by sector'); process.exit(fails.length ? 1 : 0); })();
