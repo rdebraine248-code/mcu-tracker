@@ -10343,10 +10343,13 @@ function bwSetup(map, a, b, W, H, rnd) {
   all.forEach(([d, x, y]) => { if (d > 110 || used.has(x) || used.has(y)) return; used.add(x); used.add(y); pairs.push({ p: left[x], q: left[y], dist: d }); });
   left.forEach((o, x) => { if (!used.has(x)) pairs.push({ p: o, q: null, dist: 0 }); });   // a world with no neighbour close enough collapses on its own
   pairs.sort(() => Math.random() - .5);
-  const n = pairs.length, pre = Math.min(n, 7), times = []; for (let i = 0; i < pre; i++) times.push(900 + i * (3500 - 900) / Math.max(1, pre - 1));
-  let tt = BOOM + 500, gap = 340; while (times.length < n) { times.push(tt); tt += gap; gap = Math.max(170, gap * .94); }
-  pairs.forEach((pr, i) => { pr.d = pr.q ? Math.min(900, Math.max(450, 300 + pr.dist * 7)) : 500; pr.t0 = times[i] - pr.d; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
-  const last = Math.max(BOOM, ...times), GATHER = last + 900;
+  // in waves: one pair, then two at once, then three, then the main one; then every pair left starts closing in together and they break one after another
+  const waves = [1150, 2050, 2050, 2950, 2950, 2950], times = [], starts = [];
+  pairs.forEach((pr, i) => { pr.move = pr.q ? Math.min(800, Math.max(420, 300 + pr.dist * 6)) : 450;
+    if (i < waves.length) { times.push(waves[i] + rnd(0, 60)); starts.push(times[i] - pr.move - 250); }
+    else { starts.push(BOOM + 250); times.push(BOOM + 250 + pr.move + 200 + rnd(0, 1500)); } });
+  pairs.forEach((pr, i) => { pr.t0 = starts[i]; pr.d = times[i] - starts[i]; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
+  const last = Math.max(BOOM, ...times), GATHER = last + 700;
   return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER, built: null, T: GATHER + 5600 };
 }
 function bwBurst(S, x, y, n, rad, tintI, sp0, sp1, vx, vy, rnd, src) {
@@ -10358,8 +10361,9 @@ function bwBurst(S, x, y, n, rad, tintI, sp0, sp1, vx, vy, rnd, src) {
 function bwBack(S, g, t, dt, map) {
   let moving = false;
   S.pairs.forEach(pr => { const f = (t - pr.t0) / pr.d; if (f < 0 || pr.done) return; const { p, q } = pr;
-    const mx = q ? (p.sx + q.sx) / 2 : p.sx, my = q ? (p.sy + q.sy) / 2 : p.sy, e = easeIO(clamp01(f));
-    p.ox = (mx - p.sx) * e; p.oy = (my - p.sy) * e; if (q) { q.ox = (mx - q.sx) * e; q.oy = (my - q.sy) * e; } moving = true;
+    // they close in, then grind against each other until they break
+    const mx = q ? (p.sx + q.sx) / 2 : p.sx, my = q ? (p.sy + q.sy) / 2 : p.sy, e = easeIO(clamp01((t - pr.t0) / pr.move)), sh = e >= 1 ? Math.sin(t / 45) * 1.2 : 0;
+    p.ox = (mx - p.sx) * e * .86 + sh; p.oy = (my - p.sy) * e * .86; if (q) { q.ox = (mx - q.sx) * e * .86 - sh; q.oy = (my - q.sy) * e * .86; } moving = true;
     if (f < 1) {   // a small copy of the main one: two worlds swell, heat up and grind together
       g.fillStyle = `rgba(150,10,20,${.22 * e})`; g.beginPath(); g.arc(mx, my, 34, 0, Math.PI * 2); g.fill();
       [p, q].forEach(o => { if (!o) return; const x = o.sx + o.ox, y = o.sy + o.oy, r = 4 + 5 * e, hg = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
