@@ -10327,16 +10327,103 @@ function atlIncursion(map, a, b, w) {
 }
 /* MOCKUP BEGIN battleworld-atlas */
 /* Battleworld, folded into the Incursion egg (owner, 22 December 2026): in the Atlas Multiverse, lift a world and drop it on Earth-828, or lift Earth-828
-   and drop it on another. The incursion plays as always, but the blast doesn't stop: its shock ring breaks every world on the map as it passes. Then
-   every piece is pulled into one place and fitted together, each world's pieces on the side it came from, into one patchwork planet: Battleworld.
-   Then the map comes back. Any other incursion is unchanged */
+   and drop it on another. The main incursion plays as always, but around it the other worlds pair up and fall into each other too: one, then another,
+   then the main one, then the rest, faster and faster. Then a few of the broken worlds' pieces, not all, are pulled into one place, and each of those
+   worlds becomes its own sector of one planet: Battleworld. Then the map comes back. Any other incursion is unchanged */
 EGGS.push(["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold a world until it lifts and drop it on Earth-828, or drop Earth-828 on another.", 2]);
 EGG_AT.battleworld = ["atlas", "Earth-828, in the Multiverse"];
 document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
-const TINT = ["255,213,138", "255,176,110", "236,226,200", "255,150,128", "214,190,140", "190,160,120"];
+// the rest of the map: the other worlds pair up and fall into each other one pair at a time, slow at first and then faster, around the main one
+const BW_TINT = ["255,213,138", "150,195,255", "120,205,190", "226,120,96", "190,170,235", "236,226,200", "140,190,120", "255,160,190", "214,170,100"];
+function bwSetup(map, a, b, W, H, rnd) {
+  const BOOM = 3900, left = (map._pins || []).filter(q => q !== a && q !== b && !q.off && q.el), pairs = [];
+  left.sort(() => Math.random() - .5);
+  const pool = left.slice(); while (pool.length > 1) { const p = pool.shift(); let bi = 0, bd = 1e9; pool.forEach((q, i) => { const d = Math.hypot(q.sx - p.sx, q.sy - p.sy); if (d < bd) { bd = d; bi = i; } }); pairs.push({ p, q: pool.splice(bi, 1)[0] }); }
+  if (pool.length) pairs.push({ p: pool[0], q: null });
+  // one, then another, then the main one, then the rest, each gap shorter than the last
+  const n = pairs.length, times = [1300, 2500]; let tt = BOOM + 600, gap = 520; while (times.length < n) { times.push(tt); tt += gap; gap = Math.max(110, gap * .8); }
+  pairs.forEach((pr, i) => { pr.d = i < 2 ? 1000 : 650; pr.t0 = times[i] - pr.d; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
+  const last = Math.max(BOOM, ...times);
+  return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER: last + 900, built: null, T: 13400 };
+}
+function bwBurst(S, x, y, n, rad, tintI, sp0, sp1, vx, vy, rnd, src) {
+  const col = typeof tintI === "number" ? BW_TINT[tintI] : tintI, id = src || (tintI + ":" + x.toFixed(0));
+  for (let i = 0; i < n; i++) { const an = rnd(0, Math.PI * 2), rr = rad * Math.sqrt(Math.random()), sx = x + Math.cos(an) * rr, sy = y + Math.sin(an) * rr, l = rr || 1, sp = rnd(sp0, sp1);
+    S.pieces.push({ x: sx, y: sy, vx: (sx - x) / l * sp - vx * sp * .5, vy: (sy - y) / l * sp - vy * sp * .5, a: rnd(0, 6), va: rnd(-8, 8), sz: rnd(2, 5) * Math.max(.6, rad / 20), col, src: id, home: [x, y], born: null,
+      pts: [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; }) }); }
+}
+function bwBack(S, g, t, dt, map) {
+  let moving = false;
+  S.pairs.forEach(pr => { const f = (t - pr.t0) / pr.d; if (f < 0 || pr.done) return; const { p, q } = pr;
+    const mx = q ? (p.sx + q.sx) / 2 : p.sx, my = q ? (p.sy + q.sy) / 2 : p.sy, e = easeIO(clamp01(f));
+    p.ox = (mx - p.sx) * e; p.oy = (my - p.sy) * e; if (q) { q.ox = (mx - q.sx) * e; q.oy = (my - q.sy) * e; } moving = true;
+    if (f < 1) {   // a small copy of the main one: two worlds swell, heat up and grind together
+      g.fillStyle = `rgba(150,10,20,${.22 * e})`; g.beginPath(); g.arc(mx, my, 34, 0, Math.PI * 2); g.fill();
+      [p, q].forEach(o => { if (!o) return; const x = o.sx + o.ox, y = o.sy + o.oy, r = 4 + 5 * e, hg = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+        hg.addColorStop(0, `rgba(${80 + 60 * e | 0},40,16,.85)`); hg.addColorStop(1, `rgba(255,${213 - 100 * e | 0},${138 - 90 * e | 0},.95)`); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = `rgba(255,${213 - 90 * e | 0},120,.9)`; g.lineWidth = 1; g.stroke(); });
+      if (e > .6) { const k = (e - .6) / .4, sg = g.createRadialGradient(mx, my, 0, mx, my, 6 + 10 * k); sg.addColorStop(0, `rgba(255,250,235,${k})`); sg.addColorStop(1, "rgba(255,90,40,0)"); g.fillStyle = sg; g.beginPath(); g.arc(mx, my, 6 + 10 * k, 0, Math.PI * 2); g.fill(); }
+      [p, q].forEach(o => { if (o) o.el.classList.add("bwgone"); }); return; }
+    pr.done = true; [p, q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.add("bwgone"); });
+    bwBurst(S, mx, my, q ? 34 : 17, 12, pr.tint, 30, 150, 0, 0, S.rnd, "pair" + S.pairs.indexOf(pr)); S.flares.push({ x: mx, y: my, t }); haptic([30, 20, 50]); });
+  if (moving) atlPlace(map, map.clientWidth, map.clientHeight);
+  S.flares.forEach(fl => { const k = (t - fl.t) / 800; if (k < 0 || k > 1) return; const gg = g.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, 10 + 60 * k); gg.addColorStop(0, `rgba(255,240,215,${1 - k})`); gg.addColorStop(.4, `rgba(255,140,70,${.7 * (1 - k)})`); gg.addColorStop(1, "rgba(255,90,50,0)");
+    g.fillStyle = gg; g.beginPath(); g.arc(fl.x, fl.y, 10 + 60 * k, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(255,200,170,${.9 * (1 - k)})`; g.lineWidth = 1.6; g.beginPath(); g.arc(fl.x, fl.y, 8 + 90 * k, 0, Math.PI * 2); g.stroke(); });
+}
+// Battleworld: a few of the worlds, not all, each one becomes its own sector of the new planet, with hard borders between them
+function bwPlan(S) {
+  const { W, H, rnd } = S, CX = W / 2, CY = H / 2, RB = Math.min(W, H) * .26, groups = {};
+  S.pieces.forEach(p => { (groups[p.src] = groups[p.src] || []).push(p); });
+  const ids = Object.keys(groups), ang = id => Math.atan2(groups[id][0].home[1] - CY, groups[id][0].home[0] - CX);
+  const mains = ids.filter(id => id.startsWith("0:") || id.startsWith("1:")), rest = ids.filter(id => !mains.includes(id)).sort((x, y) => ang(x) - ang(y));
+  const K = Math.min(rest.length, 8), pick = [...mains]; for (let i = 0; i < K; i++) pick.push(rest[Math.floor(i * rest.length / K)]);
+  // the sites: the two main worlds near the middle, the rest round them on the side their world was on
+  const sites = pick.map((id, i) => { if (i < mains.length) return [CX + (i ? 1 : -1) * RB * .22, CY + (i ? .1 : -.1) * RB];
+    const an = ang(id) + rnd(-.15, .15), rr = RB * rnd(.6, .72); return [CX + Math.cos(an) * rr, CY + Math.sin(an) * rr]; });
+  const circle = []; for (let i = 0; i < 64; i++) circle.push([CX + Math.cos(i / 64 * Math.PI * 2) * RB, CY + Math.sin(i / 64 * Math.PI * 2) * RB]);
+  const clip = (poly, s, o) => { const nx = o[0] - s[0], ny = o[1] - s[1], mx = (s[0] + o[0]) / 2, my = (s[1] + o[1]) / 2, side = p => (p[0] - mx) * nx + (p[1] - my) * ny, out = [];
+    poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], sp = side(p), sq = side(q); if (sp <= 0) out.push(p); if ((sp <= 0) !== (sq <= 0)) { const k = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); } }); return out; };
+  const cells = sites.map((s, i) => { let poly = circle; sites.forEach((o, j) => { if (j !== i) poly = clip(poly, s, o); }); return { poly, site: s, col: groups[pick[i]][0].col, pat: i % 4, fill: 0, n: 0, got: 0 }; });
+  S.pieces.forEach(p => { p.fx = p.x; p.fy = p.y; p.fa = p.a; p.cell = null; });
+  pick.forEach((id, i) => { const c = cells[i], mine = groups[id].sort(() => Math.random() - .5).slice(0, 9); c.n = mine.length;
+    mine.forEach(p => { const v = c.poly[Math.floor(Math.random() * c.poly.length)], k = rnd(.1, .65); p.cell = c; p.tx = c.site[0] + (v[0] - c.site[0]) * k; p.ty = c.site[1] + (v[1] - c.site[1]) * k; p.dl = rnd(0, 900); }); });
+  S.built = { CX, CY, RB, cells };
+}
+function bwFront(S, g, t, dt, map) {
+  const G = S.GATHER, T = S.T, fade = 1 - clamp01((t - T + 1300) / 900);
+  if (t >= G && !S.built) bwPlan(S);
+  const B = S.built;
+  // the sectors fill in as their pieces land
+  if (B) { g.save(); g.beginPath(); g.arc(B.CX, B.CY, B.RB, 0, Math.PI * 2); g.clip();
+    B.cells.forEach(c => { const f = clamp01(c.got / Math.max(1, c.n)), al = easeIO(f) * fade; if (al <= 0) return; const path = () => { g.beginPath(); c.poly.forEach((p, i) => g[i ? "lineTo" : "moveTo"](p[0], p[1])); g.closePath(); };
+      path(); g.fillStyle = `rgba(${c.col},${.55 * al})`; g.fill(); g.save(); path(); g.clip(); g.strokeStyle = `rgba(${c.col},${.5 * al})`; g.lineWidth = .7;
+      const [sx, sy] = c.site; if (c.pat === 0) for (let y = sy - B.RB; y < sy + B.RB; y += 5) { g.beginPath(); g.moveTo(sx - B.RB, y); g.lineTo(sx + B.RB, y); g.stroke(); }
+      if (c.pat === 1) for (let d = -2 * B.RB; d < 2 * B.RB; d += 6) { g.beginPath(); g.moveTo(sx + d, sy - B.RB); g.lineTo(sx + d + B.RB, sy + B.RB); g.stroke(); }
+      if (c.pat === 2) for (let rr = 6; rr < B.RB * 1.4; rr += 7) { g.beginPath(); g.arc(sx, sy, rr, 0, Math.PI * 2); g.stroke(); }
+      if (c.pat === 3) { g.fillStyle = `rgba(${c.col},${.6 * al})`; for (let y = sy - B.RB; y < sy + B.RB; y += 6) for (let x = sx - B.RB; x < sx + B.RB; x += 6) g.fillRect(x, y, 1.2, 1.2); }
+      g.restore(); path(); g.strokeStyle = `rgba(16,10,6,${.9 * al})`; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = `rgba(255,213,138,${.7 * al})`; g.lineWidth = .8; g.stroke(); });
+    const done = B.cells.every(c => c.got >= c.n) ? clamp01((t - (S.doneAt = S.doneAt || t)) / 600) : 0;
+    const sh = g.createRadialGradient(B.CX - B.RB * .35, B.CY - B.RB * .4, B.RB * .1, B.CX, B.CY, B.RB); sh.addColorStop(0, `rgba(255,240,210,${.14 * done * fade})`); sh.addColorStop(1, `rgba(0,0,0,${.4 * done * fade})`); g.fillStyle = sh; g.fillRect(B.CX - B.RB, B.CY - B.RB, 2 * B.RB, 2 * B.RB);
+    g.restore();
+    if (done > 0) { g.strokeStyle = `rgba(255,213,138,${.95 * done * fade})`; g.lineWidth = 1.5; g.beginPath(); g.arc(B.CX, B.CY, B.RB, 0, Math.PI * 2); g.stroke();
+      g.globalAlpha = done * fade; g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", B.CX, B.CY + B.RB + 20); g.globalAlpha = 1; } }
+  // the pieces: hot when they break, cooling as they drift; once Battleworld starts forming, the chosen ones fly to their sector and the rest burn out
+  S.pieces.forEach(p => { if (p.born == null) p.born = t; let x, y, an, k = p.sz, al = 1; const age = (t - p.born) / 1000, cool = clamp01(age / 1.4);
+    if (!B) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .965; p.vy *= .965; p.a += p.va * dt; x = p.x; y = p.y; an = p.a; }
+    else if (!p.cell) { p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; x = p.x; y = p.y; an = p.a; al = 1 - clamp01((t - G) / 700); }
+    else { const e = easeIO(clamp01((t - G - p.dl) / 1300)); x = lerp(p.fx, p.tx, e); y = lerp(p.fy, p.ty, e); an = lerp(p.fa, p.fa + 2, e); k = lerp(p.sz, p.sz * 1.6, e);
+      if (e >= 1) { if (!p.landed) { p.landed = t; p.cell.got++; } al = 1 - clamp01((t - p.landed) / 450); } }
+    if (al <= 0) return; const c = Math.cos(an), si = Math.sin(an);
+    g.globalAlpha = al * fade; g.fillStyle = cool < 1 ? `rgba(255,${235 - 50 * cool | 0},${210 - 80 * cool | 0},.95)` : `rgba(${p.col},.95)`; if (cool >= .7) g.fillStyle = `rgba(${p.col},.95)`;
+    g.beginPath(); p.pts.forEach(([px, py], j) => g[j ? "lineTo" : "moveTo"](x + (px * c - py * si) * k, y + (px * si + py * c) * k)); g.closePath(); g.fill(); g.strokeStyle = "rgba(255,213,138,.5)"; g.lineWidth = .5; g.stroke(); });
+  g.globalAlpha = 1;
+  // and once it's gone, the map comes back the way it was
+  const back = clamp01((t - T + 900) / 800); if (back > 0) S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.el.classList.remove("bwgone"); o.el.style.opacity = back.toFixed(2); }));
+}
+function bwEnd(S, map) { S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
 function atlBattleworld(map, a, b, w) {
   if (atlFxOn) return; if (REDUCED) { found("incursion"); return; } atlFxOn = true;
-  const { cv, g, at, W, H } = atlLayer(map, null), T = 12600, BOOM = 3900, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+  const { cv, g, at, W, H } = atlLayer(map, null), T = 13400, BOOM = 3900, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
   const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
   // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
   // point keeps its distance from the contact so the cracks can grow along themselves
@@ -10349,11 +10436,11 @@ function atlBattleworld(map, a, b, w) {
     const k = 4 + (Math.random() * 2 | 0); for (let i = 0; i < k; i++) run(0, 0, (i - (k - 1) / 2) * rnd(.3, .42) + rnd(-.12, .12), rnd(1.3, 2.1), 0, 0);
     return segs; };
   const worlds = [{ q: a, el: a.el, i: a.el.querySelector("i"), segs: grow() }, { q: b, el: b.el, i: b.el.querySelector("i"), segs: grow() }];
-  let shards = null, embers = null, home = null, others = null, plan = false; const GATHER = BOOM + 3000, RB = Math.min(W, H) * .24;
+  let shards = null, embers = null, home = null; const S = bwSetup(map, a, b, W, H, rnd);
   a.el.classList.add("inc"); b.el.classList.add("inc"); worlds.forEach(o => { o.i.style.opacity = "0"; });
   haptic([20, 30, 40, 30, 60]);
   fxRun(T, (t, dt) => {
-    at();
+    at(); bwBack(S, g, t, dt, map);
     const k = atlT.k, pull = easeIO(clamp01(t / 1400)), sw = easeIO(clamp01((t - 300) / 1300)), r = r0 * (1 + (SC - 1) * sw), boom = t >= BOOM;
     // where the dragged Earth is: eased from where you let go until it rests against the other
     const dx = w[0] - b.x, dy = w[1] - b.y, d = Math.hypot(dx, dy) || 1e-6, ux = dx / d, uy = dy / d, touch = 2 * r / k, grind = t > 1400 && t < BOOM ? Math.sin(t / 55) * .5 / k : 0;
@@ -10385,56 +10472,23 @@ function atlBattleworld(map, a, b, w) {
       // the seam where they meet burns
       if (heat > 0) { const s = 8 + 16 * heat + Math.sin(t / 40) * 2, sg = g.createRadialGradient(cx, cy, 0, cx, cy, s); sg.addColorStop(0, `rgba(255,250,235,${heat})`); sg.addColorStop(.4, `rgba(255,140,60,${.8 * heat})`); sg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = sg; g.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
     } else {
-      if (!shards) {   // the moment they go: both worlds break apart, and the blast breaks every other world on the map as it passes
-        shards = []; embers = [];
-        const burst = (x, y, n, rad, col, src, sp0, sp1, vx = 0, vy = 0) => { for (let i = 0; i < n; i++) { const an = rnd(0, Math.PI * 2), rr = rad * Math.sqrt(Math.random()), sx = x + Math.cos(an) * rr, sy = y + Math.sin(an) * rr, l = rr || 1, sp = rnd(sp0, sp1);
-          const sz = rnd(2, 5.5) * Math.max(.6, rad / 20), pts = [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; });
-          shards.push({ x: sx, y: sy, vx: (sx - x) / l * sp - vx * sp * .5, vy: (sy - y) / l * sp - vy * sp * .5, a: rnd(0, 6), va: rnd(-8, 8), pts, sz, col, src }); } };
-        worlds.forEach((o, k) => { const [x, y] = o.c, [vx, vy] = o.u; burst(x, y, 70, r, k ? "150,195,255" : "255,213,138", o.c, 40, 170, vx, vy);
+      if (!shards) {   // the main pair goes: both worlds break apart
+        shards = true; embers = [];
+        worlds.forEach((o, k) => { const [x, y] = o.c, [vx, vy] = o.u; bwBurst(S, x, y, 60, r, k ? 1 : 0, 40, 170, vx, vy, rnd);
           for (let i = 0; i < 46; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(90, 320); embers.push({ x: x + Math.cos(an) * r * .5, y: y + Math.sin(an) * r * .5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.5, 1.2) }); } });
         a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); worlds.forEach(o => { o.el.style.opacity = "0"; }); home = [cx, cy];
-        others = (map._pins || []).filter(q => q !== a && q !== b && !q.off).map((q, k) => ({ q, hit: false, d: Math.hypot(q.sx - cx, q.sy - cy), col: TINT[k % TINT.length] }));
         haptic([90, 40, 140]);
       }
-      const f = (t - BOOM) / 1000, [hx, hy] = home, ring = 20 + Math.hypot(W, H) * .6 * Math.min(1, f / .8);
+      const f = (t - BOOM) / 1000, [hx, hy] = home;
       if (f < .8) { const e = f / .8, fg = g.createRadialGradient(hx, hy, 0, hx, hy, 30 + 170 * e); fg.addColorStop(0, `rgba(255,245,230,${1 - e})`); fg.addColorStop(.3, `rgba(255,170,90,${.7 * (1 - e)})`); fg.addColorStop(1, "rgba(255,90,50,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H);
-        g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, ring, 0, Math.PI * 2); g.stroke(); }
-      // each world the shock ring reaches flares and breaks into pieces of its own
-      others.forEach(o => { if (o.hit || ring < o.d) return; o.hit = t; o.q.el.classList.add("bwgone"); const [x, y] = [o.q.sx, o.q.sy];
-        shards.length < 900 && (function () { for (let i = 0; i < 9; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(20, 70); shards.push({ x: x + Math.cos(an) * 3, y: y + Math.sin(an) * 3, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, a: rnd(0, 6), va: rnd(-6, 6), pts: [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; }), sz: rnd(1.6, 3), col: o.col, src: [x, y] }); } })(); });
-      others.forEach(o => { if (!o.hit) return; const k = (t - o.hit) / 500; if (k < 1) { const gg = g.createRadialGradient(o.q.sx, o.q.sy, 0, o.q.sx, o.q.sy, 4 + 14 * k); gg.addColorStop(0, `rgba(255,240,215,${1 - k})`); gg.addColorStop(1, "rgba(255,150,80,0)"); g.fillStyle = gg; g.beginPath(); g.arc(o.q.sx, o.q.sy, 4 + 14 * k, 0, Math.PI * 2); g.fill(); } });
-      // then every piece is pulled into one place and fitted together: Battleworld, built from the broken worlds, each world's pieces on the side it came from
-      if (t >= GATHER && !plan) { plan = true; const N = shards.length, CX = W / 2, CY = H / 2, slots = [];
-        for (let i = 0; i < N; i++) { const rr = RB * Math.sqrt((i + .5) / N), an = i * 2.39996; slots.push([CX + Math.cos(an) * rr, CY + Math.sin(an) * rr]); }
-        // each piece goes where its world sat on the map, shrunk into the disc, so every world becomes a patch of the new one
-        const far = Math.max(...shards.map(s => Math.hypot(s.src[0] - CX, s.src[1] - CY))) || 1, used = new Uint8Array(N);
-        const order = shards.map((s, i) => i).sort(() => Math.random() - .5);
-        const cover = Math.sqrt(Math.PI * RB * RB / N * 2.6);
-        order.forEach(si => { const s = shards[si], wx = CX + (s.src[0] - CX) / far * RB * .92, wy = CY + (s.src[1] - CY) / far * RB * .92; let bi = 0, bd = 1e9;
-          for (let k = 0; k < N; k++) { if (used[k]) continue; const d = (slots[k][0] - wx) ** 2 + (slots[k][1] - wy) ** 2; if (d < bd) { bd = d; bi = k; } } used[bi] = 1; s.tx = slots[bi][0]; s.ty = slots[bi][1]; s.fx = s.x; s.fy = s.y; s.fa = s.a; s.ta = rnd(0, 6); s.tk = cover / 1.1; s.fk = s.sz; s.dl = rnd(0, 700); }); }
-      const built = clamp01((t - GATHER - 1500) / 700), fadeOut = 1 - clamp01((t - T + 1300) / 900);
-      if (built > 0) { g.globalAlpha = fadeOut; g.fillStyle = `rgba(30,24,16,${.95 * built})`; g.beginPath(); g.arc(W / 2, H / 2, RB, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
-      g.save(); if (built > 0) { g.beginPath(); g.arc(W / 2, H / 2, RB, 0, Math.PI * 2); g.clip(); }
-      shards.forEach(s => { let x, y, an, k, al, cool;
-        if (!plan) { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .965; s.vy *= .965; s.a += s.va * dt; x = s.x; y = s.y; an = s.a; k = s.sz; al = 1; cool = clamp01(f / 1.6); }
-        else { const e = easeIO(clamp01((t - GATHER - s.dl) / 1400)); x = lerp(s.fx, s.tx, e); y = lerp(s.fy, s.ty, e); an = lerp(s.fa, s.ta, e); k = lerp(s.fk, s.tk, e); al = 1; cool = 1; }
-        const c = Math.cos(an), si = Math.sin(an), hot = 1 - cool;
-        g.globalAlpha = al * fadeOut; g.fillStyle = hot > .05 ? `rgba(255,${235 - 120 * cool | 0},${210 - 150 * cool | 0},.95)` : `rgba(${s.col},.92)`; if (hot <= .05) g.fillStyle = `rgba(${s.col},.92)`;
-        g.beginPath(); s.pts.forEach(([px, py], j) => g[j ? "lineTo" : "moveTo"](x + (px * c - py * si) * k, y + (px * si + py * c) * k)); g.closePath(); g.fill();
-        g.strokeStyle = built > 0 ? `rgba(20,12,6,${.7 * built})` : `rgba(255,213,138,.5)`; g.lineWidth = built > 0 ? .9 : .6; g.stroke(); });
-      g.restore(); g.globalAlpha = 1;
+        g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 20 + 120 * e, 0, Math.PI * 2); g.stroke(); }
       embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
-      // the new world's rim catches the light once the last pieces are in
-      if (built > 0) { const CX = W / 2, CY = H / 2, sh = g.createRadialGradient(CX - RB * .35, CY - RB * .4, RB * .1, CX, CY, RB); sh.addColorStop(0, `rgba(255,240,210,${.16 * built * fadeOut})`); sh.addColorStop(1, `rgba(0,0,0,${.45 * built * fadeOut})`); g.fillStyle = sh; g.beginPath(); g.arc(CX, CY, RB, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = `rgba(255,213,138,${.9 * built * fadeOut})`; g.lineWidth = 1.4; g.beginPath(); g.arc(CX, CY, RB, 0, Math.PI * 2); g.stroke(); }
-      const lab = (txt, sub, y, al) => { g.globalAlpha = al; g.textAlign = "center"; g.fillStyle = "#FFC2B0"; g.font = "11px 'Share Tech Mono','Courier New',monospace"; g.fillText(txt, W / 2, y); if (sub) { g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#E8A090"; g.fillText(sub, W / 2, y + 13); } g.globalAlpha = 1; };
-      if (t > BOOM + 200 && t < BOOM + 1900) lab("INCURSION", nm(a) + " / " + nm(b), Math.max(18, hy - 26), clamp01((t - BOOM - 200) / 250) * (1 - clamp01((t - BOOM - 1500) / 400)));
-      const left = others.filter(o => !o.hit).length; if (t > BOOM + 900 && t < GATHER) lab("EVERY WORLD IS FALLING", left ? left + " LEFT" : "NONE LEFT", 20, clamp01((t - BOOM - 900) / 300) * (1 - clamp01((t - GATHER + 300) / 300)));
-      if (built > 0) { g.globalAlpha = built * fadeOut; g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", W / 2, H / 2 + RB + 20); g.globalAlpha = 1; }
-      // and once it's gone, the map comes back the way it was
-      const back = clamp01((t - T + 900) / 800); if (back > 0) { worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); }); others.forEach(o => { o.q.el.classList.remove("bwgone"); o.q.el.style.opacity = back.toFixed(2); }); }
+      if (t > BOOM + 200 && t < BOOM + 1900) { g.globalAlpha = clamp01((t - BOOM - 200) / 250) * (1 - clamp01((t - BOOM - 1500) / 400)); g.textAlign = "center"; g.fillStyle = "#FFC2B0"; g.font = "11px 'Share Tech Mono','Courier New',monospace"; const ty = hy - 26 < 14 ? hy + 34 : hy - 26; g.fillText("INCURSION", Math.max(50, Math.min(W - 50, hx)), ty);
+        g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#E8A090"; g.fillText(nm(a) + " / " + nm(b), Math.max(80, Math.min(W - 80, hx)), ty + 13); g.globalAlpha = 1; }
+      const back = clamp01((t - T + 900) / 800); if (back > 0) worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); });
     }
-  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); (others || []).forEach(o => { o.q.el.classList.remove("bwgone"); o.q.el.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); found("battleworld"); });
+    bwFront(S, g, t, dt, map);
+  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); found("battleworld"); });
   setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 }
 const atlIncursion0 = atlIncursion;
