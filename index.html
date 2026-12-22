@@ -4885,9 +4885,7 @@ function renderAtlas() {
     "beyond:dark": () => atlSeenT("Doctor Strange") && atlDormammu(map), "beyond:duat": () => atlSeenT("Moon Knight") && atlDuat(map), "beyond:witches": () => atlSeenT("Agatha All Along") && atlWitches(map) };
   map.addEventListener("pointerdown", ev => { battleHeld = false; clearTimeout(battleT); const pin = ev.target.closest(".atl-pin");
     if (!pin) { if (atlView === "cosmos" && !ev.target.closest(".atl-zoom")) { const [x, y] = local(ev.clientX, ev.clientY);
-      battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }, 650); }
-      else if (atlView === "multi" && ATL_EMPTY.multi && !ev.target.closest(".atl-zoom")) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); ATL_EMPTY.multi(map); } }, 650);
-      return; }
+      battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }, 650); } return; }
     const fn = ATL_HOLD[atlView + ":" + pin.dataset.p];
     if (fn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); fn(); } }, 650);
     else if (atlView === "multi" && !atlFxOn && atlSeenT("Doctor Strange in the Multiverse of Madness")) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { const p = atlPinAt(map, pin.dataset.p); if (!p) return; battleHeld = true; haptic(20); grab = { p, x0: p.sx, y0: p.sy }; p.el.classList.add("grab"); } }, 550);
@@ -9899,7 +9897,6 @@ function atlJump(map, sx, sy) {
   setTimeout(() => haptic(10), 700); setTimeout(() => haptic([10, 20, 10]), 3300); setTimeout(() => haptic([20, 30, 50]), 4150);
 }
 let atlFxOn = false;
-const ATL_EMPTY = {};   // a hold on an empty patch of a view, by view, for eggs that start anywhere on the map
 // New Mexico: the Bifrost strikes and burns its rune circle into the ground
 function atlBifrost(map) {
   const p = atlPinAt(map, "nm"); if (!p || atlFxOn) return; if (REDUCED) { found("bifrost"); return; } atlFxOn = true;
@@ -10328,6 +10325,121 @@ function atlIncursion(map, a, b, w) {
   }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); });
   setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 }
+/* MOCKUP BEGIN battleworld-atlas */
+/* Battleworld, folded into the Incursion egg (owner, 22 December 2026): in the Atlas Multiverse, lift a world and drop it on Earth-828, or lift Earth-828
+   and drop it on another. The incursion plays as always, but the blast doesn't stop: its shock ring breaks every world on the map as it passes. Then
+   every piece is pulled into one place and fitted together, each world's pieces on the side it came from, into one patchwork planet: Battleworld.
+   Then the map comes back. Any other incursion is unchanged */
+EGGS.push(["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold a world until it lifts and drop it on Earth-828, or drop Earth-828 on another.", 2]);
+EGG_AT.battleworld = ["atlas", "Earth-828, in the Multiverse"];
+document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
+const TINT = ["255,213,138", "255,176,110", "236,226,200", "255,150,128", "214,190,140", "190,160,120"];
+function atlBattleworld(map, a, b, w) {
+  if (atlFxOn) return; if (REDUCED) { found("incursion"); return; } atlFxOn = true;
+  const { cv, g, at, W, H } = atlLayer(map, null), T = 12600, BOOM = 3900, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+  const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
+  // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
+  // point keeps its distance from the contact so the cracks can grow along themselves
+  const grow = () => { const segs = [];
+    const run = (x, y, an, len, d, depth) => { let px = x, py = y, n = Math.ceil(len / .13);
+      for (let i = 0; i < n; i++) { an += rnd(-.42, .42); const s = rnd(.09, .16), nx = px + Math.cos(an) * s, ny = py + Math.sin(an) * s;
+        if (nx * nx - 2 * nx + ny * ny < 0) { segs.push([px, py, nx, ny, d, d + s, depth]); px = nx; py = ny; d += s; }   // stays inside the disc (centre at x = 1)
+        else break;
+        if (depth < 2 && Math.random() < (depth ? .16 : .3)) run(px, py, an + (Math.random() < .5 ? -1 : 1) * rnd(.5, 1.1), len * rnd(.3, .55), d, depth + 1); } };
+    const k = 4 + (Math.random() * 2 | 0); for (let i = 0; i < k; i++) run(0, 0, (i - (k - 1) / 2) * rnd(.3, .42) + rnd(-.12, .12), rnd(1.3, 2.1), 0, 0);
+    return segs; };
+  const worlds = [{ q: a, el: a.el, i: a.el.querySelector("i"), segs: grow() }, { q: b, el: b.el, i: b.el.querySelector("i"), segs: grow() }];
+  let shards = null, embers = null, home = null, others = null, plan = false; const GATHER = BOOM + 3000, RB = Math.min(W, H) * .24;
+  a.el.classList.add("inc"); b.el.classList.add("inc"); worlds.forEach(o => { o.i.style.opacity = "0"; });
+  haptic([20, 30, 40, 30, 60]);
+  fxRun(T, (t, dt) => {
+    at();
+    const k = atlT.k, pull = easeIO(clamp01(t / 1400)), sw = easeIO(clamp01((t - 300) / 1300)), r = r0 * (1 + (SC - 1) * sw), boom = t >= BOOM;
+    // where the dragged Earth is: eased from where you let go until it rests against the other
+    const dx = w[0] - b.x, dy = w[1] - b.y, d = Math.hypot(dx, dy) || 1e-6, ux = dx / d, uy = dy / d, touch = 2 * r / k, grind = t > 1400 && t < BOOM ? Math.sin(t / 55) * .5 / k : 0;
+    const rest = [b.x + ux * touch, b.y + uy * touch], pos = [lerp(w[0], rest[0], pull) - uy * grind, lerp(w[1], rest[1], pull) + ux * grind];
+    if (!boom) { a.ox = (pos[0] - a.x) * k; a.oy = (pos[1] - a.y) * k; atlPlace(map, map.clientWidth, map.clientHeight); }
+    const A = [a.sx + (a.ox || 0), a.sy + (a.oy || 0)], B = [b.sx, b.sy], cd = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1, cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2;
+    worlds[0].c = A; worlds[0].u = [(B[0] - A[0]) / cd, (B[1] - A[1]) / cd]; worlds[1].c = B; worlds[1].u = [(A[0] - B[0]) / cd, (A[1] - B[1]) / cd];
+    // the sky goes red as they close, darkest at the blast
+    const red = clamp01(t / 900) * (1 - clamp01((t - BOOM - 400) / 1500)); g.fillStyle = `rgba(150,10,20,${.3 * red})`; g.fillRect(0, 0, W, H);
+    const heat = clamp01((t - 1300) / 1400), cr = easeIO(clamp01((t - 1700) / (BOOM - 1900)));
+    if (!boom) {
+      worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u;
+        // the world itself: a gold hologram globe, like its dot, that heats to orange as the other one grinds against it
+        const hg = g.createRadialGradient(x - vx * r * .3, y - vy * r * .3, r * .1, x, y, r);
+        hg.addColorStop(0, `rgba(${60 + 40 * heat | 0},${42 - 14 * heat | 0},${16 - 6 * heat | 0},.85)`); hg.addColorStop(.8, `rgba(${120 + 60 * heat | 0},${86 - 30 * heat | 0},${40 - 15 * heat | 0},.75)`);
+        hg.addColorStop(1, `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.95)`);
+        g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+        g.strokeStyle = `rgba(255,${213 - 80 * heat | 0},${138 - 70 * heat | 0},.35)`; g.lineWidth = .8;
+        [.35, .75].forEach(e => { g.beginPath(); g.ellipse(x, y, r * e, r, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(x, y, r, r * e * .6, 0, 0, Math.PI * 2); g.stroke(); });
+        // the cracks: start at the contact and keep running inward, a dark split with a molten line down the middle
+        const reach = cr * 2.2, px = -vy, py = vx, P = (lx, ly) => [x + vx * r - vx * lx * r + px * ly * r, y + vy * r - vy * lx * r + py * ly * r];
+        if (reach > 0) [[3.2, "rgba(20,4,2,.75)"], [2.2, `rgba(255,${90 + 60 * (1 - heat) | 0},40,.55)`], [.9, "rgba(255,238,215,.95)"]].forEach(([lw, col], pass) => {
+          g.strokeStyle = col; g.lineCap = "round"; g.lineJoin = "round";
+          o.segs.forEach(([x1, y1, x2, y2, d1, d2, dep]) => { if (d1 >= reach) return; const f = Math.min(1, (reach - d1) / (d2 - d1)), p1 = P(x1, y1), p2 = P(lerp(x1, x2, f), lerp(y1, y2, f));
+            g.lineWidth = lw * (dep ? .6 : 1) * Math.max(.45, 1 - d1 / 2.4) * (r / 20); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }); });
+        g.restore();
+        g.strokeStyle = `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.9)`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
+      // the seam where they meet burns
+      if (heat > 0) { const s = 8 + 16 * heat + Math.sin(t / 40) * 2, sg = g.createRadialGradient(cx, cy, 0, cx, cy, s); sg.addColorStop(0, `rgba(255,250,235,${heat})`); sg.addColorStop(.4, `rgba(255,140,60,${.8 * heat})`); sg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = sg; g.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
+    } else {
+      if (!shards) {   // the moment they go: both worlds break apart, and the blast breaks every other world on the map as it passes
+        shards = []; embers = [];
+        const burst = (x, y, n, rad, col, src, sp0, sp1, vx = 0, vy = 0) => { for (let i = 0; i < n; i++) { const an = rnd(0, Math.PI * 2), rr = rad * Math.sqrt(Math.random()), sx = x + Math.cos(an) * rr, sy = y + Math.sin(an) * rr, l = rr || 1, sp = rnd(sp0, sp1);
+          const sz = rnd(2, 5.5) * Math.max(.6, rad / 20), pts = [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; });
+          shards.push({ x: sx, y: sy, vx: (sx - x) / l * sp - vx * sp * .5, vy: (sy - y) / l * sp - vy * sp * .5, a: rnd(0, 6), va: rnd(-8, 8), pts, sz, col, src }); } };
+        worlds.forEach((o, k) => { const [x, y] = o.c, [vx, vy] = o.u; burst(x, y, 70, r, k ? "150,195,255" : "255,213,138", o.c, 40, 170, vx, vy);
+          for (let i = 0; i < 46; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(90, 320); embers.push({ x: x + Math.cos(an) * r * .5, y: y + Math.sin(an) * r * .5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.5, 1.2) }); } });
+        a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); worlds.forEach(o => { o.el.style.opacity = "0"; }); home = [cx, cy];
+        others = (map._pins || []).filter(q => q !== a && q !== b && !q.off).map((q, k) => ({ q, hit: false, d: Math.hypot(q.sx - cx, q.sy - cy), col: TINT[k % TINT.length] }));
+        haptic([90, 40, 140]);
+      }
+      const f = (t - BOOM) / 1000, [hx, hy] = home, ring = 20 + Math.hypot(W, H) * .6 * Math.min(1, f / .8);
+      if (f < .8) { const e = f / .8, fg = g.createRadialGradient(hx, hy, 0, hx, hy, 30 + 170 * e); fg.addColorStop(0, `rgba(255,245,230,${1 - e})`); fg.addColorStop(.3, `rgba(255,170,90,${.7 * (1 - e)})`); fg.addColorStop(1, "rgba(255,90,50,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, ring, 0, Math.PI * 2); g.stroke(); }
+      // each world the shock ring reaches flares and breaks into pieces of its own
+      others.forEach(o => { if (o.hit || ring < o.d) return; o.hit = t; o.q.el.classList.add("bwgone"); const [x, y] = [o.q.sx, o.q.sy];
+        shards.length < 900 && (function () { for (let i = 0; i < 9; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(20, 70); shards.push({ x: x + Math.cos(an) * 3, y: y + Math.sin(an) * 3, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, a: rnd(0, 6), va: rnd(-6, 6), pts: [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; }), sz: rnd(1.6, 3), col: o.col, src: [x, y] }); } })(); });
+      others.forEach(o => { if (!o.hit) return; const k = (t - o.hit) / 500; if (k < 1) { const gg = g.createRadialGradient(o.q.sx, o.q.sy, 0, o.q.sx, o.q.sy, 4 + 14 * k); gg.addColorStop(0, `rgba(255,240,215,${1 - k})`); gg.addColorStop(1, "rgba(255,150,80,0)"); g.fillStyle = gg; g.beginPath(); g.arc(o.q.sx, o.q.sy, 4 + 14 * k, 0, Math.PI * 2); g.fill(); } });
+      // then every piece is pulled into one place and fitted together: Battleworld, built from the broken worlds, each world's pieces on the side it came from
+      if (t >= GATHER && !plan) { plan = true; const N = shards.length, CX = W / 2, CY = H / 2, slots = [];
+        for (let i = 0; i < N; i++) { const rr = RB * Math.sqrt((i + .5) / N), an = i * 2.39996; slots.push([CX + Math.cos(an) * rr, CY + Math.sin(an) * rr]); }
+        // each piece goes where its world sat on the map, shrunk into the disc, so every world becomes a patch of the new one
+        const far = Math.max(...shards.map(s => Math.hypot(s.src[0] - CX, s.src[1] - CY))) || 1, used = new Uint8Array(N);
+        const order = shards.map((s, i) => i).sort(() => Math.random() - .5);
+        const cover = Math.sqrt(Math.PI * RB * RB / N * 2.6);
+        order.forEach(si => { const s = shards[si], wx = CX + (s.src[0] - CX) / far * RB * .92, wy = CY + (s.src[1] - CY) / far * RB * .92; let bi = 0, bd = 1e9;
+          for (let k = 0; k < N; k++) { if (used[k]) continue; const d = (slots[k][0] - wx) ** 2 + (slots[k][1] - wy) ** 2; if (d < bd) { bd = d; bi = k; } } used[bi] = 1; s.tx = slots[bi][0]; s.ty = slots[bi][1]; s.fx = s.x; s.fy = s.y; s.fa = s.a; s.ta = rnd(0, 6); s.tk = cover / 1.1; s.fk = s.sz; s.dl = rnd(0, 700); }); }
+      const built = clamp01((t - GATHER - 1500) / 700), fadeOut = 1 - clamp01((t - T + 1300) / 900);
+      if (built > 0) { g.globalAlpha = fadeOut; g.fillStyle = `rgba(30,24,16,${.95 * built})`; g.beginPath(); g.arc(W / 2, H / 2, RB, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+      g.save(); if (built > 0) { g.beginPath(); g.arc(W / 2, H / 2, RB, 0, Math.PI * 2); g.clip(); }
+      shards.forEach(s => { let x, y, an, k, al, cool;
+        if (!plan) { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .965; s.vy *= .965; s.a += s.va * dt; x = s.x; y = s.y; an = s.a; k = s.sz; al = 1; cool = clamp01(f / 1.6); }
+        else { const e = easeIO(clamp01((t - GATHER - s.dl) / 1400)); x = lerp(s.fx, s.tx, e); y = lerp(s.fy, s.ty, e); an = lerp(s.fa, s.ta, e); k = lerp(s.fk, s.tk, e); al = 1; cool = 1; }
+        const c = Math.cos(an), si = Math.sin(an), hot = 1 - cool;
+        g.globalAlpha = al * fadeOut; g.fillStyle = hot > .05 ? `rgba(255,${235 - 120 * cool | 0},${210 - 150 * cool | 0},.95)` : `rgba(${s.col},.92)`; if (hot <= .05) g.fillStyle = `rgba(${s.col},.92)`;
+        g.beginPath(); s.pts.forEach(([px, py], j) => g[j ? "lineTo" : "moveTo"](x + (px * c - py * si) * k, y + (px * si + py * c) * k)); g.closePath(); g.fill();
+        g.strokeStyle = built > 0 ? `rgba(20,12,6,${.7 * built})` : `rgba(255,213,138,.5)`; g.lineWidth = built > 0 ? .9 : .6; g.stroke(); });
+      g.restore(); g.globalAlpha = 1;
+      embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
+      // the new world's rim catches the light once the last pieces are in
+      if (built > 0) { const CX = W / 2, CY = H / 2, sh = g.createRadialGradient(CX - RB * .35, CY - RB * .4, RB * .1, CX, CY, RB); sh.addColorStop(0, `rgba(255,240,210,${.16 * built * fadeOut})`); sh.addColorStop(1, `rgba(0,0,0,${.45 * built * fadeOut})`); g.fillStyle = sh; g.beginPath(); g.arc(CX, CY, RB, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = `rgba(255,213,138,${.9 * built * fadeOut})`; g.lineWidth = 1.4; g.beginPath(); g.arc(CX, CY, RB, 0, Math.PI * 2); g.stroke(); }
+      const lab = (txt, sub, y, al) => { g.globalAlpha = al; g.textAlign = "center"; g.fillStyle = "#FFC2B0"; g.font = "11px 'Share Tech Mono','Courier New',monospace"; g.fillText(txt, W / 2, y); if (sub) { g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#E8A090"; g.fillText(sub, W / 2, y + 13); } g.globalAlpha = 1; };
+      if (t > BOOM + 200 && t < BOOM + 1900) lab("INCURSION", nm(a) + " / " + nm(b), Math.max(18, hy - 26), clamp01((t - BOOM - 200) / 250) * (1 - clamp01((t - BOOM - 1500) / 400)));
+      const left = others.filter(o => !o.hit).length; if (t > BOOM + 900 && t < GATHER) lab("EVERY WORLD IS FALLING", left ? left + " LEFT" : "NONE LEFT", 20, clamp01((t - BOOM - 900) / 300) * (1 - clamp01((t - GATHER + 300) / 300)));
+      if (built > 0) { g.globalAlpha = built * fadeOut; g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", W / 2, H / 2 + RB + 20); g.globalAlpha = 1; }
+      // and once it's gone, the map comes back the way it was
+      const back = clamp01((t - T + 900) / 800); if (back > 0) { worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); }); others.forEach(o => { o.q.el.classList.remove("bwgone"); o.q.el.style.opacity = back.toFixed(2); }); }
+    }
+  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); (others || []).forEach(o => { o.q.el.classList.remove("bwgone"); o.q.el.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); found("battleworld"); });
+  setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
+}
+const atlIncursion0 = atlIncursion;
+atlIncursion = (map, a, b, w) => (a.id === "e828" || b.id === "e828") ? atlBattleworld(map, a, b, w) : atlIncursion0(map, a, b, w);
+/* MOCKUP END */
 /* ---------- the Atlas, New York: hold Midtown. The Battle of New York replays as a hologram on the map: Stark Tower rises, the portal opens over it,
    the Chitauri and a Leviathan pour into the streets, six markers close in on the tower, and Iron Man catches the nuke over the city, carries it up
    the tower and through the portal, then falls back out as it shuts until the Hulk leaps up and catches him ---------- */
@@ -15246,264 +15358,6 @@ document.getElementById("netFrame").addEventListener("load", () => { const w = d
 /* MOCKUP BEGIN snapstones */
 // the test build hands you the six Stones, so the Gauntlet's Snap is there to try (main never sees this block)
 { const S = state.stones = state.stones || {}; STONES.forEach(st => { S[st.id] = 1; }); }
-/* MOCKUP END */
-/* MOCKUP BEGIN godemperor */
-/* Battleworld, in the Atlas (owner, 22 December 2026): in the Multiverse, hold an empty patch of the map. Green smoke spreads, the worlds fall into each
-   other in pairs, flare and go dark, until only Earth-616 and Earth-828 are left. They drift together and collide, the screen goes green, and Battleworld
-   rises where they were, a patchwork of every world, with Doom's mask over it. Then the map comes back. No watch progress needed */
-EGGS.push(["godemperor", "God Emperor", "Every world falls, and one is built from what's left.", "In the Atlas Multiverse, hold an empty patch of the map.", 2]);
-EGG_AT.godemperor = ["atlas", "The Atlas Multiverse"];
-document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
-ATL_EMPTY.multi = map => {
-  if (atlFxOn) return; if (REDUCED) { found("godemperor"); return; } atlFxOn = true;
-  const { cv, g, at, W, H } = atlLayer(map, null), T = 10600, rnd = (lo, hi) => lo + Math.random() * (hi - lo), cx = W / 2, cy = H / 2, R = Math.min(W, H);
-  const GR = "90,224,138", DOOMG = "47,107,63";
-  const pins = (map._pins || []).filter(q => !q.off && q.el && q.sx > -20 && q.sx < W + 20 && q.sy > -20 && q.sy < H + 20);
-  const e828 = pins.find(q => q.id === "e828");
-  // the worlds fall in pairs: nearest neighbours first, each pair a little later than the last
-  const rest = pins.filter(q => q !== e828), pairs = [];
-  while (rest.length > 1) { const a = rest.shift(); let bi = 0, bd = 1e9; rest.forEach((q, i) => { const d = Math.hypot(q.sx - a.sx, q.sy - a.sy); if (d < bd) { bd = d; bi = i; } }); pairs.push([a, rest.splice(bi, 1)[0]]); }
-  const lone = rest[0], P0 = 1000, P1 = 4800, step = pairs.length ? (P1 - P0) / pairs.length : 0;
-  pairs.forEach((pr, i) => { pr.t0 = P0 + i * step + rnd(0, step * .3); pr.d = Math.min(900, Math.max(520, step * 1.6)); });
-  if (lone) pairs.push(Object.assign([lone, null], { t0: P1 - 200, d: 700 }));
-  // the last two: Earth-828 where its pin is (or a ghost of it), Earth-616 a ghost across from it
-  const W8 = e828 ? [e828.sx, e828.sy] : [cx + R * .28, cy - R * .12], W6 = [cx - (W8[0] - cx) * .9 || cx - R * .28, cy - (W8[1] - cy) * .9 || cy + R * .12];
-  const C0 = 5200, C1 = 6500, BW = 6900;
-  // Battleworld: a disc stitched from patches of every world, with seams of green light
-  const patches = []; for (let i = 0; i < 26; i++) { const an = rnd(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * .9; patches.push({ x: Math.cos(an) * rr, y: Math.sin(an) * rr, r: rnd(.22, .42), c: [["78,120,72"], ["150,120,70"], ["60,90,120"], ["120,60,50"], ["170,160,120"], ["70,70,80"]][i % 6][0], ph: rnd(0, 6) }); }
-  const smoke = []; for (let i = 0; i < 60; i++) smoke.push({ an: rnd(0, Math.PI * 2), r: rnd(.05, 1), s: rnd(18, 54), sp: rnd(.2, .6), ph: rnd(0, 6) });
-  const glow = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
-  const label = (txt, sub, x, y, a, col = "#B8F5CC") => { g.globalAlpha = a; g.textAlign = "center"; g.fillStyle = col; g.font = "11px 'Share Tech Mono','Courier New',monospace"; g.fillText(txt, x, y); if (sub) { g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#7FCF9A"; g.fillText(sub, x, y + 13); } g.globalAlpha = 1; };
-  const globe = (x, y, r, col, a) => { g.globalAlpha = a; const hg = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); hg.addColorStop(0, `rgba(${col},.25)`); hg.addColorStop(1, `rgba(${col},.8)`); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = `rgba(${col},.9)`; g.lineWidth = 1.2; g.stroke(); g.lineWidth = .7; [.4, .8].forEach(e => { g.beginPath(); g.ellipse(x, y, r * e, r, 0, 0, Math.PI * 2); g.stroke(); }); g.globalAlpha = 1; };
-  // Doom's mask, drawn on the hologram: an iron faceplate with eye slits and a grille
-  const mask = (x, y, s, a) => { g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
-    const mg = g.createLinearGradient(-30, 0, 30, 0); mg.addColorStop(0, "#5E6670"); mg.addColorStop(.45, "#DDE2E8"); mg.addColorStop(1, "#4A515A");
-    g.fillStyle = `rgba(${DOOMG},.9)`; g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(34, -46, 44, -16, 42, 14); g.bezierCurveTo(40, 40, 22, 52, 0, 54); g.bezierCurveTo(-22, 52, -40, 40, -42, 14); g.bezierCurveTo(-44, -16, -34, -46, 0, -46); g.fill();
-    g.fillStyle = mg; g.beginPath(); g.moveTo(0, -36); g.bezierCurveTo(22, -36, 30, -22, 30, -2); g.bezierCurveTo(30, 22, 22, 40, 0, 44); g.bezierCurveTo(-22, 40, -30, 22, -30, -2); g.bezierCurveTo(-30, -22, -22, -36, 0, -36); g.fill();
-    g.fillStyle = "#0B0F0C"; g.beginPath(); g.moveTo(-22, -6); g.lineTo(-6, -4); g.lineTo(-7, 1); g.lineTo(-22, -1); g.fill(); g.beginPath(); g.moveTo(22, -6); g.lineTo(6, -4); g.lineTo(7, 1); g.lineTo(22, -1); g.fill();
-    g.fillStyle = `rgba(${GR},.9)`; [-14, 14].forEach(ex => { g.beginPath(); g.ellipse(ex, -2.5, 3, 1.2, 0, 0, Math.PI * 2); g.fill(); });
-    g.fillStyle = "#1A1F1B"; g.fillRect(-12, 20, 24, 10); g.strokeStyle = "#8C949F"; g.lineWidth = 1.4; for (let i = -8; i <= 8; i += 4) { g.beginPath(); g.moveTo(i, 21); g.lineTo(i, 29); g.stroke(); }
-    g.restore(); g.globalAlpha = 1; };
-  haptic([20, 40, 20]);
-  fxRun(T, (t, dt) => {
-    at(); const end = 1 - clamp01((t - 8900) / 700);
-    // the green smoke: it creeps out from Earth-828 and fills the sky
-    const sm = clamp01(t / 1400) * end;
-    g.globalCompositeOperation = "lighter";
-    smoke.forEach(p => { const r = p.r * R * .9 * clamp01(t / 2200 + .15), x = W8[0] + Math.cos(p.an + t / 9000 * p.sp) * r, y = W8[1] + Math.sin(p.an + t / 9000 * p.sp) * r * .8; glow(x, y, p.s, DOOMG, .22 * sm * (.7 + .3 * Math.sin(t / 600 + p.ph))); });
-    g.globalCompositeOperation = "source-over";
-    g.fillStyle = `rgba(4,14,8,${.45 * sm})`; g.fillRect(0, 0, W, H);
-    // the pairs: pulled together, a flare where they meet, then both go dark
-    pairs.forEach(pr => { const [a, b] = pr, f = (t - pr.t0) / pr.d; if (f < 0) return;
-      const tx = b ? (a.sx + b.sx) / 2 : a.sx, ty = b ? (a.sy + b.sy) / 2 : a.sy, e = easeIO(clamp01(f / .6));
-      if (!pr.gone) { a.ox = (tx - a.sx) * e; a.oy = (ty - a.sy) * e; if (b) { b.ox = (tx - b.sx) * e; b.oy = (ty - b.sy) * e; } }
-      if (f >= .6 && !pr.gone) { pr.gone = true; a.el.classList.add("bwgone"); if (b) b.el.classList.add("bwgone"); a.ox = a.oy = 0; if (b) b.ox = b.oy = 0; haptic(8); }
-      if (f > .45 && f < 1.6) { const k = clamp01((f - .45) / 1.15); glow(tx, ty, 10 + 34 * k, "255,226,190", (1 - k) * .95); glow(tx, ty, 18 + 40 * k, "255,120,60", (1 - k) * .6);
-        g.strokeStyle = `rgba(255,190,150,${(1 - k) * .8})`; g.lineWidth = 1.2; g.beginPath(); g.arc(tx, ty, 6 + 46 * k, 0, Math.PI * 2); g.stroke(); } });
-    if (pins.length) atlPlace(map, map.clientWidth, map.clientHeight);
-    // a count of the worlds left, ticking down
-    const left = 2 + pairs.filter(pr => !pr.gone).reduce((n, pr) => n + (pr[1] ? 2 : 1), 0);
-    if (t > 600 && t < C1) label(left > 2 ? "INCURSIONS" : "THE LAST TWO WORLDS", `${left} WORLDS REMAIN`, cx, 22, clamp01((t - 600) / 300) * (1 - clamp01((t - C1 + 300) / 300)), "#FFC2B0");
-    // Earth-616 and Earth-828 drift together and collide
-    if (t > P1 - 400 && t < BW + 400) { const f = easeIO(clamp01((t - C0) / (C1 - C0))), sh = t > C0 + 600 && t < C1 ? Math.sin(t / 40) * 1.5 : 0, rr = 12 + 6 * f, a = clamp01((t - P1 + 400) / 500) * (1 - clamp01((t - C1) / 250));
-      const p8 = [lerp(W8[0], cx + rr * .9, f) + sh, lerp(W8[1], cy, f)], p6 = [lerp(W6[0], cx - rr * .9, f) - sh, lerp(W6[1], cy, f)];
-      if (e828) e828.el.classList.toggle("bwgone", t > P1 - 200);
-      globe(p6[0], p6[1], rr, "255,213,138", a); globe(p8[0], p8[1], rr, "150,200,255", a);
-      label("EARTH-616", "", p6[0], p6[1] + rr + 14, a * (1 - f), "#FFE2B0"); label("EARTH-828", "", p8[0], p8[1] + rr + 14, a * (1 - f), "#CFE4FF");
-      if (f > .7) glow(cx, cy, 20 + 30 * f, "255,250,235", (f - .7) * 3 * a); }
-    // the collision: the screen goes green
-    if (t > C1 && t < BW + 900) { const k = (t - C1) / 1300; g.fillStyle = `rgba(${GR},${Math.max(0, .85 * (1 - Math.abs(k * 2 - .6)))})`; g.fillRect(0, 0, W, H); if (t < C1 + 80) haptic([90, 40, 140]); }
-    // Battleworld rises: patches of every world stitched into one, seams of green light, Doom's mask over it
-    if (t > BW) { const f = easeIO(clamp01((t - BW) / 1200)), r = R * .2 * f, a = f * end;
-      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip(); g.fillStyle = `rgba(20,30,22,${.9 * a})`; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-      patches.forEach(q => { g.fillStyle = `rgba(${q.c},${.85 * a})`; g.beginPath(); g.arc(cx + q.x * r, cy + q.y * r, q.r * r, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = `rgba(${GR},${(.5 + .3 * Math.sin(t / 300 + q.ph)) * a})`; g.lineWidth = 1; g.stroke(); });
-      const sh = g.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); sh.addColorStop(0, "rgba(255,255,255,.15)"); sh.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = sh; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.restore();
-      g.strokeStyle = `rgba(${GR},${a})`; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); glow(cx, cy, r * 1.6, GR, .25 * a);
-      mask(cx, cy - r - 46 * f, .7 + .2 * f, clamp01((t - BW - 500) / 700) * end);
-      label("BATTLEWORLD", "GOD EMPEROR DOOM", cx, cy + r + 18, clamp01((t - BW - 800) / 500) * end); }
-    // the map comes back once Battleworld fades
-    const back = clamp01((t - 9600) / 800); if (back > 0) pins.forEach(q => { q.el.classList.remove("bwgone"); q.el.style.opacity = back.toFixed(2); });
-    g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.3)"; for (let y = (t / 40) % 3; y < H; y += 3) g.fillRect(0, y, W, 1); g.globalCompositeOperation = "source-over";
-  }, () => { pins.forEach(q => { q.ox = q.oy = 0; q.el.classList.remove("bwgone"); q.el.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("godemperor"); });
-};
-/* MOCKUP END */
-/* MOCKUP BEGIN battleworld */
-/* Battleworld (Avengers: Doomsday): at the bottom of Characters, pull past the end and hold. Doom rises from under the Incursions, the
-   Sony Spider-Men, the FoX-Men, the Avengers and the Fantastic Four line up against him, and they fall the way they do in the film:
-   the Spider-Men's world is destroyed by the X-Men's bomb; Doom turns the cannon on the X-Men's world; Thor charges, sees Tony's face under the
-   mask and is struck down; the last two worlds, the Avengers' and the Fantastic Four's, collide; Doom builds Battleworld from what's left,
-   with the Fantastic Four serving him. Then the list is back. No watch progress needed */
-EGGS.push(["battleworld", "Battleworld", "Every team against one man, at the very end of the line.", "At the bottom of Characters, pull past the end and hold.", 2]);
-EGG_AT.battleworld = ["story", "The bottom of Characters"];
-const battleworld = (() => {
-  const TEAMS = ["cx-the-sony-spider-men", "cx-the-fox-men", "cx-the-avengers", "cx-the-fantastic-four"];
-  const AMBER = "#E8A33D", GREEN = "#5BE08A";
-  let busy = false, glow = null, tch = null, mouse = null, holdT = null, eat = 0;
-  const here = () => state.mode === "chars" && !busy && !document.querySelector(".fx-canvas") && innerHeight + scrollY >= document.documentElement.scrollHeight - 3;
-  const view = () => document.getElementById("view");
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const anim = (el, kf, o) => el.animate(kf, Object.assign({ fill: "forwards", easing: "cubic-bezier(.3,.7,.2,1)" }, o));
-
-  // Doom's mask: an iron faceplate, eye slits, the ridge of the nose and the grille of the mouth
-  const MASK = `<svg viewBox="0 0 80 96" width="62" height="74" aria-hidden="true"><defs><linearGradient id="bwM" x1="0" x2="1"><stop offset="0" stop-color="#5E6670"/><stop offset=".45" stop-color="#D3D9E0"/><stop offset="1" stop-color="#6A727C"/></linearGradient></defs>
-    <path d="M40 2C60 2 74 14 74 38C74 66 62 88 40 94C18 88 6 66 6 38C6 14 20 2 40 2Z" fill="url(#bwM)" stroke="#2C3238" stroke-width="2"/>
-    <path d="M16 36L34 38L32 44L15 42Z M64 36L46 38L48 44L65 42Z" fill="#0B0F0C"/><path d="M40 30L43 58L37 58Z" fill="#9AA3AD"/>
-    <path d="M26 66H54L52 78H28Z" fill="#1A1F1B"/><path d="M30 67V77M35 67V78M40 67V78M45 67V78M50 67V77" stroke="#8C949F" stroke-width="1.6"/>
-    <path d="M10 22C20 14 30 12 40 12" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/></svg>`;
-  // Tony's face under it: the red and gold of the Iron Man box, where the mask slides off
-  const TONY = `<div style="position:absolute;right:22px;top:38px;width:62px;height:74px;border-radius:40% 40% 46% 46%;background:linear-gradient(160deg,#E2B04A,#8B1A1A 70%);box-shadow:inset 0 0 0 2px #5C1010"></div>`;
-  function doomTile(w, h) {
-    const d = document.createElement("div");
-    d.className = "tile"; d.style.cssText = `position:absolute;width:${w}px;height:${h}px;background:radial-gradient(120% 90% at 85% 40%,#24432C,#0E1A12 70%);border:3px solid #8C949F;padding:14px 16px 13px;display:flex;flex-direction:column;color:#C9D1D9;box-sizing:border-box;overflow:hidden`;
-    d.innerHTML = `<div aria-hidden="true" style="height:8px;margin:-14px -16px 10px;background:linear-gradient(90deg,#2F6B3F 0 70%,#8C949F 70%)"></div>${TONY}
-      <div class="bwm" style="position:absolute;right:22px;top:38px">${MASK}</div>
-      <div class="tbody" style="margin-top:auto"><h2 style="margin:0;font:700 27px/1.1 'Cinzel',Georgia,serif;color:#DCE3EA;letter-spacing:1px;text-transform:uppercase">Doctor Doom</h2>
-      <div style="margin-top:6px;font:12px/1.3 'Share Tech Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:${GREEN}" class="bwsub">Latveria</div></div>`;
-    return d;
-  }
-  // a tile in pieces: copies of it, each cut to one wedge around the point it was hit, thrown away from that point
-  function shatter(stage, el, at, o) {
-    const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect(), x0 = r.left - sr.left, y0 = r.top - sr.top, w = r.width, h = r.height;
-    const n = 14, ix = (at ? at[0] : .5) * 100, iy = (at ? at[1] : .5) * 100, rim = [];
-    for (let k = 0; k < n; k++) { const a = (k + Math.random() * .6) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), t = Math.min(c ? (c > 0 ? 100 - ix : -ix) / c : 1e9, s ? (s > 0 ? 100 - iy : -iy) / s : 1e9); rim.push([ix + c * t, iy + s * t, a]); }
-    const nw = el.offsetWidth || w, kk = w / nw;
-    const out = rim.map((p, k) => { const q = rim[(k + 1) % n], f = document.createElement("div"), c = el.cloneNode(true);
-      f.style.cssText = `position:absolute;left:${x0}px;top:${y0}px;width:${w}px;height:${h}px;transform-origin:${ix}% ${iy}%;clip-path:polygon(${ix}% ${iy}%,${p[0]}% ${p[1]}%,${q[0]}% ${q[1]}%);pointer-events:none`;
-      c.style.left = "0px"; c.style.top = "0px"; c.style.transform = `scale(${kk})`; c.style.transformOrigin = "0 0"; c.style.visibility = "visible";
-      f.style.filter = o.tint || el.style.filter || ""; f.appendChild(c); stage.appendChild(f);
-      const a = (p[2] + q[2]) / 2 + (k === n - 1 ? Math.PI : 0), d = (o.far || 160) * (.6 + Math.random() * .7);
-      const end = o.to ? `translate(${o.to[0] - x0 - w / 2}px,${o.to[1] - y0 - h / 2}px) scale(.08) rotate(${(Math.random() - .5) * 720}deg)`
-        : `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + (o.fall || 0)}px) rotate(${(Math.random() - .5) * (o.spin || 160)}deg) scale(${o.shrink || .9})`;
-      anim(f, [{ transform: "none", opacity: 1 }, { transform: end, opacity: o.keep ? 1 : 0 }], { duration: o.ms || 1100, easing: o.to ? "cubic-bezier(.5,0,.2,1)" : "cubic-bezier(.15,.7,.3,1)", delay: o.to ? Math.random() * 250 : 0 });
-      return f; });
-    el.style.visibility = "hidden"; return out;
-  }
-  function flash(stage, x, y, col, size, ms) {
-    const f = document.createElement("div"); f.style.cssText = `position:absolute;left:${x - size}px;top:${y - size}px;width:${size * 2}px;height:${size * 2}px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,${col} 30%,transparent 70%);pointer-events:none`;
-    stage.appendChild(f); anim(f, [{ transform: "scale(.1)", opacity: 1 }, { transform: "scale(1)", opacity: .95, offset: .3 }, { transform: "scale(1.4)", opacity: 0 }], { duration: ms || 700 }).onfinish = () => f.remove();
-  }
-  function beam(stage, a, b, col, ms) {   // a straight bolt of light from a to b
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, f = document.createElement("div");
-    f.style.cssText = `position:absolute;left:${a[0]}px;top:${a[1] - 7}px;width:${L}px;height:14px;transform-origin:0 50%;transform:rotate(${ang}deg) scaleX(0);border-radius:7px;background:linear-gradient(180deg,transparent,${col} 30%,#fff 50%,${col} 70%,transparent);pointer-events:none`;
-    stage.appendChild(f); anim(f, [{ transform: `rotate(${ang}deg) scaleX(0)` }, { transform: `rotate(${ang}deg) scaleX(1)`, offset: .25 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .8 }, { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 0 }], { duration: ms || 900, easing: "linear" }).onfinish = () => f.remove();
-  }
-  const at = (c, dx, dy) => `translate(${c._x + (dx || 0)}px,${c._y + (dy || 0)}px) scale(${c._k})`;
-  const ctr = (el, sr) => { const r = el.getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; };
-  const shake = (el, px) => anim(el, [{ transform: "translate(0,0)" }, { transform: `translate(${px}px,${-px / 2}px)`, offset: .2 }, { transform: `translate(${-px}px,${px / 3}px)`, offset: .45 }, { transform: `translate(${px / 2}px,0)`, offset: .7 }, { transform: "translate(0,0)" }], { duration: 420, fill: "none", easing: "linear", composite: "add" });
-
-  async function play() {
-    busy = true; found("battleworld", 1500);
-    if (REDUCED) { busy = false; return; }
-    const W = innerWidth, H = innerHeight, tw = Math.min(350, W - 40), th = 150, s = .5;
-    const stage = document.createElement("div"); stage.className = "fx-stage";
-    stage.style.cssText = `position:fixed;inset:0;z-index:95;overflow:hidden;pointer-events:auto;touch-action:none;background:rgba(4,8,6,0)`;
-    document.body.appendChild(stage); const sr = stage.getBoundingClientRect();
-    anim(stage, [{ background: "rgba(4,8,6,0)" }, { background: "rgba(4,8,6,.9)" }], { duration: 900 });
-    // Doom comes up from under the end of the list
-    const doom = doomTile(tw, th); doom.style.left = (W - tw) / 2 + "px"; doom.style.top = H + "px"; stage.appendChild(doom);
-    haptic([60, 40, 120]);
-    const dTop = Math.max(70, H * .1);
-    await anim(doom, [{ transform: "none" }, { transform: `translateY(${dTop - H}px)` }], { duration: 1300, easing: "cubic-bezier(.2,.8,.2,1)" }).finished;
-    // the four teams come out of the list and line up against him, two by two
-    const gx = (W - 2 * tw * s - 14) / 2, gy = H * .52, slots = [[gx, gy], [gx + tw * s + 14, gy], [gx, gy + th * s + 14], [gx + tw * s + 14, gy + th * s + 14]];
-    const T = TEAMS.map((id, k) => { const src = document.querySelector(`.tile[data-id="${id}"]`); const r = src ? src.getBoundingClientRect() : { left: (W - tw) / 2, top: k < 2 ? -th : H, width: tw, height: th };
-      const c = src ? src.cloneNode(true) : doomTile(tw, th); c.style.cssText += `;position:absolute;margin:0;left:0;top:0;width:${r.width}px;height:${r.height}px;box-sizing:border-box;transform-origin:0 0`;
-      const from = `translate(${r.left}px,${Math.max(-r.height, Math.min(H, r.top))}px)`, to = `translate(${slots[k][0]}px,${slots[k][1]}px) scale(${s * tw / r.width})`;
-      c._x = slots[k][0]; c._y = slots[k][1]; c._k = s * tw / r.width;
-      c.style.transform = from; stage.appendChild(c); anim(c, [{ transform: from }, { transform: to }], { duration: 900, delay: k * 160 }).onfinish = () => { c.style.transform = to; };
-      return c; });
-    await wait(900 + 3 * 160 + 500);
-    const [sp, xm, av, ff] = T;
-    // 1. the Spider-Men's world and the X-Men's touch: an incursion. Magneto sets off the bomb, and the Spider-Men's world is gone
-    const spC = ctr(sp, sr), xmC = ctr(xm, sr), mid = [(spC[0] + xmC[0]) / 2, spC[1]];
-    const nudge = (el, dx) => anim(el, [{ transform: at(el) }, { transform: at(el, dx) }], { duration: 900, easing: "ease-in" });
-    nudge(sp, 6); nudge(xm, -6);
-    const seam = document.createElement("div"); seam.style.cssText = `position:absolute;left:${mid[0] - 3}px;top:${spC[1] - 40}px;width:6px;height:80px;border-radius:3px;background:${AMBER};box-shadow:0 0 18px 6px ${AMBER};opacity:0`;
-    stage.appendChild(seam); anim(seam, [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
-    await wait(1000);
-    flash(stage, xmC[0], xmC[1], "#E0215A", 90, 600); haptic([30, 20, 60]); await wait(300);
-    flash(stage, spC[0], spC[1], "#FFF6E0", 150, 900); shake(stage, 6); seam.remove();
-    shatter(stage, sp, [.9, .5], { far: 220, ms: 1300, tint: "brightness(1.8) saturate(.3)" });
-    await wait(1500);
-    // 2. Doom turns the cannon on the X-Men's own world
-    const dC = ctr(doom, sr); beam(stage, [dC[0] + tw * .3, dC[1] + 20], xmC, GREEN, 1000); haptic([20, 20, 20, 20, 120]);
-    anim(xm, [{ filter: "none" }, { filter: "brightness(1.6) sepia(1) hue-rotate(60deg) saturate(3)" }], { duration: 600 });
-    await wait(700); flash(stage, xmC[0], xmC[1], GREEN, 120, 800); shake(stage, 5);
-    shatter(stage, xm, [.3, .2], { far: 90, fall: 420, spin: 260, ms: 1500, tint: "brightness(.7) sepia(.6) hue-rotate(60deg)" });
-    await wait(1700);
-    // 3. Thor, with the Odinforce, goes at Doom. The mask comes off, it's Tony's face, he hesitates, and Doom strikes him down
-    const avT = at(av);
-    anim(av, [{ boxShadow: "0 0 0 0 #FFD86B" }, { boxShadow: "0 0 26px 8px #FFD86B" }], { duration: 500 });
-    const lunge = at(av, 20, -150);
-    await anim(av, [{ transform: avT }, { transform: lunge }], { duration: 650, easing: "cubic-bezier(.5,0,.6,1)" }).finished;
-    flash(stage, ctr(av, sr)[0], ctr(av, sr)[1] - 30, "#FFD86B", 80, 500); shake(doom, 7);
-    const mask = doom.querySelector(".bwm"); anim(mask, [{ transform: "none" }, { transform: "translate(26px,-60px) rotate(38deg)", opacity: 0 }], { duration: 700, easing: "ease-out" });
-    const nm = doom.querySelector("h2"), nm0 = nm.style.cssText;
-    nm.textContent = "Tony Stark"; nm.style.cssText = nm0 + ";font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700;color:#E2B04A";
-    anim(nm, [{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "none" });
-    await wait(1000);   // the hesitation
-    nm.textContent = "Doctor Doom"; nm.style.cssText = nm0;
-    anim(av, [{ boxShadow: "0 0 26px 8px #FFD86B" }, { boxShadow: "0 0 0 0 #FFD86B" }], { duration: 300 });
-    const avC = ctr(av, sr); beam(stage, [dC[0], dC[1] + 30], avC, GREEN, 700); await wait(250);
-    flash(stage, avC[0], avC[1], GREEN, 90, 600); shake(stage, 4);
-    anim(av, [{ transform: lunge, filter: "none" }, { transform: avT, filter: "grayscale(1) brightness(.55)" }], { duration: 700, easing: "ease-in" });
-    anim(mask, [{ transform: "translate(26px,-60px) rotate(38deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 500, delay: 300 });
-    await wait(1100);
-    // 4. the last two worlds, the Avengers' and the Fantastic Four's, collide
-    const ffT = at(ff), ffC = ctr(ff, sr), avC2 = ctr(av, sr), meet = (avC2[0] + ffC[0]) / 2;
-    const seam2 = document.createElement("div"); seam2.style.cssText = `position:absolute;left:${meet - 3}px;top:${avC2[1] - 40}px;width:6px;height:80px;border-radius:3px;background:${AMBER};box-shadow:0 0 22px 8px ${AMBER};opacity:0`;
-    stage.appendChild(seam2); anim(seam2, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
-    anim(av, [{ transform: avT }, { transform: at(av, 40) }], { duration: 800, easing: "cubic-bezier(.6,0,1,1)" });
-    await anim(ff, [{ transform: ffT }, { transform: at(ff, -40) }], { duration: 800, easing: "cubic-bezier(.6,0,1,1)" }).finished;
-    seam2.remove(); flash(stage, meet, avC2[1], "#FFF1D6", 200, 1000); haptic([80, 30, 200]); shake(stage, 9);
-    // 5. Doom builds one world out of what's left, and the Fantastic Four serve him
-    const bwY = dTop + th + 30, bw = document.createElement("div");
-    bw.style.cssText = `position:absolute;left:${(W - tw) / 2}px;top:${bwY}px;width:${tw}px;height:${th * .9}px;border:3px solid #8C949F;box-sizing:border-box;overflow:hidden;opacity:0;
-      background:#0E1A12`;
-    const PATCH = ["0 0,46% 0,38% 52%,0 64%", "46% 0,100% 0,100% 40%,58% 58%,38% 52%", "0 64%,38% 52%,58% 58%,52% 100%,0 100%", "58% 58%,100% 40%,100% 100%,52% 100%"];
-    bw.innerHTML = TEAMS.map((id, k) => { const t = document.querySelector(`.tile[data-id="${id}"]`); if (!t) return "";
-      const c = t.cloneNode(true); c.style.cssText += `;position:absolute;left:0;top:0;margin:0;width:${t.offsetWidth}px;height:${t.offsetHeight}px;box-sizing:border-box;transform-origin:0 0;transform:scale(${tw / t.offsetWidth},${th * .9 / t.offsetHeight})`;
-      return `<div style="position:absolute;inset:0;clip-path:polygon(${PATCH[k]})">${c.outerHTML}</div>`; }).join("")
-      + `<svg style="position:absolute;inset:0" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M46 0L38 52L0 64M38 52L58 58L100 40M58 58L52 100" stroke="#8C949F" stroke-width="1.4" vector-effect="non-scaling-stroke" fill="none"/></svg><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,18,0) 40%,rgba(14,26,18,.8))"></div><h2 style="position:absolute;left:16px;bottom:14px;margin:0;font:700 26px/1.1 'Cinzel',Georgia,serif;color:#fff;letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 8px #000">Battleworld</h2>`;
-    stage.appendChild(bw);
-    const toBw = [W / 2, bwY + th * .45];
-    shatter(stage, av, [.85, .5], { to: toBw, ms: 1200, tint: "grayscale(.5)" });
-    shatter(stage, ff, [.15, .5], { to: toBw, ms: 1200 });
-    await wait(1100); anim(bw, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,1.4,.4,1)" });
-    const sub = doom.querySelector(".bwsub"); anim(sub, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => { sub.textContent = "God Emperor"; anim(sub, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); };
-    // the Fantastic Four come back changed, in his colours, at his side
-    const f4 = TEAMS[3] && document.querySelector(`.tile[data-id="${TEAMS[3]}"]`), f4c = f4 ? f4.cloneNode(true) : doomTile(tw, th), k4 = .42;
-    f4c.style.cssText += `;position:absolute;margin:0;left:0;top:0;width:${tw}px;height:${th}px;box-sizing:border-box;transform-origin:0 0;opacity:0;transform:translate(${(W - tw * k4) / 2}px,${H}px) scale(${k4});filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(1.6) brightness(.8)`;
-    stage.appendChild(f4c); const f4at = `translate(${(W - tw * k4) / 2}px,${bwY + th * .9 + 26}px) scale(${k4})`;
-    anim(f4c, [{ transform: `translate(${(W - tw * k4) / 2}px,${H}px) scale(${k4})`, opacity: 0 }, { transform: f4at, opacity: 1 }], { duration: 900, delay: 400 });
-    await wait(3200);
-    anim(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 }).onfinish = () => { stage.remove(); busy = false; };
-  }
-
-  // the pull: at the very bottom of Characters, keep pulling up. The list rides up a little and green comes up from under it; hold there
-  function grab() { glow = document.createElement("div"); glow.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:0;z-index:40;pointer-events:none;background:linear-gradient(0deg,rgba(91,224,138,.55),rgba(91,224,138,0))`; document.body.appendChild(glow); }
-  function drag(dy) { const p = Math.min(1, -dy / 170), y = -150 * (1 - Math.pow(1 - p, 2)); view().style.transform = `translateY(${y}px)`; glow.style.height = -y * 1.6 + "px";
-    clearTimeout(holdT); if (p >= 1) holdT = setTimeout(() => { haptic(25); letGo(true); play(); }, 700); }
-  function letGo(fired) { clearTimeout(holdT); eat = performance.now(); const v = view(), y = v.style.transform;
-    if (y) anim(v, [{ transform: y }, { transform: "none" }], { duration: fired ? 200 : 380, fill: "none", easing: "cubic-bezier(.2,1.3,.4,1)" }); v.style.transform = "";
-    if (glow) { const g = glow; glow = null; anim(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => g.remove(); } }
-  addEventListener("touchstart", e => { tch = e.touches.length === 1 && here() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; }, { passive: true });
-  addEventListener("touchmove", e => { if (!tch) return; const t = e.touches[0], dy = t.clientY - tch.y, dx = t.clientX - tch.x;
-    if (!tch.on) { if (Math.abs(dy) < 5 && Math.abs(dx) < 5) return;
-      if (dy >= 0 || Math.abs(dx) > -dy || !here() || e.touches.length > 1) { tch = null; return; }
-      tch.on = true; tch.y = t.clientY; grab(); }
-    e.preventDefault(); drag(t.clientY - tch.y); }, { passive: false });
-  ["touchend", "touchcancel"].forEach(n => addEventListener(n, () => { if (tch && tch.on) letGo(); tch = null; }, { passive: true }));
-  addEventListener("pointerdown", e => { mouse = e.pointerType === "mouse" && e.button === 0 && here() ? { y: e.clientY, on: false } : null; });
-  addEventListener("pointermove", e => { if (!mouse || e.pointerType !== "mouse") return; const dy = e.clientY - mouse.y;
-    if (!mouse.on) { if (dy > -5) { if (dy > 5) mouse = null; return; } mouse.on = true; mouse.y = e.clientY; grab(); }
-    drag(e.clientY - mouse.y); });
-  addEventListener("pointerup", e => { if (!mouse || e.pointerType !== "mouse") return; if (mouse.on) letGo(); mouse = null; });
-  addEventListener("click", ev => { if (performance.now() - eat < 600) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // the pull isn't a tap on the tile it started on
-  return { play };
-})();
 /* MOCKUP END */
 
 /* MOCKUP BEGIN cxback */
