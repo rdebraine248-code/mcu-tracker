@@ -10343,11 +10343,12 @@ function bwSetup(map, a, b, W, H, rnd) {
   all.forEach(([d, x, y]) => { if (d > 110 || used.has(x) || used.has(y)) return; used.add(x); used.add(y); pairs.push({ p: left[x], q: left[y], dist: d }); });
   left.forEach((o, x) => { if (!used.has(x)) pairs.push({ p: o, q: null, dist: 0 }); });   // a world with no neighbour close enough collapses on its own
   pairs.sort(() => Math.random() - .5);
-  // in waves: one pair, then two at once, then three, then the main one; then every pair left starts closing in together and they break one after another
+  // in waves: one pair, then two at once, then three; then every pair left closes in at once, and they break one after another all through the main blast
   const waves = [1150, 2050, 2050, 2950, 2950, 2950], times = [], starts = [];
   pairs.forEach((pr, i) => { pr.move = pr.q ? Math.min(800, Math.max(420, 300 + pr.dist * 6)) : 450;
     if (i < waves.length) { times.push(waves[i] + rnd(0, 60)); starts.push(times[i] - pr.move - 250); }
-    else { starts.push(BOOM + 250); times.push(BOOM + 250 + pr.move + 200 + rnd(0, 1500)); } });
+    else { const st = 2650 + rnd(0, 350); let tb = 3450 + rnd(0, 1900); if (Math.abs(tb - BOOM) < 200) tb += 400;   // they close in while the main pair grinds, and break around its blast
+      starts.push(st); times.push(Math.max(tb, st + pr.move + 150)); } });
   pairs.forEach((pr, i) => { pr.t0 = starts[i]; pr.d = times[i] - starts[i]; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
   const last = Math.max(BOOM, ...times), GATHER = last + 700;
   return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER, built: null, T: GATHER + 5600 };
