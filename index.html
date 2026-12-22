@@ -4885,7 +4885,9 @@ function renderAtlas() {
     "beyond:dark": () => atlSeenT("Doctor Strange") && atlDormammu(map), "beyond:duat": () => atlSeenT("Moon Knight") && atlDuat(map), "beyond:witches": () => atlSeenT("Agatha All Along") && atlWitches(map) };
   map.addEventListener("pointerdown", ev => { battleHeld = false; clearTimeout(battleT); const pin = ev.target.closest(".atl-pin");
     if (!pin) { if (atlView === "cosmos" && !ev.target.closest(".atl-zoom")) { const [x, y] = local(ev.clientX, ev.clientY);
-      battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }, 650); } return; }
+      battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }, 650); }
+      else if (atlView === "multi" && ATL_EMPTY.multi && !ev.target.closest(".atl-zoom")) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); ATL_EMPTY.multi(map); } }, 650);
+      return; }
     const fn = ATL_HOLD[atlView + ":" + pin.dataset.p];
     if (fn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); fn(); } }, 650);
     else if (atlView === "multi" && !atlFxOn && atlSeenT("Doctor Strange in the Multiverse of Madness")) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { const p = atlPinAt(map, pin.dataset.p); if (!p) return; battleHeld = true; haptic(20); grab = { p, x0: p.sx, y0: p.sy }; p.el.classList.add("grab"); } }, 550);
@@ -9897,6 +9899,7 @@ function atlJump(map, sx, sy) {
   setTimeout(() => haptic(10), 700); setTimeout(() => haptic([10, 20, 10]), 3300); setTimeout(() => haptic([20, 30, 50]), 4150);
 }
 let atlFxOn = false;
+const ATL_EMPTY = {};   // a hold on an empty patch of a view, by view, for eggs that start anywhere on the map
 // New Mexico: the Bifrost strikes and burns its rune circle into the ground
 function atlBifrost(map) {
   const p = atlPinAt(map, "nm"); if (!p || atlFxOn) return; if (REDUCED) { found("bifrost"); return; } atlFxOn = true;
@@ -15243,6 +15246,88 @@ document.getElementById("netFrame").addEventListener("load", () => { const w = d
 /* MOCKUP BEGIN snapstones */
 // the test build hands you the six Stones, so the Gauntlet's Snap is there to try (main never sees this block)
 { const S = state.stones = state.stones || {}; STONES.forEach(st => { S[st.id] = 1; }); }
+/* MOCKUP END */
+/* MOCKUP BEGIN godemperor */
+/* Battleworld, in the Atlas (owner, 22 December 2026): in the Multiverse, hold an empty patch of the map. Green smoke spreads, the worlds fall into each
+   other in pairs, flare and go dark, until only Earth-616 and Earth-828 are left. They drift together and collide, the screen goes green, and Battleworld
+   rises where they were, a patchwork of every world, with Doom's mask over it. Then the map comes back. No watch progress needed */
+EGGS.push(["godemperor", "God Emperor", "Every world falls, and one is built from what's left.", "In the Atlas Multiverse, hold an empty patch of the map.", 2]);
+EGG_AT.godemperor = ["atlas", "The Atlas Multiverse"];
+document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
+ATL_EMPTY.multi = map => {
+  if (atlFxOn) return; if (REDUCED) { found("godemperor"); return; } atlFxOn = true;
+  const { cv, g, at, W, H } = atlLayer(map, null), T = 10600, rnd = (lo, hi) => lo + Math.random() * (hi - lo), cx = W / 2, cy = H / 2, R = Math.min(W, H);
+  const GR = "90,224,138", DOOMG = "47,107,63";
+  const pins = (map._pins || []).filter(q => !q.off && q.el && q.sx > -20 && q.sx < W + 20 && q.sy > -20 && q.sy < H + 20);
+  const e828 = pins.find(q => q.id === "e828");
+  // the worlds fall in pairs: nearest neighbours first, each pair a little later than the last
+  const rest = pins.filter(q => q !== e828), pairs = [];
+  while (rest.length > 1) { const a = rest.shift(); let bi = 0, bd = 1e9; rest.forEach((q, i) => { const d = Math.hypot(q.sx - a.sx, q.sy - a.sy); if (d < bd) { bd = d; bi = i; } }); pairs.push([a, rest.splice(bi, 1)[0]]); }
+  const lone = rest[0], P0 = 1000, P1 = 4800, step = pairs.length ? (P1 - P0) / pairs.length : 0;
+  pairs.forEach((pr, i) => { pr.t0 = P0 + i * step + rnd(0, step * .3); pr.d = Math.min(900, Math.max(520, step * 1.6)); });
+  if (lone) pairs.push(Object.assign([lone, null], { t0: P1 - 200, d: 700 }));
+  // the last two: Earth-828 where its pin is (or a ghost of it), Earth-616 a ghost across from it
+  const W8 = e828 ? [e828.sx, e828.sy] : [cx + R * .28, cy - R * .12], W6 = [cx - (W8[0] - cx) * .9 || cx - R * .28, cy - (W8[1] - cy) * .9 || cy + R * .12];
+  const C0 = 5200, C1 = 6500, BW = 6900;
+  // Battleworld: a disc stitched from patches of every world, with seams of green light
+  const patches = []; for (let i = 0; i < 26; i++) { const an = rnd(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * .9; patches.push({ x: Math.cos(an) * rr, y: Math.sin(an) * rr, r: rnd(.22, .42), c: [["78,120,72"], ["150,120,70"], ["60,90,120"], ["120,60,50"], ["170,160,120"], ["70,70,80"]][i % 6][0], ph: rnd(0, 6) }); }
+  const smoke = []; for (let i = 0; i < 60; i++) smoke.push({ an: rnd(0, Math.PI * 2), r: rnd(.05, 1), s: rnd(18, 54), sp: rnd(.2, .6), ph: rnd(0, 6) });
+  const glow = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  const label = (txt, sub, x, y, a, col = "#B8F5CC") => { g.globalAlpha = a; g.textAlign = "center"; g.fillStyle = col; g.font = "11px 'Share Tech Mono','Courier New',monospace"; g.fillText(txt, x, y); if (sub) { g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#7FCF9A"; g.fillText(sub, x, y + 13); } g.globalAlpha = 1; };
+  const globe = (x, y, r, col, a) => { g.globalAlpha = a; const hg = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); hg.addColorStop(0, `rgba(${col},.25)`); hg.addColorStop(1, `rgba(${col},.8)`); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = `rgba(${col},.9)`; g.lineWidth = 1.2; g.stroke(); g.lineWidth = .7; [.4, .8].forEach(e => { g.beginPath(); g.ellipse(x, y, r * e, r, 0, 0, Math.PI * 2); g.stroke(); }); g.globalAlpha = 1; };
+  // Doom's mask, drawn on the hologram: an iron faceplate with eye slits and a grille
+  const mask = (x, y, s, a) => { g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
+    const mg = g.createLinearGradient(-30, 0, 30, 0); mg.addColorStop(0, "#5E6670"); mg.addColorStop(.45, "#DDE2E8"); mg.addColorStop(1, "#4A515A");
+    g.fillStyle = `rgba(${DOOMG},.9)`; g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(34, -46, 44, -16, 42, 14); g.bezierCurveTo(40, 40, 22, 52, 0, 54); g.bezierCurveTo(-22, 52, -40, 40, -42, 14); g.bezierCurveTo(-44, -16, -34, -46, 0, -46); g.fill();
+    g.fillStyle = mg; g.beginPath(); g.moveTo(0, -36); g.bezierCurveTo(22, -36, 30, -22, 30, -2); g.bezierCurveTo(30, 22, 22, 40, 0, 44); g.bezierCurveTo(-22, 40, -30, 22, -30, -2); g.bezierCurveTo(-30, -22, -22, -36, 0, -36); g.fill();
+    g.fillStyle = "#0B0F0C"; g.beginPath(); g.moveTo(-22, -6); g.lineTo(-6, -4); g.lineTo(-7, 1); g.lineTo(-22, -1); g.fill(); g.beginPath(); g.moveTo(22, -6); g.lineTo(6, -4); g.lineTo(7, 1); g.lineTo(22, -1); g.fill();
+    g.fillStyle = `rgba(${GR},.9)`; [-14, 14].forEach(ex => { g.beginPath(); g.ellipse(ex, -2.5, 3, 1.2, 0, 0, Math.PI * 2); g.fill(); });
+    g.fillStyle = "#1A1F1B"; g.fillRect(-12, 20, 24, 10); g.strokeStyle = "#8C949F"; g.lineWidth = 1.4; for (let i = -8; i <= 8; i += 4) { g.beginPath(); g.moveTo(i, 21); g.lineTo(i, 29); g.stroke(); }
+    g.restore(); g.globalAlpha = 1; };
+  haptic([20, 40, 20]);
+  fxRun(T, (t, dt) => {
+    at(); const end = 1 - clamp01((t - 8900) / 700);
+    // the green smoke: it creeps out from Earth-828 and fills the sky
+    const sm = clamp01(t / 1400) * end;
+    g.globalCompositeOperation = "lighter";
+    smoke.forEach(p => { const r = p.r * R * .9 * clamp01(t / 2200 + .15), x = W8[0] + Math.cos(p.an + t / 9000 * p.sp) * r, y = W8[1] + Math.sin(p.an + t / 9000 * p.sp) * r * .8; glow(x, y, p.s, DOOMG, .22 * sm * (.7 + .3 * Math.sin(t / 600 + p.ph))); });
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = `rgba(4,14,8,${.45 * sm})`; g.fillRect(0, 0, W, H);
+    // the pairs: pulled together, a flare where they meet, then both go dark
+    pairs.forEach(pr => { const [a, b] = pr, f = (t - pr.t0) / pr.d; if (f < 0) return;
+      const tx = b ? (a.sx + b.sx) / 2 : a.sx, ty = b ? (a.sy + b.sy) / 2 : a.sy, e = easeIO(clamp01(f / .6));
+      if (!pr.gone) { a.ox = (tx - a.sx) * e; a.oy = (ty - a.sy) * e; if (b) { b.ox = (tx - b.sx) * e; b.oy = (ty - b.sy) * e; } }
+      if (f >= .6 && !pr.gone) { pr.gone = true; a.el.classList.add("bwgone"); if (b) b.el.classList.add("bwgone"); a.ox = a.oy = 0; if (b) b.ox = b.oy = 0; haptic(8); }
+      if (f > .45 && f < 1.6) { const k = clamp01((f - .45) / 1.15); glow(tx, ty, 10 + 34 * k, "255,226,190", (1 - k) * .95); glow(tx, ty, 18 + 40 * k, "255,120,60", (1 - k) * .6);
+        g.strokeStyle = `rgba(255,190,150,${(1 - k) * .8})`; g.lineWidth = 1.2; g.beginPath(); g.arc(tx, ty, 6 + 46 * k, 0, Math.PI * 2); g.stroke(); } });
+    if (pins.length) atlPlace(map, map.clientWidth, map.clientHeight);
+    // a count of the worlds left, ticking down
+    const left = 2 + pairs.filter(pr => !pr.gone).reduce((n, pr) => n + (pr[1] ? 2 : 1), 0);
+    if (t > 600 && t < C1) label(left > 2 ? "INCURSIONS" : "THE LAST TWO WORLDS", `${left} WORLDS REMAIN`, cx, 22, clamp01((t - 600) / 300) * (1 - clamp01((t - C1 + 300) / 300)), "#FFC2B0");
+    // Earth-616 and Earth-828 drift together and collide
+    if (t > P1 - 400 && t < BW + 400) { const f = easeIO(clamp01((t - C0) / (C1 - C0))), sh = t > C0 + 600 && t < C1 ? Math.sin(t / 40) * 1.5 : 0, rr = 12 + 6 * f, a = clamp01((t - P1 + 400) / 500) * (1 - clamp01((t - C1) / 250));
+      const p8 = [lerp(W8[0], cx + rr * .9, f) + sh, lerp(W8[1], cy, f)], p6 = [lerp(W6[0], cx - rr * .9, f) - sh, lerp(W6[1], cy, f)];
+      if (e828) e828.el.classList.toggle("bwgone", t > P1 - 200);
+      globe(p6[0], p6[1], rr, "255,213,138", a); globe(p8[0], p8[1], rr, "150,200,255", a);
+      label("EARTH-616", "", p6[0], p6[1] + rr + 14, a * (1 - f), "#FFE2B0"); label("EARTH-828", "", p8[0], p8[1] + rr + 14, a * (1 - f), "#CFE4FF");
+      if (f > .7) glow(cx, cy, 20 + 30 * f, "255,250,235", (f - .7) * 3 * a); }
+    // the collision: the screen goes green
+    if (t > C1 && t < BW + 900) { const k = (t - C1) / 1300; g.fillStyle = `rgba(${GR},${Math.max(0, .85 * (1 - Math.abs(k * 2 - .6)))})`; g.fillRect(0, 0, W, H); if (t < C1 + 80) haptic([90, 40, 140]); }
+    // Battleworld rises: patches of every world stitched into one, seams of green light, Doom's mask over it
+    if (t > BW) { const f = easeIO(clamp01((t - BW) / 1200)), r = R * .2 * f, a = f * end;
+      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip(); g.fillStyle = `rgba(20,30,22,${.9 * a})`; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      patches.forEach(q => { g.fillStyle = `rgba(${q.c},${.85 * a})`; g.beginPath(); g.arc(cx + q.x * r, cy + q.y * r, q.r * r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = `rgba(${GR},${(.5 + .3 * Math.sin(t / 300 + q.ph)) * a})`; g.lineWidth = 1; g.stroke(); });
+      const sh = g.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); sh.addColorStop(0, "rgba(255,255,255,.15)"); sh.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = sh; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.restore();
+      g.strokeStyle = `rgba(${GR},${a})`; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); glow(cx, cy, r * 1.6, GR, .25 * a);
+      mask(cx, cy - r - 46 * f, .7 + .2 * f, clamp01((t - BW - 500) / 700) * end);
+      label("BATTLEWORLD", "GOD EMPEROR DOOM", cx, cy + r + 18, clamp01((t - BW - 800) / 500) * end); }
+    // the map comes back once Battleworld fades
+    const back = clamp01((t - 9600) / 800); if (back > 0) pins.forEach(q => { q.el.classList.remove("bwgone"); q.el.style.opacity = back.toFixed(2); });
+    g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.3)"; for (let y = (t / 40) % 3; y < H; y += 3) g.fillRect(0, y, W, 1); g.globalCompositeOperation = "source-over";
+  }, () => { pins.forEach(q => { q.ox = q.oy = 0; q.el.classList.remove("bwgone"); q.el.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("godemperor"); });
+};
 /* MOCKUP END */
 /* MOCKUP BEGIN battleworld */
 /* Battleworld (Avengers: Doomsday): at the bottom of Characters, pull past the end and hold. Doom rises from under the Incursions, the
