@@ -10333,11 +10333,13 @@ function atlIncursion(map, a, b, w) {
 EGGS.push(["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold a world until it lifts and drop it on Earth-828, or drop Earth-828 on another.", 2]);
 EGG_AT.battleworld = ["atlas", "Earth-828, in the Multiverse"];
 document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
+ATLAS.multi.push({ "id": "battleworld", "n": "Battleworld", "r": "Built from Earth-616 and Earth-828", "at": [600, 430], "e": [["Avengers: Doomsday", "", "Doom crowns himself God Emperor of a world of the Witchbreed of Avalon, the Savage Land and the fighting pits of Helios, and a Stark Solutions ship from Earth-1438 crash-lands."]] });
 // the rest of the map: the other worlds pair up with their nearest neighbours and fall into each other one pair at a time, at a steady beat that
 // quickens: several before the main one goes, then the rest after it. Each pair takes longer the further apart they start, so they all move at one speed
 const BW_TINT = ["255,213,138", "150,195,255", "120,205,190", "226,120,96", "190,170,235", "236,226,200", "140,190,120", "255,160,190", "214,170,100"];
 function bwSetup(map, a, b, W, H, rnd) {
-  const BOOM = 5400, left = (map._pins || []).filter(q => q !== a && q !== b && !q.off && q.el), all = [];
+  const BOOM = 5400, bw = (map._pins || []).find(q => q.id === "battleworld"), left = (map._pins || []).filter(q => q !== a && q !== b && q !== bw && !q.off && q.el), all = [];
+  if (bw) bw.el.classList.add("bwgone");
   for (let x = 0; x < left.length; x++) for (let y = x + 1; y < left.length; y++) all.push([Math.hypot(left[x].sx - left[y].sx, left[x].sy - left[y].sy), x, y]);
   all.sort((u, v) => u[0] - v[0]); const used = new Set(), pairs = [];
   all.forEach(([d, x, y]) => { if (d > 110 || used.has(x) || used.has(y)) return; used.add(x); used.add(y); pairs.push({ p: left[x], q: left[y], dist: d }); });
@@ -10351,7 +10353,7 @@ function bwSetup(map, a, b, W, H, rnd) {
   pairs.forEach((pr, i) => { pr.move = pr.q ? Math.min(800, Math.max(420, 300 + pr.dist * 6)) : 450; times.push(beats[i]); starts.push(beats[i] - pr.move - 220); });
   pairs.forEach((pr, i) => { pr.t0 = starts[i]; pr.d = times[i] - starts[i]; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
   const GATHER = BOOM + 1600;
-  return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER, built: null, T: GATHER + 5600 };
+  return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER, built: null, T: GATHER + 5600, bw };
 }
 function bwBurst(S, x, y, n, rad, tintI, sp0, sp1, vx, vy, rnd, src) {
   const col = typeof tintI === "number" ? BW_TINT[tintI] : tintI, id = src || (tintI + ":" + x.toFixed(0));
@@ -10382,7 +10384,8 @@ function bwBack(S, g, t, dt, map) {
 // Battleworld is the pieces themselves: a few of the broken worlds each get a sector of the new planet, the sector is cut into fragments, and each
 // fragment is one of that world's own pieces, flying in and turning to fit its place, so the planet is built piece by piece with nothing faded in over it
 function bwPlan(S) {
-  const { W, H, rnd } = S, CX = W / 2, CY = H / 2, RB = Math.min(W, H) * .27, groups = {};
+  const { W, H, rnd } = S, RB = Math.min(W, H) * .27, groups = {}, at = S.bw && !S.bw.off ? [S.bw.sx, S.bw.sy] : [W / 2, H / 2];
+  const CX = Math.max(RB + 10, Math.min(W - RB - 10, at[0])), CY = Math.max(RB + 26, Math.min(H - RB - 30, at[1]));   // where the pin is, kept on screen
   S.pieces.forEach(p => { (groups[p.src] = groups[p.src] || []).push(p); });
   const ids = Object.keys(groups), ang = id => Math.atan2(groups[id][0].home[1] - CY, groups[id][0].home[0] - CX);
   const mains = ids.filter(id => id.startsWith("0:") || id.startsWith("1:")), rest = ids.filter(id => !mains.includes(id) && groups[id].length >= 10).sort((x, y) => ang(x) - ang(y));
@@ -10409,9 +10412,11 @@ function bwPlan(S) {
   S.built = { CX, CY, RB, cells };
 }
 function bwFront(S, g, t, dt, map) {
-  const G = S.GATHER, T = S.T, fade = 1 - clamp01((t - T + 1300) / 900);
+  const G = S.GATHER, T = S.T, SH0 = T - 2000, sh = easeIO(clamp01((t - SH0) / 1000)), pin = S.bw && !S.bw.off ? [S.bw.sx, S.bw.sy] : null;
+  const fade = pin ? 1 - clamp01((t - SH0 - 950) / 150) : 1 - clamp01((t - T + 1300) / 900);
   if (t >= G && !S.built) bwPlan(S);
-  const B = S.built, shade = (col, k) => col.split(",").map(v => Math.max(0, Math.min(255, v * k | 0))).join(",");
+  const B = S.built; if (B && pin && sh > 0) { g.save(); g.translate(lerp(B.CX, pin[0], sh), lerp(B.CY, pin[1], sh)); const k = lerp(1, 4 / B.RB, sh); g.scale(k, k); g.translate(-B.CX, -B.CY); }
+  const shade = (col, k) => col.split(",").map(v => Math.max(0, Math.min(255, v * k | 0))).join(",");
   S.pieces.forEach(p => { if (p.born == null) p.born = t; const age = (t - p.born) / 1000, cool = clamp01(age / 1.4);
     let verts, al = 1, fill;
     const rel = (an, k) => { const c = Math.cos(an), si = Math.sin(an); return p.pts.map(([px, py]) => [(px * c - py * si) * k, (px * si + py * c) * k]); };
@@ -10426,15 +10431,21 @@ function bwFront(S, g, t, dt, map) {
     g.beginPath(); verts.forEach((v, j) => g[j ? "lineTo" : "moveTo"](v[0], v[1])); g.closePath(); g.fill();
     g.strokeStyle = p.landed ? "rgba(20,12,6,.55)" : "rgba(255,213,138,.5)"; g.lineWidth = p.landed ? .6 : .5; g.stroke(); });
   g.globalAlpha = 1;
+  if (B && pin && sh > 0) g.restore();
+  if (B && pin && sh > 0) { g.save(); g.translate(lerp(B.CX, pin[0], sh), lerp(B.CY, pin[1], sh)); const k = lerp(1, 4 / B.RB, sh); g.scale(k, k); g.translate(-B.CX, -B.CY); }
   // once a sector's last piece is in, the seam round it and the planet's rim catch the light
   if (B) { B.cells.forEach(c => { if (c.got < c.n) return; c.at = c.at || t; const k = clamp01((t - c.at) / 250) * fade; g.beginPath(); c.poly.forEach((p, i) => g[i ? "lineTo" : "moveTo"](p[0], p[1])); g.closePath();
       g.strokeStyle = `rgba(16,10,6,${.9 * k})`; g.lineWidth = 2.2; g.stroke(); g.strokeStyle = `rgba(255,213,138,${.6 * k})`; g.lineWidth = .7; g.stroke(); });
     if (B.cells.every(c => c.got >= c.n)) { B.at = B.at || t; const k = clamp01((t - B.at) / 400) * fade; g.strokeStyle = `rgba(255,213,138,${.95 * k})`; g.lineWidth = 1.5; g.beginPath(); g.arc(B.CX, B.CY, B.RB, 0, Math.PI * 2); g.stroke();
-      g.globalAlpha = k; g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", B.CX, B.CY + B.RB + 20); g.globalAlpha = 1; } }
+      if (pin && sh > 0) { g.restore(); const px = lerp(B.CX, pin[0], sh), py = lerp(B.CY, pin[1], sh), r = lerp(B.RB, 4, sh); g.globalAlpha = clamp01((t - B.at) / 400) * (1 - clamp01((t - SH0 - 1500) / 600)); g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", px, py + r + 20 - 4 * sh); g.globalAlpha = 1; g.save(); const kk = lerp(1, 4 / B.RB, sh); g.translate(px, py); g.scale(kk, kk); g.translate(-B.CX, -B.CY); }
+      if (!(pin && sh > 0)) { g.globalAlpha = k; g.textAlign = "center"; g.fillStyle = "#FFD58A"; g.font = "12px 'Share Tech Mono','Courier New',monospace"; g.fillText("BATTLEWORLD", B.CX, B.CY + B.RB + 20); g.globalAlpha = 1; } } }
+  if (B && pin && sh > 0) g.restore();
+  // it lands in its pin: the pin comes back with a ring off it
+  if (pin && t >= SH0 + 1000) { S.bw.el.classList.remove("bwgone"); const k = clamp01((t - SH0 - 1000) / 700); if (k < 1) { g.strokeStyle = `rgba(255,213,138,${1 - k})`; g.lineWidth = 1.5; g.beginPath(); g.arc(pin[0], pin[1], 5 + 26 * k, 0, Math.PI * 2); g.stroke(); } }
   // and once it's gone, the map comes back the way it was
-  const back = clamp01((t - T + 900) / 800); if (back > 0) S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.el.classList.remove("bwgone"); o.el.style.opacity = back.toFixed(2); }));
+  const back = pin ? clamp01((t - SH0) / 700) : clamp01((t - T + 900) / 800); if (back > 0) S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.el.classList.remove("bwgone"); o.el.style.opacity = back.toFixed(2); }));
 }
-function bwEnd(S, map) { S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
+function bwEnd(S, map) { if (S.bw) S.bw.el.classList.remove("bwgone"); S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
 function atlBattleworld(map, a, b, w) {
   if (atlFxOn) return; if (REDUCED) { found("incursion"); return; } atlFxOn = true;
   const { cv, g, at, W, H } = atlLayer(map, null), T0 = 0, BOOM = 5400, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
