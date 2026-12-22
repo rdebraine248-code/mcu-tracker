@@ -2371,8 +2371,10 @@ const tlOrd = () => REL_MODE() ? "release" : "universe";
 const focusLane = () => state.mode === "timeline" && tlFocus && !prunedLanes[tlFocus] && (tlFocus === "main" || branched()) ? tlFocus : null;
 // the titles the meter, Up next and the "Now in" line describe
 const meterList = () => { const f = focusLane(), all = branched() ? TLX().filter(e => !prunedLanes[e.lane]) : TLX().filter(e => e.lane === "main"); return f ? all.filter(e => e.lane === f) : all; };
+// where the branch timelines end: every one of them converges on this row, and only the Sacred Timeline runs on below it
+let TL_CONV = () => TLX().length - 1;
 function tlRow(e, i, show, stepOf, folded) {
-  const SPLIT = splitOf(), L = LANES[e.lane], after = i > SPLIT, at = i === SPLIT, last = i === TLX().length - 1;
+  const C = TL_CONV(), SPLIT = splitOf(), L = LANES[e.lane], after = i > SPLIT && i <= C, at = i === SPLIT, last = i === C;
   const isBranch = e.lane !== "main";
   const M = LANES.main.p;
   let main = `<line data-ln="main" x1="${M}" y1="${i === TLX().findIndex(x => x.lane === "main") ? 50 : 0}" x2="${M}" y2="100" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
@@ -2407,6 +2409,10 @@ function tlRow(e, i, show, stepOf, folded) {
     <span class="tl-text ${side}"><span class="tt">${tnh(e.t)}</span><span class="meta">${e.era ? `<span class="era">${esc(e.era)}</span>` : ""}${laneTxt}${crossTxt}${at && show ? `<span class="lane" style="--lc:#FFD08A">The timeline branches here</span>` : ""}${e.t === INC_MARK && on ? incMark() : ""}</span>${epChipT(e.t, on)}</span>
   </button></li>`;
 }
+/* MOCKUP BEGIN converge */
+// owner, 22 December 2026: on the Sacred Timeline every line crosses into Avengers: Doomsday, then the one line runs on into Secret Wars
+TL_CONV = () => REL_MODE() ? TLX().length - 1 : TLX().findIndex(e => e.t === "Avengers: Doomsday");
+/* MOCKUP END */
 // the Doomsday marker: like the branches after Loki S1, it only shows while Avengers: Doomsday is checked on this timeline. Tapping it opens every Incursion as a list of
 // this timeline's own, checked off separately from the boxes, so the timeline still works as a watch list on its own. The worlds never join the lines
 const INC_MARK = "Avengers: Doomsday";
