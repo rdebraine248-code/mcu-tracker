@@ -45,6 +45,16 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
     // a short tap: what it always did (the Network), not the scene again
     await p.evaluate(() => { delete state.eggs.killmonger; }); await M.move(k[0], k[1]); await M.down(); await sleep(110); await M.up(); await sleep(900);
     ok(!(await E('killmonger')), 'a short tap on T\'Challa played the scene'); }
-  ok(await p.evaluate(() => ['stane', 'vanko', 'killmonger'].every(id => EGG_AT[id] && EGG_AT[id][0] === 'raft')), 'the three are not in the Raft');
+  // The one you admire: its file wears the face of the hero you've watched most; hold the ID card and it shows what it is, then wears the face again
+  await open('supreme-intelligence'); await sleep(400);
+  const who = () => p.evaluate(() => { const c = document.querySelector('#collView .uf-card'); return c ? [c.querySelector('.uf-who h3').textContent, !!c._si] : null; });
+  const s0 = await who(); ok(s0 && s0[1] && !/Supreme/.test(s0[0]), 'the Supreme Intelligence\'s file is not wearing a face ' + JSON.stringify(s0));
+  const sc = await p.evaluate(() => { const r = document.querySelector('#collView .uf-card').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await M.move(sc[0], sc[1]); await M.down(); await sleep(750); await M.up(); await sleep(2000);
+  const s1 = await who(); ok(s1 && /Supreme/.test(s1[0]), 'the reveal did not show the Supreme Intelligence ' + JSON.stringify(s1));
+  await sleep(3000); ok(await E('supreme'), 'The one you admire did not record'); ok(await p.evaluate(() => !document.querySelector('.fx-lock')), 'The one you admire left something over the file');
+  await p.evaluate(() => { closeColl(true); }); await sleep(300); await open('supreme-intelligence'); await sleep(400);
+  const s2 = await who(); ok(s2 && s2[1] && s2[0] === s0[0], 'reopened, the file is not wearing the face again ' + JSON.stringify(s2));
+  ok(await p.evaluate(() => ['stane', 'vanko', 'killmonger', 'supreme'].every(id => EGG_AT[id] && EGG_AT[id][0] === 'raft')), 'the three are not in the Raft');
   ok(!errs.filter(e => !/cross-origin frame/.test(e)).length, 'page errors: ' + errs.slice(0, 2).join(' | '));
-  await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: The reactor, The whips, Is this your king?'); process.exit(fails.length ? 1 : 0); })();
+  await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: The reactor, The whips, Is this your king?, The one you admire'); process.exit(fails.length ? 1 : 0); })();

@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   await p.evaluate(() => openFile()); await sleep(600);
   const t = await p.evaluate(() => [...document.querySelectorAll('#fileView .af-s')].map(e => [e.dataset.afs, e.querySelector('.n').textContent, !!e.querySelector('.stamp')]));
   ok(t.reduce((n, x) => n + +x[1].split('/')[1], 0) === await p.evaluate(() => EGGS.length), 'the sectors don\'t add up to every egg ' + JSON.stringify(t));
-  ok(t.some(x => x[0] === 'compound' && x[1] === '1/3' && !x[2]) && t.some(x => x[0] === 'raft' && x[1] === '0/5') && t.some(x => x[0] === 'story' && x[1].startsWith('3/') && !x[2]), 'sector counts or cleared stamps wrong ' + JSON.stringify(t));
+  ok(t.some(x => x[0] === 'compound' && x[1] === '1/3' && !x[2]) && t.some(x => x[0] === 'raft' && x[1] === '0/6') && t.some(x => x[0] === 'story' && x[1].startsWith('3/') && !x[2]), 'sector counts or cleared stamps wrong ' + JSON.stringify(t));
   await p.tap('#fileView [data-afs=compound]'); await sleep(700);
   const c = await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('chp'))).map(n => n.textContent).join('').trim()));   // the archives' cards open with their chapter's name
   ok(await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].every(e => e.querySelector('.chp') && e.querySelector('.chp').textContent)), 'an archive card without its chapter');

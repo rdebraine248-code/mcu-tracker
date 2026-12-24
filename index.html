@@ -15084,6 +15084,140 @@ EGG_AT["killmonger"] = ["raft", "Killmonger's file"];
   document.addEventListener("click", ev => { if (on || performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   document.addEventListener("contextmenu", ev => { if (on || performance.now() < eat) ev.preventDefault(); }, true);
 })();
+/* --- egg: supreme --- */
+/* ---------- The one you admire (Captain Marvel). The Supreme Intelligence appears to each Kree as the person they admire most; to Carol it
+   wears the face of a woman she can't place. Its file in the Raft wears the face of the hero you've watched most, and now and then the
+   disguise slips, seen for a moment through ribbed glass. Hold the card: the face breaks into columns of glass that stretch into light and
+   run off, and through them the file is seen as what it is, until the light thins and it settles. Reopen it and it wears a face again ---------- */
+(() => {
+  EGGS.push(["supreme", "The one you admire", "The Kree's ruler wears a face you'll know. Its file in the Raft isn't telling you who it really is.", "After Captain Marvel, open the Supreme Intelligence's file in the Raft (it wears the hero you've watched most) and hold its ID card.", 1]);
+  EGG_AT["supreme"] = ["raft", "Supreme Intelligence's file"];
+  const ID = "supreme-intelligence", cl = v => Math.max(0, Math.min(1, v)), io = v => (v = cl(v), v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2), out = v => 1 - Math.pow(1 - cl(v), 3);
+  const CP_SC = { act: "#4FA3FF", off: "#A98BE8", ret: "#4FCB8A", fug: "#E9A13A", imp: "#E04A3A", mis: "#C8B6F2", dec: "#8592A6" };
+  // the person it shows you: of the heroes whose Compound files you've seen (state.cpSeen), the one you've watched in the most titles; if
+  // you've never opened the Compound, the hero you've watched in the most titles. Ties go to the one with more entries on file
+  function admired() {
+    const si = THREATS.find(o => o.id === ID), uni = si ? rfUniOf(si) : "mcu", seen = state.cpSeen || {};
+    let L = ALLIES.filter(o => !o.grp && rfUniOf(o) === uni && cpSteps(o).length); const S = L.filter(o => seen[o.id]); if (S.length) L = S;
+    const score = o => { const s = cpSteps(o); return new Set(s.map(x => stepTtl(x).replace(/ · Episode .*$/, ""))).size * 1000 + s.length; };
+    return L.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  let revealed = false, busy = false;
+  // the disguise: the card's own elements take the hero's file; their original contents are kept on the card to put back
+  function disguise(rec) {
+    const card = rec.querySelector(".uf-card"), o = admired(); if (!card || !o || card._si) return;
+    const top = card.querySelector(".uf-top > span"), st = card.querySelector(".uf-st"), mk = card.querySelector(".uf-mark"), h3 = card.querySelector(".uf-who h3"), p = card.querySelector(".uf-who p");
+    const k = card._si = { o, top: top.textContent, st: st.textContent, mkC: mk.className, mkH: mk.innerHTML, h3: h3.textContent, p: p ? p.textContent : null, css: card.getAttribute("style"), meT: null, me: null };
+    // the middle of its connections web wears the hero's initials too (the web is drawn a moment after the file)
+    const wearWeb = () => { if (card._si !== k || k.meT) return true; const svg = rec.querySelector(".npweb"), meT = svg && [...svg.querySelectorAll(":scope > text")].pop(); if (!meT) return false;
+      k.meT = meT; k.me = meT.textContent; meT.textContent = cpInit(cpName(o)); return true; };
+    if (!wearWeb()) [60, 250, 700, 1600].forEach(ms => setTimeout(wearWeb, ms));
+    const em = !!(o.em && EMBLEMS[o.em] && embOpen(o.em)), sc = CP_SC[CP_ST[cpStatusOf(o)]] || "#4FA3FF";
+    top.textContent = "Personnel file " + cpNo(o).replace(/^ID /, ""); st.textContent = cpStatusOf(o); mk.className = "uf-mark" + (em ? " em" : ""); mk.innerHTML = cpBadge(o);
+    h3.textContent = cpName(o); if (p) p.textContent = cpKind(o);
+    card.style.setProperty("--acc", "#5FA8FF"); card.style.setProperty("--acc2", "#9FC8FF"); card.style.setProperty("--sc", sc);
+    flicker(card);
+  }
+  function undisguise(card) {
+    const k = card._si; if (!k) return; card._si = null;
+    if (k.flk) { clearTimeout(k.flk.to); k.flk.cv.remove(); }
+    card.querySelector(".uf-top > span").textContent = k.top; card.querySelector(".uf-st").textContent = k.st; const mk = card.querySelector(".uf-mark"); mk.className = k.mkC; mk.innerHTML = k.mkH;
+    const h3 = card.querySelector(".uf-who h3"); h3.textContent = k.h3; h3.style.transform = h3.style.textShadow = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style");
+    const p = card.querySelector(".uf-who p"); if (p && k.p != null) p.textContent = k.p; if (k.meT) k.meT.textContent = k.me;
+    k.css == null ? card.removeAttribute("style") : card.setAttribute("style", k.css);
+  }
+  // the glass: the Supreme Intelligence shows itself the way it does to Carol, a figure seen through ribbed glass, smeared into tall
+  // columns of light with rainbow edges. A streak: a white core, cyan on its left, warm on its right, fading at both ends
+  function streak(g, x, y0, y1, w, a) {
+    if (a <= 0 || y1 <= y0) return; const gr = (c, k) => { const s = g.createLinearGradient(0, y0, 0, y1); s.addColorStop(0, `rgba(${c},0)`); s.addColorStop(.25, `rgba(${c},${k})`); s.addColorStop(.8, `rgba(${c},${k})`); s.addColorStop(1, `rgba(${c},0)`); return s; };
+    g.fillStyle = gr("120,220,255", (.35 * a).toFixed(3)); g.fillRect(x - w * .5 - 1.6, y0, w * .6, y1 - y0);
+    g.fillStyle = gr("255,150,200", (.3 * a).toFixed(3)); g.fillRect(x + w * .1 + 1.2, y0, w * .6, y1 - y0);
+    g.fillStyle = gr("255,236,170", (.22 * a).toFixed(3)); g.fillRect(x + w * .4 + 2.2, y0, w * .4, y1 - y0);
+    g.fillStyle = gr("248,252,255", (.75 * a).toFixed(3)); g.fillRect(x - w * .5, y0, w, y1 - y0);
+  }
+  // the bright floor of light under the figure: a glowing line with spikes of light standing up off it
+  function floor(g, l, r, y, a, sp) {
+    if (a <= 0) return; const gr = g.createLinearGradient(l, 0, r, 0); gr.addColorStop(0, "rgba(230,245,255,0)"); gr.addColorStop(.5, `rgba(240,250,255,${.8 * a})`); gr.addColorStop(1, "rgba(230,245,255,0)");
+    g.fillStyle = gr; g.fillRect(l, y - 1, r - l, 2.5);
+  }
+  // the columns: copies of the card, each showing one vertical slice of it, so each can slide and stretch on its own like a rib of glass
+  function columns(card, n) {
+    const r = card.getBoundingClientRect();
+    return [...Array(n)].map((_, i) => { const c = card.cloneNode(true); c._si = null; c.querySelectorAll("canvas").forEach(x => x.remove());
+      c.style.cssText = (card.getAttribute("style") || "") + `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;z-index:98;pointer-events:none;clip-path:inset(0 ${(100 - (i + 1) / n * 100).toFixed(2)}% 0 ${(i / n * 100).toFixed(2)}%);will-change:transform;transform-origin:50% ${(20 + Math.random() * 60).toFixed(0)}%`;
+      c.classList.add("si-strip"); document.body.appendChild(c);
+      return { c, x: r.left + r.width * (i + .5) / n, w: r.width / n, dy: (Math.random() - .5) * 2, sy: Math.random(), go: Math.random(), ph: Math.random() * 7 }; });
+  }
+  // now and then the disguise slips: for a moment the card is seen through the glass, its columns sliding out of line, light running up them
+  function flicker(card) {
+    const k = card._si, cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;z-index:3;mix-blend-mode:screen";
+    card.appendChild(cv); const f = k.flk = { cv, to: 0 }, h3 = card.querySelector(".uf-who h3");
+    const once = () => {
+      if (!card.isConnected || card._si !== k) return; if (REDUCED) return;
+      const r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { f.to = setTimeout(once, 2000); return; } const F = fxCanvas(99), g = F.g; g.translate(r.left, r.top);
+      const D = 520, t0 = performance.now(), S = [...Array(14)].map(() => ({ x: Math.random() * r.width, w: 1 + Math.random() * 4, a: .4 + Math.random() * .6, up: 20 + Math.random() * 60, dn: 10 + Math.random() * 30 }));
+      haptic(6);
+      const fr = now => { const t = now - t0; if (!card.isConnected || card._si !== k) { F.cv.remove(); return; } g.clearRect(-r.left, -r.top, innerWidth, innerHeight);
+        if (t < D) { const a = Math.sin(t / D * Math.PI);
+          S.forEach(s => streak(g, s.x, -s.up * a, r.height + s.dn * a, s.w, a * s.a));
+          h3.style.textShadow = `${(-4 * a).toFixed(1)}px 0 rgba(120,220,255,${.85 * a}), ${(4 * a).toFixed(1)}px 0 rgba(255,150,200,${.7 * a})`;
+          requestAnimationFrame(fr); }
+        else { F.cv.remove(); h3.style.textShadow = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style"); f.to = setTimeout(once, 2400 + Math.random() * 2600); } };
+      requestAnimationFrame(fr); };
+    f.to = setTimeout(once, 1100);
+  }
+  // hold the card: the face breaks up into columns of glass, they stretch into light and run off up and down, and through them the file
+  // is seen as what it is, its edges split into colour; then the light thins out and it settles as itself
+  function reveal(card) {
+    const k = card._si; if (!k || busy) return; busy = true; revealed = true; haptic([15, 30, 15]);
+    clearTimeout(k.flk.to); k.flk.cv.getContext("2d").clearRect(0, 0, 1e4, 1e4); document.querySelectorAll(".si-strip").forEach(e => e.remove()); card.style.opacity = "";
+    const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you watch from here: taps don't reach the file
+    const r = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, cols = columns(card, 1);
+    // underneath, the card is itself again, cold white light on it, its name split into colour as if through the glass
+    undisguise(card); const h3 = card.querySelector(".uf-who h3"), css0 = card.getAttribute("style");
+    const look = a => { if (a <= 0) { css0 == null ? card.removeAttribute("style") : card.setAttribute("style", css0); h3.style.textShadow = h3.style.color = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style"); return; }
+      const m = (c, n) => `color-mix(in srgb, ${c} ${Math.round(a * 100)}%, ${n})`;
+      card.style.setProperty("--acc", m("#EAF4FF", "#FF7A6B")); card.style.setProperty("--acc2", m("#FFFFFF", "#FFB4AA")); card.style.setProperty("--sc", m("#DDEBFF", "#8592A6"));
+      card.style.filter = `blur(${(1.6 * a).toFixed(2)}px) brightness(${(1 + .35 * a).toFixed(2)})`;
+      h3.style.color = m("#FFFFFF", "#F2F6FC"); h3.style.textShadow = `${(-5 * a).toFixed(1)}px 0 rgba(120,220,255,${(.85 * a).toFixed(2)}), ${(5 * a).toFixed(1)}px 0 rgba(255,150,200,${(.75 * a).toFixed(2)}), 0 0 ${(16 * a).toFixed(0)}px rgba(240,250,255,${(.7 * a).toFixed(2)})`; };
+    look(1);
+    const fx = fxCanvas(99), back = fxCanvas(97), top = r.top, bot = r.bottom, Lx = r.left - 30, Rx = r.right + 30;
+    // the tall streaks: from the card up and down past it, each with its own width and moment
+    const ST = [...Array(46)].map(() => ({ x: Lx + Math.random() * (Rx - Lx), w: .8 + Math.random() * 5.5, up: 40 + Math.random() * (top + 40), dn: 20 + Math.random() * Math.min(240, H - bot), at: Math.random() * 900, a: .35 + Math.random() * .65 }));
+    const SP = [...Array(26)].map(() => ({ u: Math.random(), h: 6 + Math.random() * 30, ph: Math.random() * 7 }));
+    let got = false, hp = 0;
+    const end = () => { cols.forEach(c => c.c.remove()); fx.cv.remove(); back.cv.remove(); lock.remove(); look(0); busy = false; };
+    fxRun(4000, t => {
+      if (!card.isConnected || !collOpen || collRec !== ID) return true;
+      const f = fx.g, b = back.g; f.clearRect(0, 0, W, H); b.clearRect(0, 0, W, H);
+      // 1. the columns of the face slide out of line, then each stretches into a streak of light and is gone
+      const go = io((t - 300) / 1000); cols.forEach(c => { c.c.style.opacity = String(1 - go); });
+      // 2. the light: tall streaks up and down through the whole space round the card, and a floor of light under it
+      const rise = out(t / 800), thin = io((t - 2300) / 1300);
+      ST.forEach(s => { const u = cl((t - s.at * .3) / 650) * (1 - thin); if (u <= 0) return; streak(b, s.x + Math.sin(t / 700 + s.x) * 1.2, top - s.up, bot + s.dn, s.w, u * s.a * (.8 + .2 * Math.sin(t / 160 + s.x))); });
+      floor(f, Lx, Rx, bot + 4, rise * (1 - thin), SP);
+      // a faint wash of colour high up, like the light in the glass
+      if (rise * (1 - thin) > 0) { b.save(); b.globalCompositeOperation = "lighter"; const a = .14 * rise * (1 - thin), cx = r.left + r.width / 2, cy = top - 20, gr = b.createRadialGradient(cx, cy, 0, cx, cy, r.width * .5);
+        gr.addColorStop(0, `rgba(120,255,170,${a})`); gr.addColorStop(.5, `rgba(255,120,150,${a * .6})`); gr.addColorStop(1, "rgba(0,0,0,0)"); b.fillStyle = gr; b.fillRect(0, 0, W, H); b.restore(); }
+      if (t > 1300 && !got) { got = true; haptic([30, 40, 60]); if (card.isConnected && collOpen && collRec === ID) found("supreme"); }
+      // 3. it settles: the cold light leaves the file and its own colour comes back
+      look(1 - io((t - 2500) / 1200));
+      return t > 3800;
+    }, end);
+  }
+  // put the face on whenever its file is drawn; a reveal holds until the file is closed or another is opened
+  const want = () => collOpen && collMode === "raft" && collRec === ID;   // no watch gate: the file is only in the Raft once Captain Marvel is
+  { const rc0 = renderColl; renderColl = function () { const o = rc0.apply(this, arguments);
+      if (!want()) revealed = false; else if (!revealed) { const rec = document.querySelector("#collView .co-rec"); if (rec) disguise(rec); } return o; }; }
+  { const cc0 = closeColl; closeColl = function () { const o = cc0.apply(this, arguments); if (!collOpen) revealed = false; return o; }; }
+  let eat = 0;
+  document.addEventListener("pointerdown", ev => {
+    const card = ev.target.closest && ev.target.closest("#collView .uf-card"); if (!card || !card._si || busy || ev.button > 0 || !want()) return;
+    cxHold(ev, 600, () => { if (!card._si) return; eat = 1e15; if (REDUCED) { revealed = true; undisguise(card); found("supreme"); return; } reveal(card); });
+  }, true);
+  ["pointerup", "pointercancel"].forEach(e => document.addEventListener(e, () => { if (eat > 1e14) eat = performance.now() + 400; }, true));
+  document.addEventListener("click", ev => { if (performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
+})();
 /* the Darkhold and the Sokovia Accords go back to their own Collection files: off their titles, onto their pages */
 delete ROW_EGGS["Doctor Strange in the Multiverse of Madness"]; delete ROW_EGGS["Captain America: Civil War"];
 EGG_AT.darkhold = ["collection", "The Darkhold's file"]; EGG_AT.accords = ["collection", "The Sokovia Accords' file"];
@@ -17210,152 +17344,6 @@ EGG_AT["modok"] = ["raft", "Darren Cross's file"];
   }, true);
   ['pointerup', 'pointercancel'].forEach(e => document.addEventListener(e, () => { if (eat > 1e14) eat = performance.now() + 400; }, true));
   document.addEventListener('click', ev => { if (performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
-})();
-/* --- egg: supreme --- */
-/* ---------- The one you admire (Captain Marvel): after Captain Marvel, the Supreme Intelligence's file in the Raft never shows its own face.
-   The Kree's AI appears to each of them as the person they admire most (to Carol, Dr. Wendy Lawson, whom she can't remember), so its ID card
-   wears the hero you've followed furthest: their name, their mark, their file number, the Compound's colours, and now and then the green of
-   the AI flickers through underneath. Hold the card and the disguise breaks up in slices, the AI's green neural mind floods through the card
-   and its true name shows; then the green draws back into its mark and the file settles as itself. Reopen it and it wears a face again ---------- */
-(() => {
-  EGGS.push(["supreme", "The one you admire", "The Kree's ruler wears a face you'll know. Its file in the Raft isn't telling you who it really is.", "After Captain Marvel, open the Supreme Intelligence's file in the Raft (it wears the hero you've watched most) and hold its ID card.", 1]);
-  EGG_AT["supreme"] = ["raft", "Supreme Intelligence's file"];
-  const ID = "supreme-intelligence", GREEN = "61,255,154", cl = v => Math.max(0, Math.min(1, v)), io = v => (v = cl(v), v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2), out = v => 1 - Math.pow(1 - cl(v), 3);
-  const CP_SC = { act: "#4FA3FF", off: "#A98BE8", ret: "#4FCB8A", fug: "#E9A13A", imp: "#E04A3A", mis: "#C8B6F2", dec: "#8592A6" };
-  // the person it shows you: of the heroes whose Compound files you've seen (state.cpSeen), the one you've watched in the most titles; if
-  // you've never opened the Compound, the hero you've watched in the most titles. Ties go to the one with more entries on file
-  function admired() {
-    const si = THREATS.find(o => o.id === ID), uni = si ? rfUniOf(si) : "mcu", seen = state.cpSeen || {};
-    let L = ALLIES.filter(o => !o.grp && rfUniOf(o) === uni && cpSteps(o).length); const S = L.filter(o => seen[o.id]); if (S.length) L = S;
-    const score = o => { const s = cpSteps(o); return new Set(s.map(x => stepTtl(x).replace(/ · Episode .*$/, ""))).size * 1000 + s.length; };
-    return L.sort((a, b) => score(b) - score(a))[0] || null;
-  }
-  let revealed = false, busy = false;
-  // the disguise: the card's own elements take the hero's file; their original contents are kept on the card to put back
-  function disguise(rec) {
-    const card = rec.querySelector(".uf-card"), o = admired(); if (!card || !o || card._si) return;
-    const top = card.querySelector(".uf-top > span"), st = card.querySelector(".uf-st"), mk = card.querySelector(".uf-mark"), h3 = card.querySelector(".uf-who h3"), p = card.querySelector(".uf-who p");
-    const k = card._si = { o, top: top.textContent, st: st.textContent, mkC: mk.className, mkH: mk.innerHTML, h3: h3.textContent, p: p ? p.textContent : null, css: card.getAttribute("style"), meT: null, me: null };
-    // the middle of its connections web wears the hero's initials too (the web is drawn a moment after the file)
-    const wearWeb = () => { if (card._si !== k || k.meT) return true; const svg = rec.querySelector(".npweb"), meT = svg && [...svg.querySelectorAll(":scope > text")].pop(); if (!meT) return false;
-      k.meT = meT; k.me = meT.textContent; meT.textContent = cpInit(cpName(o)); return true; };
-    if (!wearWeb()) [60, 250, 700, 1600].forEach(ms => setTimeout(wearWeb, ms));
-    const em = !!(o.em && EMBLEMS[o.em] && embOpen(o.em)), sc = CP_SC[CP_ST[cpStatusOf(o)]] || "#4FA3FF";
-    top.textContent = "Personnel file " + cpNo(o).replace(/^ID /, ""); st.textContent = cpStatusOf(o); mk.className = "uf-mark" + (em ? " em" : ""); mk.innerHTML = cpBadge(o);
-    h3.textContent = cpName(o); if (p) p.textContent = cpKind(o);
-    card.style.setProperty("--acc", "#5FA8FF"); card.style.setProperty("--acc2", "#9FC8FF"); card.style.setProperty("--sc", sc);
-    flicker(card);
-  }
-  function undisguise(card) {
-    const k = card._si; if (!k) return; card._si = null;
-    if (k.flk) { clearTimeout(k.flk.to); k.flk.cv.remove(); }
-    card.querySelector(".uf-top > span").textContent = k.top; card.querySelector(".uf-st").textContent = k.st; const mk = card.querySelector(".uf-mark"); mk.className = k.mkC; mk.innerHTML = k.mkH;
-    const h3 = card.querySelector(".uf-who h3"); h3.textContent = k.h3; h3.style.transform = h3.style.textShadow = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style");
-    const p = card.querySelector(".uf-who p"); if (p && k.p != null) p.textContent = k.p; if (k.meT) k.meT.textContent = k.me;
-    k.css == null ? card.removeAttribute("style") : card.setAttribute("style", k.css);
-  }
-  // the neural mind: branching green dendrites with bright synapses, grown from a point (the mark) out over a box
-  function mind(box, from, n) {
-    const N = [], E = [];
-    for (let i = 0; i < n; i++) N.push({ x: box.l + Math.random() * box.w, y: box.t + Math.random() * box.h, ph: Math.random() * 7 });
-    N.push({ x: from[0], y: from[1], ph: 0 }); N.forEach(a => a.d = Math.hypot(a.x - from[0], a.y - from[1]));
-    N.forEach((a, i) => { const near = N.map((b, j) => [Math.hypot(a.x - b.x, a.y - b.y), j]).filter(x => x[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, 2);
-      near.forEach(([d, j]) => { if (j > i || !near.some(x => x[1] === j)) { const b = N[j], mx = (a.x + b.x) / 2 + (Math.random() - .5) * d * .5, my = (a.y + b.y) / 2 + (Math.random() - .5) * d * .5; E.push({ a, b, mx, my, d: Math.min(a.d, b.d), sp: Math.random() }); } }); });
-    return { N, E };
-  }
-  function drawMind(g, M, R, a, t, pulse) {   // R: how far from the mark it has grown; a: its strength
-    if (a <= 0) return; g.save(); g.lineCap = "round";
-    M.E.forEach(e => { if (e.d > R) return; const k = cl((R - e.d) / 60) * a; g.strokeStyle = `rgba(${GREEN},${(.45 * k).toFixed(3)})`; g.lineWidth = 1.1; g.shadowColor = `rgb(${GREEN})`; g.shadowBlur = 6;
-      g.beginPath(); g.moveTo(e.a.x, e.a.y); g.quadraticCurveTo(e.mx, e.my, e.b.x, e.b.y); g.stroke();
-      if (pulse) { const u = (t / 900 + e.sp) % 1, v = 1 - u, x = v * v * e.a.x + 2 * v * u * e.mx + u * u * e.b.x, y = v * v * e.a.y + 2 * v * u * e.my + u * u * e.b.y; g.fillStyle = `rgba(220,255,235,${(.9 * k).toFixed(3)})`; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); } });
-    g.shadowBlur = 8; M.N.forEach(nd => { if (nd.d > R) return; const k = cl((R - nd.d) / 40) * a * (.6 + .4 * Math.sin(t / 240 + nd.ph)); g.fillStyle = `rgba(${GREEN},${k.toFixed(3)})`; g.beginPath(); g.arc(nd.x, nd.y, 1.8, 0, 7); g.fill(); });
-    g.restore();
-  }
-  // its own mark: a green, liquid mind in a sphere, folds of light moving through it
-  function orb(g, x, y, r, a, t) {
-    if (a <= 0) return; g.save(); g.globalAlpha = a;
-    const halo = g.createRadialGradient(x, y, r * .6, x, y, r * 2.4); halo.addColorStop(0, `rgba(${GREEN},.45)`); halo.addColorStop(1, `rgba(${GREEN},0)`); g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 2.4, 0, 7); g.fill();
-    const rg = g.createRadialGradient(x - r * .3, y - r * .35, 0, x, y, r); rg.addColorStop(0, "#E6FFF0"); rg.addColorStop(.35, "#6BFFB4"); rg.addColorStop(.8, "#0E7A4A"); rg.addColorStop(1, "#06301E");
-    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    g.save(); g.beginPath(); g.arc(x, y, r * .95, 0, 7); g.clip(); g.strokeStyle = "rgba(220,255,235,.5)"; g.lineWidth = 1.1;
-    for (let k = 0; k < 7; k++) { g.beginPath(); for (let i = 0; i <= 30; i++) { const u = i / 30, ang = u * Math.PI * 2, rr = r * (.2 + k * .11) * (1 + .18 * Math.sin(ang * 3 + t / 300 + k)); const xx = x + Math.cos(ang) * rr, yy = y + Math.sin(ang) * rr * .85; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
-    g.restore(); g.strokeStyle = `rgba(${GREEN},.9)`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore();
-  }
-  // now and then the green shows through: a few slices of the card glitch, the name jumps, the mind glows faintly beneath
-  function flicker(card) {
-    const k = card._si, cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;z-index:3";
-    card.appendChild(cv); const f = k.flk = { cv, to: 0 }, h3 = card.querySelector(".uf-who h3");
-    const once = () => {
-      if (!card.isConnected || card._si !== k) return; if (REDUCED) return;
-      const r = card.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
-      const mr = card.querySelector(".uf-mark").getBoundingClientRect(), M = mind({ l: 0, t: 0, w: r.width, h: r.height }, [mr.left - r.left + mr.width / 2, mr.top - r.top + mr.height / 2], 22), t0 = performance.now(), D = 260;
-      const bands = [...Array(3 + (Math.random() * 3 | 0))].map(() => ({ y: Math.random() * r.height, h: 2 + Math.random() * 9, dx: (Math.random() - .5) * 14 }));
-      const fr = now => { const t = now - t0; if (!card.isConnected || card._si !== k) return; g.clearRect(0, 0, r.width, r.height);
-        if (t < D) { const a = Math.sin(t / D * Math.PI); drawMind(g, M, 1e4, .55 * a, t, false);
-          bands.forEach(b => { g.fillStyle = `rgba(6,40,24,${.55 * a})`; g.fillRect(0, b.y, r.width, b.h); g.fillStyle = `rgba(${GREEN},${.5 * a})`; g.fillRect(b.dx < 0 ? 0 : b.dx * 3, b.y, r.width * (.3 + Math.random() * .5), 1); });
-          h3.style.transform = `translateX(${(Math.random() - .5) * 5 * a}px)`; h3.style.textShadow = `-2px 0 rgba(${GREEN},${.8 * a}), 2px 0 rgba(255,80,120,${.4 * a})`;
-          if (t > D * .4 && t < D * .62) { orb(g, mr.left - r.left + mr.width / 2, mr.top - r.top + mr.height / 2, mr.width / 2 - 2, .85, t); }
-          requestAnimationFrame(fr); }
-        else { h3.style.transform = h3.style.textShadow = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style"); f.to = setTimeout(once, 2600 + Math.random() * 2600); } };
-      requestAnimationFrame(fr); };
-    f.to = setTimeout(once, 1100);
-  }
-  // hold the card: the disguise breaks up and it shows what it is, then settles as itself
-  function reveal(card) {
-    const k = card._si; if (!k || busy) return; busy = true; revealed = true; haptic([15, 30, 15]);
-    clearTimeout(k.flk.to); k.flk.cv.getContext("2d").clearRect(0, 0, 1e4, 1e4);
-    const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);   // you watch from here: taps don't reach the file
-    const r = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, mkEl = card.querySelector(".uf-mark"), mr = mkEl.getBoundingClientRect(), MX = [mr.left + mr.width / 2, mr.top + mr.height / 2], MR = mr.width / 2;
-    // slices of the disguised card, laid exactly over it
-    const NS = 9, strips = [...Array(NS)].map((_, i) => { const c = card.cloneNode(true); c._si = null; const cvx = c.querySelector("canvas"); if (cvx) cvx.remove();
-      c.style.cssText = (card.getAttribute("style") || "") + `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;z-index:98;pointer-events:none;clip-path:inset(${(i / NS * 100).toFixed(2)}% 0 ${(100 - (i + 1) / NS * 100).toFixed(2)}% 0);will-change:transform`;
-      c.classList.add("si-strip"); return { c, go: 380 + Math.random() * 950, dir: Math.random() < .5 ? -1 : 1, d: 50 + Math.random() * 120 }; });
-    strips.forEach(s => document.body.appendChild(s.c));
-    // underneath, the card is itself again, lit the AI's green
-    undisguise(card); const h3 = card.querySelector(".uf-who h3"), css0 = card.getAttribute("style");
-    const setGreen = a => { if (a <= 0) { css0 == null ? card.removeAttribute("style") : card.setAttribute("style", css0); if (css0 == null) requestAnimationFrame(() => { if (card.getAttribute("style") === "") card.removeAttribute("style"); }); h3.style.color = h3.style.textShadow = ""; if (!h3.getAttribute("style")) h3.removeAttribute("style"); return; }
-      // green fades to a cold grey, then the grey warms to the file's own red (a straight mix would pass through olive)
-      const mix = (g, n, r) => a > .5 ? `color-mix(in srgb, ${g} ${Math.round((a - .5) * 200)}%, ${n})` : `color-mix(in srgb, ${n} ${Math.round(a * 200)}%, ${r})`, p = Math.round(a * 100);
-      card.style.setProperty("--acc", mix("#3DFF9A", "#7F8CA6", "#FF7A6B")); card.style.setProperty("--acc2", mix("#9CFFC8", "#B8C2D4", "#FFB4AA")); card.style.setProperty("--sc", mix("#3DFF9A", "#8592A6", "#8592A6"));
-      h3.style.color = `color-mix(in srgb, #CFFFE4 ${p}%, #F2F6FC)`; h3.style.textShadow = `0 0 ${(14 * a).toFixed(1)}px rgba(${GREEN},${(.9 * a).toFixed(2)})`; };
-    setGreen(1);
-    const back = fxCanvas(97), front = fxCanvas(99), M = mind({ l: r.left - 10, t: r.top - 10, w: r.width + 20, h: r.height + 20 }, MX, 46), far = Math.hypot(r.width, r.height);
-    const slashes = [...Array(14)].map(() => ({ y: r.top + Math.random() * r.height, w: 40 + Math.random() * r.width * .6, x: r.left + Math.random() * r.width * .6, at: Math.random() * 1400 }));
-    let got = false, fired = 0;
-    const end = () => { strips.forEach(s => s.c.remove()); back.cv.remove(); front.cv.remove(); lock.remove(); setGreen(0); busy = false; };
-    fxRun(4800, t => {
-      if (!card.isConnected || !collOpen || collRec !== ID) return true;
-      const b = back.g, f = front.g; b.clearRect(0, 0, W, H); f.clearRect(0, 0, W, H);
-      // 1. the disguise breaks up: slices shudder, then one by one slide off and go
-      strips.forEach((s, i) => { const shake = cl(t / 380), off = io((t - s.go) / 420), jit = (Math.random() - .5) * (3 + 9 * shake) * (1 - off);
-        s.c.style.transform = `translateX(${(jit + s.dir * s.d * off).toFixed(1)}px) skewX(${(s.dir * 8 * off).toFixed(1)}deg)`; s.c.style.opacity = String(1 - off);
-        s.c.style.filter = `hue-rotate(${Math.round(off * 90)}deg) brightness(${(1 + .6 * off).toFixed(2)})`;
-        if (off > 0 && off < 1 && s.c.style.display !== "none") { const y0 = r.top + r.height * i / NS; f.fillStyle = `rgba(${GREEN},${(.7 * (1 - off)).toFixed(2)})`; f.fillRect(r.left, y0, r.width, 1.5); }
-        if (off >= 1) s.c.style.display = "none"; if (off > 0 && !s.hp) { s.hp = 1; if (fired++ % 3 === 0) haptic(8); } });
-      slashes.forEach(s => { const u = (t - s.at) / 120; if (u < 0 || u > 1) return; f.fillStyle = `rgba(${GREEN},${(.8 * Math.sin(u * Math.PI)).toFixed(2)})`; f.fillRect(s.x, s.y, s.w, 2); });
-      // 2. the mind floods through the card from its mark, synapses firing, and its own mark wakes
-      const grow = out((t - 150) / 1500), fade = io((t - 3000) / 1300), R = far * grow * (1 - fade) + 1;
-      drawMind(b, M, R, 1 - fade * .3, t, true);
-      const oa = cl((t - 700) / 500) * (1 - cl((t - 3500) / 900)), or = MR * (1 + .12 * out((t - 700) / 600) - .12 * cl((t - 3300) / 900)) + Math.sin(t / 160) * 1.2;
-      orb(f, MX[0], MX[1], or, oa, t);
-      if (t > 1650 && !got) { got = true; haptic([30, 40, 60]); fxRing(MX[0], MX[1], MR * 2.2, `rgb(${GREEN})`, 650, 0, 3); if (card.isConnected && collOpen && collRec === ID) found("supreme"); }
-      // 3. it settles: the green draws back into its mark and the file is its own colour again
-      setGreen(1 - io((t - 3200) / 1300));
-      return t > 4600;
-    }, end);
-  }
-  // put the face on whenever its file is drawn; a reveal holds until the file is closed or another is opened
-  const want = () => collOpen && collMode === "raft" && collRec === ID && atlSeenT("Captain Marvel");
-  { const rc0 = renderColl; renderColl = function () { const o = rc0.apply(this, arguments);
-      if (!want()) revealed = false; else if (!revealed) { const rec = document.querySelector("#collView .co-rec"); if (rec) disguise(rec); } return o; }; }
-  { const cc0 = closeColl; closeColl = function () { const o = cc0.apply(this, arguments); if (!collOpen) revealed = false; return o; }; }
-  let eat = 0;
-  document.addEventListener("pointerdown", ev => {
-    const card = ev.target.closest && ev.target.closest("#collView .uf-card"); if (!card || !card._si || busy || ev.button > 0 || !want()) return;
-    cxHold(ev, 600, () => { if (!card._si) return; eat = 1e15; if (REDUCED) { revealed = true; undisguise(card); found("supreme"); return; } reveal(card); });
-  }, true);
-  ["pointerup", "pointercancel"].forEach(e => document.addEventListener(e, () => { if (eat > 1e14) eat = performance.now() + 400; }, true));
-  document.addEventListener("click", ev => { if (performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
 })();
 /* --- egg: dreykov --- */
 /* ---------- The pheromone lock (Black Widow). Dreykov has a pheromone lock in every Widow: while she can smell him, no Widow can lay a hand
