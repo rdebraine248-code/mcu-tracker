@@ -4830,7 +4830,7 @@ function renderAtlas() {
     const off = q => Math.hypot(q.sx - G.x, q.sy - G.y), hit = G.x != null && (map._pins || []).filter(q => q !== G.p && !q.off && off(q) < 28).sort((a, b) => off(a) - off(b))[0];   // the world you dropped it on is the nearest one, not the first within reach
     if (!hit) { G.p.el.style.transform = `translate(${G.x0}px,${G.y0}px)`; return; }
     // the dragged Earth stays where you let it go, and the incursion pulls it in from there
-    const w = [atlT.x + G.x / atlT.k, atlT.y + G.y / atlT.k]; G.p.ox = G.x - G.p.sx; G.p.oy = G.y - G.p.sy; atlIncursion(map, G.p, hit, w); };
+    const w = [atlT.x + G.x / atlT.k, atlT.y + G.y / atlT.k]; G.p.ox = G.x - G.p.sx; G.p.oy = G.y - G.p.sy; atlBattleworld(map, G.p, hit, w); };
   ["pointerup", "pointercancel", "pointerleave"].forEach(n => map.addEventListener(n, drop, true));
   map.addEventListener("click", ev => { if (battleHeld) { battleHeld = false; ev.stopImmediatePropagation(); } }, true);
   map.addEventListener("pointerdown", ev => { if (ev.target.closest(".atl-zoom, .atl-orb")) return; map._anim = (map._anim || 0) + 1;
@@ -7785,7 +7785,7 @@ const EGGS = [
   ["goose", "Not a cat", "Fury's favorite is in Carol's character log. It isn't a cat.", "Once Captain Marvel is checked off in her box, tap Goose in her character log. Nick Fury's works too.", 1],
   ["decrypt", "Decrypted", "The Kree left something out of an intercept.", "After Captain Marvel, in Comms, hold the blacked-out words in the Kree intercept.", 1],
   ["tiamut", "Emergence", "Something is waking in the Indian Ocean.", "After Eternals, in the Atlas, hold Celestial Island.", 2],
-  ["incursion", "Incursion", "Two worlds can't share one place. Make them.", "After Multiverse of Madness, in the Atlas Multiverse, hold any world until it lifts, then drop it on another.", 2],
+  ["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold any world until it lifts, then drop it on another.", 2],
   ["minutes", "Miss Minutes", "The TVA's mascot is in Loki's character log.", "Once Loki S1 is checked off in the Loki & The TVA box, tap Miss Minutes in Loki's character log.", 2],
   ["lucky", "Pizza dog", "A one-eyed dog is in Hawkeye's character log.", "Once Hawkeye (the series) is checked off in his box, tap Lucky in Hawkeye's character log.", 2],
   ["herbie", "H.E.R.B.I.E.", "The family's robot is in their character log.", "Once The Fantastic Four: First Steps is checked off in their box, tap H.E.R.B.I.E. in The Fantastic Four's character log.", 2],
@@ -7834,7 +7834,7 @@ const EGGS = [
 // Classified, by where each egg lives (owner, 16 November 2026: "Ohhh thats a very very cool idea yea"; "i want a pop up over the screen";
 // "No i like the full sized pop up for consistency"): its sector, then the spot a found egg says it was found in. An egg that moves to a
 // new home (the egg plan) changes its sector here. A locked egg shows nothing of where it is: no lead ("thats a hint before the hint")
-const EGG_AT = {"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"incursion":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"civilwar":["netcomms","Steve and Tony, in the Network"],};
+const EGG_AT = {"ironhud":["story","The Iron Man box"],"puny":["story","The Hulk box"],"worthy":["story","The Thor box"],"shield":["story","The Captain America box"],"arrow":["story","The Hawkeye box"],"avengers":["story","The Avengers box"],"bifrost":["atlas","New Mexico"],"sokovia":["atlas","Sokovia"],"titanmoon":["atlas","Titan, in the Cosmos"],"collector":["atlas","Knowhere, in the Cosmos"],"darkhold":["story","Multiverse of Madness, in any list"],"accords":["story","Civil War, in any list"],"sling":["else","Anywhere in the datapad"],"compound":["atlas","The Avengers Compound"],"raft":["atlas","The Raft"],"damagecontrol":["atlas","Midtown, New York"],"jumppoint":["atlas","Empty space, in the Cosmos"],"goose":["logs","Captain Marvel's log"],"decrypt":["netcomms","The Kree intercept, in Comms"],"tiamut":["atlas","Celestial Island"],"battleworld":["atlas","The Multiverse"],"minutes":["logs","Loki's log"],"lucky":["logs","Hawkeye's log"],"herbie":["logs","The Fantastic Four's log"],"battle":["atlas","Midtown, New York"],"fury":["story","The Nick Fury box"],"page":["story","The Nick Fury box"],"level7":["story","The S.H.I.E.L.D. box"],"hydra":["else","Your Agent ID"],"wsoldier":["story","The Falcon & Winter Soldier box"],"onyourleft":["story","The Falcon & Winter Soldier box"],"groot":["story","The Guardians of the Galaxy box"],"dance":["story","Vol. 2, in any list"],"quantum":["story","The Ant-Man & the Wasp box"],"radar":["story","The Daredevil box"],"runes":["story","The Doctor Strange & Wong box"],"bargain":["atlas","The Dark Dimension"],"webs":["story","The Spider-Man box"],"jameson":["netcomms","The Daily Bugle, in Comms"],"defenders":["story","The Defenders box"],"penny":["story","The Punisher box"],"onlyfeel":["story","The Wanda & Vision box"],"photon":["story","The Captain Marvel box"],"studio":["story","The main title"],"tenrings":["story","The Shang-Chi & The Ten Rings box"],"eternals":["story","The Eternals box"],"moon":["story","The Moon Knight box"],"scales":["atlas","The Duat"],"doodles":["story","The Champions box"],"shatter":["story","The Watcher box"],"werewolf":["story","The Werewolf by Night box"],"sinister":["story","The Sony Spider-Men box"],"glitch":["story","The Spider-Verse chapter"],"glorious":["story","The Loki & The TVA box"],"skrull":["story","Secret Invasion, in any list"],"prune":["story","A timeline's branch line"],"variant":["else","The Character Map"],"xmen8":["story","The FoX-Men boxes"],"alioth":["story","The Pruned Characters box"],"witchroad":["atlas","The Witches' Road"],"fantastic":["story","The Fantastic Four box"],"tbolts":["story","The Thunderbolts box"],"doom":["story","Doomsday, in any list"],"postcredits":["story","The end of a completed page"],"civilwar":["netcomms","Steve and Tony, in the Network"],};
 // The Compound, the Raft and the Collection are one sector, Archives, the Agent File's own name for them (owner, 24 December 2026: a tile for
 // the Compound's two or three alone "feels half-assed"). No archive or chapter is owed an egg. Nothing is written over a tile's name: the owner turned down every label
 const EGG_SECS = [["archives", "Archives", "#E3B65A"], ["story", "Story", "#A7B9E6"], ["atlas", "Atlas", "#6FC9C3"], ["logs", "Character logs", "#B79DEB"], ["netcomms", "Network & Comms", "#7FCB8F"], ["else", "Elsewhere", "#AEB6C2"]];
@@ -9550,93 +9550,10 @@ function atlTiamut(map) {
   }, () => { near.forEach(n => { n.q.ox = n.q.oy = 0; n.q.el.querySelector("i").style.boxShadow = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("tiamut"); });
   if (G === "thumb") setTimeout(() => haptic([50, 30, 20]), 1650); if (G === "rock") setTimeout(() => haptic([15, 40, 15, 40, 15, 40, 15, 40]), 1400); if (G === "peace") [1700, 2500, 3300].forEach(b => setTimeout(() => haptic(14), b));
 }
-// the Multiverse view: hold an Earth until it lifts and drop it on another. The two dots are the two universes: they pull together and swell until their
-// edges meet, the contact burns, and cracks split out across both worlds and keep spreading. Then both of them explode, the shards fly apart and burn out,
-// and once the sky clears the two Earths come back where they were
-function atlIncursion(map, a, b, w) {
-  if (atlFxOn) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); found("incursion"); return; } atlFxOn = true;
-  const { cv, g, at, W, H } = atlLayer(map, null), T = 6600, BOOM = 3900, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
-  const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
-  // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
-  // point keeps its distance from the contact so the cracks can grow along themselves
-  const grow = () => { const segs = [];
-    const run = (x, y, an, len, d, depth) => { let px = x, py = y, n = Math.ceil(len / .13);
-      for (let i = 0; i < n; i++) { an += rnd(-.42, .42); const s = rnd(.09, .16), nx = px + Math.cos(an) * s, ny = py + Math.sin(an) * s;
-        if (nx * nx - 2 * nx + ny * ny < 0) { segs.push([px, py, nx, ny, d, d + s, depth]); px = nx; py = ny; d += s; }   // stays inside the disc (centre at x = 1)
-        else break;
-        if (depth < 2 && Math.random() < (depth ? .16 : .3)) run(px, py, an + (Math.random() < .5 ? -1 : 1) * rnd(.5, 1.1), len * rnd(.3, .55), d, depth + 1); } };
-    const k = 4 + (Math.random() * 2 | 0); for (let i = 0; i < k; i++) run(0, 0, (i - (k - 1) / 2) * rnd(.3, .42) + rnd(-.12, .12), rnd(1.3, 2.1), 0, 0);
-    return segs; };
-  const worlds = [{ q: a, el: a.el, i: a.el.querySelector("i"), segs: grow() }, { q: b, el: b.el, i: b.el.querySelector("i"), segs: grow() }];
-  let shards = null, embers = null, home = null;
-  a.el.classList.add("inc"); b.el.classList.add("inc"); worlds.forEach(o => { o.i.style.opacity = "0"; });
-  haptic([20, 30, 40, 30, 60]);
-  fxRun(T, (t, dt) => {
-    at();
-    const k = atlT.k, pull = easeIO(clamp01(t / 1400)), sw = easeIO(clamp01((t - 300) / 1300)), r = r0 * (1 + (SC - 1) * sw), boom = t >= BOOM;
-    // where the dragged Earth is: eased from where you let go until it rests against the other
-    const dx = w[0] - b.x, dy = w[1] - b.y, d = Math.hypot(dx, dy) || 1e-6, ux = dx / d, uy = dy / d, touch = 2 * r / k, grind = t > 1400 && t < BOOM ? Math.sin(t / 55) * .5 / k : 0;
-    const rest = [b.x + ux * touch, b.y + uy * touch], pos = [lerp(w[0], rest[0], pull) - uy * grind, lerp(w[1], rest[1], pull) + ux * grind];
-    if (!boom) { a.ox = (pos[0] - a.x) * k; a.oy = (pos[1] - a.y) * k; atlPlace(map, map.clientWidth, map.clientHeight); }
-    const A = [a.sx + (a.ox || 0), a.sy + (a.oy || 0)], B = [b.sx, b.sy], cd = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1, cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2;
-    worlds[0].c = A; worlds[0].u = [(B[0] - A[0]) / cd, (B[1] - A[1]) / cd]; worlds[1].c = B; worlds[1].u = [(A[0] - B[0]) / cd, (A[1] - B[1]) / cd];
-    // the sky goes red as they close, darkest at the blast
-    const red = clamp01(t / 900) * (1 - clamp01((t - BOOM - 400) / 1500)); g.fillStyle = `rgba(150,10,20,${.3 * red})`; g.fillRect(0, 0, W, H);
-    const heat = clamp01((t - 1300) / 1400), cr = easeIO(clamp01((t - 1700) / (BOOM - 1900)));
-    if (!boom) {
-      worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u;
-        // the world itself: a gold hologram globe, like its dot, that heats to orange as the other one grinds against it
-        const hg = g.createRadialGradient(x - vx * r * .3, y - vy * r * .3, r * .1, x, y, r);
-        hg.addColorStop(0, `rgba(${60 + 40 * heat | 0},${42 - 14 * heat | 0},${16 - 6 * heat | 0},.85)`); hg.addColorStop(.8, `rgba(${120 + 60 * heat | 0},${86 - 30 * heat | 0},${40 - 15 * heat | 0},.75)`);
-        hg.addColorStop(1, `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.95)`);
-        g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-        g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
-        g.strokeStyle = `rgba(255,${213 - 80 * heat | 0},${138 - 70 * heat | 0},.35)`; g.lineWidth = .8;
-        [.35, .75].forEach(e => { g.beginPath(); g.ellipse(x, y, r * e, r, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(x, y, r, r * e * .6, 0, 0, Math.PI * 2); g.stroke(); });
-        // the cracks: start at the contact and keep running inward, a dark split with a molten line down the middle
-        const reach = cr * 2.2, px = -vy, py = vx, P = (lx, ly) => [x + vx * r - vx * lx * r + px * ly * r, y + vy * r - vy * lx * r + py * ly * r];
-        if (reach > 0) [[3.2, "rgba(20,4,2,.75)"], [2.2, `rgba(255,${90 + 60 * (1 - heat) | 0},40,.55)`], [.9, "rgba(255,238,215,.95)"]].forEach(([lw, col], pass) => {
-          g.strokeStyle = col; g.lineCap = "round"; g.lineJoin = "round";
-          o.segs.forEach(([x1, y1, x2, y2, d1, d2, dep]) => { if (d1 >= reach) return; const f = Math.min(1, (reach - d1) / (d2 - d1)), p1 = P(x1, y1), p2 = P(lerp(x1, x2, f), lerp(y1, y2, f));
-            g.lineWidth = lw * (dep ? .6 : 1) * Math.max(.45, 1 - d1 / 2.4) * (r / 20); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }); });
-        g.restore();
-        g.strokeStyle = `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.9)`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
-      // the seam where they meet burns
-      if (heat > 0) { const s = 8 + 16 * heat + Math.sin(t / 40) * 2, sg = g.createRadialGradient(cx, cy, 0, cx, cy, s); sg.addColorStop(0, `rgba(255,250,235,${heat})`); sg.addColorStop(.4, `rgba(255,140,60,${.8 * heat})`); sg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = sg; g.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
-    } else {
-      if (!shards) {   // the moment they go: both worlds break along their cracks and blow apart
-        shards = []; embers = [];
-        worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u;
-          for (let i = 0; i < 34; i++) { const an = rnd(0, Math.PI * 2), rr = r * Math.sqrt(Math.random()), sx = x + Math.cos(an) * rr, sy = y + Math.sin(an) * rr, ox = sx - x, oy = sy - y, l = Math.hypot(ox, oy) || 1, sp = rnd(40, 170);
-            const sz = rnd(2, 5.5) * r / 20, pts = [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * sz * rnd(.6, 1.4), Math.sin(aa) * sz * rnd(.6, 1.4)]; });
-            shards.push({ x: sx, y: sy, vx: ox / l * sp - vx * sp * .5, vy: oy / l * sp - vy * sp * .5, a: rnd(0, 6), va: rnd(-8, 8), pts, life: rnd(1.1, 1.9) }); }
-          for (let i = 0; i < 46; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(90, 320); embers.push({ x: x + Math.cos(an) * r * .5, y: y + Math.sin(an) * r * .5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.5, 1.2) }); } });
-        // the Earths leave the map while the debris burns; they come back home once it clears
-        a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); worlds.forEach(o => { o.el.style.opacity = "0"; }); home = [cx, cy];
-        haptic([90, 40, 140]);
-      }
-      const f = (t - BOOM) / 1000, [hx, hy] = home;
-      // the blast: a white core, then the shock ring running out across the map
-      if (f < .8) { const e = f / .8, fg = g.createRadialGradient(hx, hy, 0, hx, hy, 30 + 170 * e); fg.addColorStop(0, `rgba(255,245,230,${1 - e})`); fg.addColorStop(.3, `rgba(255,170,90,${.7 * (1 - e)})`); fg.addColorStop(1, "rgba(255,90,50,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H);
-        g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 20 + Math.hypot(W, H) * .6 * e, 0, Math.PI * 2); g.stroke(); }
-      shards.forEach(s => { const L = clamp01(f / s.life); if (L >= 1) return; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .985; s.vy *= .985; s.a += s.va * dt;
-        const c = Math.cos(s.a), si = Math.sin(s.a); g.fillStyle = `rgba(255,${235 - 170 * L | 0},${210 - 190 * L | 0},${1 - L})`; g.strokeStyle = `rgba(255,213,138,${.6 * (1 - L)})`; g.lineWidth = .6;
-        g.beginPath(); s.pts.forEach(([px, py], j) => g[j ? "lineTo" : "moveTo"](s.x + px * c - py * si, s.y + px * si + py * c)); g.closePath(); g.fill(); g.stroke(); });
-      embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
-      // the two Earths fade back in where they were
-      const back = clamp01((t - 5600) / 800); if (back > 0) worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); });
-      if (t > BOOM + 200 && t < BOOM + 1900) { const s = clamp01((t - BOOM - 200) / 250) * (1 - clamp01((t - BOOM - 1500) / 400)); g.globalAlpha = s; g.fillStyle = "#FFC2B0"; g.font = "11px 'Share Tech Mono','Courier New',monospace"; g.textAlign = "center";
-        const ty = hy - 26 < 14 ? hy + 34 : hy - 26; g.fillText("INCURSION", Math.max(50, Math.min(W - 50, hx)), ty); g.font = "9px 'Share Tech Mono','Courier New',monospace"; g.fillStyle = "#E8A090"; g.fillText(nm(a) + " / " + nm(b), Math.max(80, Math.min(W - 80, hx)), ty + 13); g.globalAlpha = 1; }
-    }
-  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); });
-  setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
-}
-/* Battleworld, folded into the Incursion egg (owner, 22 December 2026): in the Atlas Multiverse, lift a world and drop it on Earth-828 or on Battleworld, or
-   lift either of them and drop it on another. The two worlds lock together and grind in the middle of the map while every other world falls around them, a pair at a
-   time in waves of one, two, three and more, from the edges in. When they're the last two left, they go, and Battleworld is built from the pieces,
-   each of a few worlds its own sector. Then the map comes back. Any other incursion is unchanged */
-EGGS.push(["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold a world until it lifts and drop it on Earth-828, or on Battleworld once it's there. Dropping either of them on another world works too.", 2]);
-EGG_AT.battleworld = ["atlas", "Earth-828, in the Multiverse"];
+/* Battleworld (owner, 24 December 2026: "The battleworld version replaced the old one so it should start no matter what"): in the Atlas Multiverse, lift
+   any world and drop it on any other. The two lock together and grind where they met while every other world falls around them, a pair at a time in
+   waves of one, two, three and more, from the edges in. When they're the last two left, they go, and Battleworld is built from the pieces, each of a
+   few worlds its own sector. Then the map comes back. (The first incursion egg, just the two worlds breaking, is gone.) */
 document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
 // the rest of the map: the other worlds pair up with their nearest neighbours and fall into each other one pair at a time, at a steady beat that
 // quickens: several before the main one goes, then the rest after it. Each pair takes longer the further apart they start, so they all move at one speed
@@ -9751,7 +9668,7 @@ function bwFront(S, g, t, dt, map) {
 }
 function bwEnd(S, map) { if (S.bw) S.bw.el.classList.remove("bwgone"); S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
 function atlBattleworld(map, a, b, w) {
-  if (atlFxOn) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); found("incursion"); found("battleworld"); return; } atlFxOn = true;
+  if (atlFxOn) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); found("battleworld"); return; } atlFxOn = true;
   const { cv, g, at, W, H } = atlLayer(map, null), T0 = 0, BOOM = 5400, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
   const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
   // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
@@ -9817,13 +9734,9 @@ function atlBattleworld(map, a, b, w) {
       const back = clamp01((t - T + 900) / 800); if (back > 0) worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); });
     }
     bwFront(S, g, t, dt, map);
-  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("incursion"); found("battleworld"); });
+  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("battleworld"); });
   setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 }
-const atlIncursion0 = atlIncursion;
-// Battleworld itself counts too, dropped on a world or a world dropped on it (owner, 24 December 2026: "if i drag battleworld in atlas it plays the old one")
-const bwWorld = q => q.id === "e828" || q.id === "battleworld";
-atlIncursion = (map, a, b, w) => bwWorld(a) || bwWorld(b) ? atlBattleworld(map, a, b, w) : atlIncursion0(map, a, b, w);
 /* ---------- the Atlas, New York: hold Midtown. The Battle of New York replays as a hologram on the map: Stark Tower rises, the portal opens over it,
    the Chitauri and a Leviathan pour into the streets, six markers close in on the tower, and Iron Man catches the nuke over the city, carries it up
    the tower and through the portal, then falls back out as it shuts until the Hulk leaps up and catches him ---------- */

@@ -33,7 +33,7 @@ part wins.
      files, Debriefs and The record.
   2. **No per-chapter quota and no Multiverse requirement.** Both are dropped. The extra chapters have eggs elsewhere (Watcher, Hello,
      Peter., Glitch, Mutant powers, Alioth, Pruned, Glorious purpose, Miss Minutes, Incursion, Battleworld, Menace, Variant).
-  3. **Four mocks kept,** all in the `keepers` mockup block, no watch gates, each with its Agent File entry: Rabbit in a Snowstorm
+  3. **(Superseded by 7: the owner dropped all file eggs, so these four are cut.)** Four mocks kept, all in the `keepers` mockup block, no watch gates, each with its Agent File entry: Rabbit in a Snowstorm
      (`fisk`: leave Fisk's file alone and it snows white; a touch ends it), the Aether (`cx-aether`: drag it out of its mark through the
      file, let go and it leaves), the expansion (`ego`: hold Ego's name, his planet spreads through his own connections until Peter pushes
      it back), and Smile (`kilgrave`: hold his name, everyone in his connections comes and follows your finger; let go and they're free).
@@ -58,18 +58,25 @@ part wins.
      **Decided the same evening, the rule: one egg for each index page, started from the whole page** ("1 per index page is the only thing
      that would work especially if they [are] started from the entire page or something like that like the character pages"; "I think we should
      stick to page wide eggs and not have any character specific ones because it wouldn't solve my issue of 6 in 1000"). File eggs are moved
-     to a home outside the indexes, or cut: "The other index ones should be moved or cut. List all index eggs because I like some I wanna
-     keep." **Waiting on the owner's picks from that list; cut or move nothing before them.** My picks, offered: the ceiling is the Raft's one
-     (pull the whole page down, not Hela's file), the Accords the Compound's one (where Ross puts them to the team), the Darkhold back on
-     Multiverse of Madness's title, the dance to the Network, the Mandarin to Comms; the rest cut.
-     **The Collection's one:** the owner likes the idea (Infinity War: Knowhere is an illusion, the page is really wrecked and burning) but
-     not my execution: redo it. Smile and Avengers… as page eggs were not approved.
-     A tried version of all of it is a3e44c2 (reverted): the three page eggs with a shared hold-anywhere start, the 11 file eggs and their css,
-     tests (ct69, ct74, ct76) and entries taken out, the Darkhold and the Accords back on their titles, ct77 for page eggs, room for 41 dots on
-     the Story tile. Take what the owner picks from there.
-  To see it: `KEEP=keepers python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
-  **After "push":** take the MOCKUP markers off the `keepers` block, delete the cut blocks, build, run the full suite (ct77 is new and
-  in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
+     to a home outside the indexes, or cut. **The owner's picks, all built on the test build, waiting for a look and "push":**
+     - *Collection's one:* Whatever I want (`knowhere`), the red illusion, redone ("The red illusion idea is good but execution bad"): hold anywhere, the
+       page shivers, comes away in patches with the Reality Stone's red along the tears, and its own cases are smashed in a heap with Knowhere burning
+       behind; then it knits back and the embers are bubbles.
+     - *Moved:* the dance (`lastdance`) and Is this your king? (`killmonger`) to the Network, from the two names on their pair card, like Civil War
+       (`PAIRS`, `pairPlay` in the hub source and the built hub); I'm the Mandarin to Comms, from "The Mandarin claims another bombing", over the whole page; the
+       Expo model to the Atlas, Flushing Meadows in New York; the whips to the Atlas, hold Monaco till they light, then swing ("Would the whips work in
+       atlas? I asked and you just cut": answer the question first). All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
+     - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor.
+     - **Open:** the Raft's one egg (not the ceiling: "not a good raft wide egg"; pitched: the breakout); the Compound's one; the Accords' home ("maybe
+       compound maybe not"; on the Civil War title for now, where it started out); the ceiling's home (pitched: Asgard in the Atlas) or cut. Hela's ceiling is
+       live on main and **not in this build**: settle it before any push.
+     - Smile and Avengers… as page eggs were not approved and are gone.
+     **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,
+     one Agent File entry (`battleworld`; `incursion` is gone). Also fixed there: a drop counts for the nearest world, a mouse's first drag is not dropped at
+     once, and with reduced motion a dropped world goes back to its place. Live main still has the old behaviour.
+  To see it: `KEEP="listeggs-css listeggs movedeggs-css movedeggs" python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
+  **After "push":** take the MOCKUP markers off those four blocks, delete the cut blocks (cxback, neweggs, snapstones), build, run the full suite
+  (ct77 and ct78 are new and in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
   comes up.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
   the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in

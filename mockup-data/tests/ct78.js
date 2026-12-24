@@ -1,7 +1,7 @@
 // the file eggs the owner kept, each where it belongs now, and Battleworld (owner, 24 December 2026). Each does nothing before its film, and after it plays
 // through from one hold, records itself and leaves nothing behind: the Expo model on Flushing Meadows, the whips on Monaco (swung, or let go still),
-// the Mandarin on his headline in Comms, the dance and the falls on the two names in the Network. In the Multiverse, Battleworld or Earth-828 with any
-// other world plays Battleworld, whichever is dragged; two other worlds are still a plain incursion
+// the Mandarin on his headline in Comms, the dance and the falls on the two names in the Network. In the Multiverse, any world dropped on any other
+// plays Battleworld, whichever is dragged (the plain incursion is gone), and every world is back in its place after
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
@@ -40,10 +40,11 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
     // before its film
     await p.evaluate(id => { delete state.eggs[id]; }, id); await seen(p, film); await p.evaluate(() => netSync()); f = await go(); ok(await f.evaluate(() => !PAIR), id + ' played before ' + film); await p.context().close(); };
   const worlds = async () => { const p = await boot(true); await seen(p); await p.evaluate(() => { openAtlas(); atlSub('multi'); }); await sleep(1200);
-    for (const [a, c, bw] of [['battleworld', 'u-fox', 1], ['u-fox', 'battleworld', 1], ['e828', 'u-fox', 1], ['u-fox', 'e828', 1], ['battleworld', 'e828', 1], ['u-fox', 'carter', 0]]) { await p.evaluate(() => { delete state.eggs.incursion; delete state.eggs.battleworld; });
-      await p.evaluate(() => { const m = document.querySelector('#atlView .atl-map'); atlT = atlHome(m); atlDraw(); }); const q = await pin(p, a), r = await pin(p, c); await hold(p, q, 900, [r]); await sleep(400); if (process.env.DBG) console.log(a, c, q, r, await p.evaluate(q => [atlSel, Object.keys(state.eggs).join(), (document.elementFromPoint(q[0], q[1]).closest('.atl-pin') || { dataset: {} }).dataset.p, JSON.stringify(atlT)], q));
-      ok(await E(p, 'incursion'), a + ' on ' + c + ': no incursion'); ok(await E(p, 'battleworld') === !!bw, a + ' on ' + c + (bw ? ' played the plain incursion' : ' played Battleworld')); }
+    for (const [a, c] of [['battleworld', 'u-fox'], ['u-fox', 'battleworld'], ['e828', 'u-fox'], ['u-fox', 'carter'], ['zombies', 'hela']]) { await p.evaluate(() => { delete state.eggs.battleworld; });
+      await p.evaluate(() => { const m = document.querySelector('#atlView .atl-map'); atlT = atlHome(m); atlDraw(); }); const q = await pin(p, a), r = await pin(p, c); await hold(p, q, 900, [r]); await sleep(400);
+      const z = await pin(p, a); ok(await E(p, 'battleworld'), a + ' on ' + c + ' did not play Battleworld'); ok(Math.hypot(z[0] - q[0], z[1] - q[1]) < 1, a + ' did not go back to its place'); }
+    ok(await p.evaluate(() => EGGS.filter(e => /^(incursion|battleworld)$/.test(e[0])).length === 1), 'more than one egg for the same drop');
     ok(!p.errs.length, 'the Multiverse, page errors: ' + p.errs.slice(0, 2).join(' | ')); await p.context().close(); };
   const L = { expo, whips, mand, dance: () => net('steve-rogers', 'peggy-carter', 'Avengers: Endgame', 'lastdance', 14), falls: () => net('tchalla', 'killmonger', 'Black Panther', 'killmonger', 16), worlds };
   const pick = process.argv[3] ? process.argv[3].split(',') : Object.keys(L); for (let i = 0; i < pick.length; i += 3) await Promise.all(pick.slice(i, i + 3).map(k => L[k]().catch(e => fails.push(k + ': ' + e.message.slice(0, 200)))));
-  await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: the moved eggs where they belong, and Battleworld from either world'); process.exit(fails.length ? 1 : 0); })();
+  await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: the moved eggs where they belong, and Battleworld from any two worlds'); process.exit(fails.length ? 1 : 0); })();
