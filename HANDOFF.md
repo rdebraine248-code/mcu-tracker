@@ -30,6 +30,18 @@ part wins.
   Eggs must be app-native (the app acts the moment out, not a prop drawn over a file), one gesture, a short payoff; pitch in one
   line before mocking.
 - **Test build only, waiting on the owner:** the rest of the neweggs and cxback mocks, snapstones.
+- **Open with the owner (24 December 2026): the egg plan is wearing them out.** Their words: the per-chapter quota made the eggs
+  "bloated", "tacked on and not like special like the eggs used to be"; the Compound with 2 or 3 eggs "feels half-assed"; the
+  Multiverse chapters have almost nothing in the archives; "I'm not having fun anymore... I want it to be completed." Their idea:
+  combine the three archive tiles in the Agent File into one Archives egg box. Proposal made, not yet answered:
+  1. One Archives tile (Compound, Raft and Collection eggs together), and no rule subtitles on any tile. The owner disliked the
+     "Boxes" and "Logs" subtitles and rejected every replacement (Heroes doesn't fit 8 Story eggs; Stories, Watch order, History,
+     Legends, Dossiers, Case files, Debriefs, The record all turned down; Watch order as "4th wall breaking").
+  2. Drop the per-chapter quota and any Multiverse requirement.
+  3. One keep/cut pass over the eggs already made; the shortlist offered: Dreykov, Fisk, Kilgrave, M.O.D.O.K., the Aether, the Orb,
+     the reset charges, Kamala's bangle. Everything else cut; nothing new invented to fill gaps.
+  4. Build the keepers, suite, push; then landscape. New eggs later only one at a time, when a great idea comes up.
+  Mock the combined tile first and show it. Don't restart the per-chapter planning unasked.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
   the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in
   Peggy's file, the FoX-Men box with Apocalypse and Dark Phoenix.
