@@ -59,12 +59,20 @@ part wins.
      that would work especially if they [are] started from the entire page or something like that like the character pages"; "I think we should
      stick to page wide eggs and not have any character specific ones because it wouldn't solve my issue of 6 in 1000"). File eggs are moved
      to a home outside the indexes, or cut. **The owner's picks, all built on the test build, waiting for a look and "push":**
-     - *Collection's one:* Whatever I want (`knowhere`), the red illusion, redone ("The red illusion idea is good but execution bad"): hold anywhere, the
-       page shivers, comes away in patches with the Reality Stone's red along the tears, and its own cases are smashed in a heap with Knowhere burning
-       behind; then it knits back and the embers are bubbles.
+     - *Collection's one:* Whatever I want (`knowhere`), the red illusion, third try (the second, torn patches with glowing edges over a heap of
+       pieces: "Red illusion needs a lot of work"). Matched to the film's frames (the MCU wiki's `ThanosAppearsWithThe RealityStone.jpg` and
+       `Star-Lord, Gamora & Thanos (Reality Stone Bubbles).png`): a flare under the finger, then a matte, smoky crimson that coats each thing before
+       it goes, and the same page behind it burnt out, every case in its place with its glass smashed, girders, amber smoke, small fires. Then the
+       red comes over that and the page is back, embers turned to bubbles. Drawn with WebGL (`FRAG`, `ruin`, `paint` in the `listeggs` block): both
+       pages are painted onto textures from the live page; no WebGL, or reduced motion, just records it. The GL canvas is kept off the page and drawn
+       through the 2D one: on the page, half under the ticker, Chromium clipped it at the wrong end.
      - *Moved:* the dance (`lastdance`) and Is this your king? (`killmonger`) to the Network, from the two names on their pair card, like Civil War
-       (`PAIRS`, `pairPlay` in the hub source and the built hub); I'm the Mandarin to Comms, from "The Mandarin claims another bombing", over the whole page; the
-       Expo model to the Atlas, Flushing Meadows in New York; the whips to the Atlas, hold Monaco till they light, then swing ("Would the whips work in
+       (`PAIRS`, `pairPlay` in the hub source and the built hub); I'm the Mandarin to Comms, a hold anywhere on the News page
+       ("The trigger is too hidden"), with his whole real line, "You know who I am. You don't know where I am. And you'll never see me coming.";
+       the Expo model to the Atlas, Flushing Meadows in New York, made of the map's own shore and pins ("use the atlas pins"): scanned, lifted as a
+       blue hologram, the shore flicked away, the pins an atom round the Unisphere, thrown open, clapped shut (the film's order: the model first, then
+       the blue projection of it); in the falls T'Challa now knocks Killmonger off the middle and every line turns to him ("tchalla seems to accept
+       kilmonger"); the dance's two circles are 26 px; the whips to the Atlas (owner on the clip: "hmmm idk"; undecided, Claude's pick is to cut), hold Monaco till they light, then swing ("Would the whips work in
        atlas? I asked and you just cut": answer the question first). All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
      - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor.
      - **Open:** the Raft's one egg (not the ceiling: "not a good raft wide egg"; pitched: the breakout); the Compound's one; the Accords' home ("maybe
