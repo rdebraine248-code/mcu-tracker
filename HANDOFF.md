@@ -14,20 +14,25 @@ part wins.
 - There is only this one handoff file. Don't make another.
 - Read "The owner's rules" and "Designing an egg" below before changing anything. Before touching an area, read its notes in the Reference.
 
-## Where things stand (18 December 2026)
+## Where things stand (24 December 2026)
 
-- **main is at `80e1c25`** (18 December 2026, the owner's "Go on step 1"). Nothing else is waiting on "push". Full suite: 0 fails
-  (ct76 added; ct61 and ct72 updated).
-- **`80e1c25`:** Stane's reactor, Vanko's whips and Killmonger's "Is this your king?" in the Raft (now 5: Mandarin, Hela, Stane, Vanko,
-  Killmonger); the Darkhold and the Accords moved off the MoM and Civil War rows into their own Collection files (hold the Darkhold's
-  mark; hold the Accords' heading to sign). Also on main with it: rule names on tiles, chapter labels on archive cards, Drax's egg cut,
-  the dance in Peggy's file, the FoX-Men box with Apocalypse and Dark Phoenix.
-- **Test build only:** the rest of the new eggs (MOCKUP neweggs, MODOK onward) and Battleworld (MOCKUP battleworld, Avengers: Doomsday:
-  pull past the bottom of Characters and hold), waiting on the owner.
-- **Avengers: Doomsday is out (18 December 2026).** Draft text for every place it touches is on a review page for the owner (boxes,
-  rows, Chapter 11, Atlas, Damage Control, mission name): https://claude.ai/artifact/67zcYrHczwNSZ35ADtECRX . Nothing of it is in the
-  source yet. The owner dislikes eggs gated behind watch progress and never wants one to switch off; the Mjolnir egg won't change for
-  Doomsday, it needs other edits the owner will come back to.
+- **main is at `531053e`** (24 December 2026, the owner's "Whatever is fully approved, build and push"). Full suite: 48 checks, 0 fails
+  (ct76 now also checks the Supreme Intelligence; ct72's Raft count is 6). Nothing else is approved and waiting.
+- **`531053e`:** Avengers: Doomsday everywhere it touches (box stories, chapter 11, files and statuses, the Network, the Collection, the
+  Atlas, Comms, Damage Control, the Hawkeye, Hulk and Sony Spider-Men boxes); every timeline converges on Doomsday on the Sacred
+  Timeline; Battleworld in the Incursion egg (drop a world on Earth-828); the Supreme Intelligence egg in the Raft (its file wears the
+  hero you've watched most; hold the ID card, the face breaks into glass streaks; no watch gate), so the Raft has 6; VisionQuest
+  episode 8 checked against its transcript; Cal's team in Manitowoc; Doomsday's Kate Bishop Atlas entry on the Manhattan spot.
+- **Egg plan:** every Story chapter gets at least one egg in each archive (Compound, Raft, Collection); a second only when its
+  moment earns it. Per-chapter state (24 December 2026): the Compound is empty in chapters 2, 4, 5, 7, 8, 9, 10 and 11; the Raft in
+  7, 8, 9 and 10; the Collection in 8 and 10, with only weak candidates in 3, 5, 6 and 11. The owner rejected the Time Heist GPS,
+  Framework, Fury's toolbox and Ultron mocks ("gimmicky, not fun, bloated") and before them the Falcon wings and Black Panther suit.
+  Eggs must be app-native (the app acts the moment out, not a prop drawn over a file), one gesture, a short payoff; pitch in one
+  line before mocking.
+- **Test build only, waiting on the owner:** the rest of the neweggs and cxback mocks, snapstones.
+- **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
+  the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in
+  Peggy's file, the FoX-Men box with Apocalypse and Dark Phoenix.
 - **Main's pushes before that, all 28 November 2026:**
   - `07e1cf2`: the Mandarin's head, cap, topknot and beard 40% larger than the body's scale, the chin resting on the collar (owner:
     make the head and its features bigger so the body reads smaller; then lower it, it looked disconnected).
@@ -142,15 +147,14 @@ approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling)
   5. Check that each file matches the build (`cmp`).
   6. Update "Where things stand" above and "Main's pushes" in the Reference.
   7. On the working branch: `git merge -s ours origin/main`, then push all four branches.
-- **When eggs change,** update ct72's sector counts. It counts eggs per sector: the Compound has 4 and the Raft 2.
+- **When eggs change,** update ct72's sector counts (the Raft has 6 since `531053e`).
 
 ## Open items
 
 - The question above: should eggs wait for their titles?
-- VisionQuest episode 8: still no readable transcript (foreverdreaming loads by script).
 - The record slips left for the owner (in the Reference under "Record slips left for the owner").
 - Cut (owner, 24 December 2026: "Cut time machine and play page"): the Time Machine and the Play page, mockups removed from the source.
-- Landscape stays; the owner revisits it after the eggs and the Doomsday push. After that push, the eggs are the only thing left.
+- Landscape stays; the owner revisits it after the eggs. Doomsday is on main (`531053e`); the eggs are the only thing left.
 
 ---
 
@@ -310,7 +314,7 @@ had to be edited twice; it's gone, and its checklist is below). Don't make anoth
     Last seen).
   - Parked (don't raise): the Time Machine. Landscape stage 2 left: the indexes and their files, dialogs, pills, eggs.
 - **History:**
-  - Main's pushes, newest first: `3afe4cc` (28 November 2026, the owner's "Push all three": Hela's ceiling (ct74); no text selectable anywhere in the app; the Expo model plays through once a hold starts it (ct75); 47 of 47), `647071b` (28 November 2026, the owner's "Push all 3": three new file eggs, the dance (Steve and Peggy, after Endgame), the Expo model (Howard, after Iron Man 2) and I'm the Mandarin (Killian, after Iron Man 3; the broadcast shows the throne empty, no drawn Mandarin); 67 eggs, a fifth Agent File page; 45 of 45), `ed3447b` (16 November 2026, the owner's "Push": universes in order in the Network and the Atlas's Multiverse list, the Atlas's Dimensions tab, the Network's loners by their crews; 45 of 45), `34a95c1` (16 November 2026, the owner's "Push": Vision's and Tommy's VisionQuest records back from under STEP_AUDIT, the record slips fixed, two dead fixes removed; 45 of 45, content check 0 failures), `5d71bf4` (16 November 2026, the owner's "Push": the indexes and the Network's tabs faster, the Network preview whatever the tab, VisionQuest's names 5 to 8; 45 of 45), `11a8aba` (16 November 2026, the owner's "Push": the Classified pop-up's cards keep the dots' order, and two-line places fit; 44 of 44), `df57380` (16 November 2026, the owner's "Push": the Agent File's Classified by sector, a full-size pop-up per sector; 44 of 44), `f9ab374` (16 November 2026, the owner's "Push": a faction tapped in a file reached from another index opens that index's own list, not the list under it in the other index (Wanda, the Darkhold, Aida, Independent); `collShow`'s `g` only for a list of the same index; ct71; 43 of 43), `d75435a` (15 November 2026, the owner's "When it's done push": the S.H.I.E.L.D. files, one layout for the three indexes; researched fields for 470 main files in every universe, spoiler-free by title; 36 record slips fixed; 42 of 42), `8e07d89` (14 November 2026, the owner's "Push the Watcher fix too": the Watcher's egg keeps its backdrop as it breaks; 41 of 41), `210e046` (14 November 2026, the owner's "push the 3 things": Drax's and Pepper's eggs, the Watcher's egg fixed; 41 of 41), `c0e0886` (14 November 2026, the owner's "push. Now the eggs": the Civil War egg in the Network, recorded in the Agent File as egg 65 when its finish plays; the Agent File's pages grow with the eggs, sixteen or fewer a page, so 5 pages of 13; 40 of 40), `0d8ae71` (14 November 2026, the owner's "Push.": a character log covers the dock however it was
+  - Main's pushes, newest first: `531053e` (24 December 2026, the owner's "Whatever is fully approved, build and push": Avengers: Doomsday, the converging timeline, Battleworld, the Supreme Intelligence egg, VisionQuest 8 and Manitowoc fixes; 48 of 48), `80e1c25` (18 December 2026, "Go on step 1"), `3afe4cc` (28 November 2026, the owner's "Push all three": Hela's ceiling (ct74); no text selectable anywhere in the app; the Expo model plays through once a hold starts it (ct75); 47 of 47), `647071b` (28 November 2026, the owner's "Push all 3": three new file eggs, the dance (Steve and Peggy, after Endgame), the Expo model (Howard, after Iron Man 2) and I'm the Mandarin (Killian, after Iron Man 3; the broadcast shows the throne empty, no drawn Mandarin); 67 eggs, a fifth Agent File page; 45 of 45), `ed3447b` (16 November 2026, the owner's "Push": universes in order in the Network and the Atlas's Multiverse list, the Atlas's Dimensions tab, the Network's loners by their crews; 45 of 45), `34a95c1` (16 November 2026, the owner's "Push": Vision's and Tommy's VisionQuest records back from under STEP_AUDIT, the record slips fixed, two dead fixes removed; 45 of 45, content check 0 failures), `5d71bf4` (16 November 2026, the owner's "Push": the indexes and the Network's tabs faster, the Network preview whatever the tab, VisionQuest's names 5 to 8; 45 of 45), `11a8aba` (16 November 2026, the owner's "Push": the Classified pop-up's cards keep the dots' order, and two-line places fit; 44 of 44), `df57380` (16 November 2026, the owner's "Push": the Agent File's Classified by sector, a full-size pop-up per sector; 44 of 44), `f9ab374` (16 November 2026, the owner's "Push": a faction tapped in a file reached from another index opens that index's own list, not the list under it in the other index (Wanda, the Darkhold, Aida, Independent); `collShow`'s `g` only for a list of the same index; ct71; 43 of 43), `d75435a` (15 November 2026, the owner's "When it's done push": the S.H.I.E.L.D. files, one layout for the three indexes; researched fields for 470 main files in every universe, spoiler-free by title; 36 record slips fixed; 42 of 42), `8e07d89` (14 November 2026, the owner's "Push the Watcher fix too": the Watcher's egg keeps its backdrop as it breaks; 41 of 41), `210e046` (14 November 2026, the owner's "push the 3 things": Drax's and Pepper's eggs, the Watcher's egg fixed; 41 of 41), `c0e0886` (14 November 2026, the owner's "push. Now the eggs": the Civil War egg in the Network, recorded in the Agent File as egg 65 when its finish plays; the Agent File's pages grow with the eggs, sixteen or fewer a page, so 5 pages of 13; 40 of 40), `0d8ae71` (14 November 2026, the owner's "Push.": a character log covers the dock however it was
   - **Egg mockups (November 2026):** the recorder and every mockup are in the session scratchpad `eggs/` (rec.js, e_<egg>.js); approved and pushed: the dance, the Expo model, I'm the Mandarin. Owner's rules from this round: build real assets for each egg, not only the network and the file's boxes; no single default style (not the network, not bouncing elements, not drawn polygons), each egg its own look; spread triggers over the whole file (ID card rows, chips, sections, scroll past the ends, two-finger gestures), not just names and webs. Don't draw Marvel's own character designs (Loki's horns, Hela's antlers, the MCU Mandarin); Norse-myth figures and details (Odin's eye and spear, Thor's hammer, winged helms) are fine. Waiting on the owner: Ned, Hela, Red Skull (his title card up the blue pillar), Namor, Groot, Rocket, the High Evolutionary, Gorr, Ronan, Pierce, Kaecilius, Agatha; Selvig parked; still to mock: 10 villains and 15 objects.
   opened, from the Network, a file or Paths; ct68; full suite 40 of 40). Before it `cba03a9` (13 November 2026, the owner's "push landscape": landscape stage 1 and stage 2 so far,
   promoted from the test build (the dock as a rail on the right, Story's side panel, open boxes in one column with a compact head, the
