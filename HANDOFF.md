@@ -54,8 +54,19 @@ part wins.
      **Rejected the same day:** a "Classified" row of sealed cards at the top of each archive, naming its egg files (4d36a2d, reverted). Owner:
      "The whole point if eggs is that they are severe [secret] and your just slapping them at the top?" Never list, label, mark or point to
      an egg on its page. **What the good eggs have in common:** the whole place is the way in ("Hold anywhere in the Captain America box"),
-     so any file egg is one door in a thousand; the owner's 13 November rule was already "never put an egg inside one file". **Pitched, not
-     answered:** one egg for each archive as a whole, started from any file in its list, and every remaining mock cut.
+     so any file egg is one door in a thousand; the owner's 13 November rule was already "never put an egg inside one file". 
+     **Decided the same evening, the rule: one egg for each index page, started from the whole page** ("1 per index page is the only thing
+     that would work especially if they [are] started from the entire page or something like that like the character pages"; "I think we should
+     stick to page wide eggs and not have any character specific ones because it wouldn't solve my issue of 6 in 1000"). File eggs are moved
+     to a home outside the indexes, or cut: "The other index ones should be moved or cut. List all index eggs because I like some I wanna
+     keep." **Waiting on the owner's picks from that list; cut or move nothing before them.** My picks, offered: the ceiling is the Raft's one
+     (pull the whole page down, not Hela's file), the Accords the Compound's one (where Ross puts them to the team), the Darkhold back on
+     Multiverse of Madness's title, the dance to the Network, the Mandarin to Comms; the rest cut.
+     **The Collection's one:** the owner likes the idea (Infinity War: Knowhere is an illusion, the page is really wrecked and burning) but
+     not my execution: redo it. Smile and Avengers… as page eggs were not approved.
+     A tried version of all of it is a3e44c2 (reverted): the three page eggs with a shared hold-anywhere start, the 11 file eggs and their css,
+     tests (ct69, ct74, ct76) and entries taken out, the Darkhold and the Accords back on their titles, ct77 for page eggs, room for 41 dots on
+     the Story tile. Take what the owner picks from there.
   To see it: `KEEP=keepers python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
   **After "push":** take the MOCKUP markers off the `keepers` block, delete the cut blocks, build, run the full suite (ct77 is new and
   in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea

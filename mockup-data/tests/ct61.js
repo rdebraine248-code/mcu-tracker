@@ -1,5 +1,5 @@
-// the objects on their titles, the sling ring into the Atlas and the Watcher's other realities (October 2026): the Darkhold and the Sokovia Accords
-// are held on their titles, each its own Classified file; only the Tesseract still answers in the Collection; three circles anywhere open
+// the objects in their own files, the sling ring into the Atlas and the Watcher's other realities: the Darkhold and the Sokovia Accords
+// are held on their own Collection pages (owner, December 2026), no longer on their titles; the Tesseract answers in the Collection too; three circles anywhere open
 // onto a place in the Atlas; holding in the Watcher's box (or Beyond the MCU) cracks into another reality and back
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -12,23 +12,36 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { DATA.chapters.forEach(c => { state.unlocked[c.id] = true; c.items.forEach(i => state.checks[ck(c, i.t)] = true); }); DATA.chars.forEach(c => c.items.forEach(i => state.checks[c.id + "::" + i.t] = true)); state.mvEver = 1; state.stones = {};
     state.eggs = Object.assign(state.eggs || {}, { collector: 1, raft: 1 }); persist(); });
   await p.reload(); await sleep(7000); await p.evaluate(() => { document.querySelectorAll('button').forEach(g => { if (/got it/i.test(g.textContent)) g.click(); }); }); await sleep(300);
-  ok(await p.evaluate(() => Object.keys(CX_LIVE).join() === 'tesseract'), 'only the Tesseract answers in the Collection');
+  ok(await p.evaluate(() => Object.keys(CX_LIVE).sort().join() === 'darkhold,tesseract'), 'the Tesseract and the Darkhold answer in the Collection: ' + await p.evaluate(() => Object.keys(CX_LIVE).join()));
   ok(await p.evaluate(() => ['darkhold', 'accords', 'sling'].every(k => EGGS.some(e => e[0] === k)) && !EGGS.some(e => e[0] === 'artifacts' || e[0] === 'aether')), 'the objects have their own files, and Handle with care and the Aether are gone');
   const E = k => p.evaluate(k => !!(state.eggs || {})[k], k);
   // hold a title in a box's list
   const holdRow = async (t, ms) => { const at = await p.evaluate(t => { if (openEntry) closePanel(); const c = DATA.chapters.find(c => c.items.some(i => i.t === t)); openPanel(c, 'chapter', document.body); return c.id; }, t); await sleep(900);
     const r = await p.evaluate(t => { const el = document.querySelector(`#panel .row[data-t="${CSS.escape(t)}"]`); el.scrollIntoView({ block: 'center' }); const q = el.getBoundingClientRect(); return [q.left + 60, q.top + q.height / 2]; }, t); await sleep(300);
     await p.mouse.move(r[0], r[1]); await p.mouse.down(); await sleep(ms); await p.mouse.up(); return at; };
-  // the Darkhold: held through, its spell is cast, and the page comes back
-  await holdRow('Doctor Strange in the Multiverse of Madness', 6500); await sleep(3500);
-  ok(await E('darkhold'), 'holding Multiverse of Madness through casts the Darkhold');
-  ok(await p.evaluate(() => !document.querySelector('.cx-rune') && !document.querySelector('.fx-obj') && !document.querySelector('canvas.fx-canvas')), 'and the page comes back, the book gone');
-  // the Accords: hold Civil War, then sign
+  // the titles no longer hold them: a hold on Multiverse of Madness or Civil War does nothing of the kind
   await holdRow('Captain America: Civil War', 900); await sleep(700);
-  ok(await p.evaluate(() => !!document.querySelector('.acc-ov')), 'holding Civil War brings up the Accords');
+  ok(await p.evaluate(() => !document.querySelector('.acc-ov')), 'holding Civil War still brings up the Accords');
+  await holdRow('Doctor Strange in the Multiverse of Madness', 2500); await sleep(400);
+  ok(await p.evaluate(() => !document.querySelector('canvas.fx-canvas') && !cxDarkOn), 'holding Multiverse of Madness still casts the Darkhold');
+  await p.evaluate(() => { if (openEntry) closePanel(); }); await sleep(700);
+  // the Darkhold, on its own page: hold the book through, its spell is cast, and the page comes back
+  await p.evaluate(() => { openColl('coll'); collShow('darkhold'); document.getElementById('collPanel').scrollTop = 0; }); await sleep(900);
+  let [dx, dy] = await p.evaluate(() => { const r = document.querySelector('#collView .uf-mark').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await p.mouse.move(dx, dy); await p.mouse.down(); await sleep(6600); await p.mouse.up(); await sleep(4500);
+  ok(await E('darkhold'), 'holding the book in the Darkhold\'s file casts it');
+  ok(await p.evaluate(() => !cxDarkOn && !document.querySelector('canvas.fx-canvas')), 'and the page comes back');
+  // the Accords, on their own page: hold the name, then sign
+  await p.evaluate(() => { collShow('sokovia-accords'); document.getElementById('collPanel').scrollTop = 0; }); await sleep(900);
+  [dx, dy] = await p.evaluate(() => { const r = document.querySelector('#collView .co-rec .uf-who h3').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await p.mouse.move(dx, dy); await p.mouse.down(); await sleep(250); await p.mouse.up(); await sleep(600);
+  ok(await p.evaluate(() => !document.querySelector('.acc-ov')), 'a tap on the Accords\' name brought them up');
+  await p.mouse.move(dx, dy); await p.mouse.down(); await sleep(800); await p.mouse.up(); await sleep(900);
+  ok(await p.evaluate(() => !!document.querySelector('.acc-ov')), 'holding the Accords\' name brings them up');
   const sg = await p.evaluate(() => { const r = document.querySelector('.acc-sig').getBoundingClientRect(); return [r.left, r.top]; });
   await p.mouse.move(sg[0] + 30, sg[1] + 50); await p.mouse.down(); for (let k = 0; k <= 40; k++) await p.mouse.move(sg[0] + 30 + k * 6, sg[1] + 45 + Math.sin(k / 3) * 16); await p.mouse.up(); await sleep(3000);
   ok(await p.evaluate(() => state.accords && state.accords.v === 'signed' && !document.querySelector('.acc-ov')) && await E('accords'), 'signed, on file');
+  await p.evaluate(() => closeColl()); await sleep(600);
   // the Tesseract, still in the Collection: carried off, it gives its stone
   await p.evaluate(() => { if (openEntry) closePanel(); openColl('coll'); collShow('tesseract'); }); await sleep(600);
   let [x, y] = await p.evaluate(() => { const r = document.querySelector('.uf-mark .cx-obj').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });

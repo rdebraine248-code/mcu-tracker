@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   await ctx.addInitScript(s => { if (!sessionStorage.getItem('x')) { localStorage.setItem('mcu-watch-tracker-v1', s); sessionStorage.setItem('x', 1); } }, JSON.stringify({ entered: 1, booted: 1, orderPicked: 1, checks: {} }));
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(1800);
-  await p.evaluate(() => { state.eggs = { compound: 1, ironhud: 1, webs: 1, groot: 1, kilgrave: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
+  await p.evaluate(() => { state.eggs = { compound: 1, ironhud: 1, webs: 1, groot: 1, extremis: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
   ok(await p.evaluate(() => EGGS.every(e => EGG_AT[e[0]] && (EGG_ARCH[EGG_AT[e[0]][0]] || EGG_SECS.some(s => s[0] === EGG_AT[e[0]][0])) && EGG_AT[e[0]][1]) && Object.keys(EGG_AT).length === EGGS.length), 'an egg with no sector or place, or a place for no egg');
   await p.evaluate(() => openFile()); await sleep(600);
   const t = await p.evaluate(() => [...document.querySelectorAll('#fileView .af-s')].map(e => [e.dataset.afs, e.querySelector('.n').textContent, !!e.querySelector('.stamp')]));
@@ -26,7 +26,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   ok(await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].every(e => e.querySelector('.chp') && e.querySelector('.chp').textContent)), 'an archive card without its chapter');
   ok(await p.evaluate(() => { const n = [...document.querySelectorAll('.afp .cd .chp')].map(e => DATA.chapters.findIndex(c => c.title === e.textContent)); return n.every((x, i) => !i || x >= n[i - 1]); }), 'the archive cards are not in story order');
   ok(await p.evaluate(() => { const v = [...document.querySelectorAll('.afp .cd')].map(e => [EGG_ARCH[EGG_AT[e.dataset.ach.slice(4)][0]][1], e.style.getPropertyValue('--c').trim()]); return v.every(x => x[0] === x[1]); }), 'an archive card without its archive\'s colour');
-  ok(c.length === nA && c.filter(x => /^Recovered/.test(x)).length === 1 && c.filter(x => x === '[ Classified ]').length === nA - 1 && c.some(x => /Anywhere in the Raft/.test(x)), 'the Archives pop-up ' + JSON.stringify(c));
+  ok(c.length === nA && c.filter(x => /^Recovered/.test(x)).length === 1 && c.filter(x => x === '[ Classified ]').length === nA - 1 && c.some(x => /Pepper Potts's file, in the Compound/.test(x)), 'the Archives pop-up ' + JSON.stringify(c));
   await p.goBack(); await sleep(600); ok(await p.evaluate(() => !document.querySelector('.afp') && fileOpen), 'back did not close just the pop-up');
   // the cards keep the dots' order: a found egg stays where its dot is
   await p.tap('#fileView [data-afs=story]'); await sleep(700);
@@ -39,7 +39,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   ok(await p.evaluate(() => { const e = document.querySelector('.afp .cd.lk small'), a = achList().find(x => x.id === document.querySelector('.afp .cd.lk').dataset.ach); return e && a && e.textContent === a.h; }), 'ten taps gave no hint');
   ok(await p.evaluate(() => { const r = document.querySelector('.afp').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.bottom - 8); return !!e.closest('.afp'); }), 'something sits over the pop-up');
   await p.evaluate(() => closeFile()); await sleep(900); ok(await p.evaluate(() => !fileOpen && !document.querySelector('.afp, .afp-bd')), 'closing the Agent File left the pop-up');
-  await p.evaluate(() => fileAt(['Smile'])); await sleep(1200);
-  ok(await p.evaluate(() => { const g = document.querySelector('.afp .cd.hf-glow'); return fileOpen && g && /Smile/.test(g.textContent); }), 'a notification did not open the egg\'s sector on it');
+  await p.evaluate(() => fileAt(['Extremis'])); await sleep(1200);
+  ok(await p.evaluate(() => { const g = document.querySelector('.afp .cd.hf-glow'); return fileOpen && g && /Extremis/.test(g.textContent); }), 'a notification did not open the egg\'s sector on it');
   ok(!errs.length, 'page errors: ' + errs.slice(0, 2).join(' | '));
   await b.close(); console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok: Classified by sector'); process.exit(fails.length ? 1 : 0); })();
