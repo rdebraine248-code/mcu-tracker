@@ -62,17 +62,19 @@ part wins.
      - *Collection's one:* Whatever I want (`knowhere`), the red illusion, third try (the second, torn patches with glowing edges over a heap of
        pieces: "Red illusion needs a lot of work"). Matched to the film's frames (the MCU wiki's `ThanosAppearsWithThe RealityStone.jpg` and
        `Star-Lord, Gamora & Thanos (Reality Stone Bubbles).png`): a flare under the finger, then a matte, smoky crimson that coats each thing before
-       it goes, and the same page behind it burnt out, every case in its place with its glass smashed, girders, amber smoke, small fires. Then the
-       red comes over that and the page is back, embers turned to bubbles. Drawn with WebGL (`FRAG`, `ruin`, `paint` in the `listeggs` block): both
-       pages are painted onto textures from the live page; no WebGL, or reduced motion, just records it. The GL canvas is kept off the page and drawn
-       through the 2D one: on the page, half under the ticker, Chromium clipped it at the wrong end.
+       it goes, and the same page behind it burnt out, every case in its place with its glass smashed, amber smoke, small fires (bent beams were tried; owner: "take the beams out"). It's painted from whatever is
+       on the screen when it's held: any scroll, tab, grouping or search. Then bubbles come up over all of it, packed close enough to hide every
+       bit of fire, the real page in each, and pop ("The bubbles dont cover the whole screen as they should to remove the illusion"). Drawn with WebGL
+       (`FRAG`, `ruin`, `paint` in the `listeggs` block): both pages are painted onto textures from the live page; no WebGL, or reduced motion, just
+       records it. The GL canvas is kept off the page and drawn through the 2D one: on the page, half under the ticker, Chromium clipped it at the wrong end.
      - *Moved:* the dance (`lastdance`) and Is this your king? (`killmonger`) to the Network, from the two names on their pair card, like Civil War
        (`PAIRS`, `pairPlay` in the hub source and the built hub); I'm the Mandarin to Comms, a hold anywhere on the News page
        ("The trigger is too hidden"), with his whole real line, "You know who I am. You don't know where I am. And you'll never see me coming.";
-       the Expo model to the Atlas, Flushing Meadows in New York, made of the map's own shore and pins ("use the atlas pins"): scanned, lifted as a
-       blue hologram, the shore flicked away, the pins an atom round the Unisphere, thrown open, clapped shut (the film's order: the model first, then
-       the blue projection of it); in the falls T'Challa now knocks Killmonger off the middle and every line turns to him ("tchalla seems to accept
-       kilmonger"); the dance's two circles are 26 px; the whips to the Atlas (owner on the clip: "hmmm idk"; undecided, Claude's pick is to cut), hold Monaco till they light, then swing ("Would the whips work in
+       then the clapper, and Trevor with his hands up, "Don't hurt the face! I'm an actor!" (owner: "add his line as Trevor afterwards");
+       the Expo model to the Atlas, Flushing Meadows in New York: Howard's ivory model comes up out of the map, is scanned into a hologram, its ground
+       and trees flicked away, its walks stand up as the atom's rings and the Atlas's own pins fly in to ride them ("use the atlas pins"; "atom is
+       good but I liked the map of the old one"); the film's order is model, hologram, atom; in the falls T'Challa now knocks Killmonger off the middle and every line turns to him ("tchalla seems to accept
+       kilmonger"); the dance's two circles are 26 px (owner on both: "good"); the whips to the Atlas (owner on the clip: "hmmm idk"; undecided, Claude's pick is to cut), hold Monaco till they light, then swing ("Would the whips work in
        atlas? I asked and you just cut": answer the question first). All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
      - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor.
      - **Open:** the Raft's one egg (not the ceiling: "not a good raft wide egg"; pitched: the breakout); the Compound's one; the Accords' home ("maybe
