@@ -13,15 +13,20 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(1800);
   await p.evaluate(() => { state.eggs = { compound: 1, ironhud: 1, webs: 1, groot: 1, extremis: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
-  ok(await p.evaluate(() => EGGS.every(e => EGG_AT[e[0]] && EGG_SECS.some(s => s[0] === EGG_AT[e[0]][0]) && EGG_AT[e[0]][1]) && Object.keys(EGG_AT).length === EGGS.length), 'an egg with no sector or place, or a place for no egg');
+  ok(await p.evaluate(() => EGGS.every(e => EGG_AT[e[0]] && (EGG_ARCH[EGG_AT[e[0]][0]] || EGG_SECS.some(s => s[0] === EGG_AT[e[0]][0])) && EGG_AT[e[0]][1]) && Object.keys(EGG_AT).length === EGGS.length), 'an egg with no sector or place, or a place for no egg');
   await p.evaluate(() => openFile()); await sleep(600);
   const t = await p.evaluate(() => [...document.querySelectorAll('#fileView .af-s')].map(e => [e.dataset.afs, e.querySelector('.n').textContent, !!e.querySelector('.stamp')]));
   ok(t.reduce((n, x) => n + +x[1].split('/')[1], 0) === await p.evaluate(() => EGGS.length), 'the sectors don\'t add up to every egg ' + JSON.stringify(t));
-  ok(t.some(x => x[0] === 'compound' && x[1] === '1/3' && !x[2]) && t.some(x => x[0] === 'raft' && x[1] === '0/6') && t.some(x => x[0] === 'story' && x[1].startsWith('3/') && !x[2]), 'sector counts or cleared stamps wrong ' + JSON.stringify(t));
-  await p.tap('#fileView [data-afs=compound]'); await sleep(700);
+  // the Compound, the Raft and the Collection share one tile, Archives (owner, 24 December 2026), and no tile has a line over its name
+  const nA = await p.evaluate(() => EGGS.filter(e => EGG_ARCH[EGG_AT[e[0]][0]]).length);
+  ok(t.map(x => x[0]).join() === 'archives,story,atlas,logs,netcomms,else' && t[0][1] === '1/' + nA && t[1][1].startsWith('3/') && t.every(x => !x[2]), 'the tiles, their counts or cleared stamps wrong ' + JSON.stringify(t));
+  ok(await p.evaluate(() => !document.querySelector('#fileView .af-s small') && [...document.querySelectorAll('#fileView .af-s')].every(e => e.scrollWidth <= e.clientWidth && e.querySelector('b').getClientRects().length === 1 && e.querySelector('b').offsetHeight < 26)), 'a label over a tile\'s name, or a name on two lines');
+  await p.tap('#fileView [data-afs=archives]'); await sleep(700);
   const c = await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('chp'))).map(n => n.textContent).join('').trim()));   // the archives' cards open with their chapter's name
   ok(await p.evaluate(() => [...document.querySelectorAll('.afp .cd')].every(e => e.querySelector('.chp') && e.querySelector('.chp').textContent)), 'an archive card without its chapter');
-  ok(c.length === 3 && c.filter(x => /^Recovered/.test(x)).length === 1 && c.filter(x => x === '[ Classified ]').length === 2 && c.some(x => /Pepper Potts's file/.test(x)), 'the Compound pop-up ' + JSON.stringify(c));
+  ok(await p.evaluate(() => { const n = [...document.querySelectorAll('.afp .cd .chp')].map(e => DATA.chapters.findIndex(c => c.title === e.textContent)); return n.every((x, i) => !i || x >= n[i - 1]); }), 'the archive cards are not in story order');
+  ok(await p.evaluate(() => { const v = [...document.querySelectorAll('.afp .cd')].map(e => [EGG_ARCH[EGG_AT[e.dataset.ach.slice(4)][0]][1], e.style.getPropertyValue('--c').trim()]); return v.every(x => x[0] === x[1]); }), 'an archive card without its archive\'s colour');
+  ok(c.length === nA && c.filter(x => /^Recovered/.test(x)).length === 1 && c.filter(x => x === '[ Classified ]').length === nA - 1 && c.some(x => /Pepper Potts's file, in the Compound/.test(x)), 'the Archives pop-up ' + JSON.stringify(c));
   await p.goBack(); await sleep(600); ok(await p.evaluate(() => !document.querySelector('.afp') && fileOpen), 'back did not close just the pop-up');
   // the cards keep the dots' order: a found egg stays where its dot is
   await p.tap('#fileView [data-afs=story]'); await sleep(700);

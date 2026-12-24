@@ -17,31 +17,42 @@ part wins.
 ## Where things stand (24 December 2026)
 
 - **main is at `531053e`** (24 December 2026, the owner's "Whatever is fully approved, build and push"). Full suite: 48 checks, 0 fails
-  (ct76 now also checks the Supreme Intelligence; ct72's Raft count is 6). Nothing else is approved and waiting.
+  (ct76 now also checks the Supreme Intelligence; ct72's Raft count is 6).
 - **`531053e`:** Avengers: Doomsday everywhere it touches (box stories, chapter 11, files and statuses, the Network, the Collection, the
   Atlas, Comms, Damage Control, the Hawkeye, Hulk and Sony Spider-Men boxes); every timeline converges on Doomsday on the Sacred
   Timeline; Battleworld in the Incursion egg (drop a world on Earth-828); the Supreme Intelligence egg in the Raft (its file wears the
   hero you've watched most; hold the ID card, the face breaks into glass streaks; no watch gate), so the Raft has 6; VisionQuest
   episode 8 checked against its transcript; Cal's team in Manitowoc; Doomsday's Kate Bishop Atlas entry on the Manhattan spot.
-- **Egg plan:** every Story chapter gets at least one egg in each archive (Compound, Raft, Collection); a second only when its
-  moment earns it. Per-chapter state (24 December 2026): the Compound is empty in chapters 2, 4, 5, 7, 8, 9, 10 and 11; the Raft in
-  7, 8, 9 and 10; the Collection in 8 and 10, with only weak candidates in 3, 5, 6 and 11. The owner rejected the Time Heist GPS,
-  Framework, Fury's toolbox and Ultron mocks ("gimmicky, not fun, bloated") and before them the Falcon wings and Black Panther suit.
-  Eggs must be app-native (the app acts the moment out, not a prop drawn over a file), one gesture, a short payoff; pitch in one
-  line before mocking.
-- **Test build only, waiting on the owner:** the rest of the neweggs and cxback mocks, snapstones.
-- **Open with the owner (24 December 2026): the egg plan is wearing them out.** Their words: the per-chapter quota made the eggs
-  "bloated", "tacked on and not like special like the eggs used to be"; the Compound with 2 or 3 eggs "feels half-assed"; the
-  Multiverse chapters have almost nothing in the archives; "I'm not having fun anymore... I want it to be completed." Their idea:
-  combine the three archive tiles in the Agent File into one Archives egg box. Proposal made, not yet answered:
-  1. One Archives tile (Compound, Raft and Collection eggs together), and no rule subtitles on any tile. The owner disliked the
-     "Boxes" and "Logs" subtitles and rejected every replacement (Heroes doesn't fit 8 Story eggs; Stories, Watch order, History,
-     Legends, Dossiers, Case files, Debriefs, The record all turned down; Watch order as "4th wall breaking").
-  2. Drop the per-chapter quota and any Multiverse requirement.
-  3. One keep/cut pass over the eggs already made; the shortlist offered: Dreykov, Fisk, Kilgrave, M.O.D.O.K., the Aether, the Orb,
-     the reset charges, Kamala's bangle. Everything else cut; nothing new invented to fill gaps.
-  4. Build the keepers, suite, push; then landscape. New eggs later only one at a time, when a great idea comes up.
-  Mock the combined tile first and show it. Don't restart the per-chapter planning unasked.
+- **Finishing the app (24 December 2026): built, on the test build, waiting for the owner's "push".** It is the answer to the owner's
+  "I want it to be completed" and "I'm not having fun anymore". The newest source is on `claude/relaxed-galileo-ka70k8` (that session
+  could push only its own branch, so the four branches below are behind it).
+  1. **One Archives tile.** The Compound, the Raft and the Collection share one tile and one pop-up in the Agent File, in story order,
+     each card in its archive's colour and naming its place ("Hela's file, in the Raft"). Six tiles, no subtitles on any.
+     `EGG_AT` still says compound, raft or collection; `afSecOf` folds them into `archives`.
+     Don't offer subtitles again: the owner turned down Boxes, Logs, Heroes, Stories, Watch order, History, Legends, Dossiers, Case
+     files, Debriefs and The record.
+  2. **No per-chapter quota and no Multiverse requirement.** Both are dropped. The extra chapters have eggs elsewhere (Watcher, Hello,
+     Peter., Glitch, Mutant powers, Alioth, Pruned, Glorious purpose, Miss Minutes, Incursion, Battleworld, Menace, Variant).
+  3. **Four mocks kept,** all in the `keepers` mockup block, no watch gates, each with its Agent File entry: Rabbit in a Snowstorm
+     (`fisk`: leave Fisk's file alone and it snows white; a touch ends it), the Aether (`cx-aether`: drag it out of its mark through the
+     file, let go and it leaves), the expansion (`ego`: hold Ego's name, his planet spreads through his own connections until Peter pushes
+     it back), and Smile (`kilgrave`: hold his name, everyone in his connections comes and follows your finger; let go and they're free).
+     The Agent File then has 79 eggs, 15 of them in the Archives.
+  4. **Every other mock is a cut, in my verdict** (they fail "one gesture, short payoff, the app acts it out"). Watched: M.O.D.O.K., the
+     Orb, the reset charges, Kamala's bangle, Dreykov, Cassandra Nova. Judged on their descriptions only: the rest of neweggs, cxback
+     and snapstones. Their code is still in the source until the owner agrees; then delete those blocks.
+     Rejected by the owner before this: the Time Heist GPS, Framework, Fury's toolbox, Ultron, the Falcon wings, the Black Panther suit.
+     Record file eggs from a build with the Network in it (`out/cand` or the test build), never from a bare `dev.html`: without it a
+     file has no connections and Ego, Kilgrave and Dreykov look broken.
+  5. **Landscape:** every screen was looked at sideways (832x384). Two faults, both fixed: the four archive lists' filters filled the
+     screen (now the search sits beside the universes when there's room, and the list starts on the first screen); and the connections
+     drawing was capped by height, so its box was wider than the drawing and the eggs that measure it were off. On live main the dance
+     and the reactor can't be triggered sideways at all. `.npweb` is now capped by width, and ct77 checks it on three screens.
+  6. **A typo:** files seen in one show over several episodes said "1 titles" (99 Raft files); now "1 title".
+  To see it: `KEEP=keepers python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
+  **After "push":** take the MOCKUP markers off the `keepers` block, delete the cut blocks, build, run the full suite (ct77 is new and
+  in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
+  comes up.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
   the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in
   Peggy's file, the FoX-Men box with Apocalypse and Dark Phoenix.
@@ -122,6 +133,8 @@ whether eggs should work from the start. Don't add a new "after the title" wait 
 approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling).
 
 ## Egg status (28 November 2026)
+
+**Superseded by the 24 December 2026 entry at the top** (no more filling places, no backlog of picks); kept for the record.
 
 - **Pushed:** the dance, the Expo model (Howard), I'm the Mandarin (Killian), Hela's ceiling.
 - **Mocked, waiting on the owner:** Ned (the Death Star, no shake), Red Skull (his title card up the blue pillar; Vormir left out), Namor (Talokan,
