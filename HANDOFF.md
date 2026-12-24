@@ -49,14 +49,15 @@ part wins.
      drawing was capped by height, so its box was wider than the drawing and the eggs that measure it were off. On live main the dance
      and the reactor can't be triggered sideways at all. `.npweb` is now capped by width, and ct77 checks it on three screens.
   6. **A typo:** files seen in one show over several episodes said "1 titles" (99 Raft files); now "1 title".
-  7. **The classified drawer** (`classified` and `classified-css` mockup blocks), the answer to the issue under all of this. Owner: "the raft
-     has like 1,000 files, but only 3 of them have an egg. It's like impossible to find. It feels very empty ... only having 2 feels empty,
-     having none feels like that page isn't used" (and 13 November: "3 eggs in an index of 600 would be impossible to find"). So: no more
-     eggs, and the page leads to the ones it has. Each archive opens with its egg files as sealed cards, each egg's own light leaking out;
-     the card says which file, never what to do there. Found, the seal breaks and the card carries the egg's name. A file joins once it
-     is on file and its egg can play. A new archive egg needs a line in `BOX` (ct77 fails without it). Shown to the owner, not yet answered.
-  To see it: `KEEP="keepers classified-css classified" python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
-  **After "push":** take the MOCKUP markers off the `keepers`, `classified` and `classified-css` blocks, delete the cut blocks, build, run the full suite (ct77 is new and
+  7. **Not answered by any of this: the owner's root issue.** "The raft has like 1,000 files, but only 3 of them have an egg. It's like
+     impossible to find ... only having 2 feels empty, having none feels like that page isn't used." The single Archives tile doesn't fix it.
+     **Rejected the same day:** a "Classified" row of sealed cards at the top of each archive, naming its egg files (4d36a2d, reverted). Owner:
+     "The whole point if eggs is that they are severe [secret] and your just slapping them at the top?" Never list, label, mark or point to
+     an egg on its page. **What the good eggs have in common:** the whole place is the way in ("Hold anywhere in the Captain America box"),
+     so any file egg is one door in a thousand; the owner's 13 November rule was already "never put an egg inside one file". **Pitched, not
+     answered:** one egg for each archive as a whole, started from any file in its list, and every remaining mock cut.
+  To see it: `KEEP=keepers python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
+  **After "push":** take the MOCKUP markers off the `keepers` block, delete the cut blocks, build, run the full suite (ct77 is new and
   in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
   comes up.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
