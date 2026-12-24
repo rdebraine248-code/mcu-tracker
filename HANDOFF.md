@@ -149,7 +149,8 @@ approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling)
 - The question above: should eggs wait for their titles?
 - VisionQuest episode 8: still no readable transcript (foreverdreaming loads by script).
 - The record slips left for the owner (in the Reference under "Record slips left for the owner").
-- Parked on purpose (don't raise unasked): the Time Machine, landscape, the Play page.
+- Cut (owner, 24 December 2026: "Cut time machine and play page"): the Time Machine and the Play page, mockups removed from the source.
+- Landscape stays; the owner revisits it after the eggs and the Doomsday push. After that push, the eggs are the only thing left.
 
 ---
 
