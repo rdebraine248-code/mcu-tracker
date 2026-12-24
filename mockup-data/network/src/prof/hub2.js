@@ -34,7 +34,8 @@ const { open } = require('/home/user/mcu-tracker/mockup-data/tests/h.js');
     const has = o => ['st', 'tm', 'k', 'opp', 'cl', 'op'].some(k => Array.isArray(o[k]) && o[k].length), PRE = [];
     ALLIES.filter(o => !o.grp && !AGE[o.id]).forEach(o => { if (SINGLE[o.id]) { const a = part(o, false), b = part(o, true); if (has(a)) absorb(P[o.id] = mk(a, 'A'), a); if (has(b)) absorb(P[SINGLE[o.id]] = mk(b, 'A'), b); return; } absorb(P[o.id] = mk(o, 'A'), o); });
     ALLIES.filter(o => !o.grp && AGE[o.id]).forEach(o => { const a = part(o, false), b = part(o, true); if (has(a)) PRE.push([AGE[o.id], a, 'A']); if (has(b)) absorb(P[o.id] = mk(b, 'A'), b); });
-    const TH = THREATS.filter(o => !o.grp);
+    // a group is no one bubble, but Doom's witches are (owner, 24 December 2026: "He has no positive connection to his witches?"): they serve him as one
+    const NET_GRP = new Set(['doom-witches']), TH = THREATS.filter(o => !o.grp || NET_GRP.has(o.id));
     // one person, one bubble (owner, October 2026): a Raft file under another id but the same name as a Compound file is the same person
     // and merges into it; two pairs share a name but are different people, so they stay apart
     const APART = new Set(['white-vision', 'binary', 'sv-venom-sony', 'karl-mordo-838',
