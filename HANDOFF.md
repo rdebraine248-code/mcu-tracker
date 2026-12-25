@@ -122,18 +122,28 @@ part wins.
          The lesson for the rest: no drawn people. What a character does to the page, not a figure of them.
        `pageSheet()` paints the open box onto a canvas (as printed, its lines alone, worn to bone, or only the words or only the paper's marks); `glEase()` draws coarser when a phone can't keep up. None seen on a real phone yet.
      - **The second batch** (25 December 2026), same boxes and gestures as before, all on `pageFx()` (paints the open box to a texture, runs one shader over it; a step returns a
-       function to draw on top, `true` to stop unrecorded, `"end"` to finish). Clips sent, not yet answered:
-       *Cap's shield* (thrown over your shoulder, off three titles and both edges, back to your hand); *Hawkeye* (Kate's arrow, the Pym arrow, the giant one slams down where
-       you held); *Captain Marvel* (her name flies up through the clouds to space and lands back; the flick asked for 64 pixels above a name that sits about 44 from the top, so on a phone
-       with no notch it could not be started, on live main too: it now asks for what room there is); *the Mind Stone* (red strands into the box's stone, it breaks, the colour goes and comes back;
-       letting go early stops it); *the Uni-Mind* (the page lies down, each title sends its light, the beam goes up); *the web* (sticks, pulls the page like elastic, snaps back).
+       function to draw on top, `true` to stop unrecorded, `"end"` to finish; `step.post` draws your own shapes on the same GL canvas and `K.back()` hands it back).
+       *Hawkeye* (Kate's arrow, the Pym arrow, the giant one slams down where you held) and *Captain Marvel* (her name flies up through the clouds to space and lands back): sent, the owner had
+       nothing to say about them. Her flick asked for 64 pixels above a name that sits about 44 from the top, so on a phone with no notch it could not be started, on live main too: it now asks
+       for what room there is. The other four came back with notes and were redone the same day (clips sent, not yet answered):
+       *Cap's shield*: "why does the star pop in at the end and isn't present the entire time?" The spin was blurred until the star was a grey smear. It spins slower and the star is there throughout.
+       *The Mind Stone*: "weak and idk why the whole screen cracks". Nothing on the page cracks now, only the stone, as in Infinity War. Two fingers pour red into it, it holds, then breaks: 46 pieces
+       of amber glass (`mindGlass`, a crystal really cut into cells that fit together) thrown at you, the light takes the words off the page, and then what happens next in the film: the Time
+       Stone's green bands, and all of it runs backwards until the stone is whole. Everything after the break is drawn from one clock, so backwards is just that clock running back. 7.1 seconds.
+       Letting go before 3.5 seconds stops it, unrecorded.
+       *The Uni-Mind*: "not as grandiose ... the original version was like the user was making the illusion as an Eternal". It's theirs again: gold lines run out of the finger into rings eight deep and
+       past the edges of the screen, each title sends its threads to the hand, and it follows the finger for as long as it's held (28 seconds at most). Let go and it bursts out past you.
+       *The web*: "it was originally you being Spider-Man thwipping whatever you wanted as quickly, and now it pulls the page as though it's made of jello". The page no longer moves. A double-tap
+       starts it, then every tap is a web, one hand and then the other, no two alike; they stick to the page and dissolve 2.7 seconds after the last. Taps don't tick titles meanwhile; Close still closes.
+       **The lesson:** if the old egg had the user doing the thing (making it, firing it), the redesign has to keep that. Better pictures that take it out of their hands are worse.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
-       tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10:* Bloodstone, the X-Men's powers (ten of them),
-       Awesome Mix, Dormammu, Witches' Road, the Duat's scales, Sokovia, Titan's moon, Tiamut, Bifrost. *Maybe, 4:* Assemble, Doom, Battle of New York, the jump point. *Leave alone:* Hulk, the
+       tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10, in the order given to
+       the owner:* Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu; then Bloodstone, Witches' Road, the Duat's scales, Awesome Mix, the X-Men's powers (ten of them). *Maybe, only if asked, 4:* Assemble,
+       Doom, Battle of New York, the jump point. *Waiting for a yes:* the Compound's one egg, Endgame's portals. *Leave alone:* Hulk, the
        Punisher, Defenders, Fury's cards, Iron Man, Worthy, Moon Knight, Winter Soldier, Fantastic Four, Thunderbolts, New realities, Whistle, Civil War, and the 24 that are small on purpose or open a page.
      Flashing: the safety rule for people with photosensitive epilepsy (WCAG 2.3.1): at most three flashes in any second over a quarter of the screen. A flash is a quarter of
      the screen going lighter and darker again together. Measured on the clips, counting strictly (up and down changes weighed equally, "together" tried as 3, 5 and 7 frames, the
-     worst kept): the ten rings 3 (right at the limit: don't add any light to them), Mind Stone 2.5, Quantum Realm, Loki and the web 2, the rest 1.5 or less. The Quantum Realm was at 6 before its letters were streaked outward (`rush()`) and its molecules lit from the
+     worst kept): the ten rings, the Mind Stone and the Uni-Mind 3 (right at the limit: don't add any light to them; the Uni-Mind's is lines sweeping by as the finger moves, its total light stays the same), Quantum Realm and Loki 2, the rest 1.5 or less. The Quantum Realm was at 6 before its letters were streaked outward (`rush()`) and its molecules lit from the
      middle only. The older percentages in this file's history counted any one spot changing, so letters rushing past read as flashing; don't compare the two.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
