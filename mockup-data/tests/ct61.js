@@ -41,7 +41,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(sl.v === 'beyond,city,cosmos,earth,multi,uni', 'every realm, and the places inside cities and other universes: ' + sl.v);
   await p.evaluate(() => { window._d = null; const o = slingDest; slingDest = () => { let d; do d = o(); while (d.v !== 'city'); window._d = d; return d; }; });
   const cx = 206, cy = 450, R = 70; await p.mouse.move(cx + R, cy); await p.mouse.down(); for (let k = 1; k <= 132; k++) { const a = k / 40 * Math.PI * 2; await p.mouse.move(cx + Math.cos(a) * R, cy + Math.sin(a) * R); await sleep(10); } await p.mouse.up();
-  await sleep(8200);
+  await sleep(4600);
   ok(await p.evaluate(() => _d && atlOpen && atlView === 'city' && atlCity === _d.sub && atlSel === _d.p.id && !document.querySelector('.fx-slingview, .fx-slinglit, .fx-lock')), 'three circles land you on a spot inside a city, and the portal is gone');
   ok(await E('sling'), 'the sling ring is on file');
   await p.evaluate(() => document.querySelector('#dock [data-dock="story"]').click()); await sleep(800);
