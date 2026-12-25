@@ -15010,26 +15010,26 @@ onlyFeel = function (A0, B0) {
     return step;
   }, { k: 1.4 }); return ctl;
 };
-/* ---------- the Eternals: hold anywhere, and you're the one making it. Every ring is twelve circles that touch each other and both edges exactly, and every next ring is
-   the same one again, 1.698 times bigger and turned half a step, so it never stops fitting. They're drawn out from your finger, both ways round at once, until they've
-   gone past the edges of the page. It goes where your finger goes and turns as you move it. Let go: every ring clicks into line, and it opens out past you ---------- */
+/* ---------- the Eternals: hold anywhere, and you're the one drawing it. It's the app's own three drawings made into one: circles inside a circle, all resting on the one
+   point, under a crown of seven; a line straight down through the page; and orbits with smaller sets riding on them, out past the edges. Few lines, no two circles the same
+   for the sake of it, and everything that meets, meets exactly. It goes where your finger goes, and the orbits turn as you move. Let go and it opens out past you ---------- */
 const UNI_FRAG = `uniform vec2 F; uniform vec3 Bg; uniform float Dm,Gr,Bu,Co;
   void main(){ vec2 p=v; vec3 gold=vec3(1.,.70,.27), wh=vec3(1.,.95,.82); vec2 d=p-F; float l=length(d), an=atan(d.y,d.x);
     // the page takes the light: its words shine where the lines have got to
     vec2 q=p+d/(l+1.)*sin((l-Bu*1700.)*.03)*exp(-abs(l-Bu*1700.)/70.)*18.*step(.001,Bu)*(1.-Bu); vec3 pg=page(q); float lm=max(pg.r,max(pg.g,pg.b)), hi=smoothstep(.16,.55,lm-max(Bg.r,max(Bg.g,Bg.b))*.8);
-    float at=exp(-abs(l-Gr)/80.), in1=smoothstep(Gr+20.,Gr-60.,l), nr=exp(-l/210.); vec3 c=pg*mix(1.,.10+.34*nr*Co,Dm)+gold*hi*Dm*(at*1.25+in1*(.30+.55*nr)); c+=gold*nr*nr*.20*Co*Dm;
+    float at=exp(-abs(l-Gr)/80.), in1=smoothstep(Gr+20.,Gr-60.,l), nr=exp(-l/210.); vec3 c=pg*mix(1.,.10+.34*nr*Co,Dm)+gold*hi*Dm*(at*.95+in1*(.22+.34*nr)); c+=gold*nr*nr*.20*Co*Dm;
     // the seed of it, under your finger
     c+=(gold*exp(-l/30.)*.55+wh*exp(-l*l/150.)*1.1)*Co;
-    if(Bu>0.){ float w=l-Bu*1700.; c+=(gold*exp(-abs(w)/(w>0.?16.:105.))*.70+wh*exp(-w*w/90.)*.75)*(1.-Bu)*(1.-Bu*.4); vec3 bk=page(q); bk+=gold*smoothstep(.10,.5,hi)*exp(-Bu*3.2)*.8; c=mix(c,bk,smoothstep(10.,-140.,w)); }
+    if(Bu>0.){ float w=l-Bu*1700.; c+=(gold*exp(-abs(w)/(w>0.?16.:105.))*.70+wh*exp(-w*w/90.)*.75)*(1.-Bu)*(1.-Bu*.4); vec3 bk=page(q); bk+=gold*smoothstep(.10,.5,hi)*exp(-Bu*3.2)*.28; c=mix(c,bk,smoothstep(10.,-140.,w)); }
     gl_FragColor=vec4(min(c,1.),1.); }`;
 // every line of it is a ribbon in space: a circle, a straight line, or a title's thread
 const UNI_VERT = `attribute vec4 g,h; attribute vec3 w; attribute vec2 e; uniform mat3 M[11]; uniform vec3 O[11]; uniform vec2 R,F; uniform float G,T,Th; varying float s,wd,u,pr,al,bd;
   vec3 at(float u){ int i=int(w.x+.5); if(h.x<.5){ float a=g.w+u*h.y; return M[i]*vec3(g.xy+g.z*vec2(cos(a),sin(a)),0.)+O[i]; } if(h.x<1.5) return M[i]*vec3(mix(g.xy,g.zw,u),0.)+O[i];
     vec2 d=F-g.xy; float L=max(length(d),1.), b=sin(u*3.14159)*g.z*(1.+.22*sin(T*1.4+g.w*3.))+sin(u*9.+T*2.+g.w)*4.*sin(u*3.14159); return vec3(mix(g.xy,F,u)+vec2(-d.y,d.x)/L*b,-sin(u*3.14159)*110.); }
   vec3 pj(vec3 p){ float k=900./max(40.,900.+p.z); return vec3(R*.5+(p.xy-R*.5)*k,k); }
-  void main(){ vec3 P=at(e.x), a=pj(P), b=pj(at(e.x+.004)); vec2 d=b.xy-a.xy; float ln=length(d), fd=h.x<.5?smoothstep(.10,.55,ln/max(1e-4,g.z*abs(h.y)*.004*a.z*length(M[int(w.x+.5)][0]))):1.; d/=max(ln,1e-4); wd=clamp(w.y*(.35+.65*a.z),.55,5.); float hw=wd*4.+4.; vec2 x=a.xy+vec2(-d.y,d.x)*e.y*hw; s=e.y*hw; u=e.x; pr=clamp((G-h.w)/.17,0.,1.); al=w.z*smoothstep(-835.,-600.,P.z)*min(1.15,.08+.92*a.z)*(h.x>1.5?Th:1.)*fd; bd=h.z;
+  void main(){ vec3 P=at(e.x), a=pj(P), b=pj(at(e.x+.004)); vec2 d=b.xy-a.xy; float ln=length(d), fd=h.x<.5?smoothstep(.10,.55,ln/max(1e-4,g.z*abs(h.y)*.004*a.z*length(M[int(w.x+.5)][0]))):1.; d/=max(ln,1e-4); wd=clamp(w.y*(.35+.65*a.z),.55,5.); float hw=wd*4.+4.; if(h.x<.5) hw=min(hw,max(wd+1.2,g.z*a.z*length(M[int(w.x+.5)][0])*.80)); vec2 x=a.xy+vec2(-d.y,d.x)*e.y*hw; s=e.y*hw; u=e.x; pr=clamp((G-h.w)/.17,0.,1.); al=w.z*smoothstep(-835.,-600.,P.z)*min(1.15,.08+.92*a.z)*(h.x>1.5?Th:1.)*fd; bd=h.z;
     gl_Position=vec4(x.x/R.x*2.-1.,1.-x.y/R.y*2.,0.,1.); }`;
-const UNI_LINE = `precision highp float; varying float s,wd,u,pr,al,bd; uniform float T,Br; void main(){ if(u>pr||pr<=0.) discard; float d=abs(s), c=smoothstep(wd*.5+.55,wd*.5-.35,d), g=exp(-d/(wd*1.2+1.))*.27; float hd=(pr<.999?exp(-(pr-u)*22.)*1.5:0.); float b=0.; if(bd>.5){ float f=fract(u*bd-T*.16*(mod(bd,2.)*2.-1.)); b=pow(f,34.)+pow(1.-f,60.); } float k=(c*(.62+.9*hd+1.5*b)+g*(.75+hd+2.2*b))*al*Br; vec3 col=mix(vec3(1.,.66,.22),vec3(1.,.95,.82),clamp(c*.55+hd*.4+b*.5,0.,1.)); gl_FragColor=vec4(col*k,0.); }`;
+const UNI_LINE = `precision highp float; varying float s,wd,u,pr,al,bd; uniform float T,Br; void main(){ float on=step(u,pr)*step(1e-4,pr); float d=abs(s), c=smoothstep(wd*.5+.55,wd*.5-.35,d), g=exp(-d/(wd*1.2+1.))*.27*(pr<.999?smoothstep(0.,.09,pr-u):1.); float hd=(pr<.999?exp(-max(0.,pr-u)*22.)*1.5:0.); float b=0.; if(bd>.5){ float f=fract(u*bd-T*.16*(mod(bd,2.)*2.-1.)); b=pow(f,34.)+pow(1.-f,60.); } float k=(c*(.62+.9*hd+1.5*b)+g*(.75+hd+2.2*b))*al*Br; vec3 col=mix(vec3(1.,.66,.22),vec3(1.,.95,.82),clamp(c*.55+hd*.4+b*.5,0.,1.)); gl_FragColor=vec4(clamp(col*clamp(k,0.,4.),0.,1.)*on,0.); }`;
 eternals = function (x, y) {
   const bg = (getComputedStyle(panel).backgroundColor.match(/[\d.]+/g) || [26, 20, 40]).slice(0, 3).map(x => x / 255), S = Math.min(1.35, Math.max(.82, Math.min(innerWidth, innerHeight * .62) / 390)), TAU = 6.2832, ctl = { x, y, up: false };
   // your finger owns it from here: it moves it, and lets it go
@@ -15037,29 +15037,38 @@ eternals = function (x, y) {
   const off = () => { removeEventListener("touchmove", mv); removeEventListener("pointermove", mv); UP.forEach(n => removeEventListener(n, up)); };
   pageFx("eternals", 90000, UNI_FRAG, ({ W, H, K, gl, set, E, seg }) => {
     const V = [], put = (g, h, w, n) => { for (let i = 0; i < n; i++) for (const [u, s] of [[i, -1], [i, 1], [i + 1, -1], [i + 1, -1], [i, 1], [i + 1, 1]]) V.push(...g, ...h, ...w, u / n, s); };
-    // a circle is two halves, drawn both ways round from the same point until they meet
-    const circ = (l, cx, cy, r, w, a, d, st, bd = 0) => { const n = Math.max(12, Math.min(110, r * .30 | 0)); [Math.PI, -Math.PI].forEach(arc => put([cx, cy, r, st], [0, arc, bd, d], [l, w, a], n)); };
-    const N = 12, QQ = (1 + Math.sin(Math.PI / N)) / (1 - Math.sin(Math.PI / N)), R0 = 34 * S, far = Math.hypot(W, H), RN = Math.min(10, Math.ceil(Math.log(far / R0) / Math.log(QQ)) + 1), TOP = Math.PI / -2;
-    for (let k = -1; k < RN; k++) { const l = Math.max(0, k), r = R0 * Math.pow(QQ, k), m = r * (1 + QQ) / 2, c = r * (QQ - 1) / 2, d = (k + 1) / (RN + 1) * .80, w = 1.1 + .16 * l, odd = k & 1;
-      circ(l, 0, 0, r, w * 1.15, 1, d, TOP, k > 0 ? 6 : 0);
-      for (let i = 0; i < N; i++) { const q = TOP + (i + (odd ? .5 : 0)) / N * TAU, x = Math.cos(q), y = Math.sin(q); circ(l, x * m, y * m, c, w * .95, .95, d + .035, q + Math.PI); if (k < 0) continue;
-        if (odd) circ(l, x * m, y * m, c * .5, w * .8, .72, d + .075, q); else [.66, .33].forEach((f, j) => circ(l, x * (m + c * (1 - f)), y * (m + c * (1 - f)), c * f, w * .8, .78, d + .07 + .025 * j, q)); } }
+    // a circle is two halves, drawn both ways round from the point it rests on until they meet; an arc is the same, cut short
+    const U = Math.min(W, H * .62) * .235, HP = Math.PI / 2, arc = (l, cx, cy, r, w, a, d, st, sw, bd = 0) => { const n = Math.max(26, Math.min(190, r * U * sw * .13 | 0)); [sw, -sw].forEach(z => put([cx * U, cy * U, r * U, st], [0, z, bd, d], [l, w, a], n)); }, circ = (l, cx, cy, r, w, a, d, st = HP, bd = 0) => arc(l, cx, cy, r, w, a, d, st, Math.PI, bd), line = (l, x0, y0, x1, y1, w, a, d, bd = 0) => put([x0 * U, y0 * U, x1 * U, y1 * U], [1, 0, bd, d], [l, w, a], 24);
+    // circles inside a circle, resting on the point of it that faces angle q
+    const nest = (l, x, y, r, q, fs, w, a, d) => fs.forEach((f, k) => circ(l, x + Math.cos(q) * r * (1 - f), y + Math.sin(q) * r * (1 - f), r * f, k ? w * .8 : w, k ? a * .85 : a, d + k * .03, q)), ride = (l, R, deg, r, face, fs, w, a, d) => { const q = deg * Math.PI / 180; nest(l, Math.cos(q) * R, Math.sin(q) * R, r, q + (face < 0 ? Math.PI : 0), fs, w, a, d); };
+    const O1 = 2.1, O2 = 4.05, O3 = 7.6, far = Math.hypot(W, H) / U;
+    // the figure under your finger: it stays upright
+    nest(0, 0, 0, 1, HP, [1, .74, .5, .3, .14], 2.3, 1, 0); arc(0, 0, 0, 1.32, 1.2, .85, .14, -HP, HP); for (let k = 0; k < 7; k++) { const q = Math.PI + (k + 1) * Math.PI / 8; circ(0, Math.cos(q) * 1.32, Math.sin(q) * 1.32, k === 3 ? .13 : .075, 1.2, 1, .19 + Math.abs(k - 3) * .02, q + Math.PI); }
+    // the line through everything, and what sits on it: each one touches what's above it and what's below
+    line(3, 0, -1.45, 0, -far, 1.3, .8, .22, 1); line(3, 0, 1, 0, far, 1.3, .8, .18, 1); nest(3, 0, (1 + O1) / 2, (O1 - 1) / 2, -HP, [1, .5], 1.4, .95, .24); circ(3, 0, -(1.45 + O1) / 2, (O1 - 1.45) / 2, 1.3, .9, .27);
+    // two great circles that touch it on either side
+    [[-1, Math.PI], [1, 0]].forEach(([s, q]) => circ(3, s * (1 + 3.4), 0, 3.4, 1.1, .5, .38, q + Math.PI));
+    // the orbits
+    circ(1, 0, 0, O1, 2, 1, .28, -HP, 1); ride(1, O1, -48, .42, -1, [1, .62, .28], 1.5, 1, .36); ride(1, O1, 152, .30, -1, [1, .62, .28], 1.4, 1, .40); ride(1, O1, 58, .16, -1, [1, .4], 1.3, 1, .43);
+    circ(2, 0, 0, O2, 1.8, .9, .48, -HP, 1); ride(2, (O1 + O2) / 2, -128, (O2 - O1) / 2, 1, [1, .66, .36, .15], 1.6, .95, .54); ride(2, O2, 28, .34, 1, [1, .5], 1.4, .9, .58); ride(2, O2 - .52, 108, .52, 1, [1, .55], 1.5, .9, .60); ride(2, O2, -24, .13, 1, [1], 1.3, .9, .62);
+    circ(4, 0, 0, O3, 2, .85, .66, -HP, 1); ride(4, (O2 + O3) / 2, 62, (O3 - O2) / 2, -1, [1, .7, .42, .2], 1.7, .9, .70); ride(4, O3 - .95, -152, .95, 1, [1, .6, .3], 1.6, .85, .73); ride(4, O3, -70, .5, 1, [1, .5], 1.5, .85, .76); if (far > O3) circ(4, 0, 0, 13, 2.2, .8, .80, -HP, 1);
     const P = K.prog(UNI_VERT, UNI_LINE), buf = gl.createBuffer(), nV = V.length / 13; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); K.back();
-    const at = [x, y], ang = Array(11).fill(0), STEP = TAU / N; let G = 0, fin = 0, px = x, py = y, full = 0, tk = 0, bang = 0, tw = 0, snap = null; set("Bg", ...bg); haptic([12, 40, 14]);
+    const at = [x, y], ang = Array(11).fill(0), TURN = [0, 1, -.62, 0, .4]; let G = 0, fin = 0, px = x, py = y, full = 0, tk = 0, bang = 0, tw = 0; set("Bg", ...bg); haptic([12, 40, 14]);
     const step = (t, dt) => {
       G = Math.min(1, G + dt / (ctl.up ? 1.05 : 2.7)); if (G >= 1 && !full) full = t; if (G >= 1 && (ctl.up || t - full > 25000) && t - full > 320) fin += dt / 1.35; if (fin >= 1) return "end"; if (G < 1 && t - tk > 150) { tk = t; haptic(6 + 26 * G); } if (fin > .24 && !bang) { bang = 1; haptic([90, 30, 240]); }
-      const q = 1 - Math.exp(-dt * 26); at[0] += (ctl.x - at[0]) * q; at[1] += (ctl.y - at[1]) * q; if (!ctl.up) tw += ((ctl.x - px) - (ctl.y - py)) * .0022; px = ctl.x; py = ctl.y; tw += dt * .085;   // one turn for all of them, each ring the other way from the last
-      const pull = E(seg(fin, 0, .24)), go = seg(fin, .24, 1); if (pull > 0 && !snap) snap = [tw, Math.round(tw / STEP) * STEP]; ang.forEach((_, i) => { ang[i] = (i & 1 ? -1 : 1) * (snap ? lerp(snap[0], snap[1], pull) : tw); }); set("F", ...at); set("Dm", E(seg(t, 0, 700)) * (1 - E(seg(go, .35, 1)))); set("Gr", 40 + 900 * Math.pow(G, 1.5)); set("Bu", go); set("Co", E(seg(t, 0, 350)) * (1 + .25 * pull) * (1 - seg(go, 0, .35))); step.a = [t / 1000, pull, go];
+      const q = 1 - Math.exp(-dt * 26); at[0] += (ctl.x - at[0]) * q; at[1] += (ctl.y - at[1]) * q; if (!ctl.up) tw += ((ctl.x - px) - (ctl.y - py)) * .0022; px = ctl.x; py = ctl.y; tw += dt * .085;   // your finger turns the orbits
+      const pull = E(seg(fin, 0, .24)), go = seg(fin, .24, 1); TURN.forEach((k, i) => { ang[i] = k * (tw + .5 * pull * pull); }); set("F", ...at); set("Dm", E(seg(t, 0, 700)) * (1 - E(seg(go, .35, 1)))); set("Gr", 40 + 900 * Math.pow(G, 1.5)); set("Bu", go); set("Co", E(seg(t, 0, 350)) * (1 + .25 * pull) * (1 - seg(go, 0, .35))); step.a = [t / 1000, pull, go];
     };
-    step.post = () => { if (!P) return; const [s, pull, go] = step.a, sc = (1 - .05 * pull) * Math.pow(QQ, 2.4 * go * (.35 + .65 * go)), M = [], O = [];
+    step.post = () => { if (!P) return; const [s, pull, go] = step.a, sc = (1 - .05 * pull) * Math.pow(3.6, go * (.35 + .65 * go)), M = [], O = [];
       for (let i = 0; i < 11; i++) { const c = Math.cos(ang[i]) * sc, z = Math.sin(ang[i]) * sc; M.push(c, z, 0, -z, c, 0, 0, 0, sc); O.push(at[0], at[1], 0); }
       P.use(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); [["g", 4, 0], ["h", 4, 16], ["w", 3, 32], ["e", 2, 44]].forEach(([n, z, o]) => { const a = P.a(n); if (a < 0) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, z, gl.FLOAT, false, 52, o); }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.uniformMatrix3fv(P.u("M[0]"), false, M); gl.uniform3fv(P.u("O[0]"), O); gl.uniform2f(P.u("R"), W, H); gl.uniform2f(P.u("F"), ...at); gl.uniform1f(P.u("G"), G * 1.02); gl.uniform1f(P.u("T"), s); gl.uniform1f(P.u("Th"), 1); gl.uniform1f(P.u("Br"), (.86 + .12 * pull) * (1 - E(seg(go, .08, .66)))); gl.drawArrays(gl.TRIANGLES, 0, nV); };
     return step;
   }, { k: 1.6, done: off }); if (!pageFx.on) off(); return ctl;
 };
-/* ---------- Spider-Man: double-tap a spot, and you're him. Thwip: the line leaves your wrist and the web's on the page before you've let go. From then on every tap is
-   another one, as fast as you can go, one hand and then the other, on anything you like. They stick to the page, no two the same, and dissolve once you stop ---------- */
+/* ---------- Spider-Man: double-tap a spot, and you're him. Thwip: the line leaves your wrist and the web's on the page before you've let go. Every double-tap is another
+   one, one hand and then the other. A single tap is always the page's own, webs or no webs (owner: "how else am I supposed to interact with the page"). They stick to the
+   page, no two the same, and dissolve once you stop ---------- */
 const WEBS = { on: false, shots: [], hand: 0 };
 // one splat, the way they land in the films: ragged strands thrown out from the hit, further the way it was going, with threads strung between them
 function webSplat(R, dir, dp) {
@@ -15079,10 +15088,7 @@ webAt = function (x, y) {
   if (REDUCED) { found("webs"); return; } if (WEBS.off || !panel.isConnected) return; const W = innerWidth, H = innerHeight, dp = Math.min(2, window.devicePixelRatio || 1), now = performance.now(), hand = WEBS.hand ^= 1, from = [hand ? W * .93 : W * .07, H + 46], R = Math.min(96, W * .2) * (.82 + .36 * Math.random());
   const bits = Array.from({ length: 9 }, () => { const a = Math.random() * 6.283, v = 90 + Math.random() * 260; return [Math.cos(a) * v, Math.sin(a) * v, .5 + Math.random() * 1.3]; });
   WEBS.shots.push({ x, y, sc: panel.scrollTop, t: now, from, bits, ...webSplat(R, Math.atan2(y - from[1], x - from[0]), dp), R, hit: 0, out: 0, sw: (Math.random() - .5) * 60 }); WEBS.last = now; if (WEBS.shots.filter(s => !s.out).length > 22) WEBS.shots.find(s => !s.out).out = now; haptic([14, 34, 26]);
-  if (WEBS.on) return; WEBS.on = true; const FLY = 85, STAY = 2700, { cv, g } = fxCanvas(98); let d0 = null;
-  // while they're up, a tap anywhere in the box is a web, not a tick: only Close still closes
-  const dn = ev => { d0 = ev.target.closest && ev.target.closest(".panel") && !ev.target.closest(".back") ? [ev.clientX, ev.clientY, ev.pointerId] : null; }, live = () => performance.now() - WEBS.last < STAY - 500, up = ev => { if (!d0 || d0[2] !== ev.pointerId || Math.hypot(ev.clientX - d0[0], ev.clientY - d0[1]) > 10 || !live()) return; d0 = null; gestBlock = Date.now() + 380; webAt(ev.clientX, ev.clientY); };
-  addEventListener("pointerdown", dn, true); addEventListener("pointerup", up, true);
+  if (WEBS.on) return; WEBS.on = true; const FLY = 85, STAY = 2700, { cv, g } = fxCanvas(98);
   fxRun(600000, () => {
     if (!panel.isConnected || panel.hidden) return true; const t = performance.now(), quiet = t - WEBS.last; if (quiet > STAY) WEBS.shots.filter(s => !s.out).forEach((s, i) => { s.out = t + i * 70; }); WEBS.shots = WEBS.shots.filter(s => !s.out || t - s.out < 620); if (!WEBS.shots.length) return true;
     g.clearRect(0, 0, W, H); g.lineCap = "round";
@@ -15097,7 +15103,7 @@ webAt = function (x, y) {
         g.lineWidth = .8; g.strokeStyle = "rgba(116,130,160,.75)"; [0, 2.1, 4.2].forEach(ph => { g.beginPath(); P.forEach(([px, py, w], i) => { const k = Math.sin(i * 1.15 + ph + a / 40) * w * .42; i ? g.lineTo(px + nx * k, py + ny * k) : g.moveTo(px + nx * k, py + ny * k); }); g.stroke(); }); }
       g.globalAlpha = 1;
     });
-  }, () => { cv.remove(); removeEventListener("pointerdown", dn, true); removeEventListener("pointerup", up, true); WEBS.shots = []; WEBS.on = false; found("webs"); });   // the Agent File news once you've stopped
+  }, () => { cv.remove(); WEBS.shots = []; WEBS.on = false; found("webs"); });   // the Agent File news once you've stopped
 };
 /* ---------- Battleworld: any world dropped on any other. The same story, cleaned up: the places' names step out while it plays, the count runs down one by one, there's no
    wait after the blast, and what's built is a planet: round, lit, turning, a country for each broken world ---------- */

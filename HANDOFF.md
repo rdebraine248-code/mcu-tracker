@@ -142,14 +142,17 @@ part wins.
        only draws what differs from the real page. A shader says what's solid by raising the global `So`, or the page's words show faintly through it. New egg on `pageFx`: set `So` where something covers.
        *The Mind Stone* ("too quick with the end and disappearance. The emotions of the scene doesn't land"): same stone, new clock. After the break the glass hangs, then it's gone with every word on the
        page but the first name in the title, alone on an empty page for about two seconds; then a slow rewind and a slow way home. About 11.7 seconds with the hold (3.5 of it).
-       *The Eternals* ("messy and not beautiful and geometric"): rebuilt as our own pattern: rings of twelve circles, each touching its neighbours and both edges, every ring the last one times 1.698 and
-       turned half a step. Flat, one centre, no threads, no dust, no tilt. Still made by the finger, follows it and turns with it; letting go lines every ring up and opens it out.
+       *The Eternals* ("messy and not beautiful and geometric"; then, of a lace of equal circles, "looks nothing like eternals designs"). Now it's the app's own three original drawings (still in the live
+       `eternals()`) made into one figure the size of the page: circles inside a circle resting on one point, a crown of seven, one line straight through, two great circles touching it, and orbits with
+       smaller sets riding on them. What makes it theirs: few lines, very different sizes, lots of dark, everything that meets meets exactly. No repeating pattern. Waiting for the owner's word.
+       *Spider-Man's webs*: every web is a double-tap on an empty spot, always; a single tap is the page's own even while webs are up ("Spiderman should always just be double taps because how else am I
+       supposed to interact with the page").
        *Battleworld* ("needs fixing", they didn't say what). Found and fixed: words printed over the map's names, about two dead seconds after the blast, a flat planet, names coming back over it. Now the
        names step out while it plays (`.bwon`), the count runs down one by one, and the planet is round, lit and turning, a country for each broken world. Code: block `redo`, from `BW_BOOM`.
        Run ct79 on the BUILT app (`mockup-data/out/cand/index.html`), not the source: the source has no villain data, so the Raft part fails there.
      - **Looks approved by the owner, leave them alone** (25 December 2026, "11-17 good", from the numbered list): Alioth, Daredevil, Doctor Strange, the Quantum Realm, the Raft's breakout, Hawkeye,
        Captain Marvel. Approved before that: the red illusion, the dance, Is this your king, the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's tree, the Spider-Man villains, Cap's shield, the
-       waiting Watcher. Still waiting for a word: the Mind Stone, the Eternals, Battleworld, the webs. A look approved is not a push approved.
+       waiting Watcher. Battleworld ("Battleworld good"). Still waiting for a word: the Mind Stone, the new Eternals, the webs by double-tap. A look approved is not a push approved.
      - **The owner decides what gets fixed next, and in which order** ("Give me the full list of eggs and we'll decide"). They have the numbered list of all 72. Don't start the queue below without their pick.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
        tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10, in the order given to
