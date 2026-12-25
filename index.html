@@ -5592,12 +5592,12 @@ panel.addEventListener("touchstart", ev => {
 }, { passive: true });
 panel.addEventListener("touchmove", ev => {
   if (!pinch || ev.touches.length < 2) return;
-  const [a, b] = ev.touches, r = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d0, sc = fxScope(), sr = sc.getBoundingClientRect();
-  pinch.s = Math.max(.5, Math.min(1, r)); sc.style.transformOrigin = `${innerWidth / 2 - sr.left}px ${innerHeight / 2 - sr.top}px`; sc.style.transform = `scale(${pinch.s})`;
+  const [a, b] = ev.touches, r = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d0, sc = panel;   // the whole box goes smaller under the fingers
+  pinch.s = Math.max(.5, Math.min(1, r)); sc.style.transformOrigin = "50% 50%"; sc.style.transform = `scale(${pinch.s})`;
   if (r < .62) { const s = pinch.s; pinch = null; gestBlock = Date.now() + 600; quantum(document.getElementById("panelTitle"), s); }
 }, { passive: false });
 ["touchend", "touchcancel"].forEach(n => panel.addEventListener(n, () => {
-  if (!pinch) return; const s = pinch.s, sc = fxScope(); pinch = null; sc.style.transform = "";
+  if (!pinch) return; const s = pinch.s, sc = panel; pinch = null; sc.style.transform = "";
   if (s < 1) sc.animate([{ transform: `scale(${s})` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.5,.5,1)" }).onfinish = () => { sc.style.transformOrigin = ""; };
 }));
 // on a computer, a trackpad pinch (or ctrl + scroll) does the same
@@ -14160,14 +14160,14 @@ openCosmos = function () {
 };
 { const shut = closeCosmos; closeCosmos = function () { const c = cosmos; shut(); if (c && c.free) setTimeout(c.free, 900); }; }
 /* ---------- Alioth (owner, 25 December 2026: "What's next to redesign? Alioth?"). Hold anywhere in Pruned Characters or Pruned Timelines. He's made of smoke,
-   as ILM drew him for Journey Into Mystery: a violet storm boils up behind the titles, two red eyes light in it, a skull of smoke leans out and opens its
-   jaws, and everything on the page is dragged down its throat. Then he swallows the screen; inside, red lightning turns green, as it did when they enchanted
-   him, and he parts and lets the page go ---------- */
+   as ILM drew him for Journey Into Mystery: a violet storm a long way off behind the titles rolls at the screen, two red eyes light in it, a skull of smoke
+   opens its jaws, and he comes: through the page and over it, and every title he reaches burns out as he hits it ("it should kill them when he comes towards the
+   screen"). One shot, no cut: down the throat into the red, which turns green, as it did when they enchanted him, and he parts and lets the page go ---------- */
 // puffs: a block of cloud 64 deep, laid out flat as 64 tiles; three sizes of round billow in one look
 const PUFF_FRAG = `precision highp float; vec3 h(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
   float w(vec3 x,float n){ x*=n; vec3 i=floor(x),f=x-i; float d=1.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++) for(int c=-1;c<2;c++){ vec3 o=vec3(float(a),float(b),float(c)), r=o+h(mod(i+o,n)+n*7.)-f; d=min(d,dot(r,r)); } return 1.-d; }
   void main(){ vec2 c=gl_FragCoord.xy,t=floor(c/66.); vec3 p=vec3((c-t*66.-1.)/64.,(t.x+t.y*8.)/64.); gl_FragColor=vec4(w(p,4.),w(p,8.),w(p,16.),1.); }`;
-const STORM_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,Sw; uniform float T,Ey,J,Hz,Wl,Ho,Gn,Fd; uniform vec4 B; uniform sampler2D N;
+const STORM_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,Sw; uniform float T,Ey,J,Hz,Wl,Ho,Gn,Cp,Fo,Hy,Rr,Fd; uniform vec4 B; uniform sampler2D N;
   vec3 puff(vec3 p){ p=fract(p)*64.; float z=floor(p.z), y=mod(z+1.,64.); vec2 u=p.xy+1.; return mix(texture2D(N,(vec2(mod(z,8.),floor(z/8.))*66.+u)/528.).rgb,texture2D(N,(vec2(mod(y,8.),floor(y/8.))*66.+u)/528.).rgb,p.z-z); }
   const mat3 M=mat3(0.,.80,.60,-.80,.36,-.48,-.60,-.48,.64);
   float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
@@ -14187,18 +14187,18 @@ const STORM_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,Sw; un
     return min(h,w); }
   float crease,hd;
   float map(vec3 p){
-    vec3 w=M*p*(Wl>.5?.62:.37)+vec3(T*.030,-T*.045,T*.050), a=puff(w), b=puff(M*w*5.9+vec3(-T*.10,T*.13,T*.07));
+    vec3 w=M*(p+vec3(0.,0.,Wl*T*.55))*(Wl>.5?.62:.37)+vec3(T*.030,-T*.045,T*.050), a=puff(w), b=puff(M*w*5.9+vec3(-T*.10,T*.13,T*.07));
     float lo=a.r*.54+a.g*.26+a.b*.12+b.r*.055+b.g*.025, hi=a.g*.16+a.b*.38+b.r*.28+b.g*.13+b.b*.05; crease=lo; hd=0.;
     if(Wl>.5){ float d=1.35-p.z; d=smax(d,Ho*(p.z*.75)-length(p.xy*vec2(1.,min(1.,R.x/R.y*1.35))),.35); return d-(lo-.60)*1.35; }
     vec3 m=vec3(Sw.x*.4,.15,Hz+2.75); float g=1.5; vec3 G=g*vec3(.60+.48*R/min(R.x,R.y),1.);
-    float d=ell(p-m-vec3(0.,.35,.15),vec3(1.45,1.8,1.1)*G); d=smin(d,length(p-m-vec3(-1.25,-1.45,-.1)*G)-1.15*g,.5); d=smin(d,length(p-m-vec3(1.35,-1.25,.1)*G)-1.25*g,.5); d=smin(d,length(p-m-vec3(.45,1.9,.3)*G)-1.35*g,.5); d=smin(d,m.z+.7-p.z,.7); d=smax(d,Ho*(p.z*.75)-length(p.xy*vec2(1.,min(1.,R.x/R.y*1.35))),.6)-(lo-.60)*1.5;
+    float d=ell(p-m-vec3(0.,.45,.15),vec3(1.30,1.75,1.1)*G); d=smin(d,length(p-m-vec3(-1.15,-.25,.0)*G)-1.10*g,.5); d=smin(d,length(p-m-vec3(1.10,.15,.1)*G)-1.10*g,.5); d=smin(d,length(p-m-vec3(.30,1.75,.3)*G)-1.15*g,.5); d=smin(d,ell(p-m-vec3(0.,-1.35,.1)*G,vec3(2.75,.85,1.0)*G),.8); d=smin(d,smax(m.z+.7-p.z,length(p.xy-m.xy)-Rr,1.2),.9)-(lo-.60)*1.5;
     float th, k=skull(inHead(p),th)-(hi-.62)*.20; k=smin(k,th-(hi-.62)*.05,.03)+(1.-Ey)*.9+step(Ey,.001)*9.; hd=smoothstep(.10,-.04,k-d); crease=mix(crease,hi,hd); return smin(d,k,.06); }
   void main(){ vec2 u=(v-.5*R)/min(R.x,R.y)*2.; u.y=-u.y; vec3 rd=normalize(vec3(u*.40,1.)), L=normalize(vec3(.55,.75,-.35));
     float t=Wl>.5?.35:max(.12,Hz-1.5), A=0.; vec3 C=vec3(0.); vec3 hot=vec3(1.,.36,.34), deep=vec3(.62,.06,.13);
     t+=.11*fract(sin(dot(v,vec2(12.9,78.2)))*43758.5);
     for(int i=0;i<84;i++){ vec3 p=rd*t, q=vec3(9.); float d=map(p), cr=crease, h=hd, dt=d>.07?d*.62:.020+.0085*t, ee=0.;
       if(Wl<.5){ q=inHead(p); q.x=abs(q.x); vec3 z=q-vec3(.32,.23,-.27); ee=dot(z,z); C+=(1.-A)*Ey*min(dt,.1)*hot*(6.*exp(-ee*95.)); z=q-vec3(0.,-.55,-.10); C+=(1.-A)*J*min(dt,.12)*deep*1.7*exp(-dot(z,z)*9.); }
-      if(d>.07){ t+=dt; if(p.z>Hz+4.5) break; continue; }
+      if(d>.07){ t+=dt; if(p.z>min(Hz+4.5,Cp)) break; continue; }
       float den=clamp(.10-d*mix(5.,9.,h),0.,1.); if(den>.001){ float s=map(p+L*.10), lit=clamp((s-d)*3.4+.42,0.,1.), up=smoothstep(.36,.90,cr);
         vec3 c=mix(vec3(.050,.045,.118),vec3(.150,.140,.250),up*(.25+.75*lit)); c+=vec3(.25,.24,.32)*pow(lit*up,3.); c=mix(c,vec3(.085,.082,.165),smoothstep(1.5,4.5,p.z-Hz)*.75*(1.-Wl)); c*=1.-.35*Wl;
         c=mix(c,vec3(.050,.050,.120)+vec3(.36,.375,.49)*pow(up,1.4)*(.18+.82*lit),h*.9);
@@ -14208,9 +14208,11 @@ const STORM_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,Sw; un
           vec3 z=q-vec3(.40,-.28,.55); float e=exp(-dot(z,z)*3.2)*(1.-h)*Ey; c=mix(c,c*.35,e)+(deep*1.05+hot*.45*(1.-up))*e; z=q-vec3(0.,-.40,.04); e=dot(z*vec3(1.,.8,.9),z); c+=J*(hot*1.2*exp(-e*20.)+deep*.8*exp(-e*6.)*(1.-h*.6))*(1.2-up); }
         else { float r=length(p.xy)-Ho*p.z*.75; c+=Gn*step(.01,Ho)*(hot*.55*exp(-r*r*9.)+deep*.5*exp(-r*r*1.6))*(1.2-up); }
         float al=1.-exp(-den*mix(2.0,3.2,h)); C+=c*al*(1.-A); A+=al*(1.-A); if(A>.985) break; }
-      t+=dt; }
+      t+=dt; if(t*rd.z>Cp) break; }
     if(Wl<.5){ for(int i=0;i<2;i++){ vec3 e=vec3(Sw,Hz)+vec3(i==0?-.31:.31,.27,-.36); vec2 q=u-e.xy/e.z/.40; float k=e.z*.40; C+=Ey*deep*.30*exp(-dot(q,q)*k*k*5.)*A; } }
-    C*=Fd; gl_FragColor=vec4(min(C,vec3(A)),A); }`;
+    // far off he has no feet: the lower half is lost in the haze, and it clears as he comes
+    if(Fd>0.){ float gy=1.5*(.60+.48*R.y/min(R.x,R.y)), y=u.y*.40*(Hz+2.75), b=.15-1.35*gy, w=(puff(vec3(u*.22,T*.03)).r-.5)*2.6*gy+(puff(vec3(u*.6,.4-T*.05)).r-.5)*1.2*gy; float k=mix(1.,smoothstep(b+.1*gy,b+2.5*gy,y+w),Fd); C*=k; A*=k; }
+    C=mix(C,A*vec3(.170,.145,.200),Hy); C=mix(C,A*mix(vec3(1.,.24,.26),vec3(.36,.03,.09),smoothstep(0.,1.5,length(u))),Fo); gl_FragColor=vec4(min(C,vec3(A)),A); }`;
 const stormKit = (W, H, k) => { const K = glKit(W * k, H * k, FXVERT, STORM_FRAG); if (!K) return null; const gl = K.gl, b = K.prog(FXVERT, PUFF_FRAG), n = 528, t = gl.createTexture(), f = gl.createFramebuffer(); if (!b) return null;
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
   gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, n, n); gl.bindAttribLocation(b.p, 0, "a"); gl.linkProgram(b.p); b.use(); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, K.cv.width, K.cv.height);
@@ -14222,32 +14224,287 @@ alioth = function () {
   aliothOn = true; const gl = K.gl, m = K.main, E = easeIO, cl = clamp01, seg = (t, a, b) => cl((t - a) / (b - a)), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
   // the storm is behind the titles until he swallows them, then over everything
   const back = document.createElement("canvas"), bg = back.getContext("2d"); back.width = K.cv.width; back.height = K.cv.height; back.setAttribute("aria-hidden", "true"); back.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:-1;pointer-events:none`; panel.prepend(back);
-  const { cv, g } = fxCanvas(98), JAW = 1650, EAT = 1900, LUNGE = 3600, IN = 4400, PART = 5150, END = 6600;
-  const D = Math.min(W, H) / 2, go = t => E(seg(t, LUNGE, IN - 180)), sway = t => { const f = go(t); return [Math.sin(t / 900) * .10 * cl(t / 900) * (1 - f), lerp(.10 + Math.sin(t / 700) * .05, .66, f)]; }, hz = t => lerp(lerp(5.4, 2.9, E(seg(t, 200, 2000))), .42, Math.pow(seg(t, LUNGE, IN), 1.7)), at = (p, z) => [W / 2 + p[0] / z / .40 * D, H / 2 - p[1] / z / .40 * D];
-  const mouth = t => { const s = sway(t), z = hz(t); return at([s[0], s[1] - .62], z - .3); };
-  // everything on the page, in the order it's torn off: what is nearest the jaws first
-  const M0 = mouth(EAT), kin = [...panel.querySelectorAll(".row, .earthh, .hrow > *, .pquote, .ptxt, .psub > *, .pbar, .pwm .emb, #pDone > *")];
-  const things = kin.map(el => ({ el, b: el.getBoundingClientRect() })).filter(q => q.b.height && q.b.top < H && q.b.bottom > 0).map(q => { const x = q.b.left + Math.min(q.b.width / 2, 150), y = q.b.top + q.b.height / 2; return { ...q, x, y, d: Math.hypot(x - M0[0], y - M0[1]) }; }).sort((a, b) => a.d - b.d);
-  things.forEach((q, i) => { q.at = EAT + i / Math.max(1, things.length) * 1150 + (i % 3) * 40; q.w = (i % 2 ? 1 : -1) * (30 + (i * 37 % 50)); q.el.style.transformOrigin = `${q.x - q.b.left}px 50%`; q.el.style.willChange = "transform"; });
-  const free = () => things.forEach(q => { ["transform", "transformOrigin", "willChange", "opacity"].forEach(k => { q.el.style[k] = ""; }); });
-  const ash = []; let slow = 0, k = AQ, bolt = [0, 0, 0, 0], next = 500, over = false, dark = false, roared = 0; haptic([20, 50, 20, 50, 30, 50, 40]);
+  const { cv, g } = fxCanvas(98), JAW = 1900, GO = 2850, IN = 3900, PART = 4750, END = 6150, PAGE = 2.2;   // PAGE: how far off the page hangs in his storm; what's nearer is drawn over it
+  const go = t => E(seg(t, GO, IN - 120)), sway = t => { const f = go(t); return [Math.sin(t / 900) * .10 * (1 - f), lerp(.10 + Math.sin(t / 700) * .05, .62, f)]; };
+  const hz = t => t < GO ? lerp(17, 3.45, 1 - Math.pow(1 - seg(t, 0, 2350), 1.45)) : lerp(3.45, .40, Math.pow(seg(t, GO, IN), 1.55));
+  // the titles, and the grid that says which of them he has reached
+  const kin = [...panel.querySelectorAll(".row, .earthh, .hrow > *, .pquote, .ptxt, .psub > *, .pbar, .pwm .emb, #pDone > *")], gw = 26, gh = Math.max(12, Math.round(gw * H / W)), hit = new Uint8Array(gw * gh * 4);
+  const things = kin.map(el => ({ el, b: el.getBoundingClientRect() })).filter(q => q.b.height && q.b.top < H && q.b.bottom > 0).map((q, i) => ({ ...q, i, at: 0, x: q.b.left + Math.min(q.b.width / 2, 130), y: q.b.top + q.b.height / 2 }));
+  things.forEach(q => { q.el.style.transformOrigin = `${q.x - q.b.left}px 50%`; q.el.style.willChange = "transform, opacity"; });
+  const free = () => things.forEach(q => { ["transform", "transformOrigin", "willChange", "opacity", "filter"].forEach(k => { q.el.style[k] = ""; }); });
+  const ash = []; let slow = 0, k = AQ, bolt = [0, 0, 0, 0], peak = 0, next = 260, roared = 0, came = 0; haptic([20, 90, 20, 90, 30, 80, 40]);
+  const draw = (far, w, h) => { gl.viewport(0, 0, w, h); gl.uniform1f(m.u("Cp"), far); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   fxRun(END, (t, dt) => {
-    if (!panel.isConnected || panel.hidden) return true; const s = sway(t), z = hz(t), inn = t >= IN; slow = dt > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > AQLOW) { slow = 0; k = Math.max(AQLOW, k * .78); K.cv.width = back.width = Math.round(W * k); K.cv.height = back.height = Math.round(H * k); gl.viewport(0, 0, K.cv.width, K.cv.height); } const gn = seg(t, IN + 340, IN + 960);
-    if (inn && !dark) { dark = true; next = t + 90; } if (t > next && t < END - 900) { next = t + (inn ? 130 : 170) + Math.random() * (inn ? 90 : 380); bolt = inn ? [(Math.random() - .5) * 1.1, (Math.random() - .5) * 1.7 * Math.min(1.4, H / W), 1.55 + Math.random() * .4, 2.6] : [(Math.random() < .5 ? -1 : 1) * (.8 + Math.random() * .8), (Math.random() - .4) * 2.6, z + .9 + Math.random() * .4, .75]; } bolt[3] *= Math.exp(-dt * (inn ? 5 : 7));
-    const U = { T: t / 1000, Ey: E(seg(t, 850, 1450)), J: E(seg(t, JAW, JAW + 500)) * (.82 + .18 * Math.sin(t / 60) * (t < LUNGE ? .5 : 0)) + .45 * go(t), Hz: z, Wl: inn ? 1 : 0, Ho: inn ? Math.pow(seg(t, PART, END - 80), 1.45) * 2.15 : lerp(W > H ? 1.55 : 1.25, -1, 1 - Math.pow(1 - seg(t, 0, 2000), 1.5)),   /* he closes in from the edges, and at the end opens from the middle */
-      Gn: gn, Fd: inn ? lerp(.12, 1, seg(t, IN, IN + 200)) : lerp(1, .12, E(seg(t, IN - 150, IN))) };
-    for (const k in U) gl.uniform1f(m.u(k), U[k]); gl.uniform2f(m.u("Sw"), s[0], s[1]); gl.uniform4f(m.u("B"), ...bolt); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    const up = t > LUNGE; if (up !== over) { over = up; if (up) bg.clearRect(0, 0, back.width, back.height); }
-    g.clearRect(0, 0, W, H); if (up) { g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H); } else { bg.clearRect(0, 0, back.width, back.height); bg.globalAlpha = cl(t / 200); bg.drawImage(K.cv, 0, 0); }
-    if (t > JAW && !roared) { roared = 1; haptic([200, 40, 120, 40, 260]); }
-    // what he breathes in
-    const Q = mouth(t); if (!inn) things.forEach((q, i) => {
-      if (t < q.at) { const k = seg(t, 1300, EAT) * 1.6; q.el.style.transform = `translate(${Math.sin(t * .05 + i * 2) * k}px,${Math.cos(t * .043 + i) * k}px)`; return; }
-      const f = Math.min(1, (t - q.at) / 620), e = f * f * (.35 + .65 * f), dx = Q[0] - q.x, dy = Q[1] - q.y, n = Math.hypot(dx, dy) || 1, arc = Math.sin(e * Math.PI) * q.w; q.el.style.transform = `translate(${dx * e - dy / n * arc}px,${dy * e + dx / n * arc}px) rotate(${q.w * .5 * e}deg) scale(${lerp(1, .05, Math.pow(e, .8))})`; q.el.style.opacity = 1 - seg(e, .72, 1);
-      if (f < .7) for (let k = 0; k < 2; k++) ash.push({ x: q.b.left + Math.random() * Math.min(q.b.width, 260) + dx * e, y: q.y + dy * e + (Math.random() - .5) * 16, l: 0, m: .35 + Math.random() * .3, s: .8 + Math.random() * 1.6 }); });
-    if (inn && things.length && !things.out) { things.out = 1; free(); }
-    for (let i = ash.length - 1; i >= 0; i--) { const p = ash[i]; p.l += dt; const f = p.l / p.m; if (f >= 1 || up) { ash.splice(i, 1); continue; } const e = 1 - Math.pow(1 - .16 * f, 60 * dt); const ox = p.x, oy = p.y; p.x += (Q[0] - p.x) * e; p.y += (Q[1] - p.y) * e; g.globalAlpha = .75 * (1 - f * f); g.strokeStyle = f > .6 ? "#FF7F78" : "#CFC8DF"; g.lineWidth = p.s; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x + (p.x - ox) * .8, p.y + (p.y - oy) * .8); g.stroke(); } g.globalAlpha = 1;
+    if (!panel.isConnected || panel.hidden) return true; const s = sway(t), z = hz(t), inn = t >= IN; slow = dt > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > AQLOW) { slow = 0; k = Math.max(AQLOW, k * .78); K.cv.width = back.width = Math.round(W * k); K.cv.height = back.height = Math.round(H * k); }
+    // lightning: it swells and dies, never pops
+    if (t > next && t < END - 1000) { next = t + (inn ? 330 + Math.random() * 120 : 420 + Math.random() * 380); peak = inn ? 2.2 : lerp(1.8, .75, seg(t, 600, 2000)); bolt = inn ? [(Math.random() - .5) * 1.1, (Math.random() - .5) * 1.7 * Math.min(1.4, H / W), 1.55 + Math.random() * .4, bolt[3] * .3] : [(Math.random() < .5 ? -1 : 1) * (.8 + Math.random() * .8), (Math.random() - .4) * 2.6, z + .9 + Math.random() * .4, 0]; }
+    if (peak) { bolt[3] += (peak - bolt[3]) * (1 - Math.exp(-dt * 26)); if (bolt[3] > peak * .86) peak = 0; } else bolt[3] *= Math.exp(-dt * (inn ? 4 : 7));
+    const U = { T: t / 1000, Ey: E(seg(t, 900, 1700)), J: E(seg(t, JAW, JAW + 500)) * (.82 + .18 * Math.sin(t / 60) * (t < GO ? .5 : 0)) + .45 * go(t), Hz: z, Wl: inn ? 1 : 0, Ho: inn ? Math.pow(seg(t, PART, END - 80), 1.45) * 2.15 : 0,
+      Gn: seg(t, IN + 330, IN + 1050), Hy: .5 * (1 - E(seg(t, 0, 1200))), Fd: 1 - E(seg(t, 1050, 1900)), Rr: lerp(.2, 9, Math.pow(seg(t, 500, 2300), 1.5)), Fo: .82 * (inn ? 1 - E(seg(t, IN, IN + 340)) : E(seg(t, IN - 200, IN))) };
+    K.main.use(); for (const k in U) gl.uniform1f(m.u(k), U[k]); gl.uniform2f(m.u("Sw"), s[0], s[1]); gl.uniform4f(m.u("B"), ...bolt); gl.clearColor(0, 0, 0, 0);
+    if (t > JAW && !roared) { roared = 1; haptic([200, 40, 120, 40, 260]); } if (t > GO && !came) { came = 1; haptic([60, 20, 90, 20, 120, 20, 160, 20, 200]); }
+    g.clearRect(0, 0, W, H);
+    if (!inn) { draw(99, K.cv.width, K.cv.height); bg.clearRect(0, 0, back.width, back.height); bg.globalAlpha = E(seg(t, 0, 500)); bg.drawImage(K.cv, 0, 0); }
+    if (t > GO - 200 && !inn) {   // whom he has reached: his smoke just behind the page, looked up on a small grid
+      draw(PAGE + .22, gw, gh); gl.readPixels(0, 0, gw, gh, gl.RGBA, gl.UNSIGNED_BYTE, hit);
+      things.forEach(q => { if (q.at) return; for (let e = 0; e < 3; e++) { const x = q.b.left + Math.min(q.b.width, 260) * (e + .5) / 3, c = Math.min(gw - 1, Math.max(0, x / W * gw | 0)), r = gh - 1 - Math.min(gh - 1, Math.max(0, q.y / H * gh | 0)); if (hit[(r * gw + c) * 4 + 3] > 90 || t > IN - 200) { q.at = t; q.fx = x; haptic(12); break; } }
+        if (q.at) for (let k = 0, n = q.el.matches(".row, .hrow > *, .pquote") ? 26 : 12; k < n; k++) { const x = q.b.left + Math.random() * Math.min(q.b.width, 270), y = q.b.top + Math.random() * q.b.height; ash.push({ x: x - W / 2, y: y - H * .47, z: 1, v: 1.1 + Math.random() * 1.9, l: -Math.abs(x - q.fx) / 1100, m: .34 + Math.random() * .4, s: .9 + Math.random() * 2.1, r: Math.random() * 6.3 }); } });
+    }
+    // what he hits flares red and goes to ash, thrown at the screen ahead of him
+    if (!inn) things.forEach((q, i) => {
+      if (!q.at) { const a = seg(t, JAW, JAW + 250) * (t < GO ? 1.5 : 2.6); if (a) q.el.style.transform = `translate(${Math.sin(t * .05 + i * 2) * a}px,${Math.cos(t * .043 + i) * a}px)`; return; }
+      const f = Math.min(1, (t - q.at) / 300), dx = (q.x - W / 2) * .22 * f * f, dy = (q.y - H * .47) * .22 * f * f; q.el.style.transform = `translate(${dx}px,${dy}px) scale(${1 + .22 * f * f}) rotate(${(i % 2 ? 1 : -1) * 3 * f * f}deg)`; q.el.style.filter = `brightness(${lerp(1, .62, Math.min(1, f * 4))}) sepia(${Math.min(1, f * 4)}) saturate(${1 + 13 * Math.min(1, f * 3)}) hue-rotate(${-44 * Math.min(1, f * 3)}deg)`; q.el.style.opacity = 1 - seg(f, .25, 1); });
+    else if (!things.out) { things.out = 1; free(); bg.clearRect(0, 0, back.width, back.height); }
+    if (inn) { draw(99, K.cv.width, K.cv.height); g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H); } else if (t > GO - 200) { draw(PAGE, K.cv.width, K.cv.height); g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H); }
+    for (let i = ash.length - 1; i >= 0; i--) { const p = ash[i]; p.l += dt; if (p.l < 0) continue; const f = p.l / p.m; if (f >= 1 || inn) { ash.splice(i, 1); continue; } p.z += p.v * dt * (1 + f); const x = W / 2 + p.x * p.z, y = H * .47 + p.y * p.z - 14 * f, r = p.s * p.z * (1 - f * .5); g.globalAlpha = (1 - f * f) * .95; g.fillStyle = f < .16 ? "#FFE2D2" : f < .6 ? "#FF5A45" : "#7A1C2C"; g.save(); g.translate(x, y); g.rotate(p.r + f * 4); g.fillRect(-r, -r * .6, r * 2, r * 1.2); g.restore(); } g.globalAlpha = 1;
   }, () => { free(); back.remove(); cv.remove(); lock.remove(); K.free(); aliothOn = false; found("alioth"); });
+};
+/* ---------- the open box painted onto a canvas, for the eggs that burn it, fold it or bend it. ink: white lines only, on nothing (a filled box becomes its
+   outline); otherwise the box as it stands, with bg(q) for a pattern its paper has ---------- */
+function pageSheet(W, H, k, ink, bg) {
+  const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = c.getContext("2d"); q.setTransform(k, 0, 0, k, 0, 0);
+  const seen = s => s && s !== "transparent" && !/^rgba\(.*, 0\)$/.test(s), W1 = "#FFFFFF";
+  const words = (s, cs, x, y) => { const up = cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, fs = parseFloat(cs.fontSize); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.fillStyle = ink ? W1 : cs.color; q.textAlign = "left"; q.textBaseline = "alphabetic"; const b = y + (q.measureText("Hg").fontBoundingBoxAscent || fs), x0 = x;
+    if (!ls) { q.fillText(up, x, b); x += q.measureText(up).width; } else for (const ch of up) { q.fillText(ch, x, b); x += q.measureText(ch).width + ls; }
+    return [x0, x, b, fs]; };
+  const icon = e => e.querySelectorAll("path,circle,rect,line,ellipse,polygon").forEach(s => { const cs = getComputedStyle(s), P = new Path2D(), n = a => +s.getAttribute(a) || 0, t = s.tagName; if (t === "path") P.addPath(new Path2D(s.getAttribute("d"))); else if (t === "circle") P.arc(n("cx"), n("cy"), n("r"), 0, 7); else if (t === "ellipse") P.ellipse(n("cx"), n("cy"), n("rx"), n("ry"), 0, 0, 7); else if (t === "line") { P.moveTo(n("x1"), n("y1")); P.lineTo(n("x2"), n("y2")); } else if (t === "rect") P.rect(n("x"), n("y"), n("width"), n("height")); else P.addPath(new Path2D("M" + s.getAttribute("points") + "Z"));
+      if (cs.fill !== "none") { q.fillStyle = ink ? W1 : cs.fill; q.fill(P); } if (cs.stroke !== "none") { q.strokeStyle = ink ? W1 : cs.stroke; q.lineWidth = parseFloat(cs.strokeWidth) || 1.5; q.lineCap = cs.strokeLinecap; q.stroke(P); } });
+  const walk = (e, strike) => { const cs = getComputedStyle(e); const op = e.getAnimations && e.getAnimations().length ? 1 : +cs.opacity;   // still fading in: paint it as it will be
+    if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.top > H || r.bottom < 0) return;
+    q.save(); if (!ink || op < .3) q.globalAlpha *= ink ? Math.min(1, op * 3) : op;
+    if (e.tagName.toLowerCase() === "svg") { const vb = (e.getAttribute("viewBox") || "0 0 24 24").split(" ").map(Number); q.translate(r.left, r.top); q.scale(r.width / vb[2], r.height / vb[3]); q.translate(-vb[0], -vb[1]); icon(e); q.restore(); return; }
+    if (e.classList.contains("emb")) { const n = Math.ceil(r.width * k), o = document.createElement("canvas"), x = o.getContext("2d"); o.width = o.height = n; x.scale(n / 64, n / 64);   // in one piece, then as faint as it's worn
+      e.querySelectorAll("i").forEach(i => { const ic = getComputedStyle(i), m = (i.style.clipPath || ic.clipPath).match(/path\((?:(evenodd|nonzero),\s*)?["'](.+?)["']\)/), gc = (ic.backgroundImage.match(/rgba?\([^)]+\)/) || [])[0]; if (!m) return; x.fillStyle = ink ? W1 : seen(ic.backgroundColor) ? ic.backgroundColor : gc || "transparent"; x.fill(new Path2D(m[2]), m[1] || "nonzero"); }); q.drawImage(o, r.left, r.top, r.width, r.height); q.restore(); return; }
+    if (/line-through/.test(cs.textDecorationLine)) strike = cs;
+    const bw = parseFloat(cs.borderTopWidth) || 0, all = bw && parseFloat(cs.borderLeftWidth), rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, r.width / 2), box = i => { q.beginPath(); if (q.roundRect) q.roundRect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i, Math.max(0, rad - i)); else q.rect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i); };
+    if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
+    if (all && seen(cs.borderTopColor)) { box(bw / 2); q.strokeStyle = ink ? W1 : cs.borderTopColor; q.lineWidth = bw; q.stroke(); } else for (const [w, col, y] of [[parseFloat(cs.borderBottomWidth), cs.borderBottomColor, r.bottom], [bw, cs.borderTopColor, r.top + bw]]) if (w && seen(col)) { q.fillStyle = ink ? "rgba(255,255,255,.55)" : col; q.fillRect(r.left, y - w, r.width, w); }
+    e.childNodes.forEach(n => { if (n.nodeType === 1) walk(n, strike); else if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(), re = /\S+/g; let m, line = null; const flush = () => { if (line) { const [a, z, b, fs] = words(line.s, cs, line.x, line.y); if (strike) { q.fillStyle = ink ? W1 : strike.color; q.fillRect(a, b - fs * .31, z - a, Math.max(1, fs * .062)); } } line = null; };
+        while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; if (line && Math.abs(line.y - b.top) < 3) line.s += " " + m[0]; else { flush(); line = { s: m[0], x: b.left, y: b.top }; } } flush(); } });
+    q.restore(); };
+  if (!ink) { q.fillStyle = getComputedStyle(panel).backgroundColor; q.fillRect(0, 0, W, H); if (bg) bg(q); } else q.fillStyle = W1; [...panel.children].forEach(e => walk(e, null)); if (!ink) { const cs = getComputedStyle(panel), b = parseFloat(cs.borderTopWidth) || 0; if (b) { q.strokeStyle = cs.borderTopColor; q.lineWidth = b; q.strokeRect(b / 2, b / 2, W - b, H - b); } } return c;
+}
+
+/* a phone that can't keep up is given a coarser picture, a step at a time */
+const glEase = K => { let slow = 0, k = 1; const w = K.cv.width, h = K.cv.height; return dt => { slow = dt > .026 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > .45) { slow = 0; k *= .75; K.cv.width = Math.round(w * k); K.cv.height = Math.round(h * k); K.gl.viewport(0, 0, K.cv.width, K.cv.height); } }; };
+/* ---------- A world on fire (owner, 25 December 2026: "Do a bunch at a time"). Same start: tap a heartbeat on Daredevil's name. Drawn from the frame in
+   World on Fire: black, and in it everything burning at its edges, orange to yellow, throwing wisps. The page goes dark; each beat of the heart rolls out
+   from the name and what it touches takes light and dies down; the third sets the whole page alight. Then his eyes are yours again ---------- */
+const FIRE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C; uniform float T,Dk,Al; uniform vec4 Wv,Ws; uniform sampler2D M,S,L,N; ${GLNOISE}
+  float sf(vec2 p){ return texture2D(S,p/R).r; }
+  void main(){ vec2 p=v, e=p-C; float d=length(e), E=Al, F=0.;
+    for(int i=0;i<4;i++){ float b=Wv[i]-d; E+=Ws[i]*smoothstep(-4.,12.,b)*exp(-max(b,0.)/210.); F+=Ws[i]*exp(-b*b/520.); }
+    p-=e/max(d,1.)*F*8.; float hot=clamp(E,0.,1.6);
+    vec2 z=vec2(fbm(p/52.+vec2(0.,T*1.3))-.5,fbm(p/52.+vec2(9.,T*1.3))-.5)*7.*hot; p+=z;
+    // each letter has depth: its sides run back into the dark
+    vec2 V=R*vec2(.5,.45); float side=0.; for(int j=1;j<9;j++){ float s=float(j)/9.; side=max(side,sf(V+(p-V)/(1.-s*.085))*(1.-s)*(1.-s*.4)); }
+    // and burns: fire is the same letters, dragged up and torn
+    float fl=0.; for(int j=0;j<12;j++){ float k=float(j), u=k*k*.30+k*1.5, sw=(n(vec2(p.x/13.+k*.11,(p.y+u)/24.+T*2.7))-.5)*u*1.25; fl+=sf(p+vec2(sw,u))*(1.-k/12.)*smoothstep(.30,.74,n(vec2((p.x+sw)/6.,p.y/17.+T*4.6+k*.22))); }
+    float core=texture2D(M,p/R).r, gl=texture2D(L,(p+z)/R).r;
+    float q=fbm(p/130.+vec2(T*.08,T*.30)), r=fbm(p/48.+vec2(q*3.2,T*.85+q*2.)), w=pow(1.-abs(2.*fbm(p/70.+vec2(r*2.4,T*.7))-1.),14.);
+    // out of focus behind it, whole panes of light
+    float pane=smoothstep(.50,.86,fbm(p/vec2(170.,250.)+vec2(3.,T*.12)))*smoothstep(.2,.8,r);
+    float h=hot*(.10+.42*r*r+.38*pane*Al+w*(.16+.5*gl)+gl*1.05*(.6+.7*r)+side*.62+fl*.34)+core*hot*.95+F*(.20+.85*core+.5*side+.55*gl+.35*w);
+    h*=.86+.28*n(vec2(T*7.,p.y/300.)); h*=1.-.45*smoothstep(.35,1.,length((p-V)/R));
+    vec3 c=vec3(smoothstep(.0,.62,h),pow(smoothstep(.16,1.20,h),1.45)*.90,pow(smoothstep(.85,2.1,h),1.6)*.75); c+=(n(v*1.7+T*60.)-.5)*.035*Dk;
+    gl_FragColor=vec4(max(c,0.)*Dk,Dk); }`;
+radar = function (q) {
+  if (REDUCED) { found("radar"); return; } if (radarOn) return;
+  const W = innerWidth, H = innerHeight, k = Math.min(1.25, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, FIRE_FRAG); if (!K) { found("radar"); return; }
+  radarOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 5000, BLAZE = 2450, SEE = 4150, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const ink = pageSheet(W, H, k, true), black = (w, h, from) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); return c; };
+  const m0 = black(ink.width, ink.height, ink), s1 = black(W * .5, H * .5, m0), l1 = black(W / 5, H / 5, s1), l2 = black(W / 16, H / 16, l1), l3 = black(W / 6, H / 6, l2);
+  m.use(); K.tex(0, m0); K.tex(1, s1); K.tex(2, l3); K.tex(3, NOISE(), true); [["M", 0], ["S", 1], ["L", 2], ["N", 3]].forEach(([n, i]) => gl.uniform1i(m.u(n), i)); gl.uniform2f(m.u("R"), W, H);
+  const h = q && q.getBoundingClientRect ? q : document.getElementById("panelTitle"), C = centerOf(h); gl.uniform2f(m.u("C"), C[0], C[1]);
+  const { cv, g } = fxCanvas(98), far = Math.hypot(W, H) + 200, BEAT = [[380, .5], [600, .95], [1480, .6], [1700, 1.15], [BLAZE, .9], [BLAZE + 210, 1.3]], hit = new Set();
+  // the name is the heart: it kicks with every beat
+  const ease = glEase(K); fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const now = BEAT.filter(b => t >= b[0] && t < b[0] + 1500).slice(-4), w = [0, 0, 0, 0], s = [0, 0, 0, 0];
+    now.forEach((b, i) => { const f = (t - b[0]) / 1500; w[i] = far * (1 - Math.pow(1 - f, 1.7)); s[i] = b[1] * (1 - f * f); }); BEAT.forEach((b, i) => { if (t >= b[0] && !hit.has(i)) { hit.add(i); haptic(i % 2 ? 45 : 22); } });
+    gl.uniform1f(m.u("T"), t / 1000); gl.uniform4f(m.u("Wv"), ...w); gl.uniform4f(m.u("Ws"), ...s); gl.uniform1f(m.u("Dk"), E(seg(t, 0, 330)) * (1 - E(seg(t, SEE, T - 120)))); gl.uniform1f(m.u("Al"), .92 * E(seg(t, BLAZE + 260, BLAZE + 950)) * (1 - .55 * E(seg(t, SEE, T))));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
+  }, () => { cv.remove(); lock.remove(); K.free(); radarOn = false; found("radar"); });
+};
+/* ---------- Sorcerer Supreme (same start: double-tap the rings in the corner of Strange's box). The seal is the one he draws at Kamar-Taj, off the film's
+   frame: two squares crossed, seven small seals round it, a star in the middle, every line spitting. It comes out of the corner and opens over the page, and
+   the page turns with it, ring inside ring, folding on itself like the city in the Mirror Dimension. Then it all winds home ---------- */
+const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti; uniform float T,Q,On,Dr,Fl,Dm,Kf; uniform float A[6],Ve[6]; uniform sampler2D P,N; ${GLNOISE}
+  vec3 page(vec2 p){ vec2 u=abs(mod(p/R+1.,2.)-1.); return texture2D(P,u).rgb; }
+  vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
+  float ln(float d,float w){ d=abs(d); return 1.5*smoothstep(w,w*.2,d)+.42*exp(-d/(w*2.6))+.10*exp(-d/(w*10.)); }
+  float sq(vec2 p,float r){ p=abs(p); return max(p.x,p.y)-r*.7071; }
+  float star(vec2 p,float r){ float d=9.; for(int i=0;i<7;i++){ float a=6.28319*float(i)/7.; d=min(d,abs(dot(p,vec2(cos(a),sin(a)))-r*.2225)); } return length(p)<r?d:9.; }
+  // how far round a line has been drawn
+  float dr(vec2 p,float k){ return smoothstep(0.,.03,k*1.06-fract(atan(p.x,p.y)/6.28319+.5)); }
+  vec2 tilt(vec2 p,float z){ float F=4.6; vec3 d=vec3(p,F), o=vec3(0.,0.,F+z), ex=vec3(cos(Ti.y),0.,sin(Ti.y)), ey=vec3(sin(Ti.x)*sin(Ti.y),cos(Ti.x),-sin(Ti.x)*cos(Ti.y)), m=cross(ex,ey); vec3 h=d*dot(m,o)/dot(m,d)-o; return vec2(dot(h,ex),dot(h,ey)); }
+  float seal(vec2 q){ float w=1.25/Q, g=0.; vec2 j=vec2(n(q*26.+T*3.)-.5,n(q*26.+vec2(40.,T*3.))-.5)*.015+vec2(n(q*7.+T)-.5,n(q*7.+vec2(17.,-T))-.5)*.016; float s=.55+.75*n(q*34.-T*7.);
+    vec2 a=tilt(q,-.10)+j, b=tilt(q,.02)+j, c=tilt(q,.13)+j, p;
+    p=rot(a,.785+T*.16); g+=(ln(sq(p,1.),w)+.35*ln(sq(p,1.)+.022,w*.7))*dr(p,Dr*1.5); p=rot(a,-T*.13); g+=.8*ln(sq(p,1.02),w)*dr(p,Dr*1.5-.12);
+    p=rot(b,T*.22); g+=ln(length(p)-.57,w)*dr(p,Dr*1.6-.25); float k=floor(atan(p.y,p.x)/.897598+.5)*.897598; vec2 m=p-.665*vec2(cos(k),sin(k)); m=rot(m,-T*(1.3+.2*sin(k*3.))); float l=length(m), od=dr(m,Dr*2.2-.6-.1*fract(k*.7));
+    g+=(ln(l-.195,w)+.8*ln(l-.098,w*.8)+.6*ln(star(m,.19),w*.6)+.55*ln(star(m.yx,.095),w*.55))*od*.92;
+    p=rot(c,-T*.55); l=length(p); g+=(ln(l-.33,w*1.1)+.8*ln(l-.275,w)+.85*ln(star(p,.272),w*.8))*dr(p,Dr*2.-.75); g+=.55*ln(sq(p,.45),w*.7)*dr(p,Dr*2.-.9)+.55*ln(sq(rot(p,.785),.45),w*.7)*dr(p,Dr*2.-1.);
+    return g*s; }
+  void main(){ vec2 e=v-C; float d=length(e)/Q, a=atan(e.y,e.x); vec3 col=page(v); float edge=0.;
+    if(On>.0){ // the page, cut in rings: 9 looks along the way each is turning, so it blurs as it goes
+      float b0=0., i=0., w=0.; vec3 s=vec3(0.);
+      float an=A[0], ve=Ve[0], fo=0.; if(d>.33){ an=A[1]; ve=Ve[1]; b0=.33; i=1.; } if(d>.57){ an=A[2]; ve=Ve[2]; b0=.57; i=2.; } if(d>.86){ an=A[3]; ve=Ve[3]; b0=.86; i=3.; } if(d>1.25){ an=A[4]; ve=Ve[4]; b0=1.25; i=4.; } if(d>1.75){ an=A[5]; ve=Ve[5]; b0=1.75; i=5.; }
+      fo=Kf; float vel=.010+.026*min(abs(ve),3.);
+      float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5, L=length(e); vec3 s2=vec3(0.);
+      for(int k=0;k<9;k++){ float t=a-an+vel*(float(k)-4.+jt)*.25*step(.01,abs(ve)); if(fo<1.) s+=page(C+L*vec2(cos(t),sin(t))); if(fo>0.){ float f=abs(mod(t,1.570796)-.785398)-2.7527; s2+=page(C+L*vec2(cos(f),sin(f))); } } s=mix(s,s2,fo);
+      col=mix(col,s/9.*(1.-.16*min(abs(ve),2.)),On); float up=(d-b0)*Q; edge=On*(.55*exp(-up/7.)*step(.5,i)); col*=1.-edge; col+=vec3(1.,.55,.18)*On*exp(-up*up/2.)*step(.5,i)*.5*(.4+n(vec2(a*30.,T*4.)));
+    }
+    float g=seal(e/Q)*Fl; col*=1.+Dm*(.10-.52*exp(-d*d*1.5)); col+=vec3(.50,.17,.02)*Dm*exp(-d*d*1.1)*.42*Fl;
+    col+=vec3(1.,.40,.06)*g*.80+vec3(1.,.75,.35)*pow(max(g-.55,0.),1.5)*.75; gl_FragColor=vec4(min(col,1.),1.); }`;
+strangeRunes = function () {
+  if (REDUCED) { found("runes"); return; } if (runesOn) return;
+  const W = innerWidth, H = innerHeight, k = Math.min(1.5, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, SEAL_FRAG); if (!K) { found("runes"); return; }
+  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4700, OPEN = 850, HOME = 3750, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  // his paper has fine circles on it, from the corner out
+  const sheet = pageSheet(W, H, Math.min(2, window.devicePixelRatio || 1), false, q => { q.strokeStyle = "rgba(230,126,34,.12)"; q.lineWidth = 1; for (let r = 16.5; r < Math.hypot(W, H); r += 17) { q.beginPath(); q.arc(W - 2, 2, r, 0, 7); q.stroke(); } });
+  m.use(); K.tex(0, sheet); K.tex(1, NOISE(), true); gl.uniform1i(m.u("P"), 0); gl.uniform1i(m.u("N"), 1); gl.uniform2f(m.u("R"), W, H);
+  const wm = panel.querySelector(".pwm"), r0 = wm ? wm.getBoundingClientRect() : { left: W - 170, top: 36, width: 230, height: 230 }, S = [Math.min(W - 20, r0.left + r0.width / 2), r0.top + r0.height / 2], M = [W / 2, H * .5], Q1 = Math.min(W, H) * .49;
+  const { cv, g } = fxCanvas(98), sparks = []; let locked = false; haptic([12, 40, 12, 40, 30]);
+  // ring inside ring, each the other way to the one before: they turn out, hold there folded, and wind home. Slow enough that the page never flickers
+  const ang = (i, t) => (i % 2 ? -1 : 1) * [1.9, 1.7, 1.5, 1.3, 1.1, .95][i] * E(seg(t, OPEN + i * 90, OPEN + 1500 + i * 60)) * (1 - E(seg(t, HOME - 1350 - i * 20, HOME - i * 70)));
+  const ease = glEase(K); fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 0, OPEN)), out = seg(t, HOME + 120, T - 60), Q = lerp(26, Q1, o) * (1 + 1.9 * out * out), C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], fl = Math.min(1, t / 160) * (1 - E(out));
+    const U = { T: t / 1000, Q, On: t > OPEN && t < HOME + 40 ? 1 : 0, Dr: seg(t, 120, 1500), Fl: fl * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))), Dm: E(seg(t, 100, OPEN)) * (1 - E(seg(t, HOME + 100, T - 200))), Kf: E(seg(t, OPEN + 250, OPEN + 1100)) * (1 - E(seg(t, HOME - 1150, HOME - 350))) };
+    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), .34 * Math.sin(t / 620 + .6) * (1 - .6 * out), .46 * Math.sin(t / 760 - .4) * (1 - .6 * out)); gl.uniform1fv(m.u("A[0]"), [0, 1, 2, 3, 4, 5].map(i => ang(i, t))); gl.uniform1fv(m.u("Ve[0]"), [0, 1, 2, 3, 4, 5].map(i => (ang(i, t + 10) - ang(i, t - 10)) * 50));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = E(seg(t, 0, 160)) * (1 - E(seg(t, T - 260, T))); g.drawImage(K.cv, 0, 0, W, H);
+    // it spits: off the corners of the squares, off the line as it's drawn, and all at once when it locks
+    const emit = (a, r, v) => { const x = C[0] + Math.cos(a) * r * Q, y = C[1] + Math.sin(a) * r * Q, s = v * (.4 + Math.random()); sparks.push({ x, y, vx: -Math.sin(a) * s + (Math.random() - .5) * 90, vy: Math.cos(a) * s - Math.random() * 110, l: 0, m: .35 + Math.random() * .75, w: .6 + Math.random() * 1.3 }); };
+    if (t < HOME) for (let i = 0; i < 5; i++) { const b = Math.floor(Math.random() * 4) * Math.PI / 2, a = Math.random() < .5 ? b + t / 1000 * -.16 : b + Math.PI / 4 + t / 1000 * .13; emit(a + (Math.random() - .5) * .16, 1, 150); emit(Math.random() * 6.28, .57 + Math.random() * .3, 70); }
+    if (t < 1500) for (let i = 0; i < 6; i++) emit(-Math.PI / 2 - seg(t, 120, 1100) * 6.28 + (Math.random() - .5) * .1, .8, 260);
+    if (t > HOME && !locked) { locked = true; haptic([120, 30, 40]); for (let i = 0; i < 170; i++) emit(Math.random() * 6.28, .3 + Math.random() * .8, 330); }
+    g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1;
+  }, () => { cv.remove(); lock.remove(); K.free(); runesOn = false; found("runes"); });
+};
+/* ---------- The Quantum Realm (same start: pinch the box smaller). The film's way down, off its frames: the page shrinks past microbes the size of moons and a
+   water bear that turns to look, into the dark teal nothing where you see yourself repeated, and out into the red and gold country underneath. Then it comes
+   back up, too big, and settles. The page itself is the one falling ---------- */
+const QR_FRAG = `precision highp float; varying vec2 v; uniform vec2 R; uniform float T,Dk,X1,X2,Zm; uniform vec4 Mb[13],G; uniform vec3 Mr[13],Gr; uniform sampler2D N; ${GLNOISE}
+  vec3 h3(float i){ return fract(sin(vec3(i,i+1.7,i+4.1))*43758.5453); }
+  // a microbe: a ball, its skin and spines worked out from where on it you look; b is how far out of focus
+  vec4 germ(vec2 e,float b,vec3 q,float lit){ float l=length(e); if(l>1.5+b) return vec4(0.); float a=atan(e.y,e.x)+q.x, sp; vec2 s=vec2(cos(q.x),sin(q.x)); vec2 m=vec2(s.x*e.x-s.y*e.y,s.y*e.x+s.x*e.y);
+    float spk=step(1.5,q.y), knob=step(.5,q.y)*(1.-spk), k=mix(11.,17.,spk), c=abs(fract(a*k/6.28319)-.5)*2., r=.72;
+    r+=spk*.62*pow(1.-c,mix(1.2,3.,.5))*smoothstep(.0,.3,1.-c)*(.7+.5*n(vec2(floor(a*k/6.28319)*3.7,q.z)))+knob*.15*smoothstep(.75,.25,c)+(1.-spk)*(1.-knob)*(.10*n(vec2(a*2.5+20.,q.z*9.))+.05*n(vec2(a*7.+30.,q.z*5.)));
+    float bl=.018+b, al=smoothstep(r+bl,r-bl,l); if(al<=0.) return vec4(0.); vec2 u=m/max(.72,1.); float z=sqrt(max(0.,1.-min(1.,l*l/.62))); vec2 sph=u/(1.+z)*3.4+q.z*7.;
+    float bu=n(sph*3.)*.6+n(sph*7.)*.4, bx=n((sph+vec2(.10,-.12))*3.)*.6+n((sph+vec2(.10,-.12))*7.)*.4; float kn=smoothstep(.45,.8,n(sph*2.2+3.)); vec3 nn=normalize(vec3(e/.80,z+.12)); float L=clamp(dot(nn,normalize(vec3(.55,-.62,.45))),0.,1.)+ (bu-bx)*2.4*(1.-min(1.,b*5.));
+    vec3 base=mix(mix(vec3(.34,.20,.15),vec3(.44,.33,.24),q.z),vec3(.15,.20,.26),fract(q.z*3.7)*.8); base=mix(base,base*1.5+vec3(.05,.01,.01),knob*kn); float rim=pow(1.-z,2.6);
+    vec3 col=base*(.16+1.15*max(L,0.))+vec3(.42,.52,.60)*rim*(.35+.55*max(0.,dot(e,vec2(.6,-.7))))*lit; return vec4(col*al,al); }
+  // the water bear
+  float sm(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+  float el(vec3 p,vec3 r){ float a=length(p/r),b=length(p/(r*r)); return a*(a-1.)/b; }
+  float cp(vec3 p,vec3 a,vec3 b,float r,float s){ vec3 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(r,s,h); }
+  float mouth;
+  float bear(vec3 p){ float d=el(p-vec3(-.02,0.,0.),vec3(.52,.46,.47)); d=sm(d,el(p-vec3(-.55,.03,0.),vec3(.42,.38,.40)),.16); d=sm(d,el(p-vec3(-.98,.12,0.),vec3(.27,.27,.29)),.14); d=sm(d,el(p-vec3(.45,.02,0.),vec3(.38,.37,.38)),.14); float s=length(vec2(p.y-.03,p.z)); mouth=length(p-vec3(.95,.05,0.)); d=sm(d,cp(p,vec3(.70,.04,0.),vec3(.93,.05,0.),.25,.15),.10); d=max(d,-(length(p-vec3(1.10,.05,0.))-.115)); d+=.012*sin(length(p-vec3(1.02,.05,0.))*92.)*smoothstep(.34,.12,mouth);
+    d+=.016*sin(p.x*17.+sin(p.y*3.)*.8)*smoothstep(.70,.45,p.x); float z=abs(p.z); for(int i=0;i<3;i++){ float x=-.72+.46*float(i), w=.09*sin(T*3.+float(i)*2.+step(0.,p.z)*3.); vec3 q=vec3(p.x,p.y,z); d=sm(d,cp(q,vec3(x,.22,.20),vec3(x+.06+w,.62,.36),.155,.085),.09); d=sm(d,cp(q,vec3(x+.06+w,.62,.36),vec3(x+.13+w,.72,.39),.030,.004),.03); } d=sm(d,cp(vec3(p.x,p.y,z),vec3(-1.08,.24,.10),vec3(-1.24,.56,.16),.13,.075),.08); return d; }
+  vec4 tardi(vec2 e){ if(length(e)>1.55) return vec4(0.); vec3 o=vec3(e,-2.2), d=vec3(0.,0.,1.); float c=cos(Gr.x),s=sin(Gr.x),c2=cos(Gr.y),s2=sin(Gr.y); mat3 m=mat3(c,0.,-s,0.,1.,0.,s,0.,c); mat3 k=mat3(1.,0.,0.,0.,c2,-s2,0.,s2,c2); float cr=cos(Gr.z),sr=sin(Gr.z); mat3 r=mat3(cr,sr,0.,-sr,cr,0.,0.,0.,1.); mat3 A=m*k*r; o=A*o; d=A*d; float t=.6, g=9., x; for(int i=0;i<46;i++){ x=bear(o+d*t); g=min(g,x); if(x<.004||t>4.) break; t+=x*.85; }
+    float al=smoothstep(.022,.0,g); if(al<=0.) return vec4(0.); vec3 p=o+d*t; vec2 E=vec2(.012,0.); vec3 nn=normalize(vec3(bear(p+E.xyy)-bear(p-E.xyy),bear(p+E.yxy)-bear(p-E.yxy),bear(p+E.yyx)-bear(p-E.yyx))); vec3 ld=A*normalize(vec3(.55,-.65,-.5)); float L=dot(nn,ld), f=pow(1.-max(0.,-dot(nn,d)),2.2), th=clamp(bear(p+ld*.16)/.16*.5+.5,0.,1.), sk=n(p.xy*13.+p.z*9.)*.6+n(p.xy*31.)*.4; bear(p);
+    vec3 col=mix(vec3(.30,.15,.07),vec3(.80,.62,.40),clamp(L*.5+.42,0.,1.))*(.72+.42*sk); col+=vec3(.55,.24,.10)*th*.32+vec3(.62,.74,.80)*f*(.25+.45*clamp(L+.4,0.,1.)); col*=1.-.75*smoothstep(.135,.06,length(p-vec3(1.02,.05,0.))); col+=vec3(.9,.95,1.)*pow(max(0.,dot(reflect(d,nn),ld)),24.)*.35; return vec4(col*al,al); }
+  void main(){ vec2 c=R*.5, p=v, u=(v-c)/min(R.x,R.y), w=u/Zm; float r=length(u); vec3 col;
+    // 1: the light between the microbes
+    { float f=fbm(w*2.2+vec2(T*.10,-T*.05)), f2=fbm(w*3.8+f*2.4+vec2(-T*.06,T*.09)), lt=exp(-dot(w-vec2(.42,-.62),w-vec2(.42,-.62))*1.1)+.75*exp(-dot(w-vec2(-.48,.70),w-vec2(-.48,.70))*1.5); col=mix(vec3(.018,.050,.075),vec3(.20,.33,.43),smoothstep(.25,.85,f2)); col=mix(col,vec3(.66,.76,.88),clamp(lt*(.25+1.1*f2*f),0.,1.)); col+=vec3(.05,.18,.24)*pow(1.-abs(2.*f2-1.),8.)*.35; }
+    if(X1<1.){ for(int i=0;i<13;i++){ vec4 m=Mb[i]; if(m.z<=0.) continue; vec4 k=germ((p-m.xy)/m.z,m.w,Mr[i],1.); k.rgb=mix(k.rgb,vec3(.30,.40,.50)*k.a,clamp(1.-m.z/(R.x*.10),0.,.72)); col=mix(col,k.rgb/max(k.a,.001),k.a*min(1.,1.25-m.w*.9)); if(i==7&&G.w>0.){ vec4 t=tardi((p-G.xy)/G.z); col=mix(col,t.rgb/max(t.a,.001),t.a*G.w); } } }
+    // 2: the nothing: black water, old rock in it, light smeared past
+    float e1=(fbm(u*3.+T*.2)-.5)*.35, a1=smoothstep(-.02,.16,X1*2.1-r-e1); if(a1>0.){ float f=fbm(w*2.6+vec2(3.,T*.04)), rk=pow(1.-abs(2.*fbm(w*4.6+f*2.6)-1.),5.); vec3 b=vec3(.004,.020,.026)+vec3(.02,.12,.13)*pow(f,2.)+vec3(.03,.17,.17)*rk*smoothstep(.10,.62,length(w)); float sy=w.y*26., sx=w.x*2.1-T*1.5; float g=pow(n(vec2(sx,floor(sy)*7.3))*n(vec2(sx*3.1+5.,sy*.9)),5.)*9.*smoothstep(.55,.05,abs(w.y+.12*sin(T*2.))); b+=vec3(.62,.92,.95)*min(g,1.3); col=mix(col,b,a1); col+=vec3(.35,.75,.85)*a1*(1.-a1)*1.4; }
+    // 3: the country underneath
+    float a2=smoothstep(-.02,.22,X2*2.2-r-e1); if(a2>0.){ vec2 q=w*1.15; float f=fbm(q*1.7+vec2(T*.05,0.)), g=fbm(q*2.7+f*3.+vec2(0.,T*.08)); vec3 b=mix(vec3(.24,.05,.13),vec3(.88,.28,.20),smoothstep(.25,.72,g)); b=mix(b,vec3(1.,.66,.34),smoothstep(.52,.92,f*.55+g*.5)); float y=w.y; b=mix(b,vec3(.14,.06,.20),smoothstep(-.5,-1.15,y)*.7);
+      vec2 s1=vec2(.20,.10),s2=vec2(-.42,-.36),s3=vec2(.46,-.62); b+=vec3(1.,.84,.58)*(1.05*exp(-dot(w-s1,w-s1)*13.)+.7*exp(-dot(w-s2,w-s2)*20.))+vec3(1.,.52,.46)*.7*exp(-dot(w-s3,w-s3)*11.); b+=vec3(1.,.70,.42)*.30*exp(-abs(y-s1.y)*30.)*exp(-abs(w.x-s1.x)*2.2);
+      // hills of it, and rock crusted violet and gold
+      for(int i=0;i<3;i++){ float k=float(i), hl=.30+.21*k-.30*(fbm(vec2(w.x*(1.5+k*.8)+k*7.+T*.03*(k+1.),k*3.))-.5)*1.7-.20*w.x*w.x*(k*.7+.3); float m=smoothstep(-.012*(3.-k),.012,y-hl); float tx=fbm(w*(7.+k*4.)+k*4.), ty=fbm(w*(19.+k*9.)+tx*3.+k), cr=pow(smoothstep(.42,.86,ty),2.); vec3 rc=mix(mix(vec3(.42,.13,.16),vec3(.20,.07,.24),k*.5),vec3(.52,.30,.10),smoothstep(.45,.8,tx)*(1.-k*.25)); rc*=.22+1.5*tx*(.55+.9*ty); rc+=mix(vec3(.50,.26,.85),vec3(1.,.62,.22),smoothstep(.40,.62,fbm(w*6.+k*3.)))*cr*.95*(.25+.75*exp(-(y-hl)*4.5)); rc+=vec3(1.,.55,.30)*exp(-(y-hl)*26.)*.55; b=mix(b,rc,m*.94); }
+      // lights out of focus
+      for(int i=0;i<2;i++){ float k=float(i); vec2 gq=w*(4.2+k*3.4)+vec2(T*.10*(k+1.),-T*.22*(k+1.))+k*5.3, id=floor(gq); vec3 z=h3(id.x*17.3+id.y*61.7+k*7.); vec2 o=fract(gq)-.5-(z.xy-.5)*.5; float rr=.10+.22*z.z, dd=length(o); float bk=smoothstep(rr,rr-.05,dd)*(.55+.65*smoothstep(rr*.55,rr,dd))*step(.52,z.x); b+=mix(vec3(1.,.70,.36),mix(vec3(1.,.42,.55),vec3(.62,.42,1.),step(.6,z.y)),step(.35,z.y))*bk*(.30-.08*k)*(.7+.3*sin(T*3.+z.z*20.)); }
+      col=mix(col,b,a2); col+=vec3(1.,.55,.38)*a2*(1.-a2)*1.6; }
+    col*=1.-.38*smoothstep(.45,1.25,r); col+=(n(v*1.9+T*70.)-.5)*.025; gl_FragColor=vec4(clamp(col,0.,1.)*Dk,Dk); }`;
+quantum = function (h, s0) {
+  if (REDUCED) { found("quantum"); return; } if (quantumOn) return;
+  const W = innerWidth, H = innerHeight, mn = Math.min(W, H), K = glKit(W, H, FXVERT, QR_FRAG); if (!K) { found("quantum"); return; }
+  quantumOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 6000, DOWN = 750, VOID = 2250, LAND = 3050, UP = 4550, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  m.use(); K.tex(0, NOISE(), true); gl.uniform1i(m.u("N"), 0); gl.uniform2f(m.u("R"), W, H);
+  const { cv, g } = fxCanvas(49), sc = panel, sr = (sc.style.transform = "", sc.getBoundingClientRect()), s1 = s0 || 1, small = mn * .30 / Math.max(sr.width, 1);
+  // copies for the nothing, where he sees himself again and again
+  const ghosts = [1, 2, 3, 4].map(i => { const d = document.createElement("div"); d.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:49;pointer-events:none;overflow:hidden;opacity:0;will-change:transform,opacity`; const c = pageSheet.last || (pageSheet.last = pageSheet(W, H, 1)); const x = document.createElement("canvas"); x.width = c.width; x.height = c.height; x.style.cssText = `position:absolute;left:${-sr.left}px;top:${-sr.top}px;width:${W}px;height:${H}px`; x.getContext("2d").drawImage(c, 0, 0); d.appendChild(x); document.body.appendChild(d); return d; }); pageSheet.last = null;
+  // the way he falls: over and over, slower the further down
+  const at = t => { const d = 1 - Math.pow(1 - seg(t, 0, DOWN), 2.4), u = seg(t, UP, T - 500), up = u * u * u, k = t > UP ? lerp(small, 1.09, up) : lerp(s1, small, d), a = d * (1 - Math.min(1, up * 1.7)), s = t / 1000; const last = t > T - 500 ? 1 + .09 * (1 - E(seg(t, T - 500, T))) : k; return { k: last, x: a * mn * (.13 * Math.sin(s * 1.5) + .05 * Math.sin(s * 3.7)), y: a * H * (.075 * Math.sin(s * 1.9 + 1) - .02), rx: a * 58 * Math.sin(s * 1.35 + .4), ry: a * 72 * Math.sin(s * 1.05 + .2), rz: a * (34 * Math.sin(s * .9) + 12 * Math.sin(s * 2.3)) }; };
+  const css = q => `perspective(${Math.round(mn * 2.2)}px) translate(${q.x}px,${q.y}px) rotateX(${q.rx}deg) rotateY(${q.ry}deg) rotateZ(${q.rz}deg) scale(${q.k})`, org = `${W / 2 - sr.left}px ${H / 2 - sr.top}px`; const R0 = sc.style.borderRadius; sc.style.transformOrigin = org; sc.style.willChange = "transform";
+  ghosts.forEach(d => { d.style.transformOrigin = org; });
+  // thirteen microbes, from far to near; each one passes as he shrinks
+  let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, MB = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + rnd(), r = .16 + rnd() * .5; return { x: Math.cos(a) * r * W, y: Math.sin(a) * r * H, z: 5.4 - i * .40, s: mn * (.15 + rnd() * .17), ty: [0, 1, 2, 1, 0][i % 5], sd: rnd(), sp: (rnd() - .5) * 1.6 }; }); const pos = new Float32Array(52), rot = new Float32Array(39); const ease = glEase(K); haptic([20, 30, 20, 30, 20]); let grew = false;
+  const free = () => { sc.style.transform = sc.style.transformOrigin = sc.style.willChange = ""; sc.style.borderRadius = R0; ghosts.forEach(d => d.remove()); cv.remove(); lock.remove(); K.free(); };
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt);
+    const q = at(t), cam = 4.9 * (1 - Math.pow(1 - seg(t, 60, VOID + 500), 1.7)), rush = t > UP ? Math.pow(seg(t, UP, T - 500), 2) : 0; sc.style.transform = t < T - 5 ? css(q) : "";
+    MB.forEach((b, i) => { const z = b.z - cam + .35, k = z > .12 ? 1 / z : 0, near = z < .9 ? (.9 - z) * .55 : (z - 1.5) * .045; pos[i * 4] = W / 2 + b.x * k; pos[i * 4 + 1] = H / 2 + b.y * k; pos[i * 4 + 2] = k * b.s * clamp01((z - .12) * 5); pos[i * 4 + 3] = Math.max(0, near); rot[i * 3] = t / 1000 * b.sp; rot[i * 3 + 1] = b.ty; rot[i * 3 + 2] = b.sd; });
+    const bz = 3.15 - cam * .62, bk = bz > .2 ? 1 / bz : 0, U = { T: t / 1000, Dk: E(seg(t, 0, 340)) * (1 - E(seg(t, T - 900, T - 480))), X1: E(seg(t, VOID - 350, VOID + 450)), X2: seg(t, LAND - 200, LAND + 800), Zm: 1 + .16 * seg(t, 0, UP) - rush * .75 };
+    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform4fv(m.u("Mb[0]"), pos); gl.uniform3fv(m.u("Mr[0]"), rot); gl.uniform4f(m.u("G"), W / 2 - mn * (.46 - .06 * seg(t, 900, 2200)) * bk * .62, H / 2 + H * .20 * bk * .8, mn * .33 * bk, t < VOID + 300 ? 1 : 0); gl.uniform3f(m.u("Gr"), lerp(-.55, .80, E(seg(t, 650, 1350))), .12 + .1 * Math.sin(t / 500), .22 + .1 * Math.sin(t / 700));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
+    const gh = seg(t, VOID - 100, VOID + 250) * (1 - seg(t, LAND + 150, LAND + 600)); ghosts.forEach((d, i) => { d.style.opacity = gh * [.42, .28, .17, .09][i]; if (gh) { const p = at(t - 130 * (i + 1)); p.x -= mn * .10 * (i + 1) * gh; p.y += H * .018 * (i + 1) * gh; d.style.transform = css(p); } });
+    if (t > UP + 500 && !grew) { grew = true; haptic([30, 30, 60, 30, 160]); }
+  }, () => { free(); quantumOn = false; found("quantum"); });
+};
+/* ---------- Doc Ock (one of the five in The Sony Spider-Men, same hold). His arms, off the No Way Home frames: black steel vertebrae with brass between them,
+   three long pincers and a red light in the middle. All four come in over the edges and look the page over; one takes a title, shakes it, and throws it ---------- */
+const OCK_VERT = `attribute vec3 p,n; attribute vec3 m; uniform vec2 R; uniform float F; varying vec3 q,nn,mm; void main(){ q=p; nn=n; mm=m; float w=(F-p.z)/F; vec2 s=(p.xy-R*.5)/w; gl_Position=vec4(s.x/(R.x*.5),-s.y/(R.y*.5),-p.z/2000.,1.); }`;
+const OCK_FRAG = `#extension GL_OES_standard_derivatives : enable
+  precision highp float; varying vec3 q,nn,mm; uniform vec2 R; uniform float Sh; uniform vec4 Lt[4]; uniform sampler2D N; ${GLNOISE}
+  vec3 sky(vec3 r){ float y=-r.y; vec3 c=mix(vec3(.030,.034,.045),vec3(.36,.42,.52),smoothstep(-.15,.75,y)); c+=vec3(1.05,1.08,1.15)*smoothstep(.10,.0,abs(y-.42-.10*r.x))*.9; c+=vec3(1.,.62,.30)*smoothstep(.22,.0,abs(y+.30+.2*r.x))*.32; c+=vec3(.55,.70,1.)*smoothstep(.80,1.,r.x)*.6; return c; }
+  void main(){ if(Sh>.5){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 n=normalize(nn), v=vec3(0.,0.,1.); if(n.z<0.) n=-n; if(mm.z>2.5){ vec3 f=normalize(cross(dFdx(q),dFdy(q))); if(f.z<0.) f=-f; n=normalize(mix(n,f,.85)); } vec3 r=reflect(-v,n);   // the claw is cut plates, hard edged 
+    float wear=fbm(vec2(mm.y*3.2,mm.x*.9)*3.), sc=n2(q.xy); float brass=step(1.5,mm.z)*step(mm.z,2.5), claw=step(2.5,mm.z);
+    vec3 base=mix(vec3(.30,.31,.34),vec3(.82,.55,.24),brass); base=mix(base,vec3(.40,.41,.44),claw); float ro=.25+.5*wear;
+    vec3 e=mix(sky(r),sky(normalize(mix(r,n,.6))),ro); float L=clamp(dot(n,normalize(vec3(.35,-.75,.55))),0.,1.); vec3 c=base*(e*(1.05-.35*wear)+.24*L+.035); float fr=pow(1.-max(n.z,0.),3.); c+=sky(r)*fr*.5; c*=mix(1.,.30,brass*.4)*mm.y/mm.y; c*=.80+.4*wear; if(claw>.5){ float s=abs(fract(mm.x*1.34)-.5); c*=mix(.35,1.,smoothstep(.0,.05,s)); c+=vec3(.75,.80,.90)*smoothstep(.10,.0,abs(mm.y-.5))*.10; }
+    for(int i=0;i<4;i++){ vec3 d=vec3(Lt[i].xyz)-q; float a=dot(d,d); c+=vec3(1.,.06,.03)*Lt[i].w*max(0.,dot(n,normalize(d))*.7+.3)*900./(a+260.)*.34*base*3.; }
+    gl_FragColor=vec4(min(c,1.),1.); }`.replace("sc=n2(q.xy)", "sc=0.").replace("*mm.y/mm.y", "");
+villainOck = function () {
+  const it = pick(onScreen(listItems()).filter(x => { const r = x.row.getBoundingClientRect(); return r.top > innerHeight * .2 && r.bottom < innerHeight * .8; }), 1)[0] || pick(onScreen(listItems()), 1)[0]; if (!it) return;
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), K = glKit(W * dpr, H * dpr, OCK_VERT, null, { antialias: true, depth: true }); if (!K) return;
+  const gl = K.gl; gl.getExtension("OES_standard_derivatives"); const P = K.prog(OCK_VERT, OCK_FRAG); if (!P) { K.free(); return; } P.use(); const buf = gl.createBuffer(), ib = gl.createBuffer(); K.tex(0, NOISE(), true); gl.uniform1i(P.u("N"), 0); gl.uniform2f(P.u("R"), W, H); gl.uniform1f(P.u("F"), 900); gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, K.cv.width, K.cv.height);
+  const { cv, g } = fxCanvas(98), T = 4050, LOOK = 700, STRIKE = 1500, LIFT = 1850, THROW = 3050, GO = 3500, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), u = Math.min(W, H) / 390, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const r = it.t.getBoundingClientRect(), rr = it.row.getBoundingClientRect(), gx = Math.min(r.right, rr.left + rr.width * .62) - 4, gy = r.top + r.height / 2, SEG = 34, AR = 14;
+  // vectors
+  const ad = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mx = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
+  // one mesh, filled again each frame: loops of points joined up into tubes
+  const VM = new Float32Array(9 * 30000), IM = new Uint16Array(150000); let nv = 0, ni = 0;
+  const loops = (L, close) => { const b0 = nv, n = L[0].length; L.forEach((lp, i) => { const A = L[Math.max(0, i - 1)], B = L[Math.min(L.length - 1, i + 1)]; for (let j = 0; j < n; j++) { const a = lp[(j + 1) % n], b = lp[(j + n - 1) % n], t1 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], t2 = [B[j][0] - A[j][0], B[j][1] - A[j][1], B[j][2] - A[j][2]], N = nm(cr(t1, t2)), o = nv * 9; VM[o] = lp[j][0]; VM[o + 1] = lp[j][1]; VM[o + 2] = lp[j][2]; VM[o + 3] = N[0]; VM[o + 4] = N[1]; VM[o + 5] = N[2]; VM[o + 6] = lp[j][3]; VM[o + 7] = lp[j][4]; VM[o + 8] = lp[j][5]; nv++; } });
+    for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < n; j++) { const a = b0 + i * n + j, b = b0 + i * n + (j + 1) % n, c = a + n, d = b + n; IM[ni++] = a; IM[ni++] = b; IM[ni++] = c; IM[ni++] = b; IM[ni++] = d; IM[ni++] = c; } };
+  const bez = (p, f) => { const a = 1 - f; return [0, 1, 2].map(i => a * a * a * p[0][i] + 3 * a * a * f * p[1][i] + 3 * a * f * f * p[2][i] + f * f * f * p[3][i]); };
+  const arm = (p, open, roll, sz) => { // the spine, evenly spaced along its length
+    const M = 60, pts = [], len = [0]; for (let i = 0; i <= M; i++) { pts.push(bez(p, i / M)); if (i) len.push(len[i - 1] + Math.hypot(...pts[i].map((x, k) => x - pts[i - 1][k]))); } const Ln = len[M], n = Math.max(10, Math.round(Ln / (12.5 * u * sz)));
+    const on = s => { const d = clamp01(s) * Ln; let i = 1; while (i < M && len[i] < d) i++; return mx(pts[i - 1], pts[i], (d - len[i - 1]) / (len[i] - len[i - 1] || 1)); }; let ref = [0, 0, 1], fr = null; const L = [];
+    const frame = s => { const c = on(s), t = nm(ad(on(s + .012), on(s - .012), -1)); let b = nm(cr(t, ref)); const a = nm(cr(b, t)); return { c, t, a, b }; };
+    // each vertebra: a proud steel plate, then a waist of brass
+    for (let i = 0; i < n; i++) for (const [o, k, mt] of [[0, .74, 2], [.10, .78, 2], [.14, .98, 1], [.30, 1.06, 1], [.62, 1.0, 1], [.80, .90, 1], [.84, .74, 2]]) { const s = (i + o) / n * .985, f = frame(s), R = (16.5 - 5.5 * s) * u * sz * k, lp = []; for (let j = 0; j < AR; j++) { const v = j / AR * 6.28319, q = R * (1 + (mt === 1 ? .13 * Math.pow(Math.abs(Math.cos(v * 2)), 6) + .16 * Math.pow(Math.max(0, Math.cos(v)), 14) : 0)), ca = Math.cos(v) * q, sa = Math.sin(v) * q; lp.push([f.c[0] + f.a[0] * ca + f.b[0] * sa, f.c[1] + f.a[1] * ca + f.b[1] * sa, f.c[2] + f.a[2] * ca + f.b[2] * sa, i + o, j / AR, mt]); } L.push(lp); }
+    loops(L); fr = frame(.985);
+    // the wrist
+    const w = []; for (const [d, k] of [[-3, 1.02], [2, 1.30], [9, 1.42], [15, 1.30], [19, .95], [20, .3]]) { const c = ad(fr.c, fr.t, d * u * sz), lp = []; for (let j = 0; j < AR; j++) { const v = j / AR * 6.28319 + roll, q = 11 * u * sz * k * (1 + .10 * Math.cos(v * 3)); lp.push([...ad(ad(c, fr.a, Math.cos(v) * q), fr.b, Math.sin(v) * q), d * .3, j / AR, 3]); } w.push(lp); } loops(w);
+    // three pincers: a knuckle out, then a long blade in
+    for (let k = 0; k < 3; k++) { const v = roll + k * 2.0944, out = nm(ad(fr.a.map(x => x * Math.cos(v)), fr.b, Math.sin(v))), sd = nm(cr(fr.t, out)), B = []; for (let i = 0; i <= 11; i++) { const s = i / 11, A = open * 1.05, len = 62 * u * sz, w0 = (.13 + .30 * Math.sin(Math.min(1, s * 1.25) * 2.6) - .30 * s) * len, x = s * len, ca = Math.cos(A), sa = Math.sin(A), f = 13 * u * sz + x * ca - (w0 - .13 * len) * sa, o = .12 * len + (w0 - .13 * len) * ca + x * sa, c = ad(ad(fr.c, fr.t, f), out, o), wd = (s < .12 ? 5 + s * 40 : 10.5 * (1 - Math.pow((s - .12) / .88, 1.5)) + .5) * u * sz, th = (s < .12 ? 5 : 6.8 * (1 - (s - .12) / .88 * .85)) * u * sz * (Math.floor(s * 4.99) % 2 ? .86 : 1.06), lp = []; const ff = nm(ad(fr.t.map(z => z * ca), out, sa)), oo = nm(ad(out.map(z => z * ca), fr.t, -sa)); for (const [px, py] of [[1, 0], [.62, .85], [0, 1.1], [-.62, .85], [-1, 0], [-.5, -.7], [0, -.95], [.5, -.7]]) lp.push([...ad(ad(c, sd, px * wd), oo, py * th), s * 3 + k, (px + 1) / 2, 3]); B.push(lp); } loops(B); }
+    const eye = ad(fr.c, fr.t, 22 * u * sz); return { eye, tip: ad(fr.c, fr.t, 66 * u * sz), t: fr.t }; };
+  // where each of them is, by the clock. The first is the one that takes the title
+  const A0 = [[W * 1.16, H * .10], [-W * .16, H * .06], [-W * .14, H * .98], [W * 1.14, H * .96]], off = [[W + 150, -90], [-170, -90], [-170, H + 110], [W + 170, H + 110]], LK = [[W * .70, H * .27], [W * .26, H * .20], [W * .20, H * .78], [W * .80, H * .74]];
+  const head = (i, t) => { const inn = 1 - Math.pow(1 - seg(t, i * 110, LOOK + i * 110), 3), out = E(seg(t, GO + i * 70, T - 250 + i * 40)), w = t / 1000; let q = [LK[i][0] + Math.sin(w * 2.1 + i * 2) * 26 * u, LK[i][1] + Math.cos(w * 1.7 + i) * 30 * u, 55 + 25 * Math.sin(w * 2.4 + i)];
+    if (i === 0) { const back = E(seg(t, STRIKE - 330, STRIKE - 60)) * (1 - seg(t, STRIKE - 60, STRIKE)), hit = Math.pow(seg(t, STRIKE - 60, STRIKE + 150), 2), up = E(seg(t, LIFT, LIFT + 450)), sh = seg(t, LIFT + 420, LIFT + 560) * (1 - seg(t, THROW - 250, THROW - 60)), th = Math.pow(seg(t, THROW, THROW + 300), 1.6); q = ad(q, [70 * u, -46 * u, 40], back); q = mx(q, [gx, gy, 16], hit); q = mx(q, [W * .56 + Math.sin(t / 46) * 30 * u * sh, H * .40 + Math.sin(t / 61) * 14 * u * sh, 90], up); q = mx(q, [W * .56 + 40 * u, H * .40 + 26 * u, 100], E(seg(t, THROW - 230, THROW))); q = mx(q, [-W * .10, H * .14, 150], th); }
+    else { const f = E(seg(t, STRIKE + 80, STRIKE + 420)) * (1 - E(seg(t, THROW + 200, GO + 200))); q = mx(q, [lerp(LK[i][0], W * .5, .16), lerp(LK[i][1], H * .42, .22), 70], f); }
+    q = mx([...off[i], 30], q, inn); return mx(q, [...off[i], 30], out); };
+  const aim = (i, t) => { let to = [W * .5 + Math.sin(t / 700 + i * 1.7) * W * .24, H * .5 + Math.cos(t / 620 + i * 2.3) * H * .14, 0]; if (i && t > STRIKE - 200) { const h = head(0, t); to = mx(to, h, E(seg(t, STRIKE - 200, STRIKE + 250))); } if (!i) to = mx(to, [gx - 40 * u, gy + 4, 0], E(seg(t, STRIKE - 500, STRIKE - 250))); return to; };
+  let vx = 0, vy = 0, last = null, gone = null, snapped = [0, 0, 0, 0]; const LT = new Float32Array(16); haptic([14, 60, 14, 60, 14, 60, 14]);
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; nv = ni = 0; const eyes = [], tips = [];
+    for (let i = 0; i < 4; i++) { const h = head(i, t), to = aim(i, t); let d = nm(ad(to, h, -1)); if (!i && t > STRIKE - 60) { const f = E(seg(t, LIFT, LIFT + 500)); d = nm(mx(d, [-.86, .42 + .25 * Math.sin(t / 170) * f, -.30], Math.max(seg(t, STRIKE - 60, STRIKE + 100), f))); } const reach = 62 * u, tip = ad(h, d, -reach), B = [...A0[i], -10], out = i === 0 || i === 3 ? 1 : -1, sg = i < 2 ? -1 : 1, dist = Math.hypot(tip[0] - B[0], tip[1] - B[1]);
+      const c1 = [B[0] - out * W * .10, B[1] + (tip[1] - B[1]) * .2 + sg * -1 * H * .11 + Math.sin(t / 800 + i) * 24, 70], c2 = ad(tip, d, -Math.min(230 * u, 90 * u + dist * .34)); c2[2] += 40; const pinch = !i ? (t < STRIKE ? .52 + .10 * Math.sin(t / 130) + .35 * seg(t, STRIKE - 330, STRIKE - 80) : t < THROW + 120 ? .06 : .6) : .42 + .20 * Math.sin(t / 240 + i * 2) - .40 * Math.exp(-Math.pow((t - LIFT - 220 - i * 190) / 60, 2)); const q = arm([B, c1, c2, tip], pinch, i * .9 + t / 1500 * (i % 2 ? 1 : -1) * (i ? 1 : 0) + .5, i ? 1 : 1.08); eyes.push(q.eye); LT.set([...q.eye, .55 + .2 * Math.sin(t / 90 + i)], i * 4); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, VM.subarray(0, nv * 9), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IM.subarray(0, ni), gl.DYNAMIC_DRAW); [["p", 0], ["n", 12], ["m", 24]].forEach(([a, o]) => { const l = P.a(a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 36, o); });
+    gl.uniform4fv(P.u("Lt[0]"), LT); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(P.u("Sh"), 0); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0);
+    g.clearRect(0, 0, W, H); shade(K.cv); g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H);
+    // the red light in the palm, and what it throws ahead of it
+    g.globalCompositeOperation = "lighter"; eyes.forEach((e, i) => { const w = (900 - e[2]) / 900, x = W / 2 + (e[0] - W / 2) / w, y = H / 2 + (e[1] - H / 2) / w, a = .75 + .25 * Math.sin(t / 90 + i); for (const [rad, al, col] of [[7, .95, "255,120,90"], [30, .55, "255,30,18"], [78, .16, "255,20,12"]]) { const q = g.createRadialGradient(x, y, 0, x, y, rad * u); q.addColorStop(0, `rgba(${col},${al * a})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(x - rad * u, y - rad * u, rad * 2 * u, rad * 2 * u); } }); g.globalCompositeOperation = "source-over";
+    // the title goes where the claw goes
+    const h = head(0, t); if (t > STRIKE + 130 && !gone) { const w = (900 - h[2]) / 900, x = W / 2 + (h[0] - W / 2) / w - (W / 2 + (gx - W / 2) / ((900 - 16) / 900)), y = H / 2 + (h[1] - H / 2) / w - (H / 2 + (gy - H / 2) / ((900 - 16) / 900)); if (last) { vx = (x - last[0]) / Math.max(dt, .008); vy = (y - last[1]) / Math.max(dt, .008); } last = [x, y]; it.row.style.transformOrigin = `${gx - rr.left}px 50%`; it.row.style.position = "relative"; it.row.style.zIndex = 3; it.row.style.transform = `translate(${x}px,${y}px) rotate(${Math.max(-26, Math.min(26, -vy * .012 + vx * .010))}deg) scale(${1 / w})`; if (t > THROW + 230) { gone = [x, y, t]; haptic([90, 20, 30]); } }
+    if (gone) { const f = (t - gone[2]) / 1000; it.row.style.transform = `translate(${gone[0] - 900 * f}px,${gone[1] - 260 * f + 500 * f * f}px) rotate(${-420 * f}deg)`; it.row.style.opacity = 1 - clamp01(f * 2.2); }
+    if (t > STRIKE + 120 && !snapped[0]) { snapped[0] = 1; haptic([70, 20, 20]); }
+  }, () => { cv.remove(); lock.remove(); K.free(); if (it.row.isConnected) { ["transform", "transformOrigin", "position", "zIndex", "opacity"].forEach(k => { it.row.style[k] = ""; }); it.row.animate([{ opacity: 0, transform: "translateX(-20px)" }, { opacity: 1, transform: "none" }], { duration: 500 }); } });
+  // a soft shadow on the page: the same picture, black, shrunk and blown back up
+  const sm = document.createElement("canvas"), sq = sm.getContext("2d"); sm.width = Math.round(W / 7); sm.height = Math.round(H / 7);
+  function shade(src) { sq.globalCompositeOperation = "source-over"; sq.clearRect(0, 0, sm.width, sm.height); sq.drawImage(src, 0, 0, sm.width, sm.height); sq.globalCompositeOperation = "source-in"; sq.fillStyle = "#000"; sq.fillRect(0, 0, sm.width, sm.height); g.imageSmoothingEnabled = true; g.globalAlpha = .42; g.drawImage(sm, 10 * u, 26 * u, W, H); g.globalAlpha = .25; g.drawImage(sm, 18 * u, 40 * u, W, H); }
 };
 /* MOCKUP END */
 

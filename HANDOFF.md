@@ -87,18 +87,32 @@ part wins.
        at Odin's side with Mjolnir ("breaks away to reveal the real ceiling not just nothing"); then he paints it over. A spear is kept straight through the aging
        (`keep`, `FRESCO.kept`; "The spear is the jagged").
      - *The ten rings* (`tenRings`): same start, tap one of the ten along the top of Shang-Chi's box. Blue whip and coil, the circle turning gold, one blast, home.
-       The page went dark teal under them so the blue would glow; the owner asked why it turns blue. It wasn't the film's, so it's off: the page stays paper
-       (`RINGDARK = false`; `true` brings the dark back). Tell them if they ask; they haven't answered on it yet.
+       The page stays paper (`RINGDARK = false`): **"Rings is good"** (owner, 25 December 2026).
      - *Loki's tree* (`lokiGrab`): same start, hold and pull up to the title. The threads, then Yggdrasil out of them.
      - *The waiting Watcher* (`openCosmos`; not an Agent File): leave the app alone 90 to 120 seconds. Space behind the page, then What If...?'s silhouette of him
        (measured from a frame), **behind the page's text and cards, never drawn over it** ("need to be in the background not drawn over"), on every tab, the Network's
        page too; he moves a little if his eyes would land behind a card. The sky's drift settles and never starts over. The other Watcher egg (other realities) is as it was.
-     - *Alioth* (`alioth`, from the show's frames): same start, hold anywhere in Pruned Characters or Pruned Timelines. Violet smoke closes in behind the page from the
-       edges, his eyes and jaw come out of it, the titles are pulled into his mouth, he lunges over the screen, red lightning inside him, then the green of
-       Loki and Sylvie's enchantment and he parts. 6.6 seconds. He's drawn a pixel at a time, so `AQ` lowers his detail by itself on a slow phone. Not yet seen on a real one.
-     - The owner thinks most of the rest need a pass ("maybe most of them need a pass", 25 December 2026). My order: Daredevil's radar (mostly a black screen; should be
-       "a world on fire"), Strange's runes (thin lines), the Quantum Realm (flat circles), Doc Ock's arm (a string of beads), then the webs, the Eternals' circles and
-       the X-Men's claws. Leave alone: the Punisher's skull, Hulk, the Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
+     - *Alioth* (`alioth`, from the show's frames): same start, hold anywhere in Pruned Characters or Pruned Timelines. Rebuilt on the owner's word ("smoke circling in
+       doesn't make story sense... come towards the screen", "doesn't suck anyone in, it should kill them when he comes towards the screen", "a skip"): a storm far
+       off in the haze rolls at the screen behind the titles, eyes and jaw come out of it, he charges through the page and every title he touches burns red and goes to
+       ash. No cut: his throat fades to red lightning inside him, then the green enchantment, and he parts. A small copy of his smoke's depth, read back each frame,
+       says which titles he has reached. 6.2 seconds. `AQ` lowers his detail by itself on a slow phone.
+     - **The batch** ("Do a bunch at a time", 25 December 2026), each from the film's own frames, the page itself acting it out, same starts as before. Clips sent, not
+       yet answered:
+       - *Daredevil* (`radar`; tap a heartbeat on his name): the world on fire. Black; each beat rolls out from the name and what it touches burns and dies down; the
+         third sets the whole page alight. 5 seconds.
+       - *Strange* (`strangeRunes`; double-tap the rings at the top right): Kamar-Taj's seal (two squares crossed, seven small seals, the star) opens over the page, and
+         the page turns and folds in rings like the Mirror Dimension, then winds home. 4.7 seconds. The rings turn slowly on purpose: a full spin flickered over a
+         third of the screen.
+       - *The Quantum Realm* (`quantum`; pinch the box smaller): the whole box now shrinks under the fingers (`pinch` handlers, live code), falls past microbes and the
+         water bear, through the dark where it sees itself repeated, into the red and gold country, and comes back a little too big. 6 seconds.
+       - *Doc Ock* (`villainOck`, one of the five in The Sony Spider-Men; hold anywhere): four real 3D arms over the edges; one takes a title, shakes it and throws it.
+         4 seconds. The other four villains are as they were.
+       `pageSheet()` paints the open box onto a canvas (as printed, or its lines alone); `glEase()` draws coarser when a phone can't keep up. None seen on a real phone yet.
+     - Next, if they'd gain from it: the Eternals' circles, the webs, the X-Men's claws, then Ock's four neighbours. Leave alone: the Punisher's skull, Hulk, the
+       Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
+     Flashing: no more than a quarter of the screen may flash over three times in any second. Measured on the clips: rings 21%, Hela 12%, the Quantum Realm 9%,
+     Daredevil 6%, Loki 5%, Alioth 3%, Strange and Ock under 1%.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,
