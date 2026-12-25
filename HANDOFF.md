@@ -157,16 +157,21 @@ part wins.
        ones too": Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu, Witches' Road, the Duat's scales, Battle of New York, the jump point. The eight are redrawn (below), the Atlas ones are next.
        Their notes on the way: "You're not looking at reference content anymore?" and "Don't start half assing these anymore". So for every egg: look up how the light and the material behave
        (stills and the effects teams' interviews) *before* finishing it, look at it, fix it, look again. References are only for behaviour (what fire does, how a hologram glitches); every shape is the app's own.
-     - **The eight, third version (25 December 2026; waiting for the owner's look, not on main).** *What they said of the second:* good, leave alone: Heads-up, Sue, Cerebro, Doom, claws, Storm, Jubilee, the stretch. Assemble good, but the
+     - **The eight, fourth version (25 December 2026; five redone again, waiting for the owner's look, not on main).** *What they said of the third:* good, leave alone: Miss Minutes, Pyro, Johnny, Ben, Goose, Bloodstone (Iceman not mentioned, left as is).
+       Colossus "so so so bad": he took Logan's title, didn't really hold it, and it turned into Wolverine's claws. Cyclops: "his head tilt doesnt match the beam", keep it still. Nightcrawler "so so so so bad", "eyes with weird smoke and goo". Jean "fine but
+       its too much fire, bring back through telekinesis instead". Assemble: "they shouldn't fall from the portal, they should come from stage left and right (maybe in character accurate movements)". The five are below, as they are now.
+       **Out of that:** one hero per egg, never two mixed; if something's held, it's seen to be held (it creases in the grip) and seen to be thrown; no eyes or goo in smoke; if a head moves, the beam moves with it, or it keeps still.
+       *What they said of the second:* good, leave alone: Heads-up, Sue, Cerebro, Doom, claws, Storm, Jubilee, the stretch. Assemble good, but the
        emblems just vanished at the end. Goose a "freaky cat". Miss Minutes "quick and spazzy", "the arm moves like a noodle". Bloodstone's light was stopped by the Complete button. Johnny's 4 was open at the top. Ben "boring".
        Cyclops "doesn't read like Cyclops". Colossus "just bars". Pyro's lid opened wrong, and the fire should burst at the end. Nightcrawler "quick and spazzy", "why is Apocalypse the one". Iceman's crack came from nowhere and he
        shone like metal. Jean: "is it phoenix, is it telekinesis, is it Magneto?" Then, of a still of Miss Minutes: "Her arms don't look good. Use reference content. Why do you stop using reference content?"
-       **The rules out of it.** (1) Pull up real stills of the thing before drawing it, *every* egg, and measure them; reading about it isn't looking at it. (2) One look must say whose it is: a visor, a banded steel arm, yellow eyes
-       and a tail, a firebird. An effect alone never does. (3) One action at a time, with a rest between. (4) If one title gets picked on, it has a reason, or they all take turns. (5) Play the original first, keep what it was about,
+       **The rules out of it.** (1) Pull up real stills of the thing before drawing it, *every* egg, and measure them; reading about it isn't looking at it. (2) One look must say whose it is: a visor, a banded steel arm, a man gone
+       to threads, a firebird. A plain effect never does. (3) One action at a time, with a rest between. (4) If one title gets picked on, it has a reason, or they all take turns. (5) Play the original first, keep what it was about,
        draw that far better. (6) Every clip carries its egg's name.
        All on `pageFx()`, block `redo`, same gestures as before:
-       *Assemble* (`avengersRing`, hold the name): the page tips over and becomes the street, the six come down back to back on discs with the app's own emblems (`embPic`), the view goes round them, low, till the A stands lit. **New exit:** the
-       ring breaks one by one, each turns to face you and charges past as the view lifts back to the page.
+       *Assemble* (`avengersRing`, hold the name): the page tips over and becomes the street, and the six come in from the left and the right by turns, discs with the app's own emblems (`embPic`), each the way that one moves (`COME`): Hawkeye straight as an arrow, and he quivers when he
+       sticks; Black Widow in handsprings; Captain America flat and spinning, off the edge of the glass with sparks, and back; Thor twirling, down with a bolt; the Hulk one huge leap, which cracks the street and bounces the others; Iron Man last, on his
+       jets, a hover, a drop. They turn back to back, the view goes round them, low, till the A stands lit, and then the ring breaks one by one, each turns to face you and charges past as the view lifts back to the page.
        *Heads-up* (`ironHud`, pull the name down): unchanged. Rings come up round you, it picks out up to five titles, then takes them one at a time.
        *Bloodstone* (`wolfEgg`, hold the name): unchanged but for the button, which is now lit like the page and stops no light.
        *Fantastic Four* (four taps, a different one each time): the stretch and Sue unchanged; Johnny writes his 4 in one stroke, closed at the top (`ffTorch`); **Ben** (`thing.js`) knocks twice from behind the page, then his fist comes through it at you,
@@ -175,21 +180,25 @@ part wins.
        back, and one tentacle hangs up the last of them by hand.
        *Miss Minutes* (`sideMinutes`, tap her card in Loki's log): redrawn from measured stills (`mmDraw`, takes a pose; hands are `MMH`). Her arms are a fixed length with one elbow. Hop up, wave, her line, a finger winds the log back, a shrug at the
        empty page, a snap, it all returns, a wink.
-       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn; the find waits 7.6 seconds after the last, longer than the longest): claws, Storm, Jubilee and Cerebro unchanged. **Cyclops:** a wraparound visor over a dark page, on a head
-       that turns; the beam leaves the slit as wide as the slit, fans out and sweeps the list off by force, then he looks up at you. **Colossus:** the fastball special. A banded steel arm comes up, takes "Logan" off the page, winds up and throws him, and
-       three claws come through. Always Logan: if his row is off the screen he comes up already in hand. The arm (`armPic`) is stored as shape, not as a picture, so the light on the steel moves as he does.
-       **Jean:** the Phoenix, plainly. The page burns to ash from your finger, a quiet moment, then the bird gets up out of it (`phoenix()` draws bones, then feathers), beats her wings once and flies, and that wind puts the page back.
-       **Nightcrawler:** a puff of smoke, his eyes, his tail, one title taken; four titles in turn, then the whole screen goes dark and he looks at you. **Iceman:** the ice cracks from your finger, stops, runs on, and falls along those same cracks; no
+       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn; the find waits 7.6 seconds after the last, longer than the longest): claws, Storm, Jubilee and Cerebro unchanged. **Cyclops:** a wraparound visor over a dark page, dead straight and still; the beam leaves
+       the slit as wide as the slit, goes straight down the list and sweeps it off by force, then he looks up at you, once. **Colossus** (alone): a banded steel arm comes up, takes the whole page in its fist (it creases into the grip), holds it up, winds
+       back and throws it, tumbling, till it's a wink of light; a beat, and it comes back and slams home in dust. The arm (`armPic`) is stored as shape, not as a picture, so the light on the steel moves as he does.
+       **Jean:** the page burns to ash from your finger, a quiet moment, the Phoenix gets up out of it (`phoenix()` draws bones, then feathers), beats her wings once and is gone, and the light with her. Then no more fire: the ash comes up off the page
+       in pieces, by itself, and hangs there turning; the page's colours come back into them, they all turn to face you, and they go home at once.
+       **Nightcrawler:** you go with him. The page pulls apart into some three thousand threads (`XTHV`), the threads are drawn down into nothing at five points, and with his dark smoke still in the air you're in another log; again; then home.
+       It goes by X2's own three steps (the picture itself streams off as smoke, is pulled in to several points, and a puff is left hanging). He goes to logs that share a film with this one, that you've opened and watched something in, dark ones only, so
+       it isn't a flash (`otherLog` lays a log out unseen and copies it). **Iceman:** the ice cracks from your finger, stops, runs on, and falls along those same cracks; no
        sweep of shine. **Pyro:** the lid hinges up and to the left, the stream goes round the page, winds into a ball and bursts over everything, and the lid claps shut.
        *Doom* (`doom`) is the first version, unchanged: Kirby's dots.
        **Turned down, so nobody makes it again:** six page pieces round a braid; a slatted visor and all titles shot at once; twelve arms and a door for a mouth; a cat's face; a hologram clock; a steel plate that waved, and flat steel bars; two fists squeezing the
-       page; one flat sheet of red down the page; words lifting into a globe; a title flickering about in smoke; the emblems vanishing at the end of Assemble.
+       page; one flat sheet of red down the page; words lifting into a globe; a title flickering about in smoke; the emblems vanishing at the end of Assemble, or falling out of the portal; Colossus throwing Wolverine; eyes and a tail in a cloud;
+       a visor that swings about; the page reborn out of fire.
        **Everything drawn new is our own**: own shapes, no logos, no copies of a film's props or shots. The moment comes from what happens to the page.
        New shared pieces: `airTank` (fluid.js: a real fluid simulation on the graphics chip, for fire and smoke; `GLFIRE` paints it), `cutouts` (pieces of the page's lettering thrown about in the round), `embPic` (an emblem as a picture).
        `So=2.` in an egg's shader means the page mustn't show through at all; with 1, ghost edges of the real letters stay where the page should be blank.
        A pointing glove drawn with its one finger in the middle reads as a rude gesture: the finger goes next to the thumb.
-       Flashing, measured on the clips the strict way (limit 3): Ben and Cyclops 2.5; Assemble, Colossus, Jean, Pyro and Bloodstone 2;
-       Johnny and Iceman 0.5; Goose, Miss Minutes and Nightcrawler 0. Ben and Cyclops have no room for more light.
+       Flashing, measured on the clips the strict way (limit 3): Ben, Cyclops and Nightcrawler 2.5; Colossus, Jean, Pyro and Bloodstone 2; Assemble 1.5;
+       Johnny and Iceman 0.5; Goose and Miss Minutes 0. Ben, Cyclops and Nightcrawler have no room for more light. Jean's burn went to 3 when it was made quicker: the wide glow round the flame line did it, so keep that line thin.
        Iceman's falling pieces carry a picture of the ice itself, taken as it breaks; the ice stays up until that picture is taken, or a phone that stutters right then gets blank blue pieces. (The clip recorder skips drawing when it
        jumps ahead, so never start a recorded stretch just after an egg takes a picture of its own canvas.)
        New tools: `pageSheet()` copies any page (set `sheetOf`, or pass `host` to `pageFx`), `bareSheet` and `bareLog` (the page without its words), `markSheet` (its watermark alone, whole if asked), `glowOf` (soft light round a
