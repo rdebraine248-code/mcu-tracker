@@ -157,24 +157,32 @@ part wins.
        ones too": Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu, Witches' Road, the Duat's scales, Battle of New York, the jump point. The eight are redrawn (below), the Atlas ones are next.
        Their notes on the way: "You're not looking at reference content anymore?" and "Don't start half assing these anymore". So for every egg: look up how the light and the material behave
        (stills and the effects teams' interviews) *before* finishing it, look at it, fix it, look again. References are only for behaviour (what fire does, how a hologram glitches); every shape is the app's own.
-     - **The eight** (same gestures as before, all on `pageFx()`, block `redo`; not on main, waiting for the owner's word):
-       *Bloodstone* (`wolfEgg`, hold the name): the stone is the only colour on a black and white page; its light streams out between the titles, it beats twice, and claws come through the page.
-       *Doom* (`doom`, hold Avengers: Doomsday): rebuilt from Jack Kirby's dots. The film's effects team drew his energy as black dots with the light only in the gaps between them. Black beads come off the words and swarm a
-       green light in his hand; let go, a ring sweeps out and the whole page is a flat Kirby Krackle panel; the dots shrink away. Plays the same on the timeline, where the page copied is `document.body` (`host`).
-       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn): claws, Cerebro (the words become a globe of lights, one of them red), Storm, Cyclops, Jean (the page burns from the bottom up and a bird of fire
-       brings it back), Nightcrawler (titles sucked out and thrown in somewhere else), Iceman, Pyro, Colossus, Jubilee.
-       *Assemble* (`avengersRing`, hold the name): the page breaks in six, each piece lit its own colour, round a braid of six dim strands. Each piece that comes home
-       lights its strand; with the sixth the braid pulls tight into one ring and goes out over the page. (A big glowing logo in the middle was the first try: it wasn't ours, and it flashed 4.5 a second.)
-       *Heads-up* (`ironHud`, pull the name down): a slatted visor comes down with it, dark, then the page from inside: his watermark is the main dial and counts the titles as it finds them (it says which you've seen), and it
-       takes them all down at once.
-       *Fantastic* (`ffStretch`, `ffInvisible`, `ffTorch`, `ffThing`, four taps, a different one each time): the page reaches over the top of the phone, round the back and up from underneath; the words split six ways like cut
-       glass and only the edges of the glass can be seen; fire that flies down the list from side to side and sets the titles' own lines
-       alight, which go out to ash; the page goes to rock plate by plate and is punched.
-       *Goose* (`sideGoose`, tap her card in Captain Marvel's log): her mouth is a door, twelve arms take hold of the page and pull it in like a cloth, only her card is left; then she coughs it up.
-       *Miss Minutes* (`sideMinutes`, tap her card in Loki's log): a clock of the app's own design comes up off the card as a hologram and winds the log back a tick
-       at a time, counting what's left on the record, down to 00, "Nothing has happened yet", then forward. (A big hologram of the character waving was the first try; it covered the log being rewound, which is the egg.)
+     - **The eight, second version (25 December 2026; waiting for the owner's look, not on main).** Their verdict on the first version: "These are not good." Doom, Storm and Jubilee good; Bloodstone fine but the gem
+       has to move; stretch and Sue fine but no bubbles; claws ok; everything else no. **The mistake:** I had swapped what an egg was about for something abstract (a braid for the circle, a plain clock for Miss Minutes).
+       **The rule:** play the original first, keep what it's about, and draw that far better: "Don't just bring back the originals still make them better". Each power now gets its own clip with its name on it; in one unlabelled reel
+       they took Jean's bird for Pyro's fire. All on `pageFx()`, block `redo`, same gestures as before:
+       *Assemble* (`avengersRing`, hold the name): the page tips over and becomes the street; the six come down on it one after another, back to back, on discs with the app's own emblems (`embPic`), under a hole in the sky,
+       and the view goes right round them, low, till the A stands lit in the middle.
+       *Heads-up* (`ironHud`, pull the name down): no door. The display comes up round you ring by ring, each at its own distance; it picks out up to five titles in no order; then takes them one at a time: aim, palm fills, beam, the title
+       is thrown off the page, scorch mark, next. What it's doing is written at the foot of the glass, never over the heading.
+       *Bloodstone* (`wolfEgg`, hold the name): the stone leaves its corner, turns in the middle, beats twice, the claws come through round it, and it goes home.
+       *Fantastic Four* (four taps, a different one each time): the stretch as it was; Sue without bubbles; Johnny writes a burning 4 on the page (`ffTorch`); Ben's two rock fists crush the page between them (`thing.js`: one fist, drawn once by a
+       ray marcher, then moved about as a picture).
+       *Goose* (`sideGoose`, tap her card in Captain Marvel's log): a real ginger tabby's face, all in the shader: ears over the bottom edge, a look round, then the mouth, and tentacles take every name in; she licks her nose,
+       blinks slowly, and coughs them back up.
+       *Miss Minutes* (`sideMinutes`, tap her card in Loki's log): the app's own drawing of her, bigger, with joints (`mmDraw` takes a pose). She waves, says one of her three lines, winds her hands back and the log un-writes
+       itself last line first; she looks at the empty page, snaps her fingers, and it runs forward.
+       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn): claws, Storm and Jubilee as they were. New: Cerebro (the page is the screen at the end of the bridge, inside the ball of plates, people as white and red lights), Cyclops (one flat
+       sheet of red straight down the page), Jean (no bird: every word lifts off into one turning globe, held dead still, then put back), Nightcrawler (one title teleports about in smoke, quicker and quicker, once hanging upside down),
+       Iceman (feather frost grows from the finger, cracks, falls), Pyro (a lighter, and one long stream of fire he drags about), Colossus (steel comes down the page band by band, a hit throws sparks and leaves no mark).
+       *Doom* (`doom`) is the first version, unchanged: Kirby's dots.
+       New shared pieces: `airTank` (fluid.js: a real fluid simulation on the graphics chip, for fire and smoke; `GLFIRE` paints it), `cutouts` (pieces of the page's lettering thrown about in the round), `embPic` (an emblem as a picture).
+       `So=2.` in an egg's shader means the page mustn't show through at all; with 1, ghost edges of the real letters stay where the page should be blank.
+       A pointing glove drawn with its one finger in the middle reads as a rude gesture: the finger goes next to the thumb.
+       Flashing, measured on the clips the strict way (limit 3): Cyclops 2.5; Bloodstone, Ben and Jean 2; Goose 1.5;
+       Assemble, Iceman and Pyro 1; the rest 0.5 or less. Cyclops has no room for more light.
+       **What the first version was, in one line each, so nobody makes it again:** six page pieces round a braid; a slatted visor and all titles shot at once; twelve arms and a door for a mouth; a hologram clock; a bird of fire; a steel plate that waved.
        **Everything drawn new is our own**: own shapes, no logos, no copies of a film's props or shots. The moment comes from what happens to the page.
-       Flashing, measured on the clips the same strict way (limit 3): Jean 2 (red), Stretch 1.5, everything else 1 or less. Pyro went round twice at first and was 5 in red, so he goes round once.
        New tools: `pageSheet()` copies any page (set `sheetOf`, or pass `host` to `pageFx`), `bareSheet` and `bareLog` (the page without its words), `markSheet` (its watermark alone, whole if asked), `glowOf` (soft light round a
        picture), `buzz` (a list of haptics by time), `pageFxG()` (the flat canvas on top). Set `So` wherever the page is meant to be covered, or scraps of the real words show through. Tests: ct80, on the BUILT app.
        Two traps this batch fell into. The logs start their eggs from a table (`SIDE`) that holds the functions themselves, so replacing `sideGoose` or `sideMinutes` later did nothing for a real tap until the table was
