@@ -157,7 +157,7 @@ part wins.
        ones too": Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu, Witches' Road, the Duat's scales, Battle of New York, the jump point. The eight are redrawn (below), the Atlas ones are next.
        Their notes on the way: "You're not looking at reference content anymore?" and "Don't start half assing these anymore". So for every egg: look up how the light and the material behave
        (stills and the effects teams' interviews) *before* finishing it, look at it, fix it, look again. References are only for behaviour (what fire does, how a hologram glitches); every shape is the app's own.
-     - **The eight, fourth version (25 December 2026; five redone again, waiting for the owner's look, not on main).** *What they said of the third:* good, leave alone: Miss Minutes, Pyro, Johnny, Ben, Goose, Bloodstone (Iceman not mentioned, left as is).
+     - **The eight, fourth version (25 December 2026; five redone again and Wolverine new, waiting for the owner's look, not on main).** *What they said of the third:* good, leave alone: Miss Minutes, Pyro, Johnny, Ben, Goose, Bloodstone (Iceman not mentioned, left as is).
        Colossus "so so so bad": he took Logan's title, didn't really hold it, and it turned into Wolverine's claws. Cyclops: "his head tilt doesnt match the beam", keep it still. Nightcrawler "so so so so bad", "eyes with weird smoke and goo". Jean "fine but
        its too much fire, bring back through telekinesis instead". Assemble: "they shouldn't fall from the portal, they should come from stage left and right (maybe in character accurate movements)". The five are below, as they are now.
        **Out of that:** one hero per egg, never two mixed; if something's held, it's seen to be held (it creases in the grip) and seen to be thrown; no eyes or goo in smoke; if a head moves, the beam moves with it, or it keeps still.
@@ -180,7 +180,10 @@ part wins.
        back, and one tentacle hangs up the last of them by hand.
        *Miss Minutes* (`sideMinutes`, tap her card in Loki's log): redrawn from measured stills (`mmDraw`, takes a pose; hands are `MMH`). Her arms are a fixed length with one elbow. Hop up, wave, her line, a finger winds the log back, a shrug at the
        empty page, a snap, it all returns, a wink.
-       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn; the find waits 7.6 seconds after the last, longer than the longest): claws, Storm, Jubilee and Cerebro unchanged. **Cyclops:** a wraparound visor over a dark page, dead straight and still; the beam leaves
+       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn; the find waits 7.6 seconds after the last, longer than the longest): Storm, Jubilee and Cerebro unchanged. **Wolverine** (`claws`, logan.js;
+       the owner asked for it: "metal claws tear through the page as he rips it. The tips face the screen, he rips from behind instead of in front"): three dents, then his claws come through from behind, points at you; they stop, the light runs down them, they drag
+       down and tear three cuts, and go back in; the cuts hang open, then heal from both ends, with a scar that fades. The page is really cut (four strips whose edges bend up, `LGPV`) and the claws are solid (`LGBV`: blunt back, ground edge, needle point), so
+       each hides what's behind it. The eye (`Ey`) follows the claws, which is why they come at you all the way down. **Cyclops:** a wraparound visor over a dark page, dead straight and still; the beam leaves
        the slit as wide as the slit, goes straight down the list and sweeps it off by force, then he looks up at you, once. **Colossus** (alone): a banded steel arm comes up, takes the whole page in its fist (it creases into the grip), holds it up, winds
        back and throws it, tumbling, till it's a wink of light; a beat, and it comes back and slams home in dust. The arm (`armPic`) is stored as shape, not as a picture, so the light on the steel moves as he does.
        **Jean:** the page burns to ash from your finger, a quiet moment, the Phoenix gets up out of it (`phoenix()` draws bones, then feathers), beats her wings once and is gone, and the light with her. Then no more fire: the ash comes up off the page
@@ -198,10 +201,10 @@ part wins.
        `So=2.` in an egg's shader means the page mustn't show through at all; with 1, ghost edges of the real letters stay where the page should be blank.
        A pointing glove drawn with its one finger in the middle reads as a rude gesture: the finger goes next to the thumb.
        Flashing, measured on the clips the strict way (limit 3): Ben, Cyclops and Nightcrawler 2.5; Colossus, Jean, Pyro and Bloodstone 2; Assemble 1.5;
-       Johnny and Iceman 0.5; Goose and Miss Minutes 0. Ben, Cyclops and Nightcrawler have no room for more light. Jean's burn went to 3 when it was made quicker: the wide glow round the flame line did it, so keep that line thin.
+       Johnny and Iceman 0.5; Wolverine, Goose and Miss Minutes 0. Ben, Cyclops and Nightcrawler have no room for more light. Jean's burn went to 3 when it was made quicker: the wide glow round the flame line did it, so keep that line thin.
        Iceman's falling pieces carry a picture of the ice itself, taken as it breaks; the ice stays up until that picture is taken, or a phone that stutters right then gets blank blue pieces. (The clip recorder skips drawing when it
        jumps ahead, so never start a recorded stretch just after an egg takes a picture of its own canvas.)
-       New tools: `pageSheet()` copies any page (set `sheetOf`, or pass `host` to `pageFx`), `bareSheet` and `bareLog` (the page without its words), `markSheet` (its watermark alone, whole if asked), `glowOf` (soft light round a
+       `pageFx` takes `gl: { antialias: true }` for an egg with solid shapes in it. New tools: `pageSheet()` copies any page (set `sheetOf`, or pass `host` to `pageFx`), `bareSheet` and `bareLog` (the page without its words), `markSheet` (its watermark alone, whole if asked), `glowOf` (soft light round a
        picture), `buzz` (a list of haptics by time), `pageFxG()` (the flat canvas on top). Set `So` wherever the page is meant to be covered, or scraps of the real words show through. Tests: ct80, on the BUILT app.
        Two traps this batch fell into. The logs start their eggs from a table (`SIDE`) that holds the functions themselves, so replacing `sideGoose` or `sideMinutes` later did nothing for a real tap until the table was
        changed too (end of the block): test every egg from its real gesture, a clip that calls the function proves nothing. And size things off the screen's shape (`min(R.x, R.y * .46)`), not its width, or they swallow the page sideways.
