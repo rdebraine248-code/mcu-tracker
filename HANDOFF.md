@@ -78,15 +78,28 @@ part wins.
        atlas? I asked and you just cut": answer the question first). All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
      - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor.
      - **Open:** the Raft's one egg (not the ceiling: "not a good raft wide egg"; pitched: the breakout); the Compound's one; the Accords' home ("maybe
-       compound maybe not"; on the Civil War title for now, where it started out); the ceiling's home (pitched: Asgard in the Atlas) or cut. Hela's ceiling is
-       live on main and **not in this build**: settle it before any push.
+       compound maybe not"; on the Civil War title for now, where it started out); the ceiling's home (now built at Asgard in the Atlas, Claude's pick, waiting for a yes). On main it's
+       still in Hela's Raft file: a push moves it.
      - Smile and Avengers… as page eggs were not approved and are gone.
+     **"Another whack" (owner, 24 December 2026, "This a good designer"; blocks `redo-css` and `redo`, which override the old functions), on the test build:**
+     - *Hela's ceiling* (`hela`, `helaCeiling`): hold Asgard in the Atlas's Cosmos, after Thor: Ragnarok. Gilding runs over the map until it's the painted ceiling
+       (the film's city in its ring, the Bifrost, the owner's Odin between his sons); her blades hit it, it falls in plaster and the real ceiling is behind it, Hela
+       at Odin's side with Mjolnir ("breaks away to reveal the real ceiling not just nothing"); then he paints it over. A spear is kept straight through the aging
+       (`keep`, `FRESCO.kept`; "The spear is the jagged").
+     - *The ten rings* (`tenRings`): same start, tap one of the ten along the top of Shang-Chi's box. Blue whip and coil, the circle turning gold, one blast, home.
+     - *Loki's tree* (`lokiGrab`): same start, hold and pull up to the title. The threads, then Yggdrasil out of them.
+     - *The waiting Watcher* (`openCosmos`; not an Agent File): leave the app alone 90 to 120 seconds. Space behind the page, then What If...?'s silhouette of him
+       (measured from a frame), **behind the page's text and cards, never drawn over it** ("need to be in the background not drawn over"), on every tab, the Network's
+       page too; he moves a little if his eyes would land behind a card. The sky's drift settles and never starts over. The other Watcher egg (other realities) is as it was.
+     - Next picks if the owner wants more, in order: Alioth, Daredevil's radar, Strange's runes, the Quantum Realm, Doc Ock's arm. None started: ask first.
+     Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
+     Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,
      one Agent File entry (`battleworld`; `incursion` is gone). Also fixed there: a drop counts for the nearest world, a mouse's first drag is not dropped at
      once, and with reduced motion a dropped world goes back to its place. Live main still has the old behaviour.
-  To see it: `KEEP="listeggs-css listeggs movedeggs-css movedeggs" python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
-  **After "push":** take the MOCKUP markers off those four blocks, delete the cut blocks (cxback, neweggs, snapstones), build, run the full suite
-  (ct77 and ct78 are new and in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
+  To see it: `KEEP="listeggs-css listeggs movedeggs-css movedeggs redo-css redo" python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
+  **After "push":** take the MOCKUP markers off those six blocks (`redo` replaces the old `lokiGrab`, `tenRings`, `openCosmos` and its `.fx-eyes`: delete those), delete the cut blocks (cxback, neweggs, snapstones), build, run the full suite
+  (ct77, ct78 and ct79 are new and in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
   comes up.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
   the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in
