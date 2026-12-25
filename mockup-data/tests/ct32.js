@@ -6,7 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(2500);
   // someone who already used the old Collection
-  await p.evaluate(() => { state.coll = { tesseract: 1 }; DATA.chapters.filter(c => c.num && c.num <= 6).forEach(c => c.items.forEach(i => state.checks[ck(c, i.t)] = true)); persist(); });
+  await p.evaluate(() => { state.onLeftSeen = 1; state.coll = { tesseract: 1 }; DATA.chapters.filter(c => c.num && c.num <= 6).forEach(c => c.items.forEach(i => state.checks[ck(c, i.t)] = true)); persist(); });
   const r = await p.evaluate(() => { openAtlas(); openColl(); return { cases: document.querySelectorAll('.cx-case').length, intake: (document.querySelector('.cx-intake') || {}).textContent, egg: !!state.eggs.collector }; });
   const rec = await p.evaluate(() => { collShow('tesseract'); return { h3: document.querySelector('.co-rec h3').textContent, hands: document.querySelectorAll('[data-cxh]').length }; });
   const noir = await p.evaluate(() => JSON.stringify((typeof ATL_PLACES !== 'undefined' ? ATL_PLACES : []).length));

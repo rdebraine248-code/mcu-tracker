@@ -4,7 +4,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
 const T = 'Agents of S.H.I.E.L.D. S6–S7', S6 = 'Agents of S.H.I.E.L.D. S6', S7 = 'Agents of S.H.I.E.L.D. S7';
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
   const ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
-  const old = { entered: 1, booted: 1, orderPicked: 1,
+  const old = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1,
     checks: { ['ch-beyond-the-mcu::' + T]: true, ['tl::' + T]: true, ['cx-nick-fury-s-h-i-e-l-d::' + T]: true },
     eps: { ['tr::' + T]: [1, 2, 14, 15] }, rate: { [T]: 4 }, watchedOn: { [T]: '2026-01-02' },
     dSeen: { 'ch-beyond-the-mcu': { ['s:' + T]: 1 }, 'cx-nick-fury-s-h-i-e-l-d': { ['s:' + T]: 1 } }, msgs: { [T]: 1 } };

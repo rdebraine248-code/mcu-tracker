@@ -9,7 +9,7 @@ const run = async (b, old, fn) => { const ctx = await b.newContext({ viewport: {
   const r = await p.evaluate(fn); await ctx.close(); return [r, errs]; };
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, all = [];
-  const base = { entered: 1, booted: 1, orderPicked: 1 };
+  const base = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1 };
   const look = () => { const steps = t => [...ALLIES, ...THREATS, ...COLLX].flatMap(x => x.st).filter(s => s[1] === t);
     const seasOf = (t, s) => { const m = /^In season (\d+),/.exec(s[0]); if (m) return +m[1]; const e = /^In episode (\d+),/.exec(s[0]); if (!e) return 0;   // an episode-tagged step belongs to the season that episode is in
       const d = (epSeas().down[t] || []).find(([st, off, len]) => +e[1] > off && +e[1] <= off + len); return d ? +/S(\d+)$/.exec(d[0])[1] : 0; };

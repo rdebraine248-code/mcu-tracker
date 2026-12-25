@@ -12,7 +12,7 @@ const TL = ["Eyes of Wakanda", "Captain America: The First Avenger", "Agent Cart
     await ctx.route('**/*', r => { const u = r.request().url(); if (/\/data\.[0-9a-f]{12}\.js$/.test(u)) return r.fulfill({ path: require('path').join(require('path').dirname(FILE), u.split('/').pop()), contentType: 'text/javascript' });   /* a split main's files data (mainsplit.py) */ return u === 'http://t/' ? r.fulfill({ body: fs.readFileSync(FILE, 'utf8'), contentType: 'text/html; charset=utf-8' }) : u.startsWith('http://t/') ? r.fulfill({ body: '<!doctype html><title>x</title>', contentType: 'text/html' }) : r.continue(); });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://t/'); await sleep(2500); return p; };
   // 1. everything watched, the combined box finished
-  const full = { entered: 1, booted: 1, orderPicked: 1, checks: Object.fromEntries([...OLD.map(t => ['cx-nick-fury-s-h-i-e-l-d::' + t, true]), ...TL.map(t => ['tl::' + t, true])]),
+  const full = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1, checks: Object.fromEntries([...OLD.map(t => ['cx-nick-fury-s-h-i-e-l-d::' + t, true]), ...TL.map(t => ['tl::' + t, true])]),
     seen: { 'cx-nick-fury-s-h-i-e-l-d': true }, charOpen: { 'cx-nick-fury-s-h-i-e-l-d': 1 }, achSeen: { 'char-cx-nick-fury-s-h-i-e-l-d': 1 }, boxDone: { 'cx-nick-fury-s-h-i-e-l-d': 1 } };
   const p = await page(full);
   const r = await p.evaluate(() => {
@@ -43,7 +43,7 @@ const TL = ["Eyes of Wakanda", "Captain America: The First Avenger", "Agent Cart
     await sleep(400); await p.screenshot({ path: SHOTS + '/insignia.png' });
   }
   // 2. a save from before the split
-  const old = { entered: 1, booted: 1, orderPicked: 1, codename: 'TEST',
+  const old = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1, codename: 'TEST',
     checks: { 'cx-nick-fury-s-h-i-e-l-d::Iron Man': true, 'cx-nick-fury-s-h-i-e-l-d::Agents of S.H.I.E.L.D. S2': true, 'cx-nick-fury-s-h-i-e-l-d::Captain America: The First Avenger': true, 'ch-1::Agent Carter S1': true },
     eps: { 'cx-nick-fury-s-h-i-e-l-d::Agents of S.H.I.E.L.D. S2': [1, 2] }, charOpen: { 'cx-nick-fury-s-h-i-e-l-d': 1 }, seen: { 'cx-nick-fury-s-h-i-e-l-d': true },
     dSeen: { 'cx-nick-fury-s-h-i-e-l-d': { 's:Iron Man': 1, 's:Agents of S.H.I.E.L.D. S2': 1, 'r0.1': 1 } }, achSeen: {} };

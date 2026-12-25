@@ -2,7 +2,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
   const ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
-  const old = { entered: 1, booted: 1, orderPicked: 1, checks: { 'ch-beyond-the-mcu::Agents of S.H.I.E.L.D.': true, 'ch-beyond-the-mcu::Agents of S.H.I.E.L.D.: Slingshot': true },
+  const old = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1, checks: { 'ch-beyond-the-mcu::Agents of S.H.I.E.L.D.': true, 'ch-beyond-the-mcu::Agents of S.H.I.E.L.D.: Slingshot': true },
     eps: { 'ch-beyond-the-mcu::Agent Carter': [1, 2, 8, 9, 12], 'ch-beyond-the-mcu::Agents of S.H.I.E.L.D.': [1, 23, 111, 136] }, rate: { 'Agent Carter': { r: 4 } } };
   await ctx.addInitScript(s => { if (!sessionStorage.getItem('x')) { localStorage.setItem('mcu-watch-tracker-v1', s); sessionStorage.setItem('x', 1); } }, JSON.stringify(old));
   await ctx.route('**/*', r => { const u = r.request().url(); if (/\/data\.[0-9a-f]{12}\.js$/.test(u)) return r.fulfill({ path: require('path').join(require('path').dirname(process.argv[2]), u.split('/').pop()), contentType: 'text/javascript' });   /* a split main's files data (mainsplit.py) */ if (u.startsWith('http://t/')) return r.fulfill({ body: require('fs').readFileSync(process.argv[2], 'utf8'), contentType: 'text/html' }); return r.continue(); });

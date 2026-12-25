@@ -4,7 +4,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
   const ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
   const ch2 = ['Thor: The Dark World', 'Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'I Am Groot', 'Captain Marvel'];
-  const old = { entered: 1, booted: 1, orderPicked: 1,
+  const old = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1,
     checks: Object.assign({ 'ch-3::Daredevil S1': true, 'ch-4::Ant-Man': true, 'ch-4::The Defenders': true, 'ch-5::Agents of S.H.I.E.L.D. S4': true,
       'ch-5::Agents of S.H.I.E.L.D.: Slingshot': true, 'ch-5::Agents of S.H.I.E.L.D. S5': true, 'ch-3::Iron Man 3': true }, Object.fromEntries(ch2.map(t => ['ch-2::' + t, true]))),
     eps: { 'ch-3::Daredevil S1': [1, 2], 'ch-5::Agents of S.H.I.E.L.D. S4': [3] },

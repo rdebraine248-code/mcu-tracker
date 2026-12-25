@@ -9,7 +9,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
     await ctx.route('**/*', r => { const u = r.request().url(); if (/\/data\.[0-9a-f]{12}\.js$/.test(u)) return r.fulfill({ path: require('path').join(require('path').dirname(process.argv[2]), u.split('/').pop()), contentType: 'text/javascript' });   /* a split main's files data (mainsplit.py) */ return u === 'http://t/' ? r.fulfill({ body: fs.readFileSync(process.argv[2], 'utf8'), contentType: 'text/html; charset=utf-8' }) : u.startsWith('http://t/') ? r.fulfill({ body: '<!doctype html><title>x</title>', contentType: 'text/html' }) : r.continue(); });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://t/'); await sleep(2500);
     const r = await fn(p); await ctx.close(); return r; };
-  const base = { entered: 1, booted: 1, orderPicked: 1, raftIn: 1, cpIn: 1, collIn: 1 };
+  const base = { entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1, raftIn: 1, cpIn: 1, collIn: 1 };
   const tabs = p => p.evaluate(() => ['raft', 'cp', 'coll'].map(m => { openColl(m); return [...document.querySelectorAll('#collView .rf-tabs button')].map(x => x.textContent); }));
   // every timeline title watched, no Extra chapter opened on the Chapters page: all five tabs are named
   const all = await run(null, async p => p.evaluate(() => DATA.timeline.map(e => e.t)));
