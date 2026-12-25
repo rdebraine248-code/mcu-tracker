@@ -136,6 +136,18 @@ part wins.
        *The web*: "it was originally you being Spider-Man thwipping whatever you wanted as quickly, and now it pulls the page as though it's made of jello". The page no longer moves. A double-tap
        starts it, then every tap is a web, one hand and then the other, no two alike; they stick to the page and dissolve 2.7 seconds after the last. Taps don't tick titles meanwhile; Close still closes.
        **The lesson:** if the old egg had the user doing the thing (making it, firing it), the redesign has to keep that. Better pictures that take it out of their hands are worse.
+     - **The third round** (25 December 2026, not on main, waiting for the owner). *Cap's shield is fine* (their words): leave it.
+       *The page behind shifted when an egg started* ("like another version of the page sits on top. It's noticeable in cap when the dots change"). True: the painted copy didn't match. Now
+       `cssBg()` paints the box's real background and `pageSheet()` puts every word at its true spot (the hand-drawn `PAPER` patterns are gone, so is the Quantum Realm's own `dots`), and `pageFx()`
+       only draws what differs from the real page. A shader says what's solid by raising the global `So`, or the page's words show faintly through it. New egg on `pageFx`: set `So` where something covers.
+       *The Mind Stone* ("too quick with the end and disappearance. The emotions of the scene doesn't land"): same stone, new clock. After the break the glass hangs, then it's gone with every word on the
+       page but the first name in the title, alone on an empty page for about two seconds; then a slow rewind and a slow way home. About 11.7 seconds with the hold (3.5 of it).
+       *The Eternals* ("messy and not beautiful and geometric"): rebuilt as our own pattern: rings of twelve circles, each touching its neighbours and both edges, every ring the last one times 1.698 and
+       turned half a step. Flat, one centre, no threads, no dust, no tilt. Still made by the finger, follows it and turns with it; letting go lines every ring up and opens it out.
+       *Battleworld* ("needs fixing", they didn't say what). Found and fixed: words printed over the map's names, about two dead seconds after the blast, a flat planet, names coming back over it. Now the
+       names step out while it plays (`.bwon`), the count runs down one by one, and the planet is round, lit and turning, a country for each broken world. Code: block `redo`, from `BW_BOOM`.
+       Run ct79 on the BUILT app (`mockup-data/out/cand/index.html`), not the source: the source has no villain data, so the Raft part fails there.
+     - **The owner decides what gets fixed next, and in which order** ("Give me the full list of eggs and we'll decide"). They have the numbered list of all 72. Don't start the queue below without their pick.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
        tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10, in the order given to
        the owner:* Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu; then Bloodstone, Witches' Road, the Duat's scales, Awesome Mix, the X-Men's powers (ten of them). *Maybe, only if asked, 4:* Assemble,

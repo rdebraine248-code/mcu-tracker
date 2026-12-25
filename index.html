@@ -1094,6 +1094,7 @@ body.booting #app, body.booting .dock{ visibility:hidden; }   /* nothing of the 
 .rf-call.in{ transform:none; opacity:1; } .rf-call b{ display:flex; align-items:center; padding:0 11px; background:#8E1B1B; color:#fff; font:700 12px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; }
 .rf-call span{ flex:1; align-self:center; padding:8px 12px; font:13px/1.35 'Share Tech Mono','Courier New',monospace; letter-spacing:.6px; color:#DCE5F3; } .rf-call.hold b{ background:#2D63C8; }
 .rf-call i{ display:none; align-self:center; width:11px; height:11px; margin-right:16px; border-radius:50%; background:#FFB02E; box-shadow:0 0 10px #FFB02E; } .rf-call.hold i{ display:block; animation:rfhold 1.1s ease-in-out infinite; } @keyframes rfhold{ 50%{ opacity:.15; } }
+.atl-pin span, .atl-zoom{ transition:opacity .35s ease; } .atl-map.bwon .atl-pin span, .atl-map.bwon .atl-zoom{ opacity:0; pointer-events:none; }
 /* MOCKUP END */
 /* MOCKUP BEGIN movedeggs-css */
 .atl-pins, .atl-zoom, .atl-orb{ transition:opacity .4s; } .atl-map.expo-on .atl-pins, .atl-map.expo-on .atl-zoom, .atl-map.expo-on .atl-orb{ opacity:0; }
@@ -14263,33 +14264,56 @@ alioth = function () {
     for (let i = ash.length - 1; i >= 0; i--) { const p = ash[i]; p.l += dt; if (p.l < 0) continue; const f = p.l / p.m; if (f >= 1 || inn) { ash.splice(i, 1); continue; } p.z += p.v * dt * (1 + f); const x = W / 2 + p.x * p.z, y = H * .47 + p.y * p.z - 14 * f, r = p.s * p.z * (1 - f * .5); g.globalAlpha = (1 - f * f) * .95; g.fillStyle = f < .16 ? "#FFE2D2" : f < .6 ? "#FF5A45" : "#7A1C2C"; g.save(); g.translate(x, y); g.rotate(p.r + f * 4); g.fillRect(-r, -r * .6, r * 2, r * 1.2); g.restore(); } g.globalAlpha = 1;
   }, () => { free(); back.remove(); cv.remove(); lock.remove(); K.free(); aliothOn = false; found("alioth"); });
 };
+/* a CSS background painted onto a canvas the way the browser does it: every kind of gradient the boxes and their emblems use, tiled or not */
+const cssList = s => { const o = []; let d = 0, a = 0; for (let i = 0; i <= s.length; i++) { const c = s[i]; if (c === "(") d++; else if (c === ")") d--; if (i === s.length || c === "," && !d) { o.push(s.slice(a, i).trim()); a = i + 1; } } return o; };
+function cssBg(q, W, H, img, size = "auto", pos = "0% 0%", k = 1) {
+  if (!img || img === "none") return; const SZ = cssList(size), PO = cssList(pos);
+  cssList(img).map((s, i) => [s, SZ[i % SZ.length], PO[i % PO.length]]).reverse().forEach(([s, sz, po]) => {
+    const m = s.match(/^(repeating-)?(linear|radial|conic)-gradient\((.*)\)$/); if (!m) return; const A = cssList(m[3]), tile = /px/.test(sz) && sz.split(" ").map(parseFloat), w = tile ? tile[0] : W, h = tile ? tile[1] || tile[0] : H, head = /^(#|rgb|hsl|color|transparent)/.test(A[0]) ? "" : A.shift(), kind = m[2];
+    const c = document.createElement("canvas"), g = tile ? c.getContext("2d") : q; if (tile) { c.width = Math.round(w * k); c.height = Math.round(h * k); g.scale(c.width / w, c.height / h); } g.save();
+    const at = (head.match(/at (\S+) (\S+)/) || [0, "50%", "50%"]).slice(1).map((v, i) => /%/.test(v) ? parseFloat(v) / 100 * (i ? h : w) : /px/.test(v) ? parseFloat(v) : ({ left: 0, top: 0, right: w, bottom: h, center: (i ? h : w) / 2 })[v]), sh = head.split(/\s*at /)[0].replace(/^from.*/, "").trim(); let L, gr, far = 1;
+    if (kind === "linear") { const a = (/deg/.test(head) ? parseFloat(head) : ({ "to right": 90, "to left": 270, "to top": 0 })[head] ?? 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a); L = Math.abs(w * dx) + Math.abs(h * dy); gr = g.createLinearGradient(w / 2 - dx * L / 2, h / 2 - dy * L / 2, w / 2 + dx * L / 2, h / 2 + dy * L / 2); }
+    else if (kind === "radial") { const fx = Math.max(at[0], w - at[0]), fy = Math.max(at[1], h - at[1]), z = sh.split(" ").filter(x => /^[\d.]/.test(x)).map((v, i) => /%/.test(v) ? parseFloat(v) / 100 * (i ? h : w) : parseFloat(v)); let rx, ry; if (z.length) [rx, ry] = [z[0], z[1] ?? z[0]]; else if (/circle/.test(sh)) rx = ry = Math.hypot(fx, fy); else { rx = fx * Math.SQRT2; ry = fy * Math.SQRT2; } L = rx; far = Math.max(1, Math.hypot(fx, fy) / Math.min(rx, ry)); g.translate(...at); g.scale(rx, ry); gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); }
+    else { if (!g.createConicGradient) { g.restore(); return; } L = 360; const f = (head.match(/from (-?[\d.]+)deg/) || [0, 0])[1]; gr = g.createConicGradient((f - 90) * Math.PI / 180, ...at); }
+    let P = A.map(x => { const r = x.match(/^(rgba?\([^)]*\)|hsla?\([^)]*\)|#\w+|[a-z]+)\s*(\S+)?/), v = r[2]; return [r[1], v == null ? null : /%/.test(v) ? parseFloat(v) / 100 : parseFloat(v) / L]; }); if (P[0][1] == null) P[0][1] = 0; if (P[P.length - 1][1] == null) P[P.length - 1][1] = 1; P.forEach((p, i) => { if (p[1] == null) { let j = i; while (P[j][1] == null) j++; const a = P[i - 1][1]; p[1] = a + (P[j][1] - a) / (j - i + 1); } });
+    if (m[1]) { const p0 = P[0][1], per = P[P.length - 1][1] - p0, Q = []; if (per > 0) for (let i = Math.floor(-p0 / per); i * per + p0 < 1; i++) P.forEach(([c, t]) => Q.push([c, t + i * per])); P = Q; }
+    const clear = c => /^rgba\(.*, 0\)$/.test(c) || c === "transparent", none = c => (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).join(), add = (t, c) => { if (t >= 0 && t <= 1) gr.addColorStop(t, c); };   // see-through takes the colour of whatever it runs into, as CSS does it
+    P.forEach(([c, t], i) => { if (!clear(c)) return add(t, c); const a = P[i - 1], b = P[i + 1]; if (a) add(t, `rgba(${none(a[0])},0)`); if (b) add(t, `rgba(${none(b[0])},0)`); if (!a && !b) add(t, c); });
+    g.fillStyle = gr; if (kind === "radial") g.fillRect(-far * 9, -far * 9, far * 18, far * 18); else g.fillRect(0, 0, w, h); g.restore();
+    if (tile) { const p = q.createPattern(c, "repeat"), o = po.split(" ").map((v, i) => /%/.test(v) ? parseFloat(v) / 100 * (i ? H - h : W - w) : parseFloat(v)); q.save(); q.beginPath(); q.rect(0, 0, W, H); q.clip(); q.translate(o[0], o[1]); q.scale(w / c.width, h / c.height); q.fillStyle = p; q.fillRect(-o[0] * c.width / w - 4, -o[1] * c.height / h - 4, W * c.width / w + 8, H * c.height / h + 8); q.restore(); }
+  });
+}
 /* ---------- the open box painted onto a canvas, for the eggs that burn it, fold it or bend it. ink: white lines only, on nothing (a filled box becomes its
    outline; "bone": the letters worn down to their middles); otherwise the box as it stands, with bg(q) for a pattern its paper has. part: "marks" is what's printed on the paper without the words (band, emblem, edges), "words" the words in color
    without the paper, both on nothing ---------- */
 function pageSheet(W, H, k, ink, bg, part, at) {   // at: [zoom, x, y], that much closer, round that spot
-  const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = c.getContext("2d"); at ? q.setTransform(k * at[0], 0, 0, k * at[0], k * (W / 2 - at[1] * at[0]), k * (H / 2 - at[2] * at[0])) : q.setTransform(k, 0, 0, k, 0, 0);
+  const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); let q = c.getContext("2d"), grp = null; at ? q.setTransform(k * at[0], 0, 0, k * at[0], k * (W / 2 - at[1] * at[0]), k * (H / 2 - at[2] * at[0])) : q.setTransform(k, 0, 0, k, 0, 0);
   const seen = s => s && s !== "transparent" && !/^rgba\(.*, 0\)$/.test(s), W1 = "#FFFFFF";
-  const words = (s, cs, x, y) => { const up = cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, fs = parseFloat(cs.fontSize); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.fillStyle = ink ? W1 : cs.color; q.textAlign = "left"; q.textBaseline = "alphabetic"; const b = y + (q.measureText("Hg").fontBoundingBoxAscent || fs), x0 = x, thin = (s, x) => { if (ink !== "bone") return; q.save(); q.globalCompositeOperation = "destination-out"; q.lineWidth = fs * .062; q.lineJoin = "round"; q.strokeStyle = "#000"; q.strokeText(s, x, b); q.restore(); };
-    if (!ink) (cs.textShadow.match(/rgba?\([^)]+\) -?[\d.]+px -?[\d.]+px 0px/g) || []).reverse().forEach(z => { const [c, o] = [z.slice(0, z.indexOf(")") + 1), z.slice(z.indexOf(")") + 1).match(/-?[\d.]+/g).map(Number)]; q.fillStyle = c; let z1 = x; for (const s of ls ? up : [up]) { q.fillText(s, z1 + o[0], b + o[1]); z1 += q.measureText(s).width + ls; } q.fillStyle = cs.color; });
-    if (!ls) { q.fillText(up, x, b); thin(up, x); x += q.measureText(up).width; } else for (const ch of up) { q.fillText(ch, x, b); thin(ch, x); x += q.measureText(ch).width + ls; }
-    return [x0, x, b, fs]; };
+  const sn = v => Math.round(v * k) / k;   // boxes sit on whole pixels
+  // a run of letters at x: at is where the browser put each one, if they have to be set one at a time
+  const words = (s, cs, x, y, at) => { const fs = parseFloat(cs.fontSize), base = y + (Math.round(q.measureText("Hg").fontBoundingBoxAscent) || fs), put = (dx, dy, thin) => { const one = (t, x) => { if (!thin) return q.fillText(t, x + dx, base + dy); q.save(); q.globalCompositeOperation = "destination-out"; q.lineWidth = fs * .062; q.lineJoin = "round"; q.strokeStyle = "#000"; q.strokeText(t, x, base); q.restore(); }; if (at) at.forEach(([t, x]) => one(t, x)); else one(s, x); };
+    if (!ink) (cs.textShadow.match(/rgba?\([^)]+\) -?[\d.]+px -?[\d.]+px 0px/g) || []).reverse().forEach(z => { const o = z.slice(z.indexOf(")") + 1).match(/-?[\d.]+/g).map(Number); q.fillStyle = z.slice(0, z.indexOf(")") + 1); put(o[0], o[1]); });
+    q.fillStyle = ink ? W1 : cs.color; put(0, 0); if (ink === "bone") put(0, 0, 1); };
   const icon = e => e.querySelectorAll("path,circle,rect,line,ellipse,polygon").forEach(s => { const cs = getComputedStyle(s), P = new Path2D(), n = a => +s.getAttribute(a) || 0, t = s.tagName; if (t === "path") P.addPath(new Path2D(s.getAttribute("d"))); else if (t === "circle") P.arc(n("cx"), n("cy"), n("r"), 0, 7); else if (t === "ellipse") P.ellipse(n("cx"), n("cy"), n("rx"), n("ry"), 0, 0, 7); else if (t === "line") { P.moveTo(n("x1"), n("y1")); P.lineTo(n("x2"), n("y2")); } else if (t === "rect") P.rect(n("x"), n("y"), n("width"), n("height")); else P.addPath(new Path2D("M" + s.getAttribute("points") + "Z"));
       if (cs.fill !== "none") { q.fillStyle = ink ? W1 : cs.fill; q.fill(P); } if (cs.stroke !== "none") { q.strokeStyle = ink ? W1 : cs.stroke; q.lineWidth = parseFloat(cs.strokeWidth) || 1.5; q.lineCap = cs.strokeLinecap; q.stroke(P); } });
-  const walk = (e, strike) => { const cs = getComputedStyle(e); const op = e.getAnimations && e.getAnimations().length ? 1 : +cs.opacity;   // still fading in: paint it as it will be
-    if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height && !e.textContent.trim() || r.top > H || r.bottom < 0) return;
-    q.save(); if (!ink || op < .3) q.globalAlpha *= ink ? Math.min(1, op * 3) : op;
-    if (e.tagName.toLowerCase() === "svg") { const vb = (e.getAttribute("viewBox") || "0 0 24 24").split(" ").map(Number); q.translate(r.left, r.top); q.scale(r.width / vb[2], r.height / vb[3]); q.translate(-vb[0], -vb[1]); icon(e); q.restore(); return; }
+  const walk = (e, strike, solo) => { const cs = getComputedStyle(e); const op = e.getAnimations && e.getAnimations().length ? 1 : +cs.opacity;   // still fading in: paint it as it will be
+    if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return; const r0 = e.getBoundingClientRect(), r = { left: sn(r0.left), top: sn(r0.top), right: sn(r0.right), bottom: sn(r0.bottom) }; r.width = r.right - r.left; r.height = r.bottom - r.top; if (!r0.width || !r0.height && !e.textContent.trim() || r.top > H || r.bottom < 0) return;
+    if (!ink && !solo && op < 1 && /line-through/.test(cs.textDecorationLine) && !at) { if (!grp) { grp = document.createElement("canvas"); grp.width = c.width; grp.height = Math.min(c.height, Math.ceil(200 * k)); } const o = q, z = q = grp.getContext("2d"), h = Math.min(r.height + 8, 200), y = sn(r.top - 4); z.setTransform(1, 0, 0, 1, 0, 0); z.clearRect(0, 0, grp.width, grp.height); z.setTransform(k, 0, 0, k, 0, -y * k); walk(e, strike, 1); q = o; q.save(); q.globalAlpha *= op; q.drawImage(grp, 0, 0, grp.width, h * k, 0, y, grp.width / k, h); q.restore(); return; }
+    q.save(); if (!solo) if (!ink || op < .3) q.globalAlpha *= ink ? Math.min(1, op * 3) : op;
+    if (e.tagName.toLowerCase() === "svg") { const vb = (e.getAttribute("viewBox") || "0 0 24 24").split(" ").map(Number); q.translate(r0.left, r0.top); q.scale(r0.width / vb[2], r0.height / vb[3]); q.translate(-vb[0], -vb[1]); icon(e); q.restore(); return; }
     if (e.classList.contains("emb")) { const n = Math.ceil(r.width * k), o = document.createElement("canvas"), x = o.getContext("2d"); o.width = o.height = n; x.scale(n / 64, n / 64);   // in one piece, then as faint as it's worn
-      e.querySelectorAll("i").forEach(i => { const ic = getComputedStyle(i), m = (i.style.clipPath || ic.clipPath).match(/path\((?:(evenodd|nonzero),\s*)?["'](.+?)["']\)/), gc = (ic.backgroundImage.match(/rgba?\([^)]+\)/) || [])[0]; if (!m) return; x.fillStyle = ink ? W1 : seen(ic.backgroundColor) ? ic.backgroundColor : gc || "transparent"; x.fill(new Path2D(m[2]), m[1] || "nonzero"); }); q.drawImage(o, r.left, r.top, r.width, r.height); q.restore(); return; }
+      e.querySelectorAll("i").forEach(i => { const ic = getComputedStyle(i), m = (i.style.clipPath || ic.clipPath).match(/path\((?:(evenodd|nonzero),\s*)?["'](.+?)["']\)/); if (!m) return; const P = new Path2D(m[2]); if (ink) { x.fillStyle = W1; x.fill(P, m[1] || "nonzero"); return; } x.save(); x.clip(P, m[1] || "nonzero"); if (ic.mixBlendMode !== "normal") x.globalCompositeOperation = ic.mixBlendMode; if (seen(ic.backgroundColor)) { x.fillStyle = ic.backgroundColor; x.fillRect(0, 0, 64, 64); } cssBg(x, 64, 64, ic.backgroundImage, ic.backgroundSize, ic.backgroundPosition); x.restore(); }); q.drawImage(o, r0.left, r0.top, r0.width, r0.height); q.restore(); return; }
     if (/line-through/.test(cs.textDecorationLine)) strike = cs;
     const bw = parseFloat(cs.borderTopWidth) || 0, all = bw && parseFloat(cs.borderLeftWidth), rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, r.width / 2), box = i => { q.beginPath(); if (q.roundRect) q.roundRect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i, Math.max(0, rad - i)); else q.rect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i); };
-    if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
+    if (!ink && cs.backgroundImage !== "none" && /gradient/.test(cs.backgroundImage)) { q.save(); if (seen(cs.backgroundColor)) { box(0); q.fillStyle = cs.backgroundColor; q.fill(); } box(0); q.clip(); q.translate(r.left, r.top); cssBg(q, r.width, r.height, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k); q.restore(); } else if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
     if (all && seen(cs.borderTopColor)) { box(bw / 2); q.strokeStyle = ink ? W1 : cs.borderTopColor; q.lineWidth = bw; q.stroke(); } else for (const [w, col, y] of [[parseFloat(cs.borderBottomWidth), cs.borderBottomColor, r.bottom], [bw, cs.borderTopColor, r.top + bw]]) if (w && seen(col)) { q.fillStyle = ink ? "rgba(255,255,255,.55)" : col; q.fillRect(r.left, y - w, r.width, w); }
     if (!ink) { const a = getComputedStyle(e, "::after"); if (a.content === '""' && a.position === "absolute" && a.borderRadius === "50%" && seen(a.backgroundColor)) { const w = parseFloat(a.width) / 2; q.save(); q.fillStyle = q.shadowColor = a.backgroundColor; q.shadowBlur = 6 * k; q.beginPath(); q.arc(r.left + bw + parseFloat(a.left) + w, r.top + bw + parseFloat(a.top) + w, w, 0, 7); q.fill(); q.restore(); } }   // the dot on something new
-    e.childNodes.forEach(n => { if (n.nodeType === 1) walk(n, strike); else if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(), re = /[^\s-]+-*|-+/g; let m, line = null, end = 0; const flush = () => { if (line) { const [a, z, b, fs] = words(line.s, cs, line.x, line.y); if (strike) { q.fillStyle = ink ? W1 : strike.color; q.fillRect(a, b - fs * .31, z - a, Math.max(1, fs * .062)); } } line = null; };
-        while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; if (line && Math.abs(line.y - b.top) < 3) line.s += (m.index > end ? " " : "") + m[0]; else { flush(); line = { s: m[0], x: b.left, y: b.top }; } end = m.index + m[0].length; } flush(); } });
+    if (rad && cs.overflowX !== "visible" && e.children.length) { box(0); q.clip(); }
+    e.childNodes.forEach(n => { if (n.nodeType === 1) return walk(n, strike); if (n.nodeType !== 3 || !n.data.trim()) return; const g = document.createRange(), re = /[^\s-]+-*|-+/g, up = s => cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, L = []; let m; q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.textAlign = "left"; q.textBaseline = "alphabetic"; const asc = Math.round(q.measureText("Hg").fontBoundingBoxAscent) || parseFloat(cs.fontSize);
+        while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; const t = up(m[0]); let at = null; if (ls || Math.abs(q.measureText(t).width - b.width) > .3) { at = []; let i = m.index; for (const ch of m[0]) { g.setStart(n, i); g.setEnd(n, i += ch.length); const z = g.getClientRects()[0]; if (z) at.push([up(ch), z.left]); } } words(t, cs, b.left, b.top, at); const l = L[L.length - 1]; if (l && Math.abs(l[1] - b.top) < 3) l[2] = b.right; else L.push([b.left, b.top, b.right]); }
+        if (strike) { const th = Math.max(1, Math.round(parseFloat(strike.textDecorationThickness) || parseFloat(cs.fontSize) / 10)); q.fillStyle = ink ? W1 : strike.color; L.forEach(([a, y, z]) => q.fillRect(a, y + Math.floor(asc * 2 / 3 - Math.floor(th / 2)), z - a, th)); } });
     q.restore(); };
-  const cs = getComputedStyle(panel); if (!ink && !part) { q.fillStyle = cs.backgroundColor; q.fillRect(0, 0, W, H); if (bg) bg(q); } else q.fillStyle = W1;
+  const cs = getComputedStyle(panel); if (!ink && !part) { q.fillStyle = cs.backgroundColor; q.fillRect(0, 0, W, H); const b = parseFloat(cs.borderTopWidth) || 0; q.save(); q.translate(b, b); cssBg(q, W - 2 * b, H - 2 * b, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k * (at ? at[0] : 1)); q.restore(); if (bg) bg(q); } else q.fillStyle = W1;
   [...panel.children].filter(e => !part || (part === "words") === e.classList.contains("pin")).forEach(e => walk(e, null)); if (!ink && part !== "words") { const b = parseFloat(cs.borderTopWidth) || 0;
     (cs.boxShadow.match(/rgba?\([^)]+\) -?[\d.]+px 0px 0px 0px inset/g) || []).forEach(x => { const o = parseFloat(x.split(") ")[1]); q.fillStyle = x.split(") ")[0] + ")"; q.fillRect(o > 0 ? b : W - b + o, b, Math.abs(o), H - 2 * b); }); if (b) { q.strokeStyle = cs.borderTopColor; q.lineWidth = b; q.strokeRect(b / 2, b / 2, W - b, H - b); } } return c;
 }
@@ -14452,11 +14476,11 @@ quantum = function (h, s0, mx, my) {
   if (REDUCED) { found("quantum"); return; } if (quantumOn) return;
   const W = innerWidth, H = innerHeight, dp = Math.min(2, window.devicePixelRatio || 1), k = Math.min(1.25, dp), K = glKit(W * k, H * k, FXVERT, REALM_FRAG); if (!K) { found("quantum"); return; }
   quantumOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); const wide = [panel.style.scale, panel.style.transformOrigin]; panel.style.scale = panel.style.transformOrigin = "";
-  const X = mx == null ? W / 2 : mx, Y = my == null ? H * .4 : my, dots = q => { for (const [c, o] of [["rgba(204,26,18,.17)", 9], ["rgba(237,168,10,.17)", 3]]) { q.fillStyle = c; for (let y = o; y < H; y += 12) for (let x = o; x < W; x += 12) { q.beginPath(); q.arc(x, y, 1, 0, 7); q.fill(); } } };
+  const X = mx == null ? W / 2 : mx, Y = my == null ? H * .4 : my
   // where to: the edge of the nearest letter, found from further off, then closer
   const edge = (z, x, y, far) => { const c = pageSheet(W, H, 1, false, null, "words", [z, x, y]), d = c.getContext("2d").getImageData(0, 0, W, H).data, A = (i, j) => d[(j * W + i) * 4 + 3]; let best = null, bd = far * far; for (let j = 2; j < H - 2; j++) for (let i = 2; i < W - 2; i++) { const r = (i - W / 2) * (i - W / 2) + (j - H / 2) * (j - H / 2); if (r < bd && A(i, j) > 190 && Math.min(A(i - 1, j), A(i + 1, j), A(i, j - 1), A(i, j + 1)) < 128) { bd = r; best = [i, j]; } } const p = best && (best[1] * W + best[0]) * 4; return best ? [x + (best[0] + .5 - W / 2) / z, y + (best[1] + .5 - H / 2) / z, [d[p] / 255, d[p + 1] / 255, d[p + 2] / 255]] : [x, y, null]; };
   let G = edge(1, X, Y, 260), ink = G[2]; G = edge(7, G[0], G[1], 200); G = edge(49, G[0], G[1], 300); ink = ink || [.70, .13, .10]; const tg = [G[0], G[1]], mk = pageSheet(W, H, 1, false, null, "words", [49, ...tg]);
-  m.use(); K.tex(0, NOISE(), true); [1, 3.5, 13, 49].forEach((z, i) => K.tex(i + 1, pageSheet(W, H, i ? dp : dp, false, dots, null, i ? [z, ...tg] : null))); K.tex(5, mk); ["N", "P0", "P1", "P2", "P3", "Mk"].forEach((n, i) => gl.uniform1i(m.u(n), i)); const pap = (getComputedStyle(panel).backgroundColor.match(/[\d.]+/g) || [244, 239, 230]).slice(0, 3).map(x => x / 255), MM = Math.min(W, H * .62); gl.uniform2f(m.u("R"), W, H); gl.uniform2f(m.u("Cp"), ...tg); gl.uniform3f(m.u("Ink"), ...ink); gl.uniform3f(m.u("Pap"), ...pap); const { cv, g } = fxCanvas(98);
+  m.use(); K.tex(0, NOISE(), true); [1, 3.5, 13, 49].forEach((z, i) => K.tex(i + 1, pageSheet(W, H, i ? dp : dp, false, null, null, i ? [z, ...tg] : null))); K.tex(5, mk); ["N", "P0", "P1", "P2", "P3", "Mk"].forEach((n, i) => gl.uniform1i(m.u(n), i)); const pap = (getComputedStyle(panel).backgroundColor.match(/[\d.]+/g) || [244, 239, 230]).slice(0, 3).map(x => x / 255), MM = Math.min(W, H * .62); gl.uniform2f(m.u("R"), W, H); gl.uniform2f(m.u("Cp"), ...tg); gl.uniform3f(m.u("Ink"), ...ink); gl.uniform3f(m.u("Pap"), ...pap); const { cv, g } = fxCanvas(98);
   [panel.style.scale, panel.style.transformOrigin] = wide;   // painted at its normal size, but on the screen it stays spread until the zoom covers it
   // how far in, by the clock: it never stops, but it takes its time by the ant and by the tardigrade
   const S1 = s0 || 1, L0 = Math.log(S1), KT = [0, 1100, 1900, 2760, 3480, 4280, 5080, 5980, 6400], KL = [L0, 2.0, 3.05, 4.9, 6.1, 8.9, 11.2, 15.4, 17.3], IN = 6200, TURN = 7650, HOME = 9450, T = 9500, sl = KT.map((t, i) => { const a = i ? (KL[i] - KL[i - 1]) / (t - KT[i - 1]) : 0, b = i < 8 ? (KL[i + 1] - KL[i]) / (KT[i + 1] - t) : 0; return !i ? b * .5 : i === 8 ? a : 2 * a * b / (a + b); });
@@ -14808,12 +14832,13 @@ function raftBreach(X, Y, pid, { view, stage }) {
 }
 /* ---------- the open box as a picture on the graphics chip, with a shader of its own, for as long as the egg runs. make(o) gets the sizes and a way to set the
    shader's numbers, and gives back what happens on every frame (its .post draws shapes of its own over the page, on the same chip) ---------- */
-const PAPER = { "cx-captain-america": (q, W, H) => { q.fillStyle = "rgba(255,255,255,.2)"; for (let y = 0; y < H + 26; y += 26) for (let x = 0; x < W + 26; x += 26) { q.beginPath(); q.arc(x, y, 1.05, 0, 7); q.fill(); } },
-  "cx-spider-man": (q, W, H) => { q.strokeStyle = "rgba(0,0,0,.07)"; q.lineWidth = 1; const L = Math.hypot(W, H); for (let r = 26.5; r < L; r += 27) { q.beginPath(); q.arc(W, 0, r, 0, 7); q.stroke(); } q.fillStyle = "rgba(0,0,0,.07)"; for (let a = 188; a < 275; a += 8.6) { const f = (d, l) => [W + Math.sin(d * Math.PI / 180) * l, -Math.cos(d * Math.PI / 180) * l]; q.beginPath(); q.moveTo(W, 0); q.lineTo(...f(a, L)); q.lineTo(...f(a + .6, L)); q.fill(); } } };
 function pageFx(id, T, frag, make, o = {}) {
   if (REDUCED) { found(id); return; } if (pageFx.on) return; const W = innerWidth, H = innerHeight, dp = window.devicePixelRatio || 1, k = Math.min(o.k || 1.5, dp), K = glKit(W * k, H * k, FXVERT, `precision highp float; varying vec2 v; uniform vec2 R; uniform float T; uniform sampler2D N,P; ${GLNOISE} float h1(float x){ return fract(sin(x*127.1)*43758.5453); } float h2(vec2 i){ return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453); }
-  float seg2(vec2 p,vec2 a,vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); } vec3 page(vec2 q){ return texture2D(P,clamp(q/R,0.,1.)).rgb; }\n` + frag); if (!K) { found(id); return; }
-  pageFx.on = true; const gl = K.gl, m = K.main, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); m.use(); const pp = PAPER[openEntry.id], sh = pageSheet(W, H, Math.min(2, dp), false, q => pp && pp(q, W, H)); if (o.sheet) o.sheet(sh.getContext("2d"));
+  float seg2(vec2 p,vec2 a,vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); } float So=0.; vec3 page(vec2 q){ So=max(So,smoothstep(.25,1.2,distance(q,v))); return texture2D(P,clamp(q/R,0.,1.)).rgb; }
+  #define main fxmain\n` + frag + `\n#undef main
+  // the real page stays in sight: only what's darker, brighter or somewhere else than it is goes on top, so nothing on it changes that isn't meant to. An egg says what's solid in So
+  void main(){ fxmain(); vec3 c=clamp(gl_FragColor.rgb,0.,1.), o=page(v), r=(c+.004)/(o+.004); float k=clamp(min(r.r,min(r.g,r.b)),0.,1.); vec3 f=max(c-o*k,0.); float w=max(f.r,max(f.g,f.b)), a=1.-k; if(a<.012&&w<.012){ gl_FragColor=vec4(0.); return; } float s=max(smoothstep(.10,.45,w),So); gl_FragColor=vec4(mix(f,c,s),mix(a,1.,s)); }`); if (!K) { found(id); return; }
+  pageFx.on = true; const gl = K.gl, m = K.main, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); m.use(); const sh = pageSheet(W, H, Math.min(o.sharp || 2, dp), false); if (o.sheet) o.sheet(sh.getContext("2d"));
   K.tex(0, NOISE(), true); K.tex(1, sh); gl.uniform1i(m.u("N"), 0); gl.uniform1i(m.u("P"), 1); const set = (n, ...x) => gl["uniform" + x.length + "f"](m.u(n), ...x); set("R", W, H); const { cv, g } = fxCanvas(98), step = make({ W, H, K, gl, m, set, g, E: easeIO, seg: (t, a, b) => clamp01((t - a) / (b - a)) }), ease = glEase(K); let end = false;
   fxRun(T, (t, dt) => { if (!panel.isConnected || panel.hidden) return true; ease(dt); set("T", t / 1000); const z = step(t, dt); if (z === true) { end = true; return true; } if (z === "end") return true; gl.drawArrays(gl.TRIANGLES, 0, 3); if (step.post) { step.post(t, dt); K.back(); } g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = Math.min(1, (T - t) / 160); g.drawImage(K.cv, 0, 0, W, H); if (typeof z === "function") z(); g.globalAlpha = 1; },
     () => { cv.remove(); lock.remove(); K.free(); pageFx.on = false; if (o.done) o.done(); if (!end) found(id); });
@@ -14834,7 +14859,7 @@ const SHIELD_FRAG = `uniform vec2 C; uniform vec3 Q,Ax,Ay,Az,Hq[3]; uniform vec3
     c+=env(reflect(rd,N1))*mix(k*.55,vec3(.42),sv*.6)*(.55+fr)*gr; c*=1.-.55*smoothstep(.010,.0,abs(e-.002)); float sc=smoothstep(.90,.97,n(vec2(an*7.+r*22.,r*46.-an*5.))); c+=vec3(.5)*sc*.30; float rim=smoothstep(.965,.985,r); c=mix(c,vec3(.80,.83,.88)*(.45+.75*max(0.,dot(N1,normalize(vec3(-.4,-.8,-.4))))),rim*.8); return vec4(c,1.); }
   void main(){ vec2 p=v; vec2 q=p+Shk*vec2(sin(T*91.),cos(T*77.)); float lit=1.; for(int i=0;i<3;i++){ float a=i==0?Ha.x:i==1?Ha.y:Ha.z; if(a<0.) continue; vec2 d=p-Hq[i].xy; float l=length(d), z=exp(-a*5.5); q.x+=Hq[i].z*sin(a*46.)*z*17.*smoothstep(30.,16.,abs(d.y)); q+=d/(l+1.)*sin(l*.085-a*34.)*exp(-l/95.)*z*9.; lit+=exp(-l*l/2600.)*exp(-a*11.)*2.2; }
     vec3 c=page(q); vec3 W0=vec3(p-C,900.), L0=normalize(vec3(-.25,-.55,-.80)); float sd=length(cross(Q-W0,L0)), gap=max(0.,900.-Q.z); c*=1.-.62*smoothstep(A*(1.15+gap/700.),A*(.55-gap/2400.),sd)*step(1.,Q.z)*clamp(1.-gap/620.,0.,1.); c*=lit*(1.-Dm);
-    vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-.25:.25,(i==0||i==2)?-.25:.25)/1.5; s+=disc(p+o); } s*=.25; c=c*(1.-s.a)+s.rgb; gl_FragColor=vec4(min(c,1.),1.); }`;
+    vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-.25:.25,(i==0||i==2)?-.25:.25)/1.5; s+=disc(p+o); } s*=.25; So=max(So,s.a); c=c*(1.-s.a)+s.rgb; gl_FragColor=vec4(min(c,1.),1.); }`;
 shieldThrow = function (x0, y0) {
   pageFx("shield", 3750, SHIELD_FRAG, ({ W, H, set, g, E, seg }) => {
     const cx = W / 2, cy = H / 2, A = Math.min(58, W * .15), rows = listItems().map(({ t }) => t.getBoundingClientRect()).filter(r => r.top > 90 && r.bottom < H - 20), at = (r, f) => [Math.min(W - 50, r.left + r.width * f), r.top + r.height / 2], near = rows.slice().sort((a, b) => Math.abs(a.top - y0) - Math.abs(b.top - y0)), n = rows.length;
@@ -14868,9 +14893,9 @@ const PYM_FRAG = `uniform vec2 C,Hp,S0,S1; uniform vec3 Tp,D,U,Tp2,D2,U2; unifor
     if(Pk>0.){ float an=atan(d.y,d.x)/6.28319*13.+.6*(n(vec2(l*.03,atan(d.y,d.x)*2.))-.5), s=floor(an), fs=fract(an), ex=exp(-l/95.); float rj=l+26.*h1(s+3.), rg=rj<44.?0.:rj<92.?1.:rj<158.?2.:3.; vec2 id=vec2(s,rg); float o=Pk*ex*step(rg,2.5)*(.55+.9*h2(id)); vec2 dr=d/(l+1.); q=p-dr*o*20.+vec2(h2(id+2.)-.5,h2(id+5.)-.5)*o*30.; sh=1.+(h2(id+7.)-.42)*1.25*o*step(rg,2.5);
       float w=(1.2+7.*ex)*Pk, es=min(fs,1.-fs)*l*6.28319/13., er=min(abs(rj-44.),min(abs(rj-92.),abs(rj-158.))), lk=210.+190.*h1(s+11.); float ck=smoothstep(w,w*.3,es)*step(l,lk)*smoothstep(lk,lk*.6,l); gp=max(ck,smoothstep(w*.9,w*.3,er)*step(rj,168.)*step(.18,h2(id+13.))); gp=max(gp,smoothstep(46.,30.,l))*min(1.,Pk*1.4); }
     if(Im>0.) q+=d/(l+1.)*sin(l*.050-Im*30.)*exp(-Im*4.2)*exp(-l/420.)*13.;
-    vec3 c=page(q)*sh; c=mix(c,vec3(.018,.010,.030),gp*.92); float sd=seg2(p,S0,S1); c*=1.-.60*Sr*smoothstep(Sr>0.?Sz*.034+16.:1.,Sz*.0085,sd); vec4 a=draw(rd,Tp,D,U,Sz,0.); if(a.w>0.) c=a.rgb; if(Sz2>1.){ vec4 b=draw(rd,Tp2,D2,U2,Sz2,1.); if(b.w>0.) c=b.rgb; }
+    vec3 c=page(q)*sh; c=mix(c,vec3(.018,.010,.030),gp*.92); So=max(So,gp); float sd=seg2(p,S0,S1); c*=1.-.60*Sr*smoothstep(Sr>0.?Sz*.034+16.:1.,Sz*.0085,sd); vec4 a=draw(rd,Tp,D,U,Sz,0.); if(a.w>0.){ c=a.rgb; So=1.; } if(Sz2>1.){ vec4 b=draw(rd,Tp2,D2,U2,Sz2,1.); if(b.w>0.){ c=b.rgb; So=1.; } }
     if(Fl>0.){ vec2 h=p-(C+(Tp-D*Sz*.45).xy*900./(Tp-D*Sz*.45).z); float r=length(h), f=Gw; float fl=pow(1.-f,2.); c+=vec3(.25,.85,1.)*(exp(-r*r/(900.+16000.*f))*1.1*fl+exp(-pow((r-210.*sqrt(f))/(5.+16.*f),2.))*.9*fl); float ag=atan(h.y,h.x), id=floor(ag*9.); float rr=(60.+220.*h1(id))*sqrt(f); c+=vec3(.5,.95,1.)*exp(-pow((r-rr)/4.,2.))*step(.55,h1(id+40.))*fl; }
-    if(Im>0.){ float f=1.-exp(-Im*3.2), rr=30.+260.*f; vec2 w=vec2(d.x,d.y*1.25); float lw=length(w); float dn=fbm(w/64.-d/(l+1.)*Im*2.2+fbm(w/46.+Im*.4)*1.2); float a1=smoothstep(rr*1.15,rr*.35,lw)*smoothstep(.30,.72,dn+.18*(1.-lw/rr))*exp(-Im*1.15)*1.25; vec3 dc=mix(vec3(.33,.28,.42),vec3(.78,.72,.84),smoothstep(.35,.8,dn)); c=mix(c,dc,clamp(a1,0.,.88)); }
+    if(Im>0.){ float f=1.-exp(-Im*3.2), rr=30.+260.*f; vec2 w=vec2(d.x,d.y*1.25); float lw=length(w); float dn=fbm(w/64.-d/(l+1.)*Im*2.2+fbm(w/46.+Im*.4)*1.2); float a1=smoothstep(rr*1.15,rr*.35,lw)*smoothstep(.30,.72,dn+.18*(1.-lw/rr))*exp(-Im*1.15)*1.25; vec3 dc=mix(vec3(.33,.28,.42),vec3(.78,.72,.84),smoothstep(.35,.8,dn)); c=mix(c,dc,clamp(a1,0.,.88)); So=max(So,min(1.,a1*2.)); }
     gl_FragColor=vec4(min(c,1.),1.); }`;
 arrow = function (x0, y0) {
   pageFx("arrow", 4300, PYM_FRAG, ({ W, H, set, g, E, seg }) => {
@@ -14895,13 +14920,13 @@ const CAROL_FRAG = `uniform vec2 C,Nw; uniform float Nx,Ns; uniform vec3 Bg; uni
   vec3 air(vec2 p,float a){ float y=p.y/R.y; vec3 lo=mix(Bg*1.1,vec3(.36,.62,.90),smoothstep(.02,.26,a)), hi=mix(Bg,vec3(.09,.27,.62),smoothstep(.02,.30,a)); vec3 c=mix(hi,lo,smoothstep(-.1,1.1,y)); c=mix(c,mix(vec3(.004,.008,.03),vec3(.05,.16,.42),smoothstep(.1,1.2,y)),smoothstep(.36,.66,a)); c=mix(c,vec3(.002,.003,.010),smoothstep(.62,.84,a)); c+=stars(p)*smoothstep(.50,.80,a);
     float cl=smoothstep(.10,.24,a)*smoothstep(.60,.42,a); if(cl>0.){ for(int k=0;k<3;k++){ float f=float(k), sc=(.0052-.0013*f), sp=(1.+f*.75); vec2 q=vec2(p.x-C.x,p.y-Px*sp)*sc; q.y/=1.+Vl*.85; float m=fbm(q*1.6+f*13.), h=smoothstep(.50,.74,m+.05*f-.03); float m2=fbm(q*1.6+f*13.+vec2(.05,-.09)); vec3 wc=mix(vec3(.52,.62,.78),vec3(1.,.985,.95),smoothstep(-.06,.09,m-m2+.03)); c=mix(c,wc,h*cl*(.80-.12*f)); } } return c; }
   vec3 earth(vec3 c,vec2 p,float a){ float e=smoothstep(.60,1.,a); if(e<=0.) return c; float r=R.y*1.9; vec2 o=vec2(C.x+R.x*.10,R.y*1.02+r+R.y*(.42-.60*e)); vec2 d=p-o; float l=length(d), h=l-r; float z=sqrt(max(0.,1.-l*l/(r*r))); if(h<0.){ vec2 g=vec2(d.x/r/(z+.35)*2.6+T*.02,d.y/r/(z+.35)*2.6); float ld=smoothstep(.54,.60,fbm(g*2.2+4.)), cl=smoothstep(.46,.76,fbm(g*4.2+vec2(T*.02,9.)+fbm(g*7.)*.6)); vec3 s=mix(vec3(.015,.075,.22),vec3(.10,.17,.10),ld); s=mix(s,vec3(.80,.86,.93),cl*.92); float sun=smoothstep(-.75,.55,(-d.x*.35-d.y)/r-.45+.25*z); s*=.10+1.15*sun; s+=vec3(.18,.46,.95)*exp(h/(R.y*.030))*.95; c=s; } else { c+=vec3(.22,.52,1.)*exp(-h/(R.y*.022))*.85+vec3(.10,.28,.75)*exp(-h/(R.y*.075))*.30; } return c; }
-  void main(){ vec2 p=v; vec3 c; float py=p.y-Pg; if(Al<=0.&&py>=0.) c=page(vec2(p.x,py)); else c=earth(air(p,Al),p,Al); if(Al>0.&&py>0.&&Pg<R.y){ vec2 q=vec2(p.x,py); vec3 s=vec3(0.); float bl=Vl*26.; float ji=h2(floor(p*1.5)); for(int i=0;i<9;i++) s+=page(q+vec2(0.,(float(i)-4.5+ji)*bl/4.)); s/=9.; c=mix(c,s,smoothstep(0.,60.+Vl*160.,py)); }
+  void main(){ vec2 p=v; vec3 c; float py=p.y-Pg; if(Al<=0.&&py>=0.) c=page(vec2(p.x,py)); else { c=earth(air(p,Al),p,Al); So=1.; } if(Al>0.&&py>0.&&Pg<R.y){ vec2 q=vec2(p.x,py); vec3 s=vec3(0.); float bl=Vl*26.; float ji=h2(floor(p*1.5)); for(int i=0;i<9;i++) s+=page(q+vec2(0.,(float(i)-4.5+ji)*bl/4.)); s/=9.; c=mix(c,s,smoothstep(0.,60.+Vl*160.,py)); }
     // landing: it goes through the page like a stone through water
     if(Ld>=0.&&py>=0.){ vec2 d=p-Nw; float l=length(d); vec2 q=p+d/(l+1.)*sin(l*.052-Ld*26.)*exp(-Ld*4.6)*exp(-l/360.)*15.; c=page(q); c+=vec3(1.,.72,.30)*exp(-pow((l-Ld*1500.)/60.,2.))*exp(-Ld*4.)*.55; }
     // her
     vec2 e=(p-vec2(Nx,Ny))/Ns; vec2 u=(Nw+e)/R; float on=step(0.,u.y)*step(u.y,1.); vec4 m=texture2D(M,u)*on; float b1=texture2D(B,(u-.5)*1.+.5).a*on; float hw=Nw.x-20.; float x=e.x/hw, ed=smoothstep(1.12,.72,abs(x));
     float len=60.+360.*Vl, dn=max(0.,e.y), k=dn/len, wd=1./(1.+k*1.5), tr=Bn*Vl; float xx=x/wd, fl=fbm(vec2(p.x*.026/wd*.6+3.,(e.y*.0075-T*4.2)/(1.+Vl*.3))), f2=n(vec2(p.x*.085/wd*.7,e.y*.012-T*6.)); float tail=smoothstep(1.10,.35,abs(xx)+.35*(fl-.5)*min(1.,k*3.))*exp(-k*1.15)*smoothstep(2.,46.,e.y)*(.62+.62*smoothstep(.25,.85,fl*.72+f2*.34)); vec3 hot=mix(vec3(.96,.22,.03),vec3(1.,.72,.26),smoothstep(.15,.85,tail)); hot=mix(hot,vec3(1.,.93,.74),smoothstep(.72,1.15,tail)); c=mix(c,hot,min(1.,tail*1.25)*min(1.,tr)); c+=hot*tail*.18*tr;
-    float hs=length(e*vec2(.55,1.6)); c*=1.-.72*smoothstep(.0,.55,b1)*min(1.,Bn); c+=(vec3(1.,.42,.10)*exp(-hs/60.)*.42+vec3(1.,.50,.12)*b1*.95)*Bn; vec3 wh=vec3(1.,.985,.94); c=mix(c,mix(m.rgb/max(m.a,.001),wh,min(1.,Bn*1.2)),m.a);
+    float hs=length(e*vec2(.55,1.6)); c*=1.-.72*smoothstep(.0,.55,b1)*min(1.,Bn); c+=(vec3(1.,.42,.10)*exp(-hs/60.)*.42+vec3(1.,.50,.12)*b1*.95)*Bn; vec3 wh=vec3(1.,.985,.94); c=mix(c,mix(m.rgb/max(m.a,.001),wh,min(1.,Bn*1.2)),m.a); So=max(So,max(m.a,min(1.,tail*2.)*min(1.,tr)));
     // and the two lights, one on each side
     for(int i=0;i<2;i++){ vec2 h=e-vec2((i==0?-1.:1.)*(hw+13.),2.); float fk=.86+.14*sin(T*53.+float(i)*2.); float r=length(h); c+=(vec3(.55,.78,1.)*exp(-r/13.)*1.1+wh*exp(-r*r/46.)*1.3+vec3(.40,.62,1.)*(exp(-abs(h.y)/1.7)*exp(-abs(h.x)/95.)*1.15+exp(-abs(h.x)/1.3)*exp(-abs(h.y)/34.)*.5))*Bn*fk*smoothstep(.30,.75,Al+.45*Vl); }
     gl_FragColor=vec4(min(c,1.),1.); }`;
@@ -14921,10 +14946,12 @@ carolUp = function (h, from) {
   }, { sheet: q => { q.fillStyle = `rgb(${bg.join()})`; q.fillRect(r0.left - 2, r0.top - 2, x1 - r0.left + 4, r0.height + 4); } });
 };
 /* ---------- Wanda & Vision: "I just feel you." Two fingers, and everything she has goes into the stone, the one that's already on the page. It holds as long as it can, then
-   it goes: amber glass thrown at you, and the light behind it takes the words off the page. Then what happens next in the film: someone turns time back. The glass flies
-   home, the words come with it, and it's all as it was ---------- */
-const MIND_FRAG = `uniform vec2 S,Fa,Fb; uniform float Pw,Pu,Ab,Br,Rw,Rs,Dk,Sh; uniform sampler2D B;
+   it goes, slowly: the glass hangs there, then it's gone and it takes every word on the page with it. All but one: her name, on its own, on an empty grey page, for as long as
+   that needs. Then someone turns time back, and it all comes home the way it went ---------- */
+const MIND_FRAG = `uniform vec2 S,Fa,Fb; uniform float Pw,Pu,Ab,Br,Rw,Rs,Dk,Sh,Gf; uniform vec4 Nm; uniform sampler2D B;
   vec3 bare(vec2 q){ return texture2D(B,clamp(q/R,0.,1.)).rgb; }
+  // her name stays where it is; the rest of the words are free to go
+  float name(vec2 q){ vec2 d=abs(q-Nm.xy)-Nm.zw; return smoothstep(1.,-1.,max(d.x,d.y)); } vec3 rest(vec2 q){ return mix(page(q),bare(q),name(q)); }
   // what comes out of her hands: it pours, thick and torn, with the hot strands inside it
   vec3 hand(vec2 p,vec2 a,float s){ vec2 d=S-a; float L=length(d); d/=L; vec2 q=p-a; float x=dot(q,d), u=clamp(x/L,0.,1.), y=dot(q,vec2(-d.y,d.x)); float r=length(q); vec3 o=vec3(0.,0.,exp(-r/38.)*.9+exp(-r*r/300.)); if(abs(y)>150.||x<-40.||x>L+10.) return o; float nv=sin(u*3.14159), en=smoothstep(-14.,10.,x)*smoothstep(L+4.,L-22.,x);
     float w1=(fbm(vec2(x*.010-T*1.9+s*7.,s*3.))-.5)*(70.+70.*Pu)*nv, wd=(15.+30.*Pu)*(.55+.9*nv); vec2 z=vec2(x*.011-T*3.2,y*.026+s*5.); z+=(fbm(z*1.3+T*.3)-.5)*1.4; float sm=fbm(z), e=(y-w1)/wd; o.y=pow(smoothstep(.24,.80,sm+.34*exp(-e*e)),1.6)*exp(-e*e*.55)*1.5*en;
@@ -14933,7 +14960,7 @@ const MIND_FRAG = `uniform vec2 S,Fa,Fb; uniform float Pw,Pu,Ab,Br,Rw,Rs,Dk,Sh; 
     // the push: the page feels it, the words nearest the stone lean away from it and shiver
     float ps=Pu*Pu*(1.-step(.001,Br)); vec2 q=p-sd/(ds+1.)*ps*26.*exp(-ds/170.)*(1.+.35*sin(ds*.09-T*22.)); vec3 c=page(q), w0=bare(q);
     // and once it's gone, the words go: thrown outward from it, coming apart as they do
-    float wv=Br*820.-120.; if(Br>0.){ float ag=max(0.,wv-ds)/820.; vec2 z=S+sd/(1.+ag*2.6); vec2 j=(vec2(n(p*.05+3.),n(p*.05+9.))-.5)*ag*150.; vec3 wd=vec3(0.), wb=vec3(0.); for(int i=0;i<7;i++){ float f=float(i)/6.; vec2 y=mix(z,S+sd/(1.+ag*2.6+ag*.55),f)+j; wd+=page(y); wb+=bare(y); } wd/=7.; wb/=7.; float er=smoothstep(ag*3.2-.35,ag*3.2+.05,n(z*.16)*.6+n(z*.5)*.4); vec3 gone=bare(p); gone=mix(gone,vec3(dot(gone,vec3(.3,.59,.11)))*vec3(1.05,1.,.98),smoothstep(0.,.35,ag)); c=ag>0.?gone+(wd-wb)*er*(1.+ag)+gold*max(0.,dot(wd-wb,vec3(.4)))*er*ag*4.:c; }
+    float wv=Br*820.-120.; if(Br>0.){ float ag=max(0.,wv-ds)/820.; vec2 z=S+sd/(1.+ag*2.6); vec2 j=(vec2(n(p*.05+3.),n(p*.05+9.))-.5)*ag*150.; vec3 wd=vec3(0.), wb=vec3(0.); for(int i=0;i<7;i++){ float f=float(i)/6.; vec2 y=mix(z,S+sd/(1.+ag*2.6+ag*.55),f)+j; wd+=rest(y); wb+=bare(y); } wd/=7.; wb/=7.; float er=smoothstep(ag*3.2-.35,ag*3.2+.05,n(z*.16)*.6+n(z*.5)*.4); vec3 gone=bare(p); gone=mix(gone,vec3(dot(gone,vec3(.3,.59,.11)))*vec3(1.05,1.,.98),smoothstep(0.,.35,ag)); gone*=1.-.42*Gf; vec3 hn=page(p)-bare(p); gone=mix(gone,vec3(.96,.89,.86),clamp(max(hn.g,hn.b)*1.12,0.,1.)*name(p)*(1.-.08*Gf)); c=ag>0.?gone+(wd-wb)*er*(1.+ag)+gold*max(0.,dot(wd-wb,vec3(.4)))*er*ag*4.:c; }
     vec3 ha=hand(p,Fa,1.)*Ab, hb=hand(p,Fb,2.7)*Ab; float da=length(p-Fa), db=length(p-Fb), pl=.90+.10*sin(T*6.)*Pu;
     vec3 lg=red*(exp(-da/130.)+exp(-db/130.)+(ha.y+hb.y)*.5)*Ab+gold*exp(-ds/(90.+230.*Pu))*(.35+1.5*Pu)*Pw*pl; c=c*mix(vec3(1.),vec3(.055)+lg*1.1,Dk*(1.-smoothstep(0.,.5,Br)))+lg*.05*Dk;
     // around the stone it has nowhere to go, so it winds
@@ -14968,13 +14995,13 @@ onlyFeel = function (A0, B0) {
   if (pageFx.on) return null; if (REDUCED) { found("onlyfeel"); return null; } const ctl = { A: A0, B: B0, gone: null }; ctl.release = () => { if (ctl.broke || ctl.gone != null) return; ctl.gone = 1; haptic(30); };
   pageFx("onlyfeel", 60000, MIND_FRAG, ({ W, H, K, gl, m, set, g, E, seg }) => {
     // the stone on the page is the yellow one in the corner; it comes to where you can both reach it
-    const dp = Math.min(2, window.devicePixelRatio || 1), S0 = [W - Math.min(62, W * .16), Math.min(118, H * .16)], S = [W / 2, H * .37], BRK = 3500, OUT = 1750, BACK = 1250, HOME = 620, R1 = Math.min(W, H * .6) * .27, V = mindGlass(46), P = K.prog(GLASS_VERT, GLASS_FRAG), buf = gl.createBuffer(); let rel = 0, br = 0, last = 0, q = null, rw = 0; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); K.back(); { const s = pageSheet(W, H, Math.min(1.5, dp), false, null, "paper"), c = document.createElement("canvas"), q = c.getContext("2d"); c.width = s.width; c.height = s.height; q.fillStyle = getComputedStyle(panel).backgroundColor; q.fillRect(0, 0, c.width, c.height); q.drawImage(s, 0, 0); K.tex(2, c); } gl.uniform1i(m.u("B"), 2); gl.activeTexture(gl.TEXTURE0); haptic([30, 40, 30, 40, 30]);
+    const dp = Math.min(2, window.devicePixelRatio || 1), S0 = [W - Math.min(62, W * .16), Math.min(118, H * .16)], S = [W / 2, H * .37], BRK = 3500, GO = 2500, OUT = 4400, BACK = 2500, HOME = 1300, R1 = Math.min(W, H * .6) * .27, V = mindGlass(46), P = K.prog(GLASS_VERT, GLASS_FRAG), buf = gl.createBuffer(); let rel = 0, br = 0, last = 0, q = null, rw = 0; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); K.back(); { const s = pageSheet(W, H, Math.min(1.5, dp), false, null, "paper"), c = document.createElement("canvas"), q = c.getContext("2d"); c.width = s.width; c.height = s.height; q.fillStyle = getComputedStyle(panel).backgroundColor; q.fillRect(0, 0, c.width, c.height); q.drawImage(s, 0, 0); K.tex(2, c); } gl.uniform1i(m.u("B"), 2); gl.activeTexture(gl.TEXTURE0); { const h = document.getElementById("panelTitle"), tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n, w = null; while ((n = tw.nextNode()) && !w) { const k = /\S+/.exec(n.nodeValue); if (k) { const z = document.createRange(); z.setStart(n, k.index); z.setEnd(n, k.index + k[0].length); w = z.getBoundingClientRect(); } } if (w) set("Nm", w.left + w.width / 2, w.top + w.height / 2, w.width / 2 + 3, w.height / 2 + 2); else set("Nm", -999, -999, 0, 0); } haptic([30, 40, 30, 40, 30]);
     const step = (t, dt) => {
       if (ctl.gone != null && !ctl.broke) { rel += dt / .6; if (rel >= 1) return true; } const held = 1 - E(rel), g1 = E(seg(t, 0, 900)); if (!ctl.broke && ctl.gone == null && t >= BRK) { ctl.broke = true; br = t; haptic([380, 50, 60, 40, 40]); } const b = ctl.broke ? t - br : 0, pu0 = Math.pow(seg(t, 700, BRK), 1.25), pu = ctl.gone == null || ctl.broke ? pu0 : (ctl.pu || 0) * held; if (ctl.gone == null) ctl.pu = pu;
-      // the clock of the break: slow as it goes, then full speed; then it runs backwards
-      const fw = x => { x = Math.min(OUT, x) / 1000; return x < .42 ? x * .42 : .1764 + (x - .42) * 1.10; }, z = seg(b, OUT, OUT + BACK), tau = ctl.broke ? fw(OUT) * (z > 0 ? 1 - E(z) : 1) * (z > 0 ? 1 : fw(b) / fw(OUT)) : 0, hm = E(seg(b, OUT + BACK, OUT + BACK + HOME)); if (z > 0 && !rw) { rw = 1; haptic([8, 40, 10, 40, 12, 40, 16, 40, 22, 40, 30, 40, 44, 30, 70]); } if (hm >= 1) return "end";
+      // the clock of the break: it hangs, then it's gone, then nothing at all for a while; then the same thing runs backwards
+      const fw = x => { x = Math.max(0, Math.min(GO, x)) / 1000; const a = .40 * (1 - Math.exp(-x * 1.7)), k = Math.max(0, x - 1.25) / (GO / 1000 - 1.25); return a + 1.26 * k * k; }, z = seg(b, OUT, OUT + BACK), tau = ctl.broke ? fw(z > 0 ? GO * (1 - E(z)) : b) : 0, hm = E(seg(b, OUT + BACK, OUT + BACK + HOME)); if (z > 0 && !rw) { rw = 1; haptic([8, 40, 10, 40, 12, 40, 16, 40, 22, 40, 30, 40, 44, 30, 70]); } if (hm >= 1) return "end";
       const live = !ctl.broke || z >= 1, s = [lerp(S0[0], S[0], g1 * (1 - hm)), lerp(S0[1], S[1], g1 * (1 - hm)) + Math.sin(t / 700) * 3 * (1 - hm)], rs = lerp(16, R1, g1 * (1 - hm)), pw = Math.min(1, t / 260) * held * (1 - seg(hm, .75, 1)), p1 = ctl.broke ? (z >= 1 ? 0 : 1 - z) : pu, dk = ctl.broke ? 1 - seg(b, OUT + BACK * .7, OUT + BACK + 200) : E(seg(t, 0, 700)) * held;
-      set("S", ...s); set("Fa", ...ctl.A); set("Fb", ...ctl.B); set("Pw", pw); set("Pu", p1); set("Ab", ctl.broke ? 0 : E(seg(t, 380, 950)) * held); set("Br", tau); set("Rw", E(seg(b, OUT - 160, OUT + 120)) * (1 - E(seg(b, OUT + BACK - 60, OUT + BACK + 420)))); set("Rs", rs); set("Dk", dk); set("Sh", live && !ctl.broke ? pu * pu * 4.2 : 9 * Math.exp(-tau * 7) * (z > 0 ? .3 : 1));
+      set("S", ...s); set("Fa", ...ctl.A); set("Fb", ...ctl.B); set("Pw", pw); set("Pu", p1); set("Ab", ctl.broke ? 0 : E(seg(t, 380, 950)) * held); set("Br", tau); set("Rw", E(seg(b, OUT - 160, OUT + 120)) * (1 - E(seg(b, OUT + BACK - 60, OUT + BACK + 420)))); set("Rs", rs); set("Dk", dk); set("Gf", ctl.broke ? E(seg(b, 1200, 2700)) * (1 - E(seg(b, OUT + BACK * .45, OUT + BACK))) : 0); set("Sh", live && !ctl.broke ? pu * pu * 4.2 : 9 * Math.exp(-tau * 7) * (z > 0 ? .3 : 1));
       q = { t: t / 1000, s, rs, pw, pu: p1, tau, live: live && !z, sk: ctl.broke ? 0 : pu * pu * 3.4 }; if (!ctl.broke && ctl.gone == null && t - last > 110) { last = t; haptic(8 + pu * 40); }
     };
     step.post = () => { if (!P || q.pw <= 0) return; P.use(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); [["a", 3, 0], ["n", 3, 12], ["c", 4, 24], ["d", 2, 40]].forEach(([k, z, o]) => { const a = P.a(k); if (a < 0) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, z, gl.FLOAT, false, 48, o); }); const u = (k, ...x) => gl["uniform" + x.length + "f"](P.u(k), ...x);
@@ -14983,18 +15010,16 @@ onlyFeel = function (A0, B0) {
     return step;
   }, { k: 1.4 }); return ctl;
 };
-/* ---------- the Eternals: hold anywhere, and you're the one making it. Gold lines run out of your finger into circles inside circles, ring after ring, back into the dark
-   behind the page and out past its edges, and every title sends its thread to your hand, the way they all came to Sersi's. It's yours for as long as you hold: it goes
-   where your finger goes, the far rings trailing after. Let go and it goes out, past you ---------- */
+/* ---------- the Eternals: hold anywhere, and you're the one making it. Every ring is twelve circles that touch each other and both edges exactly, and every next ring is
+   the same one again, 1.698 times bigger and turned half a step, so it never stops fitting. They're drawn out from your finger, both ways round at once, until they've
+   gone past the edges of the page. It goes where your finger goes and turns as you move it. Let go: every ring clicks into line, and it opens out past you ---------- */
 const UNI_FRAG = `uniform vec2 F; uniform vec3 Bg; uniform float Dm,Gr,Bu,Co;
   void main(){ vec2 p=v; vec3 gold=vec3(1.,.70,.27), wh=vec3(1.,.95,.82); vec2 d=p-F; float l=length(d), an=atan(d.y,d.x);
     // the page takes the light: its words shine where the lines have got to
     vec2 q=p+d/(l+1.)*sin((l-Bu*1700.)*.03)*exp(-abs(l-Bu*1700.)/70.)*18.*step(.001,Bu)*(1.-Bu); vec3 pg=page(q); float lm=max(pg.r,max(pg.g,pg.b)), hi=smoothstep(.16,.55,lm-max(Bg.r,max(Bg.g,Bg.b))*.8);
     float at=exp(-abs(l-Gr)/80.), in1=smoothstep(Gr+20.,Gr-60.,l), nr=exp(-l/210.); vec3 c=pg*mix(1.,.10+.34*nr*Co,Dm)+gold*hi*Dm*(at*1.25+in1*(.30+.55*nr)); c+=gold*nr*nr*.20*Co*Dm;
-    // the dark behind it, with dust in it falling in towards your hand
-    vec3 du=vec3(0.); for(int i=0;i<3;i++){ float f=float(i), tt=T*(.26+.07*f)+f*.33, ph=fract(tt), k=floor(tt); float r=pow(l/900.,.5); vec2 z=vec2(an*(9.+5.*f)/6.28319*2.+k*3.7,(r+ph*.55)*(13.+4.*f)); vec2 id=floor(z), w=fract(z)-.5; float h=h2(id+f*31.); vec2 o=(vec2(h2(id+5.),h2(id+9.))-.5)*.7; vec2 e=(w-o)*vec2(l*.42/(9.+5.*f)*2.2,34.); du+=mix(gold,wh,h)*exp(-dot(e,e)*(.9+1.6*h2(id+2.)))*step(.78,h)*sin(ph*3.14159); } c+=du*vec3(1.,.86,.62)*Dm*Co*.8*(1.-Bu);
     // the seed of it, under your finger
-    float ry=.5+.5*n(vec2(an*5.,T*.7)); ry*=.5+.5*n(vec2(an*14.+3.,-T*1.1)); c+=(gold*ry*exp(-l/150.)*.75+gold*exp(-l/34.)*.8+wh*exp(-l*l/340.)*1.2)*Co;
+    c+=(gold*exp(-l/30.)*.55+wh*exp(-l*l/150.)*1.1)*Co;
     if(Bu>0.){ float w=l-Bu*1700.; c+=(gold*exp(-abs(w)/(w>0.?16.:105.))*.70+wh*exp(-w*w/90.)*.75)*(1.-Bu)*(1.-Bu*.4); vec3 bk=page(q); bk+=gold*smoothstep(.10,.5,hi)*exp(-Bu*3.2)*.8; c=mix(c,bk,smoothstep(10.,-140.,w)); }
     gl_FragColor=vec4(min(c,1.),1.); }`;
 // every line of it is a ribbon in space: a circle, a straight line, or a title's thread
@@ -15002,7 +15027,7 @@ const UNI_VERT = `attribute vec4 g,h; attribute vec3 w; attribute vec2 e; unifor
   vec3 at(float u){ int i=int(w.x+.5); if(h.x<.5){ float a=g.w+u*h.y; return M[i]*vec3(g.xy+g.z*vec2(cos(a),sin(a)),0.)+O[i]; } if(h.x<1.5) return M[i]*vec3(mix(g.xy,g.zw,u),0.)+O[i];
     vec2 d=F-g.xy; float L=max(length(d),1.), b=sin(u*3.14159)*g.z*(1.+.22*sin(T*1.4+g.w*3.))+sin(u*9.+T*2.+g.w)*4.*sin(u*3.14159); return vec3(mix(g.xy,F,u)+vec2(-d.y,d.x)/L*b,-sin(u*3.14159)*110.); }
   vec3 pj(vec3 p){ float k=900./max(40.,900.+p.z); return vec3(R*.5+(p.xy-R*.5)*k,k); }
-  void main(){ vec3 P=at(e.x), a=pj(P), b=pj(at(e.x+.004)); vec2 d=b.xy-a.xy; float ln=length(d), fd=h.x<.5?smoothstep(.10,.55,ln/max(1e-4,g.z*h.y*.004*a.z*length(M[int(w.x+.5)][0]))):1.; d/=max(ln,1e-4); wd=clamp(w.y*(.35+.65*a.z),.55,5.); float hw=wd*4.+4.; vec2 x=a.xy+vec2(-d.y,d.x)*e.y*hw; s=e.y*hw; u=e.x; pr=clamp((G-h.w)/.17,0.,1.); al=w.z*smoothstep(-835.,-600.,P.z)*min(1.15,.08+.92*a.z)*(h.x>1.5?Th:1.)*fd; bd=h.z;
+  void main(){ vec3 P=at(e.x), a=pj(P), b=pj(at(e.x+.004)); vec2 d=b.xy-a.xy; float ln=length(d), fd=h.x<.5?smoothstep(.10,.55,ln/max(1e-4,g.z*abs(h.y)*.004*a.z*length(M[int(w.x+.5)][0]))):1.; d/=max(ln,1e-4); wd=clamp(w.y*(.35+.65*a.z),.55,5.); float hw=wd*4.+4.; vec2 x=a.xy+vec2(-d.y,d.x)*e.y*hw; s=e.y*hw; u=e.x; pr=clamp((G-h.w)/.17,0.,1.); al=w.z*smoothstep(-835.,-600.,P.z)*min(1.15,.08+.92*a.z)*(h.x>1.5?Th:1.)*fd; bd=h.z;
     gl_Position=vec4(x.x/R.x*2.-1.,1.-x.y/R.y*2.,0.,1.); }`;
 const UNI_LINE = `precision highp float; varying float s,wd,u,pr,al,bd; uniform float T,Br; void main(){ if(u>pr||pr<=0.) discard; float d=abs(s), c=smoothstep(wd*.5+.55,wd*.5-.35,d), g=exp(-d/(wd*1.2+1.))*.27; float hd=(pr<.999?exp(-(pr-u)*22.)*1.5:0.); float b=0.; if(bd>.5){ float f=fract(u*bd-T*.16*(mod(bd,2.)*2.-1.)); b=pow(f,34.)+pow(1.-f,60.); } float k=(c*(.62+.9*hd+1.5*b)+g*(.75+hd+2.2*b))*al*Br; vec3 col=mix(vec3(1.,.66,.22),vec3(1.,.95,.82),clamp(c*.55+hd*.4+b*.5,0.,1.)); gl_FragColor=vec4(col*k,0.); }`;
 eternals = function (x, y) {
@@ -15012,32 +15037,24 @@ eternals = function (x, y) {
   const off = () => { removeEventListener("touchmove", mv); removeEventListener("pointermove", mv); UP.forEach(n => removeEventListener(n, up)); };
   pageFx("eternals", 90000, UNI_FRAG, ({ W, H, K, gl, set, E, seg }) => {
     const V = [], put = (g, h, w, n) => { for (let i = 0; i < n; i++) for (const [u, s] of [[i, -1], [i, 1], [i + 1, -1], [i + 1, -1], [i, 1], [i + 1, 1]]) V.push(...g, ...h, ...w, u / n, s); };
-    const circ = (l, cx, cy, r, w, a, d, o = {}) => put([cx * S, cy * S, r * S, o.st || 0], [0, o.arc || TAU, o.bd || 0, d], [l, w, a], Math.max(28, Math.min(170, r * S * .42 | 0)) * (o.arc ? .6 : 1) | 0), line = (l, x0, y0, x1, y1, w, a, d) => put([x0 * S, y0 * S, x1 * S, y1 * S], [1, 0, 0, d], [l, w, a], 3);
-    const med = (l, R, k, n, r, w, a, d, kind) => { for (let i = 0; i < n; i++) { const q = (i + (k || 0)) / n * TAU, cx = Math.cos(q) * R, cy = Math.sin(q) * R, D = d + .07 * (i % 4) / 4; circ(l, cx, cy, r, w, a, D, { st: q }); if (kind === 1) { circ(l, cx, cy, r * .62, w * .8, a * .8, D + .04, { st: q + 3 }); circ(l, cx, cy, r * .22, w, a, D + .06); } else if (kind === 2) [.72, .46, .22].forEach((f, j) => circ(l, cx + Math.cos(q) * r * (1 - f), cy + Math.sin(q) * r * (1 - f), r * f, w * .85, a * .9, D + .03 * (j + 1), { st: q })); } }, spoke = (l, r0, r1, n, w, a, d, k) => { for (let i = 0; i < n; i++) { const q = (i + (k || 0)) / n * TAU; line(l, Math.cos(q) * r0, Math.sin(q) * r0, Math.cos(q) * r1, Math.sin(q) * r1, w, a, d); } };
-    // eight flat rings, each further back and bigger; the drawing on them is what's on their armour and on the beach: circles resting inside circles
-    circ(0, 0, 0, 40, 1.3, 1, 0); circ(0, 0, 0, 33, .8, .7, .02); med(0, 22, 0, 6, 9, .8, .8, .03, 0); spoke(0, 40, 52, 12, .8, .7, .06);
-    circ(1, 0, 0, 74, 1.5, 1, .05, { bd: 3 }); circ(1, 0, 0, 100, 1, .8, .08); med(1, 87, .5, 9, 11, .9, .9, .09, 1);
-    for (let i = 0; i < 3; i++) { const q = i / 3 * TAU; [58, 42, 27, 13].forEach((r, j) => circ(2, Math.cos(q) * (150 - r), Math.sin(q) * (150 - r), r, 1.1 - j * .1, .9, .13 + .03 * j + .02 * i, { st: q })); } circ(2, 0, 0, 152, 1.5, 1, .12, { bd: 2 }); circ(2, 0, 0, 160, .8, .7, .15);
-    circ(3, 0, 0, 205, 1.1, .9, .2); circ(3, 0, 0, 262, 1.7, 1, .22, { bd: 5 }); circ(3, 0, 0, 270, .8, .7, .24); med(3, 233, 0, 12, 24, 1.1, .95, .25, 1); spoke(3, 160, 205, 24, .8, .55, .24, .5);
-    circ(4, 0, 0, 375, 1.8, 1, .34, { bd: 4 }); med(4, 375, .25, 4, 66, 1.4, 1, .38, 2); med(4, 375, .75, 4, 30, 1.2, .9, .42, 1); for (let i = 0; i < 4; i++) circ(4, 0, 0, 318, 1.1, .8, .36, { st: i / 4 * TAU + .3, arc: .95 });
-    circ(5, 0, 0, 560, 1.6, .95, .46); circ(5, 0, 0, 640, 2, 1, .48, { bd: 7 }); circ(5, 0, 0, 654, 1, .7, .5); med(5, 600, 0, 20, 34, 1.3, .9, .5, 1); spoke(5, 460, 560, 40, .9, .5, .5);
-    circ(6, 0, 0, 1000, 2.6, 1, .58, { bd: 6 }); med(6, 1000, 0, 6, 190, 2, 1, .6, 2); med(6, 1000, .5, 6, 84, 1.8, .9, .64, 1);
-    circ(7, 0, 0, 1650, 3, .9, .7); circ(7, 0, 0, 1900, 4, 1, .72, { bd: 8 }); med(7, 1775, 0, 18, 112, 2.4, .9, .73, 1); spoke(7, 1300, 1650, 48, 1.8, .5, .74);
-    // three hoops round your hand, standing up out of it
-    [[8, 128, .1], [9, 214, .27], [10, 330, .42]].forEach(([l, r, d]) => { circ(l, 0, 0, r, 1.5, 1, d, { bd: 3 }); circ(l, 0, 0, r * .965, .8, .7, d + .03); med(l, r, 0, 4, r * .10, 1, .9, d + .06, 1); });
-    listItems().map(({ t }) => t.getBoundingClientRect()).concat([document.getElementById("panelTitle").getBoundingClientRect()]).filter(r => r.bottom > -40 && r.top < H + 40).slice(0, 14).forEach((r, i) => { [0, 1, 2].forEach(j => put([r.left + Math.min(r.width, W) * (.2 + .3 * j), r.top + r.height / 2, (30 + 36 * j) * (i % 2 ? 1 : -1), i * 1.7 + j], [2, 0, 1, .16 + .03 * j + .02 * (i % 5)], [0, 1 - .2 * j, .85], 44)); });
+    // a circle is two halves, drawn both ways round from the same point until they meet
+    const circ = (l, cx, cy, r, w, a, d, st, bd = 0) => { const n = Math.max(12, Math.min(110, r * .30 | 0)); [Math.PI, -Math.PI].forEach(arc => put([cx, cy, r, st], [0, arc, bd, d], [l, w, a], n)); };
+    const N = 12, QQ = (1 + Math.sin(Math.PI / N)) / (1 - Math.sin(Math.PI / N)), R0 = 34 * S, far = Math.hypot(W, H), RN = Math.min(10, Math.ceil(Math.log(far / R0) / Math.log(QQ)) + 1), TOP = Math.PI / -2;
+    for (let k = -1; k < RN; k++) { const l = Math.max(0, k), r = R0 * Math.pow(QQ, k), m = r * (1 + QQ) / 2, c = r * (QQ - 1) / 2, d = (k + 1) / (RN + 1) * .80, w = 1.1 + .16 * l, odd = k & 1;
+      circ(l, 0, 0, r, w * 1.15, 1, d, TOP, k > 0 ? 6 : 0);
+      for (let i = 0; i < N; i++) { const q = TOP + (i + (odd ? .5 : 0)) / N * TAU, x = Math.cos(q), y = Math.sin(q); circ(l, x * m, y * m, c, w * .95, .95, d + .035, q + Math.PI); if (k < 0) continue;
+        if (odd) circ(l, x * m, y * m, c * .5, w * .8, .72, d + .075, q); else [.66, .33].forEach((f, j) => circ(l, x * (m + c * (1 - f)), y * (m + c * (1 - f)), c * f, w * .8, .78, d + .07 + .025 * j, q)); } }
     const P = K.prog(UNI_VERT, UNI_LINE), buf = gl.createBuffer(), nV = V.length / 13; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); K.back();
-    const Z = [-70, -30, 0, 70, 190, 420, 820, 1500, 0, 0, 0], SP = [.9, -.55, .34, -.24, .17, -.12, .08, -.05, 0, 0, 0], C = Z.map(() => [x, y]), LAG = [40, 30, 24, 17, 12, 8, 5.5, 4, 26, 20, 15]; let G = 0, fin = 0, tx = 0, ty = 0, px = x, py = y, full = 0, tk = 0, bang = 0; set("Bg", ...bg); haptic([12, 40, 14]);
-    const mat = (rx, ry, rz) => { const a = Math.cos(rx), b = Math.sin(rx), c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rz), f = Math.sin(rz); return [c * e, a * f + b * d * e, b * f - a * d * e, -c * f, a * e - b * d * f, b * e + a * d * f, d, -b * c, a * c]; };
+    const at = [x, y], ang = Array(11).fill(0), STEP = TAU / N; let G = 0, fin = 0, px = x, py = y, full = 0, tk = 0, bang = 0, tw = 0, snap = null; set("Bg", ...bg); haptic([12, 40, 14]);
     const step = (t, dt) => {
       G = Math.min(1, G + dt / (ctl.up ? 1.05 : 2.7)); if (G >= 1 && !full) full = t; if (G >= 1 && (ctl.up || t - full > 25000) && t - full > 320) fin += dt / 1.35; if (fin >= 1) return "end"; if (G < 1 && t - tk > 150) { tk = t; haptic(6 + 26 * G); } if (fin > .24 && !bang) { bang = 1; haptic([90, 30, 240]); }
-      const vx = (ctl.x - px) / Math.max(dt, .008), vy = (ctl.y - py) / Math.max(dt, .008), k = 1 - Math.exp(-dt * 5); px = ctl.x; py = ctl.y; tx += (Math.max(-.42, Math.min(.42, -vy / 1300)) - tx) * k; ty += (Math.max(-.42, Math.min(.42, vx / 1300)) - ty) * k; C.forEach((c, i) => { const q = 1 - Math.exp(-dt * LAG[i]); c[0] += (ctl.x - c[0]) * q; c[1] += (ctl.y - c[1]) * q; });
-      const pull = E(seg(fin, 0, .24)), go = seg(fin, .24, 1); set("F", ...C[0]); set("Dm", E(seg(t, 0, 700)) * (1 - E(seg(go, .35, 1)))); set("Gr", 40 + 900 * Math.pow(G, 1.5)); set("Bu", go); set("Co", E(seg(t, 0, 350)) * (1 + .25 * pull) * (1 - seg(go, 0, .35))); step.a = [t / 1000, pull, go];
+      const q = 1 - Math.exp(-dt * 26); at[0] += (ctl.x - at[0]) * q; at[1] += (ctl.y - at[1]) * q; if (!ctl.up) tw += ((ctl.x - px) - (ctl.y - py)) * .0022; px = ctl.x; py = ctl.y; tw += dt * .085;   // one turn for all of them, each ring the other way from the last
+      const pull = E(seg(fin, 0, .24)), go = seg(fin, .24, 1); if (pull > 0 && !snap) snap = [tw, Math.round(tw / STEP) * STEP]; ang.forEach((_, i) => { ang[i] = (i & 1 ? -1 : 1) * (snap ? lerp(snap[0], snap[1], pull) : tw); }); set("F", ...at); set("Dm", E(seg(t, 0, 700)) * (1 - E(seg(go, .35, 1)))); set("Gr", 40 + 900 * Math.pow(G, 1.5)); set("Bu", go); set("Co", E(seg(t, 0, 350)) * (1 + .25 * pull) * (1 - seg(go, 0, .35))); step.a = [t / 1000, pull, go];
     };
-    step.post = () => { if (!P) return; const [s, pull, go] = step.a, sc = (1 - .16 * pull) * (1 + 5 * go * go + 1.6 * go), M = [], O = [];
-      for (let i = 0; i < 11; i++) { const w = .5 + .5 * Math.min(1, i / 5), ca = 1 - pull; let m; if (i < 8) m = mat((-.46 * Math.cos(s * .33 + .3) * w * (1 + .1 * i) + tx) * ca, (.42 * Math.sin(s * .41) * w + ty) * ca, SP[i] * (s + 1.4 * pull)); else { const j = i - 8, a = (s * (.44 - .09 * j) * (j % 2 ? -1 : 1) + j * 1.1); m = mat((1.15 + .3 * Math.sin(a * .7) + tx) * (1 - pull * .9), (a * .8 + ty) * (1 - pull) + 0, a); } M.push(...m.map(v => v * sc)); O.push(C[i][0], C[i][1], Z[i] * (1 - .55 * pull) - go * go * 1500); }
+    step.post = () => { if (!P) return; const [s, pull, go] = step.a, sc = (1 - .05 * pull) * Math.pow(QQ, 2.4 * go * (.35 + .65 * go)), M = [], O = [];
+      for (let i = 0; i < 11; i++) { const c = Math.cos(ang[i]) * sc, z = Math.sin(ang[i]) * sc; M.push(c, z, 0, -z, c, 0, 0, 0, sc); O.push(at[0], at[1], 0); }
       P.use(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); [["g", 4, 0], ["h", 4, 16], ["w", 3, 32], ["e", 2, 44]].forEach(([n, z, o]) => { const a = P.a(n); if (a < 0) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, z, gl.FLOAT, false, 52, o); }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.uniformMatrix3fv(P.u("M[0]"), false, M); gl.uniform3fv(P.u("O[0]"), O); gl.uniform2f(P.u("R"), W, H); gl.uniform2f(P.u("F"), ...C[0]); gl.uniform1f(P.u("G"), G * 1.02); gl.uniform1f(P.u("T"), s); gl.uniform1f(P.u("Th"), 1 - seg(go, 0, .25)); gl.uniform1f(P.u("Br"), (.86 + .12 * pull) * (1 - E(seg(go, .08, .66)))); gl.drawArrays(gl.TRIANGLES, 0, nV); };
+      gl.uniformMatrix3fv(P.u("M[0]"), false, M); gl.uniform3fv(P.u("O[0]"), O); gl.uniform2f(P.u("R"), W, H); gl.uniform2f(P.u("F"), ...at); gl.uniform1f(P.u("G"), G * 1.02); gl.uniform1f(P.u("T"), s); gl.uniform1f(P.u("Th"), 1); gl.uniform1f(P.u("Br"), (.86 + .12 * pull) * (1 - E(seg(go, .08, .66)))); gl.drawArrays(gl.TRIANGLES, 0, nV); };
     return step;
   }, { k: 1.6, done: off }); if (!pageFx.on) off(); return ctl;
 };
@@ -15081,6 +15098,167 @@ webAt = function (x, y) {
       g.globalAlpha = 1;
     });
   }, () => { cv.remove(); removeEventListener("pointerdown", dn, true); removeEventListener("pointerup", up, true); WEBS.shots = []; WEBS.on = false; found("webs"); });   // the Agent File news once you've stopped
+};
+/* ---------- Battleworld: any world dropped on any other. The same story, cleaned up: the places' names step out while it plays, the count runs down one by one, there's no
+   wait after the blast, and what's built is a planet: round, lit, turning, a country for each broken world ---------- */
+const BW_BOOM = 4600;
+bwSetup = function (map, a, b, W, H, rnd) {
+  const BOOM = BW_BOOM, bw = (map._pins || []).find(q => q.id === "battleworld"), left = (map._pins || []).filter(q => q !== a && q !== b && q !== bw && !q.off && q.el), all = [];
+  if (bw && bw !== a && bw !== b) bw.el.classList.add("bwgone");   // Battleworld itself can be one of the last two: then it goes with the other, and a new one is built where it stood
+  for (let x = 0; x < left.length; x++) for (let y = x + 1; y < left.length; y++) all.push([Math.hypot(left[x].sx - left[y].sx, left[x].sy - left[y].sy), x, y]);
+  all.sort((u, v) => u[0] - v[0]); const used = new Set(), pairs = [];
+  all.forEach(([d, x, y]) => { if (d > 110 || used.has(x) || used.has(y)) return; used.add(x); used.add(y); pairs.push({ p: left[x], q: left[y], dist: d }); });
+  left.forEach((o, x) => { if (!used.has(x)) pairs.push({ p: o, q: null, dist: 0 }); });   // a world with no neighbour close enough collapses on its own
+  pairs.sort(() => Math.random() - .5);
+  // in waves of one, two, three and more, each on a quicker beat, starting with the worlds furthest from the last two and closing in on them
+  const hx = (a.sx + b.sx) / 2, hy = (a.sy + b.sy) / 2, far = pr => -Math.hypot((pr.p.sx + (pr.q || pr.p).sx) / 2 - hx, (pr.p.sy + (pr.q || pr.p).sy) / 2 - hy);
+  pairs.sort((u, v) => far(u) - far(v));
+  const beats = []; let bt = 1150, gap = 640, size = 1, k = 0; while (k < pairs.length) { const n = bt + gap > BOOM - 600 ? pairs.length - k : Math.min(size, pairs.length - k); for (let m = 0; m < n; m++) beats.push(bt + m * 45); k += n; size++; bt += gap; gap = Math.max(270, gap * .8); }
+  const times = [], starts = [];
+  pairs.forEach((pr, i) => { pr.move = pr.q ? Math.min(800, Math.max(420, 300 + pr.dist * 6)) : 450; times.push(beats[i]); starts.push(beats[i] - pr.move - 220); });
+  pairs.forEach((pr, i) => { pr.t0 = starts[i]; pr.d = times[i] - starts[i]; pr.tint = BW_TINT[2 + i % (BW_TINT.length - 2)]; });
+  const GATHER = BOOM + 650;
+  return { a, b, W, H, rnd, pairs, pieces: [], flares: [], GATHER, built: null, T: GATHER + 5300, bw };
+};
+bwBack = function (S, g, t, dt, map) {
+  let moving = false;
+  S.pairs.forEach(pr => { const f = (t - pr.t0) / pr.d; if (f < 0 || pr.done) return; const { p, q } = pr;
+    // they close in, then grind against each other until they break
+    const mx = q ? (p.sx + q.sx) / 2 : p.sx, my = q ? (p.sy + q.sy) / 2 : p.sy, e = easeIO(clamp01((t - pr.t0) / pr.move)), sh = e >= 1 ? Math.sin(t / 45) * 1.2 : 0;
+    p.ox = (mx - p.sx) * e * .86 + sh; p.oy = (my - p.sy) * e * .86; if (q) { q.ox = (mx - q.sx) * e * .86 - sh; q.oy = (my - q.sy) * e * .86; } moving = true;
+    if (f < 1) {   // a small copy of the main one: two worlds swell, heat up and grind together
+      [p, q].forEach(o => { if (!o) return; const x = o.sx + o.ox, y = o.sy + o.oy, r = 4 + 5 * e, hg = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+        hg.addColorStop(0, `rgba(${80 + 60 * e | 0},40,16,.85)`); hg.addColorStop(1, `rgba(255,${213 - 100 * e | 0},${138 - 90 * e | 0},.95)`); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = `rgba(255,${213 - 90 * e | 0},120,.9)`; g.lineWidth = 1; g.stroke(); });
+      if (e > .6) { const k = (e - .6) / .4 * .7, sg = g.createRadialGradient(mx, my, 0, mx, my, 5 + 7 * k); sg.addColorStop(0, `rgba(255,250,235,${k})`); sg.addColorStop(1, "rgba(255,90,40,0)"); g.fillStyle = sg; g.beginPath(); g.arc(mx, my, 6 + 10 * k, 0, Math.PI * 2); g.fill(); }
+      [p, q].forEach(o => { if (o) o.el.classList.add("bwgone"); }); return; }
+    pr.done = true; [p, q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.add("bwgone"); });
+    bwBurst(S, mx, my, q ? 14 : 8, 8, pr.tint, 8, 40, 0, 0, S.rnd, "pair" + S.pairs.indexOf(pr)); S.flares.push({ x: mx, y: my, t }); haptic(12); });
+  if (moving) atlPlace(map, map.clientWidth, map.clientHeight);
+  S.left = 2 + S.pairs.reduce((n, pr) => n + (pr.done ? 0 : pr.q ? 2 : 1), 0); if (S.shown == null) S.shown = S.left; if (S.shown > S.left) S.shown = Math.max(S.left, S.shown - dt * 26);
+  S.flares.forEach(fl => { const k = (t - fl.t) / 600; if (k < 0 || k > 1) return; const gg = g.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, 8 + 22 * k); gg.addColorStop(0, `rgba(255,240,215,${.85 * (1 - k)})`); gg.addColorStop(.4, `rgba(255,140,70,${.5 * (1 - k)})`); gg.addColorStop(1, "rgba(255,90,50,0)");
+    g.fillStyle = gg; g.beginPath(); g.arc(fl.x, fl.y, 8 + 22 * k, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(255,200,170,${.5 * (1 - k)})`; g.lineWidth = 1; g.beginPath(); g.arc(fl.x, fl.y, 6 + 26 * k, 0, Math.PI * 2); g.stroke(); });
+};
+// what's on the map says so at the top of it, on its own: the names of the places step out while it plays, so nothing's written over anything
+function bwWords(S, g, t, map, nm) {
+  const mono = "'Share Tech Mono','Courier New',monospace", say = (txt, y, px, col, al) => { if (al <= 0) return; g.globalAlpha = al; g.textAlign = "center"; g.font = px + "px " + mono; g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "rgba(10,6,12,.85)"; g.strokeText(txt, S.W / 2, y); g.fillStyle = col; g.fillText(txt, S.W / 2, y); g.globalAlpha = 1; };
+  const n = Math.round(S.shown), a1 = clamp01((t - 700) / 300) * (1 - clamp01((t - BW_BOOM + 60) / 120)), a2 = clamp01((t - BW_BOOM - 60) / 160) * (1 - clamp01((t - BW_BOOM - 1500) / 350)); say(n > 2 ? n + " WORLDS LEFT" : "THE LAST TWO", 22, 12, "#FFC2B0", a1);
+  if (a2 > 0) { say("INCURSION", 22, 12, "#FFC2B0", a2); say(nm(S.a) + " / " + nm(S.b), 37, 10, "#E8A090", a2); }
+  const B = S.built; if (B && B.at) say("BATTLEWORLD", 22, 12, "#FFD58A", clamp01((t - B.at) / 400) * (1 - clamp01((t - S.LAND - 300) / 400)));
+}
+// the new planet is a ball, and it's made of what's left of the others: every broken world gets its own country on it, every tile of that country is one of that world's
+// pieces, and they come in one country after another while it's already turning. The seams between them are still hot
+const BW_BALL = (() => { const t = (1 + Math.sqrt(5)) / 2, nm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }; let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(nm), F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  for (let k = 0; k < 3; k++) { const mid = {}, half = (a, b) => { const key = a < b ? a + "_" + b : b + "_" + a; if (mid[key] == null) { mid[key] = V.length; V.push(nm(V[a].map((x, i) => x + V[b][i]))); } return mid[key]; }; F = F.flatMap(([a, b, c]) => { const x = half(a, b), y = half(b, c), z = half(c, a); return [[a, x, z], [b, y, x], [c, z, y], [x, y, z]]; }); }
+  return { V, F }; })();
+bwPlan = function (S) {
+  const { W, H, rnd } = S, RB = Math.min(W, H) * .30, at = S.bw && !S.bw.off ? [S.bw.sx, S.bw.sy] : [W / 2, H / 2], groups = {};
+  const CX = Math.max(RB + 14, Math.min(W - RB - 14, at[0])), CY = Math.max(RB + 46, Math.min(H - RB - 16, at[1]));   // where the pin is, kept on screen and clear of the words
+  S.pieces.forEach(p => { (groups[p.src] = groups[p.src] || []).push(p); }); const ids = Object.keys(groups), mains = ids.filter(id => /^[01]:/.test(id)), rest = ids.filter(id => !mains.includes(id)).sort((x, y) => groups[y].length - groups[x].length);
+  // the countries: as evenly spread as they go, no two next to each other from the same world, and each with a ragged border
+  const N = 14, dirs = Array.from({ length: N }, (_, i) => { const y = 1 - (i + .5) / N * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996 + .5; return [r * Math.cos(a), y, r * Math.sin(a)]; }), home = dirs.map((_, i) => i < mains.length ? mains[i] : rest.length ? rest[(i * 3) % rest.length] : ids[i % ids.length]);
+  const wob = BW_BALL.V.map(v => .16 * Math.sin(v[0] * 7 + v[1] * 5) + .12 * Math.sin(v[1] * 11 - v[2] * 9) + .09 * Math.sin(v[2] * 17 + v[0] * 13)), near = (v, w) => { let b = -9, k = 0; dirs.forEach((d, i) => { const q = v[0] * d[0] + v[1] * d[1] + v[2] * d[2] + w * Math.sin(i * 5.1 + 1); if (q > b) { b = q; k = i; } }); return k; };
+  const TINT = ["196,158,96", "104,142,186", "82,146,132", "166,88,72", "132,116,168", "176,168,146", "98,136,84", "170,112,128", "156,122,74", "86,118,150", "120,148,120", "148,96,92", "110,110,140", "190,150,110"], order = dirs.map((_, i) => i).sort((a, b) => dirs[b][1] - dirs[a][1]);
+  const seams = {}, faces = BW_BALL.F.map((f, i) => { const c = [0, 1, 2].map(k => (BW_BALL.V[f[0]][k] + BW_BALL.V[f[1]][k] + BW_BALL.V[f[2]][k]) / 3), l = Math.hypot(...c), n = c.map(x => x / l), reg = near(n, (wob[f[0]] + wob[f[1]] + wob[f[2]]) / 3), g = groups[home[reg]], p = g[i % g.length], lat = Math.sin(n[0] * 9 + n[2] * 6 + reg) * Math.sin(n[1] * 11 - reg * 2);
+    [[0, 1], [1, 2], [2, 0]].forEach(([a, b]) => { const u = Math.min(f[a], f[b]), v = Math.max(f[a], f[b]), k = u + "_" + v; (seams[k] = seams[k] || { u, v, r: [] }).r.push([reg, i]); });
+    return { f, n, reg, col: TINT[reg].split(",").map(Number), k: 1 + .10 * lat + rnd(-.055, .055), x: p.x, y: p.y, a: rnd(0, 6), sz: p.sz * rnd(.5, .9), hot: p.col, dl: order.indexOf(reg) * 105 + rnd(0, 330), d: rnd(720, 980), bend: rnd(-1, 1) }; });
+  // no crumbs: a tile on its own in someone else's country joins it
+  const E = Object.values(seams).filter(e => e.r.length === 2), nb = faces.map(() => []); E.forEach(e => { nb[e.r[0][1]].push(e.r[1][1]); nb[e.r[1][1]].push(e.r[0][1]); });
+  for (let k = 0; k < 3; k++) faces.forEach((q, i) => { const o = nb[i].map(j => faces[j].reg).filter(x => x !== q.reg); if (o.length > 1 && o[0] === o[1] || o.length === 3) { q.reg = o[0]; q.col = TINT[q.reg].split(",").map(Number); q.dl = order.indexOf(q.reg) * 105 + rnd(0, 330); } }); E.forEach(e => e.r.forEach(z => { z[0] = faces[z[1]].reg; }));
+  S.built = { CX, CY, RB, faces, seams: Object.values(seams).filter(e => e.r.length === 2 && e.r[0][0] !== e.r[1][0]), end: order.length * 105 + 330 + 980 }; S.pieces.forEach(p => { p.vx *= .5; p.vy *= .5; });
+};
+bwFront = function (S, g, t, dt, map) {
+  const G = S.GATHER, pin = S.bw && !S.bw.off ? [S.bw.sx, S.bw.sy] : null; if (t >= G && !S.built) bwPlan(S); const B = S.built, L = S.LAND = S.LAND || G + 4300, go = easeIO(clamp01((t - L + 800) / 800));
+  // the debris, still travelling: what isn't used for the planet goes out
+  S.pieces.forEach(p => { if (p.born == null) p.born = t; const cool = clamp01((t - p.born) / 1400); p.x += p.vx * dt; p.y += p.vy * dt; const dr = Math.pow(.12, dt); p.vx *= dr; p.vy *= dr; p.a += p.va * dt * .4; const al = (p.src.startsWith("pair") ? .55 : 1) * (B ? 1 - clamp01((t - G) / 500) : 1); if (al <= 0) return;
+    const c = Math.cos(p.a) * p.sz, s = Math.sin(p.a) * p.sz; g.globalAlpha = al; g.fillStyle = cool < .7 ? `rgba(255,${235 - 50 * cool | 0},${210 - 80 * cool | 0},.95)` : `rgba(${p.col},.95)`; g.beginPath(); p.pts.forEach(([x, y], j) => g[j ? "lineTo" : "moveTo"](p.x + x * c - y * s, p.y + x * s + y * c)); g.closePath(); g.fill(); });
+  g.globalAlpha = 1; if (!B) return;
+  const b = t - G, R = lerp(B.RB, 5, go), cx = lerp(B.CX, pin ? pin[0] : B.CX, go), cy = lerp(B.CY, pin ? pin[1] : B.CY, go), all = pin ? 1 - clamp01((t - L) / 160) : 1 - go, done = clamp01((b - B.end) / 500); if (b >= B.end && !B.at) { B.at = t; haptic([40, 30, 90]); }
+  if (all > 0) {
+    // it turns, leaning over a little; the light's from the top left and the far side of it is dark
+    const sp = b * .00052 - .9, cs = Math.cos(sp), sn = Math.sin(sp), ct = Math.cos(.36), st = Math.sin(.36), turn = v => { const x = v[0] * cs + v[2] * sn, z = -v[0] * sn + v[2] * cs; return [x, v[1] * ct - z * st, v[1] * st + z * ct]; }, Q = BW_BALL.V.map(turn), LX = -.52, LY = -.58, LZ = .63, heat = 1 - .82 * clamp01((b - B.end + 500) / 1300);
+    const glow = g.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.45), sun = E => E; glow.addColorStop(0, `rgba(255,150,70,${.34 * all * clamp01(b / 1500) * (.45 + .55 * heat)})`); glow.addColorStop(1, "rgba(255,120,50,0)"); g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, R * 1.45, 0, 7); g.fill();
+    g.lineJoin = "round"; g.globalAlpha = all; const fly = [];
+    B.faces.forEach(q => { const e = easeIO(clamp01((b - q.dl) / q.d)); q.e = e; if (e <= 0) { fly.push(q); return; } const n = turn(q.n); q.z = n[2]; if (e < 1) { fly.push(q); return; } if (n[2] < -.08) return;
+      const lit = Math.max(0, n[0] * LX + n[1] * LY + n[2] * LZ), k = (.13 + 1.12 * lit) * q.k + .10 * Math.pow(1 - Math.max(0, n[2]), 3), c = q.col.map((v, i) => Math.min(255, v * k + (i ? 0 : 10 * (1 - lit))) | 0); g.fillStyle = g.strokeStyle = `rgb(${c})`; g.lineWidth = .7; g.beginPath(); q.f.forEach((v, j) => g[j ? "lineTo" : "moveTo"](cx + Q[v][0] * R, cy + Q[v][1] * R)); g.closePath(); g.fill(); g.stroke(); });
+    // the seams, once both sides are in
+    [[3.4, "255,96,30", .30], [1.3, "255,190,110", .95]].forEach(([w, col, al]) => { g.lineWidth = w * Math.max(.3, R / B.RB); g.lineCap = "round"; g.strokeStyle = `rgba(${col},${al * (.25 + .75 * heat)})`; g.beginPath(); B.seams.forEach(s => { if (B.faces[s.r[0][1]].e < 1 || B.faces[s.r[1][1]].e < 1) return; const a = Q[s.u], z = Q[s.v]; if (a[2] < .04 || z[2] < .04) return; g.moveTo(cx + a[0] * R, cy + a[1] * R); g.lineTo(cx + z[0] * R, cy + z[1] * R); }); g.stroke(); });
+    // the tiles on their way in
+    fly.sort((x, y) => (x.z || 0) - (y.z || 0)).forEach(q => { const e = q.e; let P; if (e <= 0) { const wait = clamp01(b / 300); P = [0, 1, 2].map(j => { const a = q.a + j * 2.094; return [q.x + Math.cos(a) * q.sz * wait, q.y + Math.sin(a) * q.sz * wait]; }); g.globalAlpha = .8 * all; } else { const mx = cx + turn(q.n)[0] * R, my = cy + turn(q.n)[1] * R, dx = mx - q.x, dy = my - q.y, h = Math.sin(e * Math.PI) * .22 * q.bend, x = q.x + dx * e - dy * h, y = q.y + dy * e + dx * h; P = q.f.map((v, j) => { const a = q.a + j * 2.094 + (1 - e) * 4; return [x + lerp(Math.cos(a) * q.sz, cx + Q[v][0] * R - mx, e), y + lerp(Math.sin(a) * q.sz, cy + Q[v][1] * R - my, e)]; }); g.globalAlpha = all * (q.z < 0 ? 1 - e * .8 : 1); }
+      g.fillStyle = e <= 0 ? `rgb(${q.hot})` : `rgb(${q.col.map(v => Math.min(255, v * 1.15 + 60 * (1 - e)) | 0)})`; g.beginPath(); P.forEach((v, j) => g[j ? "lineTo" : "moveTo"](v[0], v[1])); g.closePath(); g.fill(); });
+    g.globalAlpha = all; if (done > 0) { g.strokeStyle = `rgba(255,214,150,${.55 * done})`; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R + .6, Math.PI * .78, Math.PI * 1.72); g.stroke(); } g.globalAlpha = 1;
+  }
+  // it's in its pin; then the map comes back round it, and not before
+  if (pin && t >= L) { S.bw.el.classList.remove("bwgone"); const k = clamp01((t - L) / 700); if (k < 1) { g.strokeStyle = `rgba(255,213,138,${1 - k})`; g.lineWidth = 1.5; g.beginPath(); g.arc(pin[0], pin[1], 5 + 30 * k, 0, 7); g.stroke(); } }
+  const back = clamp01((t - L) / 700); if (back > 0) { map.classList.remove("bwon"); S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.el.classList.remove("bwgone"); o.el.style.opacity = back.toFixed(2); })); }
+};
+atlBattleworld = function (map, a, b, w) {
+  if (atlFxOn) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); found("battleworld"); return; } atlFxOn = true; map.classList.add("bwon");
+  const { cv, g, at, W, H } = atlLayer(map, null), T0 = 0, BOOM = BW_BOOM, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+  const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
+  // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
+  // point keeps its distance from the contact so the cracks can grow along themselves
+  const grow = () => { const segs = [];
+    const run = (x, y, an, len, d, depth) => { let px = x, py = y, n = Math.ceil(len / .13);
+      for (let i = 0; i < n; i++) { an += rnd(-.42, .42); const s = rnd(.09, .16), nx = px + Math.cos(an) * s, ny = py + Math.sin(an) * s;
+        if (nx * nx - 2 * nx + ny * ny < 0) { segs.push([px, py, nx, ny, d, d + s, depth]); px = nx; py = ny; d += s; }   // stays inside the disc (centre at x = 1)
+        else break;
+        if (depth < 2 && Math.random() < (depth ? .16 : .3)) run(px, py, an + (Math.random() < .5 ? -1 : 1) * rnd(.5, 1.1), len * rnd(.3, .55), d, depth + 1); } };
+    const k = 4 + (Math.random() * 2 | 0); for (let i = 0; i < k; i++) run(0, 0, (i - (k - 1) / 2) * rnd(.3, .42) + rnd(-.12, .12), rnd(1.3, 2.1), 0, 0);
+    return segs; };
+  const worlds = [{ q: a, el: a.el, i: a.el.querySelector("i"), segs: grow() }, { q: b, el: b.el, i: b.el.querySelector("i"), segs: grow() }];
+  let shards = null, embers = null, home = null; const S = bwSetup(map, a, b, W, H, rnd), T = S.T;
+  a.el.classList.add("inc"); b.el.classList.add("inc"); worlds.forEach(o => { o.i.style.opacity = "0"; });
+  haptic([20, 30, 40, 30, 60]);
+  fxRun(T, (t, dt) => {
+    at(); bwBack(S, g, t, dt, map);
+    const k = atlT.k, pull = easeIO(clamp01(t / 1400)), sw = easeIO(clamp01((t - 300) / 1300)), r = r0 * (1 + (SC - 1) * sw), boom = t >= BOOM;
+    // where the dragged Earth is: eased from where you let go until it rests against the other
+    const dx = w[0] - b.x, dy = w[1] - b.y, d = Math.hypot(dx, dy) || 1e-6, ux = dx / d, uy = dy / d, touch = 2 * r / k, grind = t > 1400 && t < BOOM ? Math.sin(t / 55) * .5 / k : 0;
+    const rest = [b.x + ux * touch, b.y + uy * touch], pos = [lerp(w[0], rest[0], pull) - uy * grind, lerp(w[1], rest[1], pull) + ux * grind];
+    if (!boom) { a.ox = (pos[0] - a.x) * k; a.oy = (pos[1] - a.y) * k; atlPlace(map, map.clientWidth, map.clientHeight); }
+    const A = [a.sx + (a.ox || 0), a.sy + (a.oy || 0)], B = [b.sx, b.sy], cd = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1, cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2;
+    worlds[0].c = A; worlds[0].u = [(B[0] - A[0]) / cd, (B[1] - A[1]) / cd]; worlds[1].c = B; worlds[1].u = [(A[0] - B[0]) / cd, (A[1] - B[1]) / cd];
+    // the sky goes red as they close, darkest at the blast
+    const red = clamp01(t / 900) * (1 - clamp01((t - BOOM - 400) / 1500)); g.fillStyle = `rgba(150,10,20,${.3 * red})`; g.fillRect(0, 0, W, H);
+    const heat = clamp01((t - 1300) / 1400), cr = easeIO(clamp01((t - 1700) / (BOOM - 1900)));
+    if (!boom) {
+      worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u;
+        // the world itself: a gold hologram globe, like its dot, that heats to orange as the other one grinds against it
+        const hg = g.createRadialGradient(x - vx * r * .3, y - vy * r * .3, r * .1, x, y, r);
+        hg.addColorStop(0, `rgba(${60 + 40 * heat | 0},${42 - 14 * heat | 0},${16 - 6 * heat | 0},.85)`); hg.addColorStop(.8, `rgba(${120 + 60 * heat | 0},${86 - 30 * heat | 0},${40 - 15 * heat | 0},.75)`);
+        hg.addColorStop(1, `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.95)`);
+        g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+        g.strokeStyle = `rgba(255,${213 - 80 * heat | 0},${138 - 70 * heat | 0},.35)`; g.lineWidth = .8;
+        [.35, .75].forEach(e => { g.beginPath(); g.ellipse(x, y, r * e, r, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(x, y, r, r * e * .6, 0, 0, Math.PI * 2); g.stroke(); });
+        // the cracks: start at the contact and keep running inward, a dark split with a molten line down the middle
+        const reach = cr * 2.2, px = -vy, py = vx, P = (lx, ly) => [x + vx * r - vx * lx * r + px * ly * r, y + vy * r - vy * lx * r + py * ly * r];
+        if (reach > 0) [[3.2, "rgba(20,4,2,.75)"], [2.2, `rgba(255,${90 + 60 * (1 - heat) | 0},40,.55)`], [.9, "rgba(255,238,215,.95)"]].forEach(([lw, col], pass) => {
+          g.strokeStyle = col; g.lineCap = "round"; g.lineJoin = "round";
+          o.segs.forEach(([x1, y1, x2, y2, d1, d2, dep]) => { if (d1 >= reach) return; const f = Math.min(1, (reach - d1) / (d2 - d1)), p1 = P(x1, y1), p2 = P(lerp(x1, x2, f), lerp(y1, y2, f));
+            g.lineWidth = lw * (dep ? .6 : 1) * Math.max(.45, 1 - d1 / 2.4) * (r / 20); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }); });
+        g.restore();
+        g.strokeStyle = `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.9)`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
+      // the seam where they meet burns
+      if (heat > 0) { const s = 8 + 16 * heat + Math.sin(t / 40) * 2, sg = g.createRadialGradient(cx, cy, 0, cx, cy, s); sg.addColorStop(0, `rgba(255,250,235,${heat})`); sg.addColorStop(.4, `rgba(255,140,60,${.8 * heat})`); sg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = sg; g.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
+    } else {
+      if (!shards) {   // the main pair goes: both worlds break apart
+        shards = true; embers = [];
+        worlds.forEach((o, k) => { const [x, y] = o.c, [vx, vy] = o.u; bwBurst(S, x, y, 60, r, k ? 1 : 0, 40, 170, vx, vy, rnd);
+          for (let i = 0; i < 46; i++) { const an = rnd(0, Math.PI * 2), sp = rnd(90, 320); embers.push({ x: x + Math.cos(an) * r * .5, y: y + Math.sin(an) * r * .5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: rnd(.5, 1.2) }); } });
+        a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); worlds.forEach(o => { o.el.style.opacity = "0"; }); home = [cx, cy];
+        haptic([90, 40, 140]);
+      }
+      const f = (t - BOOM) / 1000, [hx, hy] = home;
+      if (f < .8) { const e = f / .8, fg = g.createRadialGradient(hx, hy, 0, hx, hy, 30 + 170 * e); fg.addColorStop(0, `rgba(255,245,230,${1 - e})`); fg.addColorStop(.3, `rgba(255,170,90,${.7 * (1 - e)})`); fg.addColorStop(1, "rgba(255,90,50,0)"); g.fillStyle = fg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 20 + 120 * e, 0, Math.PI * 2); g.stroke(); }
+      embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
+      const back = clamp01((t - S.LAND) / 700); if (back > 0) worlds.forEach(o => { o.el.style.opacity = back.toFixed(2); o.i.style.opacity = back.toFixed(2); });
+    }
+    bwFront(S, g, t, dt, map); bwWords(S, g, t, map, nm);
+  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); map.classList.remove("bwon"); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("battleworld"); });
+  setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 };
 /* MOCKUP END */
 
