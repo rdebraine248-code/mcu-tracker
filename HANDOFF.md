@@ -152,10 +152,36 @@ part wins.
        Run ct79 on the BUILT app (`mockup-data/out/cand/index.html`), not the source: the source has no villain data, so the Raft part fails there.
      - **Looks approved by the owner, leave them alone** (25 December 2026, "11-17 good", from the numbered list): Alioth, Daredevil, Doctor Strange, the Quantum Realm, the Raft's breakout, Hawkeye,
        Captain Marvel. Approved before that: the red illusion, the dance, Is this your king, the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's tree, the Spider-Man villains, Cap's shield, the
-       waiting Watcher. Battleworld ("Battleworld good"). Still waiting for a word: the Mind Stone, the new Eternals, the webs by double-tap. A look approved is not a push approved.
+       waiting Watcher. Battleworld ("Battleworld good"); then "18-22 are fine I think", and "22 was a typo": the Mind Stone, the new Eternals and the webs by double-tap are fine, Bifrost is not. A look approved is not a push approved.
+     - **The owner's next picks** (25 December 2026): Bloodstone, the X-Men's powers, Doom, Assemble, Heads-up (Iron Man), Fantastic (Fantastic Four), Goose, Miss Minutes. "Maybe all/most of the atlas
+       ones too": Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu, Witches' Road, the Duat's scales, Battle of New York, the jump point. The eight are redrawn (below), the Atlas ones are next.
+       Their notes on the way: "You're not looking at reference content anymore?" and "Don't start half assing these anymore". So for every egg: look up how the light and the material behave
+       (stills and the effects teams' interviews) *before* finishing it, look at it, fix it, look again. References are only for behaviour (what fire does, how a hologram glitches); every shape is the app's own.
+     - **The eight** (same gestures as before, all on `pageFx()`, block `redo`; not on main, waiting for the owner's word):
+       *Bloodstone* (`wolfEgg`, hold the name): the stone is the only colour on a black and white page; its light streams out between the titles, it beats twice, and claws come through the page.
+       *Doom* (`doom`, hold Avengers: Doomsday): rebuilt from Jack Kirby's dots. The film's effects team drew his energy as black dots with the light only in the gaps between them. Black beads come off the words and swarm a
+       green light in his hand; let go, a ring sweeps out and the whole page is a flat Kirby Krackle panel; the dots shrink away. Plays the same on the timeline, where the page copied is `document.body` (`host`).
+       *Mutant powers* (`xPower`, hold the FoX-Men's name, ten in turn): claws, Cerebro (the words become a globe of lights, one of them red), Storm, Cyclops, Jean (the page burns from the bottom up and a bird of fire
+       brings it back), Nightcrawler (titles sucked out and thrown in somewhere else), Iceman, Pyro, Colossus, Jubilee.
+       *Assemble* (`avengersRing`, hold the name): the page breaks in six, each piece lit its own colour, round a braid of six dim strands. Each piece that comes home
+       lights its strand; with the sixth the braid pulls tight into one ring and goes out over the page. (A big glowing logo in the middle was the first try: it wasn't ours, and it flashed 4.5 a second.)
+       *Heads-up* (`ironHud`, pull the name down): a slatted visor comes down with it, dark, then the page from inside: his watermark is the main dial and counts the titles as it finds them (it says which you've seen), and it
+       takes them all down at once.
+       *Fantastic* (`ffStretch`, `ffInvisible`, `ffTorch`, `ffThing`, four taps, a different one each time): the page reaches over the top of the phone, round the back and up from underneath; the words split six ways like cut
+       glass and only the edges of the glass can be seen; fire that flies down the list from side to side and sets the titles' own lines
+       alight, which go out to ash; the page goes to rock plate by plate and is punched.
+       *Goose* (`sideGoose`, tap her card in Captain Marvel's log): her mouth is a door, twelve arms take hold of the page and pull it in like a cloth, only her card is left; then she coughs it up.
+       *Miss Minutes* (`sideMinutes`, tap her card in Loki's log): a clock of the app's own design comes up off the card as a hologram and winds the log back a tick
+       at a time, counting what's left on the record, down to 00, "Nothing has happened yet", then forward. (A big hologram of the character waving was the first try; it covered the log being rewound, which is the egg.)
+       **Everything drawn new is our own**: own shapes, no logos, no copies of a film's props or shots. The moment comes from what happens to the page.
+       Flashing, measured on the clips the same strict way (limit 3): Jean 2 (red), Stretch 1.5, everything else 1 or less. Pyro went round twice at first and was 5 in red, so he goes round once.
+       New tools: `pageSheet()` copies any page (set `sheetOf`, or pass `host` to `pageFx`), `bareSheet` and `bareLog` (the page without its words), `markSheet` (its watermark alone, whole if asked), `glowOf` (soft light round a
+       picture), `buzz` (a list of haptics by time), `pageFxG()` (the flat canvas on top). Set `So` wherever the page is meant to be covered, or scraps of the real words show through. Tests: ct80, on the BUILT app.
+       Two traps this batch fell into. The logs start their eggs from a table (`SIDE`) that holds the functions themselves, so replacing `sideGoose` or `sideMinutes` later did nothing for a real tap until the table was
+       changed too (end of the block): test every egg from its real gesture, a clip that calls the function proves nothing. And size things off the screen's shape (`min(R.x, R.y * .46)`), not its width, or they swallow the page sideways.
      - **The owner decides what gets fixed next, and in which order** ("Give me the full list of eggs and we'll decide"). They have the numbered list of all 72. Don't start the queue below without their pick.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
-       tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10, in the order given to
+       tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above; then the eight (above). *Still to do, 10, in the order given to
        the owner:* Bifrost, Sokovia, Titan's moon, Tiamut, Dormammu; then Bloodstone, Witches' Road, the Duat's scales, Awesome Mix, the X-Men's powers (ten of them). *Maybe, only if asked, 4:* Assemble,
        Doom, Battle of New York, the jump point. *Waiting for a yes:* the Compound's one egg, Endgame's portals. *Leave alone:* Hulk, the
        Punisher, Defenders, Fury's cards, Iron Man, Worthy, Moon Knight, Winter Soldier, Fantastic Four, Thunderbolts, New realities, Whistle, Civil War, and the 24 that are small on purpose or open a page.
@@ -170,7 +196,7 @@ part wins.
      once, and with reduced motion a dropped world goes back to its place. Live main still has the old behaviour.
   To see it: `KEEP="listeggs-css listeggs movedeggs-css movedeggs redo-css redo" python3 mainprep.py out/cand_src.html`, then `SRC=out/cand_src.html python3 build_tb.py "note"`.
   **After "push":** take the MOCKUP markers off those six blocks (`redo` replaces the old `lokiGrab`, `tenRings`, `openCosmos` and its `.fx-eyes`: delete those), delete the cut blocks (cxback, neweggs, snapstones), build, run the full suite
-  (ct77, ct78 and ct79 are new and in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
+  (ct77, ct78, ct79 and ct80 are new and in it; it has not been run whole on this yet), push main. Then the app is finished: new eggs only one at a time, when a great idea
   comes up.
 - **Main's push before this:** `80e1c25` (18 December 2026, "Go on step 1"): Stane, Vanko and Killmonger in the Raft; the Darkhold and
   the Accords in their own Collection files; rule names on tiles, chapter labels on archive cards, Drax's egg cut, the dance in
