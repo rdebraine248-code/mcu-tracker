@@ -179,6 +179,9 @@ part wins.
        picture), `buzz` (a list of haptics by time), `pageFxG()` (the flat canvas on top). Set `So` wherever the page is meant to be covered, or scraps of the real words show through. Tests: ct80, on the BUILT app.
        Two traps this batch fell into. The logs start their eggs from a table (`SIDE`) that holds the functions themselves, so replacing `sideGoose` or `sideMinutes` later did nothing for a real tap until the table was
        changed too (end of the block): test every egg from its real gesture, a clip that calls the function proves nothing. And size things off the screen's shape (`min(R.x, R.y * .46)`), not its width, or they swallow the page sideways.
+     - **The Atlas nine, watched on a phone (25 December 2026):** they're all drawn about 100 pixels wide at the pin, on a map that is only a strip on Earth, so most can hardly be seen; nothing happens to the map itself.
+       *Redo:* Sokovia (it rises off the top of the strip, so the best part is out of sight: a real fault), Titan's moon, Battle of New York (a few faint streaks), Bifrost, Dormammu, Witches' Road (and drop the song's words),
+       the Duat's scales (clear, but a drawing laid over the map). *Leave:* the jump point, and Tiamut's joke, but bigger. The way to do it: the map acts, over the whole screen, as Hela's ceiling and Battleworld do. Not started.
      - **The owner decides what gets fixed next, and in which order** ("Give me the full list of eggs and we'll decide"). They have the numbered list of all 72. Don't start the queue below without their pick.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
        tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above; then the eight (above). *Still to do, 10, in the order given to
