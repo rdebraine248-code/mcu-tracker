@@ -13796,6 +13796,7 @@ const RING_F = `precision highp float; varying vec3 n,w; varying vec2 q; uniform
     // the fire along one edge, never whole
     float x=q.x/6.2832, br=smoothstep(.40,.62,nz(vec2(x*22.+K*7.,T*2.2+K))*.65+nz(vec2(x*70.-T*4.,K*3.))*.45), at=q.y-.62, ln=exp(-at*at*13.)*br, wd=exp(-at*at*2.6)*(.35+.65*br);
     vec3 hue=mix(vec3(.20,.36,1.),vec3(1.,.46,.08),G), hot=mix(vec3(.62,.76,1.),vec3(1.,.90,.62),G); c=mix(c,c*mix(vec3(.72,.8,1.05),vec3(1.12,.95,.75),G),E); c+=(hue*wd*1.05+hot*ln*1.5+hue*fr*.4)*E; gl_FragColor=vec4(min(c,1.),1.); }`;
+let RINGDARK = false;   // true: the page goes dark teal under the rings (the first look)
 tenRings = function () {
   if (ringsOn) return; ringsOn = true; const circles = [...panel.querySelectorAll("svg circle")].filter(c => (c.getAttribute("stroke") || "").toUpperCase() === "#B80F0A"), quit = () => { ringsOn = false; found("tenrings"); };
   if (!circles.length || REDUCED) { quit(); return; }
@@ -13825,7 +13826,7 @@ tenRings = function () {
   const BLUE = puffSprite("70,110,255"), PALE = puffSprite("205,220,255"), GOLD = puffSprite("255,140,36"), HOTG = puffSprite("255,232,180"), glow = (im, x, y, r, a) => { if (a <= .01) return; g.globalAlpha = Math.min(1, a); g.drawImage(im, x - r, y - r, r * 2, r * 2); };
   const curve = P => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) g.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); g.lineTo(P[P.length - 1][0], P[P.length - 1][1]); };
   const dust = Array.from({ length: 80 }, () => ({ a: Math.random() * 6.28, d: .15 + Math.random() * .95, s: .3 + Math.random(), z: Math.random(), p: Math.random() * 6.28 })), zaps = []; let last = -1, lit = -1, blown = false, stopd = false;
-  svg.style.transition = "opacity .15s"; svg.style.opacity = "0"; panel.classList.add("tr-on"); haptic([20, 40, 20, 40, 20, 40, 20]);
+  svg.style.transition = "opacity .15s"; svg.style.opacity = "0"; if (RINGDARK) panel.classList.add("tr-on"); haptic([20, 40, 20, 40, 20, 40, 20]);
   const done = () => { cv.remove(); lock.remove(); K.free(); svg.style.transition = "opacity .3s"; svg.style.opacity = ""; panel.classList.remove("tr-on"); things.forEach(q => { q.el.style.transform = q.el.style.willChange = q.el.style.transformOrigin = ""; }); quit(); };
   fxRun(END, (t, dt) => {
     if (!panel.isConnected || panel.hidden) return true; g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
@@ -13844,7 +13845,7 @@ tenRings = function () {
     { const al = seg(t, TURN + 500, WHEEL + 250) * (1 - seg(t, SHUT + 300, BLAST)); if (al > 0) { const N = 60; for (let i = 0; i < 6; i++) { const L = Array.from({ length: N + 3 }, (_, j) => { const a = j / N * 6.2832 + wa(t), o = 9 * Math.sin(j / N * 6.2832 * 3 + i * 1.9 + t / 130), sh = 1 - .75 * E(seg(t, SHUT, SHUT + 520)), S = scr([C[0] + Math.cos(a) * (RX * sh + o), C[1] + Math.sin(a) * (RY * sh + o), 60]); return S; }); g.globalAlpha = al * .16; g.strokeStyle = "#FF7A1A"; g.lineWidth = 10; curve(L); g.stroke(); g.globalAlpha = al * .55; g.strokeStyle = "#FFC06A"; g.lineWidth = 1.6; curve(L); g.stroke(); } } }
     zaps.forEach(z => { const f = (t - z.t) / 240; if (f > 1) return; glow(PALE, z.x, z.y, 10 + 22 * f, (1 - f) * .9); glow(BLUE, z.x, z.y, 22 + 40 * f, (1 - f) * .55); });
     /* the dark goes, from the middle out, when they fire */
-    if (t > BLAST) { if (!blown) { blown = true; panel.classList.add("tr-off"); panel.classList.remove("tr-on"); haptic([90, 40, 160]); } const f = back, R1 = D * .74 * Math.pow(f, .9) + 20; g.globalCompositeOperation = "source-over"; if (f < 1) { const q = g.createRadialGradient(C[0], C[1], Math.max(0, R1 - 90), C[0], C[1], R1 + 130), a = 1 - seg(f, .82, 1); q.addColorStop(0, "rgba(255,170,70,0)"); q.addColorStop(.30, `rgba(255,196,110,${.55 * a})`); q.addColorStop(.42, `rgba(255,240,205,${a})`); q.addColorStop(.52, `rgba(255,146,42,${a})`); q.addColorStop(.72, `rgba(92,38,12,${a})`); q.addColorStop(1, `rgba(13,24,28,${a})`); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(0, 0, W, H); }
+    if (t > BLAST) { if (!blown) { blown = true; panel.classList.add("tr-off"); panel.classList.remove("tr-on"); haptic([90, 40, 160]); } const f = back, R1 = D * .74 * Math.pow(f, .9) + 20; g.globalCompositeOperation = "source-over"; if (f < 1) { const q = g.createRadialGradient(C[0], C[1], Math.max(0, R1 - 90), C[0], C[1], R1 + 130), a = 1 - seg(f, .82, 1); q.addColorStop(0, "rgba(255,170,70,0)"); q.addColorStop(.30, `rgba(255,196,110,${.55 * a})`); q.addColorStop(.42, `rgba(255,240,205,${a})`); q.addColorStop(.52, `rgba(255,146,42,${a})`); q.addColorStop(.72, RINGDARK ? `rgba(92,38,12,${a})` : `rgba(255,170,80,${a * .35})`); q.addColorStop(1, RINGDARK ? `rgba(13,24,28,${a})` : "rgba(255,190,120,0)"); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(0, 0, W, H); }
       const fl = 1 - seg(t, BLAST + 40, BLAST + 260); if (fl > 0) { const q = g.createRadialGradient(C[0], C[1], 0, C[0], C[1], D * .62); q.addColorStop(0, "rgba(255,250,236,1)"); q.addColorStop(.35, "rgba(255,232,186,.98)"); q.addColorStop(1, "rgba(255,170,80,.75)"); g.globalAlpha = fl; g.fillStyle = q; g.fillRect(0, 0, W, H); } }
     if (t > TURN + 1000 && t < BLAST) { const c = E(seg(t, SHUT + 200, BLAST)); g.globalCompositeOperation = "lighter"; glow(GOLD, C[0], C[1], 60 + 190 * c, c * .9); glow(HOTG, C[0], C[1], 10 + 90 * c * (1 + .1 * Math.sin(t / 22)), c); }
     /* the rings themselves */
@@ -14158,6 +14159,96 @@ openCosmos = function () {
   fxRun(11200, t => { if (cosmos !== c) return true; const o = E(seg(t, 0, 4600)); if (!c.set) skies.forEach(d => { d.style.opacity = o; }); if (o === 1) c.set = 1; if (t > 3600) draw(E(seg(t, 3600, 7600)), E(seg(t, 7700, 8400)) * shut(t - 10300)); }, () => { if (cosmos === c) { draw(1, 1); setTimeout(blink, 8000); } });
 };
 { const shut = closeCosmos; closeCosmos = function () { const c = cosmos; shut(); if (c && c.free) setTimeout(c.free, 900); }; }
+/* ---------- Alioth (owner, 25 December 2026: "What's next to redesign? Alioth?"). Hold anywhere in Pruned Characters or Pruned Timelines. He's made of smoke,
+   as ILM drew him for Journey Into Mystery: a violet storm boils up behind the titles, two red eyes light in it, a skull of smoke leans out and opens its
+   jaws, and everything on the page is dragged down its throat. Then he swallows the screen; inside, red lightning turns green, as it did when they enchanted
+   him, and he parts and lets the page go ---------- */
+// puffs: a block of cloud 64 deep, laid out flat as 64 tiles; three sizes of round billow in one look
+const PUFF_FRAG = `precision highp float; vec3 h(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+  float w(vec3 x,float n){ x*=n; vec3 i=floor(x),f=x-i; float d=1.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++) for(int c=-1;c<2;c++){ vec3 o=vec3(float(a),float(b),float(c)), r=o+h(mod(i+o,n)+n*7.)-f; d=min(d,dot(r,r)); } return 1.-d; }
+  void main(){ vec2 c=gl_FragCoord.xy,t=floor(c/66.); vec3 p=vec3((c-t*66.-1.)/64.,(t.x+t.y*8.)/64.); gl_FragColor=vec4(w(p,4.),w(p,8.),w(p,16.),1.); }`;
+const STORM_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,Sw; uniform float T,Ey,J,Hz,Wl,Ho,Gn,Fd; uniform vec4 B; uniform sampler2D N;
+  vec3 puff(vec3 p){ p=fract(p)*64.; float z=floor(p.z), y=mod(z+1.,64.); vec2 u=p.xy+1.; return mix(texture2D(N,(vec2(mod(z,8.),floor(z/8.))*66.+u)/528.).rgb,texture2D(N,(vec2(mod(y,8.),floor(y/8.))*66.+u)/528.).rgb,p.z-z); }
+  const mat3 M=mat3(0.,.80,.60,-.80,.36,-.48,-.60,-.48,.64);
+  float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+  float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+  float ell(vec3 p,vec3 r){ float a=length(p/r),b=length(p/(r*r)); return a*(a-1.)/b; }
+  float cap(vec3 p,vec3 a,vec3 b,float r,float s){ vec3 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(r,s,h); }
+  vec3 inHead(vec3 p){ vec3 q=p-vec3(Sw,Hz); float a=Sw.x*.5,c=cos(a),s=sin(a); q.xz=mat2(c,-s,s,c)*q.xz; a=-.04+.34*J; c=cos(a); s=sin(a); q.yz=mat2(c,-s,s,c)*q.yz; return q; }
+  // a skull: brow, cheekbones, a long snout with a hole for a nose, fangs, and a jaw on a hinge
+  float skull(vec3 q,out float tooth){ q.x=abs(q.x);
+    float h=ell(q-vec3(0.,.60,.36),vec3(.60,.50,.74)); h=smin(h,cap(q,vec3(.09,.37,-.44),vec3(.66,.70,-.02),.115,.10),.09); h=smin(h,cap(q,vec3(.33,-.02,-.30),vec3(.66,.16,.30),.10,.11),.10);
+    h=smin(h,cap(q,vec3(0.,.26,-.22),vec3(0.,-.34,-.78),.25,.185),.11); h=smin(h,ell(q-vec3(.14,-.42,-.72),vec3(.13,.11,.17)),.07);
+    h=smax(h,-ell(q-vec3(0.,-.05,-.80),vec3(.115,.20,.24)),.05); h=smax(h,-ell(vec3(q.x-.33,q.y-.23-.45*(q.x-.33),q.z+.42),vec3(.20,.12,.27)),.05);
+    tooth=min(cap(q,vec3(.175,-.44,-.80),vec3(.140,-.92,-.78),.074,.003),cap(q,vec3(.27,-.38,-.58),vec3(.255,-.68,-.55),.048,.004));
+    vec3 j=q-vec3(0.,-.10,.12); float a=J*.78,c=cos(a),s=sin(a); j.yz=mat2(c,s,-s,c)*j.yz; j+=vec3(0.,-.10,.12);
+    float w=cap(j,vec3(.46,-.12,.14),vec3(.21,-.64,-.56),.12,.095); w=smin(w,cap(j,vec3(.21,-.64,-.56),vec3(0.,-.72,-.72),.095,.105),.07);
+    tooth=min(tooth,min(cap(j,vec3(.13,-.64,-.70),vec3(.125,-.28,-.74),.050,.004),cap(j,vec3(.27,-.54,-.42),vec3(.26,-.34,-.44),.040,.004)));
+    return min(h,w); }
+  float crease,hd;
+  float map(vec3 p){
+    vec3 w=M*p*(Wl>.5?.62:.37)+vec3(T*.030,-T*.045,T*.050), a=puff(w), b=puff(M*w*5.9+vec3(-T*.10,T*.13,T*.07));
+    float lo=a.r*.54+a.g*.26+a.b*.12+b.r*.055+b.g*.025, hi=a.g*.16+a.b*.38+b.r*.28+b.g*.13+b.b*.05; crease=lo; hd=0.;
+    if(Wl>.5){ float d=1.35-p.z; d=smax(d,Ho*(p.z*.75)-length(p.xy*vec2(1.,min(1.,R.x/R.y*1.35))),.35); return d-(lo-.60)*1.35; }
+    vec3 m=vec3(Sw.x*.4,.15,Hz+2.75); float g=1.5; vec3 G=g*vec3(.60+.48*R/min(R.x,R.y),1.);
+    float d=ell(p-m-vec3(0.,.35,.15),vec3(1.45,1.8,1.1)*G); d=smin(d,length(p-m-vec3(-1.25,-1.45,-.1)*G)-1.15*g,.5); d=smin(d,length(p-m-vec3(1.35,-1.25,.1)*G)-1.25*g,.5); d=smin(d,length(p-m-vec3(.45,1.9,.3)*G)-1.35*g,.5); d=smin(d,m.z+.7-p.z,.7); d=smax(d,Ho*(p.z*.75)-length(p.xy*vec2(1.,min(1.,R.x/R.y*1.35))),.6)-(lo-.60)*1.5;
+    float th, k=skull(inHead(p),th)-(hi-.62)*.20; k=smin(k,th-(hi-.62)*.05,.03)+(1.-Ey)*.9+step(Ey,.001)*9.; hd=smoothstep(.10,-.04,k-d); crease=mix(crease,hi,hd); return smin(d,k,.06); }
+  void main(){ vec2 u=(v-.5*R)/min(R.x,R.y)*2.; u.y=-u.y; vec3 rd=normalize(vec3(u*.40,1.)), L=normalize(vec3(.55,.75,-.35));
+    float t=Wl>.5?.35:max(.12,Hz-1.5), A=0.; vec3 C=vec3(0.); vec3 hot=vec3(1.,.36,.34), deep=vec3(.62,.06,.13);
+    t+=.11*fract(sin(dot(v,vec2(12.9,78.2)))*43758.5);
+    for(int i=0;i<84;i++){ vec3 p=rd*t, q=vec3(9.); float d=map(p), cr=crease, h=hd, dt=d>.07?d*.62:.020+.0085*t, ee=0.;
+      if(Wl<.5){ q=inHead(p); q.x=abs(q.x); vec3 z=q-vec3(.32,.23,-.27); ee=dot(z,z); C+=(1.-A)*Ey*min(dt,.1)*hot*(6.*exp(-ee*95.)); z=q-vec3(0.,-.55,-.10); C+=(1.-A)*J*min(dt,.12)*deep*1.7*exp(-dot(z,z)*9.); }
+      if(d>.07){ t+=dt; if(p.z>Hz+4.5) break; continue; }
+      float den=clamp(.10-d*mix(5.,9.,h),0.,1.); if(den>.001){ float s=map(p+L*.10), lit=clamp((s-d)*3.4+.42,0.,1.), up=smoothstep(.36,.90,cr);
+        vec3 c=mix(vec3(.050,.045,.118),vec3(.150,.140,.250),up*(.25+.75*lit)); c+=vec3(.25,.24,.32)*pow(lit*up,3.); c=mix(c,vec3(.085,.082,.165),smoothstep(1.5,4.5,p.z-Hz)*.75*(1.-Wl)); c*=1.-.35*Wl;
+        c=mix(c,vec3(.050,.050,.120)+vec3(.36,.375,.49)*pow(up,1.4)*(.18+.82*lit),h*.9);
+        if(Wl>.5){ float g=smoothstep(0.,.24,Gn*1.3-length(p.xy)/p.z), r=(1.-g)*(1.-g); g*=g; hot=vec3(1.,.36,.34)*r+vec3(.42,1.,.55)*g; deep=vec3(.62,.06,.13)*r+vec3(.05,.50,.22)*g; }   // green spreads from the middle
+        c+=Wl*deep*(.62-.60*up); c+=(B.w*exp(-dot(p-B.xyz,p-B.xyz)*2.6))*mix(deep,hot,.35)*(1.15-up*.7);
+        if(Wl<.5){ float fl=puff(q*.9+vec3(0.,-T*.3,T*.1)).g; c+=Ey*(hot*1.9*exp(-ee*46.)*(.35+fl)+deep*.55*exp(-ee*15.)*(1.2-up));
+          vec3 z=q-vec3(.40,-.28,.55); float e=exp(-dot(z,z)*3.2)*(1.-h)*Ey; c=mix(c,c*.35,e)+(deep*1.05+hot*.45*(1.-up))*e; z=q-vec3(0.,-.40,.04); e=dot(z*vec3(1.,.8,.9),z); c+=J*(hot*1.2*exp(-e*20.)+deep*.8*exp(-e*6.)*(1.-h*.6))*(1.2-up); }
+        else { float r=length(p.xy)-Ho*p.z*.75; c+=Gn*step(.01,Ho)*(hot*.55*exp(-r*r*9.)+deep*.5*exp(-r*r*1.6))*(1.2-up); }
+        float al=1.-exp(-den*mix(2.0,3.2,h)); C+=c*al*(1.-A); A+=al*(1.-A); if(A>.985) break; }
+      t+=dt; }
+    if(Wl<.5){ for(int i=0;i<2;i++){ vec3 e=vec3(Sw,Hz)+vec3(i==0?-.31:.31,.27,-.36); vec2 q=u-e.xy/e.z/.40; float k=e.z*.40; C+=Ey*deep*.30*exp(-dot(q,q)*k*k*5.)*A; } }
+    C*=Fd; gl_FragColor=vec4(min(C,vec3(A)),A); }`;
+const stormKit = (W, H, k) => { const K = glKit(W * k, H * k, FXVERT, STORM_FRAG); if (!K) return null; const gl = K.gl, b = K.prog(FXVERT, PUFF_FRAG), n = 528, t = gl.createTexture(), f = gl.createFramebuffer(); if (!b) return null;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, n, n); gl.bindAttribLocation(b.p, 0, "a"); gl.linkProgram(b.p); b.use(); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, K.cv.width, K.cv.height);
+  K.main.use(); gl.uniform1i(K.main.u("N"), 0); gl.uniform2f(K.main.u("R"), W, H); return K; };
+let AQ = .7, AQLOW = .34;   // how finely the smoke is drawn, per page pixel: it's soft, so this is plenty; a phone that can't keep up gets less, down to the second
+alioth = function () {
+  if (REDUCED) { found("alioth"); return; } if (aliothOn) return;
+  const W = innerWidth, H = innerHeight, K = stormKit(W, H, AQ); if (!K) { found("alioth"); return; }
+  aliothOn = true; const gl = K.gl, m = K.main, E = easeIO, cl = clamp01, seg = (t, a, b) => cl((t - a) / (b - a)), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  // the storm is behind the titles until he swallows them, then over everything
+  const back = document.createElement("canvas"), bg = back.getContext("2d"); back.width = K.cv.width; back.height = K.cv.height; back.setAttribute("aria-hidden", "true"); back.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:-1;pointer-events:none`; panel.prepend(back);
+  const { cv, g } = fxCanvas(98), JAW = 1650, EAT = 1900, LUNGE = 3600, IN = 4400, PART = 5150, END = 6600;
+  const D = Math.min(W, H) / 2, go = t => E(seg(t, LUNGE, IN - 180)), sway = t => { const f = go(t); return [Math.sin(t / 900) * .10 * cl(t / 900) * (1 - f), lerp(.10 + Math.sin(t / 700) * .05, .66, f)]; }, hz = t => lerp(lerp(5.4, 2.9, E(seg(t, 200, 2000))), .42, Math.pow(seg(t, LUNGE, IN), 1.7)), at = (p, z) => [W / 2 + p[0] / z / .40 * D, H / 2 - p[1] / z / .40 * D];
+  const mouth = t => { const s = sway(t), z = hz(t); return at([s[0], s[1] - .62], z - .3); };
+  // everything on the page, in the order it's torn off: what is nearest the jaws first
+  const M0 = mouth(EAT), kin = [...panel.querySelectorAll(".row, .earthh, .hrow > *, .pquote, .ptxt, .psub > *, .pbar, .pwm .emb, #pDone > *")];
+  const things = kin.map(el => ({ el, b: el.getBoundingClientRect() })).filter(q => q.b.height && q.b.top < H && q.b.bottom > 0).map(q => { const x = q.b.left + Math.min(q.b.width / 2, 150), y = q.b.top + q.b.height / 2; return { ...q, x, y, d: Math.hypot(x - M0[0], y - M0[1]) }; }).sort((a, b) => a.d - b.d);
+  things.forEach((q, i) => { q.at = EAT + i / Math.max(1, things.length) * 1150 + (i % 3) * 40; q.w = (i % 2 ? 1 : -1) * (30 + (i * 37 % 50)); q.el.style.transformOrigin = `${q.x - q.b.left}px 50%`; q.el.style.willChange = "transform"; });
+  const free = () => things.forEach(q => { ["transform", "transformOrigin", "willChange", "opacity"].forEach(k => { q.el.style[k] = ""; }); });
+  const ash = []; let slow = 0, k = AQ, bolt = [0, 0, 0, 0], next = 500, over = false, dark = false, roared = 0; haptic([20, 50, 20, 50, 30, 50, 40]);
+  fxRun(END, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; const s = sway(t), z = hz(t), inn = t >= IN; slow = dt > .024 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > AQLOW) { slow = 0; k = Math.max(AQLOW, k * .78); K.cv.width = back.width = Math.round(W * k); K.cv.height = back.height = Math.round(H * k); gl.viewport(0, 0, K.cv.width, K.cv.height); } const gn = seg(t, IN + 340, IN + 960);
+    if (inn && !dark) { dark = true; next = t + 90; } if (t > next && t < END - 900) { next = t + (inn ? 130 : 170) + Math.random() * (inn ? 90 : 380); bolt = inn ? [(Math.random() - .5) * 1.1, (Math.random() - .5) * 1.7 * Math.min(1.4, H / W), 1.55 + Math.random() * .4, 2.6] : [(Math.random() < .5 ? -1 : 1) * (.8 + Math.random() * .8), (Math.random() - .4) * 2.6, z + .9 + Math.random() * .4, .75]; } bolt[3] *= Math.exp(-dt * (inn ? 5 : 7));
+    const U = { T: t / 1000, Ey: E(seg(t, 850, 1450)), J: E(seg(t, JAW, JAW + 500)) * (.82 + .18 * Math.sin(t / 60) * (t < LUNGE ? .5 : 0)) + .45 * go(t), Hz: z, Wl: inn ? 1 : 0, Ho: inn ? Math.pow(seg(t, PART, END - 80), 1.45) * 2.15 : lerp(W > H ? 1.55 : 1.25, -1, 1 - Math.pow(1 - seg(t, 0, 2000), 1.5)),   /* he closes in from the edges, and at the end opens from the middle */
+      Gn: gn, Fd: inn ? lerp(.12, 1, seg(t, IN, IN + 200)) : lerp(1, .12, E(seg(t, IN - 150, IN))) };
+    for (const k in U) gl.uniform1f(m.u(k), U[k]); gl.uniform2f(m.u("Sw"), s[0], s[1]); gl.uniform4f(m.u("B"), ...bolt); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const up = t > LUNGE; if (up !== over) { over = up; if (up) bg.clearRect(0, 0, back.width, back.height); }
+    g.clearRect(0, 0, W, H); if (up) { g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H); } else { bg.clearRect(0, 0, back.width, back.height); bg.globalAlpha = cl(t / 200); bg.drawImage(K.cv, 0, 0); }
+    if (t > JAW && !roared) { roared = 1; haptic([200, 40, 120, 40, 260]); }
+    // what he breathes in
+    const Q = mouth(t); if (!inn) things.forEach((q, i) => {
+      if (t < q.at) { const k = seg(t, 1300, EAT) * 1.6; q.el.style.transform = `translate(${Math.sin(t * .05 + i * 2) * k}px,${Math.cos(t * .043 + i) * k}px)`; return; }
+      const f = Math.min(1, (t - q.at) / 620), e = f * f * (.35 + .65 * f), dx = Q[0] - q.x, dy = Q[1] - q.y, n = Math.hypot(dx, dy) || 1, arc = Math.sin(e * Math.PI) * q.w; q.el.style.transform = `translate(${dx * e - dy / n * arc}px,${dy * e + dx / n * arc}px) rotate(${q.w * .5 * e}deg) scale(${lerp(1, .05, Math.pow(e, .8))})`; q.el.style.opacity = 1 - seg(e, .72, 1);
+      if (f < .7) for (let k = 0; k < 2; k++) ash.push({ x: q.b.left + Math.random() * Math.min(q.b.width, 260) + dx * e, y: q.y + dy * e + (Math.random() - .5) * 16, l: 0, m: .35 + Math.random() * .3, s: .8 + Math.random() * 1.6 }); });
+    if (inn && things.length && !things.out) { things.out = 1; free(); }
+    for (let i = ash.length - 1; i >= 0; i--) { const p = ash[i]; p.l += dt; const f = p.l / p.m; if (f >= 1 || up) { ash.splice(i, 1); continue; } const e = 1 - Math.pow(1 - .16 * f, 60 * dt); const ox = p.x, oy = p.y; p.x += (Q[0] - p.x) * e; p.y += (Q[1] - p.y) * e; g.globalAlpha = .75 * (1 - f * f); g.strokeStyle = f > .6 ? "#FF7F78" : "#CFC8DF"; g.lineWidth = p.s; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x + (p.x - ox) * .8, p.y + (p.y - oy) * .8); g.stroke(); } g.globalAlpha = 1;
+  }, () => { free(); back.remove(); cv.remove(); lock.remove(); K.free(); aliothOn = false; found("alioth"); });
+};
 /* MOCKUP END */
 
 /* MOCKUP BEGIN movedeggs */

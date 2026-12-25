@@ -87,11 +87,18 @@ part wins.
        at Odin's side with Mjolnir ("breaks away to reveal the real ceiling not just nothing"); then he paints it over. A spear is kept straight through the aging
        (`keep`, `FRESCO.kept`; "The spear is the jagged").
      - *The ten rings* (`tenRings`): same start, tap one of the ten along the top of Shang-Chi's box. Blue whip and coil, the circle turning gold, one blast, home.
+       The page went dark teal under them so the blue would glow; the owner asked why it turns blue. It wasn't the film's, so it's off: the page stays paper
+       (`RINGDARK = false`; `true` brings the dark back). Tell them if they ask; they haven't answered on it yet.
      - *Loki's tree* (`lokiGrab`): same start, hold and pull up to the title. The threads, then Yggdrasil out of them.
      - *The waiting Watcher* (`openCosmos`; not an Agent File): leave the app alone 90 to 120 seconds. Space behind the page, then What If...?'s silhouette of him
        (measured from a frame), **behind the page's text and cards, never drawn over it** ("need to be in the background not drawn over"), on every tab, the Network's
        page too; he moves a little if his eyes would land behind a card. The sky's drift settles and never starts over. The other Watcher egg (other realities) is as it was.
-     - Next picks if the owner wants more, in order: Alioth, Daredevil's radar, Strange's runes, the Quantum Realm, Doc Ock's arm. None started: ask first.
+     - *Alioth* (`alioth`, from the show's frames): same start, hold anywhere in Pruned Characters or Pruned Timelines. Violet smoke closes in behind the page from the
+       edges, his eyes and jaw come out of it, the titles are pulled into his mouth, he lunges over the screen, red lightning inside him, then the green of
+       Loki and Sylvie's enchantment and he parts. 6.6 seconds. He's drawn a pixel at a time, so `AQ` lowers his detail by itself on a slow phone. Not yet seen on a real one.
+     - The owner thinks most of the rest need a pass ("maybe most of them need a pass", 25 December 2026). My order: Daredevil's radar (mostly a black screen; should be
+       "a world on fire"), Strange's runes (thin lines), the Quantum Realm (flat circles), Doc Ock's arm (a string of beads), then the webs, the Eternals' circles and
+       the X-Men's claws. Leave alone: the Punisher's skull, Hulk, the Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,
