@@ -147,6 +147,9 @@ part wins.
        *Battleworld* ("needs fixing", they didn't say what). Found and fixed: words printed over the map's names, about two dead seconds after the blast, a flat planet, names coming back over it. Now the
        names step out while it plays (`.bwon`), the count runs down one by one, and the planet is round, lit and turning, a country for each broken world. Code: block `redo`, from `BW_BOOM`.
        Run ct79 on the BUILT app (`mockup-data/out/cand/index.html`), not the source: the source has no villain data, so the Raft part fails there.
+     - **Looks approved by the owner, leave them alone** (25 December 2026, "11-17 good", from the numbered list): Alioth, Daredevil, Doctor Strange, the Quantum Realm, the Raft's breakout, Hawkeye,
+       Captain Marvel. Approved before that: the red illusion, the dance, Is this your king, the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's tree, the Spider-Man villains, Cap's shield, the
+       waiting Watcher. Still waiting for a word: the Mind Stone, the Eternals, Battleworld, the webs. A look approved is not a push approved.
      - **The owner decides what gets fixed next, and in which order** ("Give me the full list of eggs and we'll decide"). They have the numbered list of all 72. Don't start the queue below without their pick.
      - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
        tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10, in the order given to
