@@ -104,15 +104,24 @@ part wins.
        - *Strange* (`strangeRunes`; double-tap the rings at the top right): Kamar-Taj's seal (two squares crossed, seven small seals, the star) opens over the page, and
          the page turns and folds in rings like the Mirror Dimension, then winds home. 4.7 seconds. The rings turn slowly on purpose: a full spin flickered over a
          third of the screen.
-       - *The Quantum Realm* (`quantum`; pinch the box smaller): the whole box now shrinks under the fingers (`pinch` handlers, live code), falls past microbes and the
-         water bear, through the dark where it sees itself repeated, into the red and gold country, and comes back a little too big. 6 seconds.
-       - *Doc Ock* (`villainOck`, one of the five in The Sony Spider-Men; hold anywhere): four real 3D arms over the edges; one takes a title, shakes it and throws it.
-         4 seconds. The other four villains are as they were.
-       `pageSheet()` paints the open box onto a canvas (as printed, or its lines alone); `glEase()` draws coarser when a phone can't keep up. None seen on a real phone yet.
-     - Next, if they'd gain from it: the Eternals' circles, the webs, the X-Men's claws, then Ock's four neighbours. Leave alone: the Punisher's skull, Hulk, the
+       - *The Quantum Realm* (`quantum`; pinch the box smaller): redone, the first one was a tour of microbes ("Quantum isnt great"). The words shrink under the
+         fingers and the page follows them down into its own printed dots: they swell into balls, the red one's skin is another page of dots, then violet, then a ball
+         with a whole galaxy in it, the words a speck beside it; then all the way back. One unbroken zoom, 5 seconds. Only the dots nearest the words come up out of the print: with all of them doing it, 95% of the screen flashed.
+       - *The Sony Spider-Men's five* (`villainX`; hold anywhere, one a hold, unseen ones first; "should show all the spiderman ones redesigned"):
+         *Doc Ock*: four real 3D arms over the edges; one takes a title, shakes it and throws it. 4 seconds.
+         *Goblin*: the 2002 balcony. The bomb rolls in, its eight lights count, the blast turns the titles to bone outlines, then ash. 4.3 seconds.
+         *The Lizard*: he's under the page. Four claws come up through the paper and tear down it, and he puts his eye to the hole, finds you, and goes. 4.3 seconds.
+         Not scales growing over the page: that was the first try, "appearing like green magic doesn't make story sense". Nothing on the page may change by itself.
+         *Sandman*: everything written is sand (64,000 grains, each a speck of a letter): it runs into a heap, the heap gets up as a twisting storm that fills the
+         screen, and it settles back into the words. 4.8 seconds. No face: the first try was a giant sand face ("Sandman looks very bad").
+         *Electro*: the titles' own light runs out along the lines until the page is black, and the lightning is all there is to see it by (what's near a bolt
+         lights up); it lets go and they come back on. 4.1 seconds. No man in it: "don't want electro to be a body egg just his power".
+         The lesson for the rest: no drawn people. What a character does to the page, not a figure of them.
+       `pageSheet()` paints the open box onto a canvas (as printed, its lines alone, worn to bone, or only the words or only the paper's marks); `glEase()` draws coarser when a phone can't keep up. None seen on a real phone yet.
+     - Next, if they'd gain from it: the Eternals' circles, the webs, the X-Men's claws (not a page tear, the Lizard has that now). Leave alone: the Punisher's skull, Hulk, the
        Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
-     Flashing: no more than a quarter of the screen may flash over three times in any second. Measured on the clips: rings 21%, Hela 12%, the Quantum Realm 9%,
-     Loki 5%, Alioth 3%, Daredevil 2%, Strange and Ock under 1%.
+     Flashing: no more than a quarter of the screen may flash over three times in any second. Measured on the clips: the Quantum Realm 23%, rings 21%, Hela 12%,
+     Loki 5%, Alioth 3%, Daredevil and Electro 2%, the rest under 1%.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,

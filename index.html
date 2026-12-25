@@ -5592,12 +5592,12 @@ panel.addEventListener("touchstart", ev => {
 }, { passive: true });
 panel.addEventListener("touchmove", ev => {
   if (!pinch || ev.touches.length < 2) return;
-  const [a, b] = ev.touches, r = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d0, sc = panel;   // the whole box goes smaller under the fingers
-  pinch.s = Math.max(.5, Math.min(1, r)); sc.style.transformOrigin = "50% 50%"; sc.style.transform = `scale(${pinch.s})`;
+  const [a, b] = ev.touches, r = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d0, sc = fxScope(), sr = sc.getBoundingClientRect();
+  pinch.s = Math.max(.5, Math.min(1, r)); sc.style.transformOrigin = `${innerWidth / 2 - sr.left}px ${innerHeight / 2 - sr.top}px`; sc.style.transform = `scale(${pinch.s})`;
   if (r < .62) { const s = pinch.s; pinch = null; gestBlock = Date.now() + 600; quantum(document.getElementById("panelTitle"), s); }
 }, { passive: false });
 ["touchend", "touchcancel"].forEach(n => panel.addEventListener(n, () => {
-  if (!pinch) return; const s = pinch.s, sc = panel; pinch = null; sc.style.transform = "";
+  if (!pinch) return; const s = pinch.s, sc = fxScope(); pinch = null; sc.style.transform = "";
   if (s < 1) sc.animate([{ transform: `scale(${s})` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.5,.5,1)" }).onfinish = () => { sc.style.transformOrigin = ""; };
 }));
 // on a computer, a trackpad pinch (or ctrl + scroll) does the same
@@ -14260,17 +14260,19 @@ alioth = function () {
   }, () => { free(); back.remove(); cv.remove(); lock.remove(); K.free(); aliothOn = false; found("alioth"); });
 };
 /* ---------- the open box painted onto a canvas, for the eggs that burn it, fold it or bend it. ink: white lines only, on nothing (a filled box becomes its
-   outline); otherwise the box as it stands, with bg(q) for a pattern its paper has ---------- */
-function pageSheet(W, H, k, ink, bg) {
+   outline; "bone": the letters worn down to their middles); otherwise the box as it stands, with bg(q) for a pattern its paper has. part: "marks" is what's printed on the paper without the words (band, emblem, edges), "words" the words in color
+   without the paper, both on nothing ---------- */
+function pageSheet(W, H, k, ink, bg, part) {
   const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = c.getContext("2d"); q.setTransform(k, 0, 0, k, 0, 0);
   const seen = s => s && s !== "transparent" && !/^rgba\(.*, 0\)$/.test(s), W1 = "#FFFFFF";
-  const words = (s, cs, x, y) => { const up = cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, fs = parseFloat(cs.fontSize); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.fillStyle = ink ? W1 : cs.color; q.textAlign = "left"; q.textBaseline = "alphabetic"; const b = y + (q.measureText("Hg").fontBoundingBoxAscent || fs), x0 = x;
-    if (!ls) { q.fillText(up, x, b); x += q.measureText(up).width; } else for (const ch of up) { q.fillText(ch, x, b); x += q.measureText(ch).width + ls; }
+  const words = (s, cs, x, y) => { const up = cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, fs = parseFloat(cs.fontSize); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.fillStyle = ink ? W1 : cs.color; q.textAlign = "left"; q.textBaseline = "alphabetic"; const b = y + (q.measureText("Hg").fontBoundingBoxAscent || fs), x0 = x, thin = (s, x) => { if (ink !== "bone") return; q.save(); q.globalCompositeOperation = "destination-out"; q.lineWidth = fs * .062; q.lineJoin = "round"; q.strokeStyle = "#000"; q.strokeText(s, x, b); q.restore(); };
+    if (!ink) (cs.textShadow.match(/rgba?\([^)]+\) -?[\d.]+px -?[\d.]+px 0px/g) || []).reverse().forEach(z => { const [c, o] = [z.slice(0, z.indexOf(")") + 1), z.slice(z.indexOf(")") + 1).match(/-?[\d.]+/g).map(Number)]; q.fillStyle = c; let z1 = x; for (const s of ls ? up : [up]) { q.fillText(s, z1 + o[0], b + o[1]); z1 += q.measureText(s).width + ls; } q.fillStyle = cs.color; });
+    if (!ls) { q.fillText(up, x, b); thin(up, x); x += q.measureText(up).width; } else for (const ch of up) { q.fillText(ch, x, b); thin(ch, x); x += q.measureText(ch).width + ls; }
     return [x0, x, b, fs]; };
   const icon = e => e.querySelectorAll("path,circle,rect,line,ellipse,polygon").forEach(s => { const cs = getComputedStyle(s), P = new Path2D(), n = a => +s.getAttribute(a) || 0, t = s.tagName; if (t === "path") P.addPath(new Path2D(s.getAttribute("d"))); else if (t === "circle") P.arc(n("cx"), n("cy"), n("r"), 0, 7); else if (t === "ellipse") P.ellipse(n("cx"), n("cy"), n("rx"), n("ry"), 0, 0, 7); else if (t === "line") { P.moveTo(n("x1"), n("y1")); P.lineTo(n("x2"), n("y2")); } else if (t === "rect") P.rect(n("x"), n("y"), n("width"), n("height")); else P.addPath(new Path2D("M" + s.getAttribute("points") + "Z"));
       if (cs.fill !== "none") { q.fillStyle = ink ? W1 : cs.fill; q.fill(P); } if (cs.stroke !== "none") { q.strokeStyle = ink ? W1 : cs.stroke; q.lineWidth = parseFloat(cs.strokeWidth) || 1.5; q.lineCap = cs.strokeLinecap; q.stroke(P); } });
   const walk = (e, strike) => { const cs = getComputedStyle(e); const op = e.getAnimations && e.getAnimations().length ? 1 : +cs.opacity;   // still fading in: paint it as it will be
-    if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.top > H || r.bottom < 0) return;
+    if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height && !e.textContent.trim() || r.top > H || r.bottom < 0) return;
     q.save(); if (!ink || op < .3) q.globalAlpha *= ink ? Math.min(1, op * 3) : op;
     if (e.tagName.toLowerCase() === "svg") { const vb = (e.getAttribute("viewBox") || "0 0 24 24").split(" ").map(Number); q.translate(r.left, r.top); q.scale(r.width / vb[2], r.height / vb[3]); q.translate(-vb[0], -vb[1]); icon(e); q.restore(); return; }
     if (e.classList.contains("emb")) { const n = Math.ceil(r.width * k), o = document.createElement("canvas"), x = o.getContext("2d"); o.width = o.height = n; x.scale(n / 64, n / 64);   // in one piece, then as faint as it's worn
@@ -14279,14 +14281,19 @@ function pageSheet(W, H, k, ink, bg) {
     const bw = parseFloat(cs.borderTopWidth) || 0, all = bw && parseFloat(cs.borderLeftWidth), rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, r.width / 2), box = i => { q.beginPath(); if (q.roundRect) q.roundRect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i, Math.max(0, rad - i)); else q.rect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i); };
     if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
     if (all && seen(cs.borderTopColor)) { box(bw / 2); q.strokeStyle = ink ? W1 : cs.borderTopColor; q.lineWidth = bw; q.stroke(); } else for (const [w, col, y] of [[parseFloat(cs.borderBottomWidth), cs.borderBottomColor, r.bottom], [bw, cs.borderTopColor, r.top + bw]]) if (w && seen(col)) { q.fillStyle = ink ? "rgba(255,255,255,.55)" : col; q.fillRect(r.left, y - w, r.width, w); }
-    e.childNodes.forEach(n => { if (n.nodeType === 1) walk(n, strike); else if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(), re = /\S+/g; let m, line = null; const flush = () => { if (line) { const [a, z, b, fs] = words(line.s, cs, line.x, line.y); if (strike) { q.fillStyle = ink ? W1 : strike.color; q.fillRect(a, b - fs * .31, z - a, Math.max(1, fs * .062)); } } line = null; };
-        while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; if (line && Math.abs(line.y - b.top) < 3) line.s += " " + m[0]; else { flush(); line = { s: m[0], x: b.left, y: b.top }; } } flush(); } });
+    if (!ink) { const a = getComputedStyle(e, "::after"); if (a.content === '""' && a.position === "absolute" && a.borderRadius === "50%" && seen(a.backgroundColor)) { const w = parseFloat(a.width) / 2; q.save(); q.fillStyle = q.shadowColor = a.backgroundColor; q.shadowBlur = 6 * k; q.beginPath(); q.arc(r.left + bw + parseFloat(a.left) + w, r.top + bw + parseFloat(a.top) + w, w, 0, 7); q.fill(); q.restore(); } }   // the dot on something new
+    e.childNodes.forEach(n => { if (n.nodeType === 1) walk(n, strike); else if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(), re = /[^\s-]+-*|-+/g; let m, line = null, end = 0; const flush = () => { if (line) { const [a, z, b, fs] = words(line.s, cs, line.x, line.y); if (strike) { q.fillStyle = ink ? W1 : strike.color; q.fillRect(a, b - fs * .31, z - a, Math.max(1, fs * .062)); } } line = null; };
+        while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; if (line && Math.abs(line.y - b.top) < 3) line.s += (m.index > end ? " " : "") + m[0]; else { flush(); line = { s: m[0], x: b.left, y: b.top }; } end = m.index + m[0].length; } flush(); } });
     q.restore(); };
-  if (!ink) { q.fillStyle = getComputedStyle(panel).backgroundColor; q.fillRect(0, 0, W, H); if (bg) bg(q); } else q.fillStyle = W1; [...panel.children].forEach(e => walk(e, null)); if (!ink) { const cs = getComputedStyle(panel), b = parseFloat(cs.borderTopWidth) || 0; if (b) { q.strokeStyle = cs.borderTopColor; q.lineWidth = b; q.strokeRect(b / 2, b / 2, W - b, H - b); } } return c;
+  const cs = getComputedStyle(panel); if (!ink && !part) { q.fillStyle = cs.backgroundColor; q.fillRect(0, 0, W, H); if (bg) bg(q); } else q.fillStyle = W1;
+  [...panel.children].filter(e => !part || (part === "words") === e.classList.contains("pin")).forEach(e => walk(e, null)); if (!ink && part !== "words") { const b = parseFloat(cs.borderTopWidth) || 0;
+    (cs.boxShadow.match(/rgba?\([^)]+\) -?[\d.]+px 0px 0px 0px inset/g) || []).forEach(x => { const o = parseFloat(x.split(") ")[1]); q.fillStyle = x.split(") ")[0] + ")"; q.fillRect(o > 0 ? b : W - b + o, b, Math.abs(o), H - 2 * b); }); if (b) { q.strokeStyle = cs.borderTopColor; q.lineWidth = b; q.strokeRect(b / 2, b / 2, W - b, H - b); } } return c;
 }
 
 /* a phone that can't keep up is given a coarser picture, a step at a time */
 const glEase = K => { let slow = 0, k = 1; const w = K.cv.width, h = K.cv.height; return dt => { slow = dt > .026 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > .45) { slow = 0; k *= .75; K.cv.width = Math.round(w * k); K.cv.height = Math.round(h * k); K.gl.viewport(0, 0, K.cv.width, K.cv.height); } }; };
+/* the real words again, at once: .pin fades its opacity by itself, so that has to be off until it's done */
+const wordsBack = sc => { sc.style.opacity = ""; void getComputedStyle(sc).opacity; sc.style.transition = ""; };
 /* ---------- A world on fire (owner, 25 December 2026: "Do a bunch at a time"). Same start: tap a heartbeat on Daredevil's name. Drawn from the frame in
    World on Fire: black, and in it everything burning at its edges, orange to yellow, throwing wisps. The page goes dark; each beat of the heart rolls out
    from the name and what it touches takes light and dies down; two beats, the way it was tapped, and as the second dies his sight goes and yours comes back (the whole page burning at the end: cut, owner, 25 December 2026) ---------- */
@@ -14377,69 +14384,69 @@ strangeRunes = function () {
     g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1;
   }, () => { cv.remove(); lock.remove(); K.free(); runesOn = false; found("runes"); });
 };
-/* ---------- The Quantum Realm (same start: pinch the box smaller). The film's way down, off its frames: the page shrinks past microbes the size of moons and a
-   water bear that turns to look, into the dark teal nothing where you see yourself repeated, and out into the red and gold country underneath. Then it comes
-   back up, too big, and settles. The page itself is the one falling ---------- */
-const QR_FRAG = `precision highp float; varying vec2 v; uniform vec2 R; uniform float T,Dk,X1,X2,Zm; uniform vec4 Mb[13],G; uniform vec3 Mr[13],Gr; uniform sampler2D N; ${GLNOISE}
-  vec3 h3(float i){ return fract(sin(vec3(i,i+1.7,i+4.1))*43758.5453); }
-  // a microbe: a ball, its skin and spines worked out from where on it you look; b is how far out of focus
-  vec4 germ(vec2 e,float b,vec3 q,float lit){ float l=length(e); if(l>1.5+b) return vec4(0.); float a=atan(e.y,e.x)+q.x, sp; vec2 s=vec2(cos(q.x),sin(q.x)); vec2 m=vec2(s.x*e.x-s.y*e.y,s.y*e.x+s.x*e.y);
-    float spk=step(1.5,q.y), knob=step(.5,q.y)*(1.-spk), k=mix(11.,17.,spk), c=abs(fract(a*k/6.28319)-.5)*2., r=.72;
-    r+=spk*.62*pow(1.-c,mix(1.2,3.,.5))*smoothstep(.0,.3,1.-c)*(.7+.5*n(vec2(floor(a*k/6.28319)*3.7,q.z)))+knob*.15*smoothstep(.75,.25,c)+(1.-spk)*(1.-knob)*(.10*n(vec2(a*2.5+20.,q.z*9.))+.05*n(vec2(a*7.+30.,q.z*5.)));
-    float bl=.018+b, al=smoothstep(r+bl,r-bl,l); if(al<=0.) return vec4(0.); vec2 u=m/max(.72,1.); float z=sqrt(max(0.,1.-min(1.,l*l/.62))); vec2 sph=u/(1.+z)*3.4+q.z*7.;
-    float bu=n(sph*3.)*.6+n(sph*7.)*.4, bx=n((sph+vec2(.10,-.12))*3.)*.6+n((sph+vec2(.10,-.12))*7.)*.4; float kn=smoothstep(.45,.8,n(sph*2.2+3.)); vec3 nn=normalize(vec3(e/.80,z+.12)); float L=clamp(dot(nn,normalize(vec3(.55,-.62,.45))),0.,1.)+ (bu-bx)*2.4*(1.-min(1.,b*5.));
-    vec3 base=mix(mix(vec3(.34,.20,.15),vec3(.44,.33,.24),q.z),vec3(.15,.20,.26),fract(q.z*3.7)*.8); base=mix(base,base*1.5+vec3(.05,.01,.01),knob*kn); float rim=pow(1.-z,2.6);
-    vec3 col=base*(.16+1.15*max(L,0.))+vec3(.42,.52,.60)*rim*(.35+.55*max(0.,dot(e,vec2(.6,-.7))))*lit; return vec4(col*al,al); }
-  // the water bear
-  float sm(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
-  float el(vec3 p,vec3 r){ float a=length(p/r),b=length(p/(r*r)); return a*(a-1.)/b; }
-  float cp(vec3 p,vec3 a,vec3 b,float r,float s){ vec3 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(r,s,h); }
-  float mouth;
-  float bear(vec3 p){ float d=el(p-vec3(-.02,0.,0.),vec3(.52,.46,.47)); d=sm(d,el(p-vec3(-.55,.03,0.),vec3(.42,.38,.40)),.16); d=sm(d,el(p-vec3(-.98,.12,0.),vec3(.27,.27,.29)),.14); d=sm(d,el(p-vec3(.45,.02,0.),vec3(.38,.37,.38)),.14); float s=length(vec2(p.y-.03,p.z)); mouth=length(p-vec3(.95,.05,0.)); d=sm(d,cp(p,vec3(.70,.04,0.),vec3(.93,.05,0.),.25,.15),.10); d=max(d,-(length(p-vec3(1.10,.05,0.))-.115)); d+=.012*sin(length(p-vec3(1.02,.05,0.))*92.)*smoothstep(.34,.12,mouth);
-    d+=.016*sin(p.x*17.+sin(p.y*3.)*.8)*smoothstep(.70,.45,p.x); float z=abs(p.z); for(int i=0;i<3;i++){ float x=-.72+.46*float(i), w=.09*sin(T*3.+float(i)*2.+step(0.,p.z)*3.); vec3 q=vec3(p.x,p.y,z); d=sm(d,cp(q,vec3(x,.22,.20),vec3(x+.06+w,.62,.36),.155,.085),.09); d=sm(d,cp(q,vec3(x+.06+w,.62,.36),vec3(x+.13+w,.72,.39),.030,.004),.03); } d=sm(d,cp(vec3(p.x,p.y,z),vec3(-1.08,.24,.10),vec3(-1.24,.56,.16),.13,.075),.08); return d; }
-  vec4 tardi(vec2 e){ if(length(e)>1.55) return vec4(0.); vec3 o=vec3(e,-2.2), d=vec3(0.,0.,1.); float c=cos(Gr.x),s=sin(Gr.x),c2=cos(Gr.y),s2=sin(Gr.y); mat3 m=mat3(c,0.,-s,0.,1.,0.,s,0.,c); mat3 k=mat3(1.,0.,0.,0.,c2,-s2,0.,s2,c2); float cr=cos(Gr.z),sr=sin(Gr.z); mat3 r=mat3(cr,sr,0.,-sr,cr,0.,0.,0.,1.); mat3 A=m*k*r; o=A*o; d=A*d; float t=.6, g=9., x; for(int i=0;i<46;i++){ x=bear(o+d*t); g=min(g,x); if(x<.004||t>4.) break; t+=x*.85; }
-    float al=smoothstep(.022,.0,g); if(al<=0.) return vec4(0.); vec3 p=o+d*t; vec2 E=vec2(.012,0.); vec3 nn=normalize(vec3(bear(p+E.xyy)-bear(p-E.xyy),bear(p+E.yxy)-bear(p-E.yxy),bear(p+E.yyx)-bear(p-E.yyx))); vec3 ld=A*normalize(vec3(.55,-.65,-.5)); float L=dot(nn,ld), f=pow(1.-max(0.,-dot(nn,d)),2.2), th=clamp(bear(p+ld*.16)/.16*.5+.5,0.,1.), sk=n(p.xy*13.+p.z*9.)*.6+n(p.xy*31.)*.4; bear(p);
-    vec3 col=mix(vec3(.30,.15,.07),vec3(.80,.62,.40),clamp(L*.5+.42,0.,1.))*(.72+.42*sk); col+=vec3(.55,.24,.10)*th*.32+vec3(.62,.74,.80)*f*(.25+.45*clamp(L+.4,0.,1.)); col*=1.-.75*smoothstep(.135,.06,length(p-vec3(1.02,.05,0.))); col+=vec3(.9,.95,1.)*pow(max(0.,dot(reflect(d,nn),ld)),24.)*.35; return vec4(col*al,al); }
-  void main(){ vec2 c=R*.5, p=v, u=(v-c)/min(R.x,R.y), w=u/Zm; float r=length(u); vec3 col;
-    // 1: the light between the microbes
-    { float f=fbm(w*2.2+vec2(T*.10,-T*.05)), f2=fbm(w*3.8+f*2.4+vec2(-T*.06,T*.09)), lt=exp(-dot(w-vec2(.42,-.62),w-vec2(.42,-.62))*1.1)+.75*exp(-dot(w-vec2(-.48,.70),w-vec2(-.48,.70))*1.5); col=mix(vec3(.018,.050,.075),vec3(.20,.33,.43),smoothstep(.25,.85,f2)); col=mix(col,vec3(.66,.76,.88),clamp(lt*(.25+1.1*f2*f),0.,1.)); col+=vec3(.05,.18,.24)*pow(1.-abs(2.*f2-1.),8.)*.35; }
-    if(X1<1.){ for(int i=0;i<13;i++){ vec4 m=Mb[i]; if(m.z<=0.) continue; vec4 k=germ((p-m.xy)/m.z,m.w,Mr[i],1.); k.rgb=mix(k.rgb,vec3(.30,.40,.50)*k.a,clamp(1.-m.z/(R.x*.10),0.,.72)); col=mix(col,k.rgb/max(k.a,.001),k.a*min(1.,1.25-m.w*.9)); if(i==7&&G.w>0.){ vec4 t=tardi((p-G.xy)/G.z); col=mix(col,t.rgb/max(t.a,.001),t.a*G.w); } } }
-    // 2: the nothing: black water, old rock in it, light smeared past
-    float e1=(fbm(u*3.+T*.2)-.5)*.35, a1=smoothstep(-.02,.16,X1*2.1-r-e1); if(a1>0.){ float f=fbm(w*2.6+vec2(3.,T*.04)), rk=pow(1.-abs(2.*fbm(w*4.6+f*2.6)-1.),5.); vec3 b=vec3(.004,.020,.026)+vec3(.02,.12,.13)*pow(f,2.)+vec3(.03,.17,.17)*rk*smoothstep(.10,.62,length(w)); float sy=w.y*26., sx=w.x*2.1-T*1.5; float g=pow(n(vec2(sx,floor(sy)*7.3))*n(vec2(sx*3.1+5.,sy*.9)),5.)*9.*smoothstep(.55,.05,abs(w.y+.12*sin(T*2.))); b+=vec3(.62,.92,.95)*min(g,1.3); col=mix(col,b,a1); col+=vec3(.35,.75,.85)*a1*(1.-a1)*1.4; }
-    // 3: the country underneath
-    float a2=smoothstep(-.02,.22,X2*2.2-r-e1); if(a2>0.){ vec2 q=w*1.15; float f=fbm(q*1.7+vec2(T*.05,0.)), g=fbm(q*2.7+f*3.+vec2(0.,T*.08)); vec3 b=mix(vec3(.24,.05,.13),vec3(.88,.28,.20),smoothstep(.25,.72,g)); b=mix(b,vec3(1.,.66,.34),smoothstep(.52,.92,f*.55+g*.5)); float y=w.y; b=mix(b,vec3(.14,.06,.20),smoothstep(-.5,-1.15,y)*.7);
-      vec2 s1=vec2(.20,.10),s2=vec2(-.42,-.36),s3=vec2(.46,-.62); b+=vec3(1.,.84,.58)*(1.05*exp(-dot(w-s1,w-s1)*13.)+.7*exp(-dot(w-s2,w-s2)*20.))+vec3(1.,.52,.46)*.7*exp(-dot(w-s3,w-s3)*11.); b+=vec3(1.,.70,.42)*.30*exp(-abs(y-s1.y)*30.)*exp(-abs(w.x-s1.x)*2.2);
-      // hills of it, and rock crusted violet and gold
-      for(int i=0;i<3;i++){ float k=float(i), hl=.30+.21*k-.30*(fbm(vec2(w.x*(1.5+k*.8)+k*7.+T*.03*(k+1.),k*3.))-.5)*1.7-.20*w.x*w.x*(k*.7+.3); float m=smoothstep(-.012*(3.-k),.012,y-hl); float tx=fbm(w*(7.+k*4.)+k*4.), ty=fbm(w*(19.+k*9.)+tx*3.+k), cr=pow(smoothstep(.42,.86,ty),2.); vec3 rc=mix(mix(vec3(.42,.13,.16),vec3(.20,.07,.24),k*.5),vec3(.52,.30,.10),smoothstep(.45,.8,tx)*(1.-k*.25)); rc*=.22+1.5*tx*(.55+.9*ty); rc+=mix(vec3(.50,.26,.85),vec3(1.,.62,.22),smoothstep(.40,.62,fbm(w*6.+k*3.)))*cr*.95*(.25+.75*exp(-(y-hl)*4.5)); rc+=vec3(1.,.55,.30)*exp(-(y-hl)*26.)*.55; b=mix(b,rc,m*.94); }
-      // lights out of focus
-      for(int i=0;i<2;i++){ float k=float(i); vec2 gq=w*(4.2+k*3.4)+vec2(T*.10*(k+1.),-T*.22*(k+1.))+k*5.3, id=floor(gq); vec3 z=h3(id.x*17.3+id.y*61.7+k*7.); vec2 o=fract(gq)-.5-(z.xy-.5)*.5; float rr=.10+.22*z.z, dd=length(o); float bk=smoothstep(rr,rr-.05,dd)*(.55+.65*smoothstep(rr*.55,rr,dd))*step(.52,z.x); b+=mix(vec3(1.,.70,.36),mix(vec3(1.,.42,.55),vec3(.62,.42,1.),step(.6,z.y)),step(.35,z.y))*bk*(.30-.08*k)*(.7+.3*sin(T*3.+z.z*20.)); }
-      col=mix(col,b,a2); col+=vec3(1.,.55,.38)*a2*(1.-a2)*1.6; }
-    col*=1.-.38*smoothstep(.45,1.25,r); col+=(n(v*1.9+T*70.)-.5)*.025; gl_FragColor=vec4(clamp(col,0.,1.)*Dk,Dk); }`;
+/* ---------- The Quantum Realm (same start: pinch the box smaller). Nothing is brought in: the words get smaller and we follow them down into the paper. The dots
+   printed on it swell into worlds, there are dots on those, and more on them, until the paper is long gone; then he comes back up, all at once ---------- */
+const DOTS_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Tl,Hc; uniform float Sp; uniform float T,L,An,Wd,Mk; uniform sampler2D N,M; ${GLNOISE}
+  vec3 h3(vec2 i){ return fract(sin(vec3(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3)),dot(i,vec2(419.2,371.9))))*43758.5453); }
+  // grain that never runs out: as one size grows too big the next one down comes in under it
+  float grain(vec2 w,float l,float f0){ float i=floor(l),f=l-i,s=0.; for(int j=0;j<5;j++){ float k=float(j), a=(j==0?1.-f:j==4?f:1.)*pow(.62,abs(k-f-1.)); s+=a*(n(w*f0*exp2(i+k)*.25+k*7.7+i*3.1)-.5); } return s; }
+  vec3 S(int k){ return k==0?vec3(.957,.937,.902):k==1?vec3(.80,.10,.07):k==2?vec3(.36,.10,.62):vec3(.03,.36,.46); }
+  vec3 B(int k){ return k==0?vec3(.93,.66,.04):k==1?vec3(1.,.56,.10):vec3(1.,.26,.46); }
+  // at the bottom of the last one: a whole sky, turning
+  vec3 sky(vec2 u,float o){ float r=length(u), a=atan(u.y*1.75-u.x*.35,u.x), rr=length(vec2(u.x,u.y*1.75-u.x*.35)); float sw=a*2.-log(rr+.02)*4.6+T*1.1; float arm=pow(.5+.5*cos(sw),2.2), dust=n(vec2(a*3.+log(rr+.05)*5.,rr*9.)+7.)*.6+n(u*21.+3.)*.4; float fall=exp(-rr*3.1);
+    vec3 c=mix(vec3(.20,.42,1.),vec3(1.,.50,.72),clamp(fall*1.7,0.,1.))*arm*fall*(.35+1.25*dust)*1.5; c*=1.-.45*smoothstep(.45,.75,n(vec2(sw*1.6,rr*14.)))*smoothstep(.03,.12,rr); c+=vec3(1.,.80,.50)*(.95*exp(-rr*rr*150.)+.50*exp(-rr*13.)); c+=vec3(.05,.13,.25)*exp(-r*1.4);
+    for(int i=0;i<3;i++){ float f=26.+float(i)*21.; vec2 g=u*f, id=floor(g); vec3 h=h3(id+float(i)*9.); vec2 q=fract(g)-.5-(h.xy-.5)*.7; c+=mix(vec3(1.,.86,.66),vec3(.66,.82,1.),h.y)*exp(-dot(q,q)*130.)*step(.62-.35*fall,h.z)*(.5+.9*h.x)*(.75+.25*sin(T*5.+h.x*40.)); }
+    return c*o; }
+  void main(){ vec2 p=v-C; float c0=cos(An), s0=sin(An); vec2 raw=p; p=mat2(c0,-s0,s0,c0)*p; vec3 res=vec3(0.), lt=normalize(vec3(-.50,-.62,.60)); float w=1.; vec3 mul=vec3(1.), add=vec3(0.); float dark=smoothstep(2.4,5.2,L), far=length(raw)/length(R)*2.;
+    for(int k=0;k<4;k++){ float l=L-float(k)*2.45, cell=12.*exp(l); float big=smoothstep(.25,2.3,l), l2=max(l,0.)*1.4427;
+      if(k==3){ vec3 sk=vec3(.012,.035,.075)+sky(p/cell*.165,smoothstep(-2.3,-.6,l)); sk=mix(S(3)*.8,sk,smoothstep(-2.6,-1.1,l)); res+=w*(sk*mix(mul,vec3(1.),smoothstep(-2.,-.6,l))+add); break; }
+      vec3 sf=S(k); float deep=k==0?0.:1.; float gr=grain(p/cell*12.,l2,k==0?.9:.7)*smoothstep(-1.,1.2,l);
+      // the ground: paper on top, below that it's dark and lit by what lies on it
+      vec3 col=k==0?sf*(1.+gr*.045*big)-vec3(.05,.07,.10)*pow(max(0.,1.-abs(gr)*4.),3.)*big*.22:sf*mix(1.,.20+.09*gr,smoothstep(.2,2.2,l));
+      if(l<-1.1){ res+=w*(sf*mul+add); break; }
+      // the two dots of the pattern: A sits on the point he's falling at, B between
+      float rA=mix(.082,.335,big), rB=mix(.082,.235,big); vec2 u=p/cell, ia=floor(u+.5), qa=u-ia, ib=floor(u); vec3 hb=h3(ib+float(k)*17.); vec2 cb=ib+.5+(Tl*(hb.x-.2)*.20+(hb.yz-.5)*.10)*big, qb=u-cb; rB*=mix(1.,.62+.48*hb.z,big);
+      float fu=1.2/cell, da=length(qa), db=length(qb);
+      // only the ones close to the words come up out of the print; past that it stays print (and doesn't flicker as it goes by)
+      float up1=smoothstep(.7,1.7,l)*(1.-.85*Sp*(1.-smoothstep(2.4,3.3,l))), pale=(k==0?mix(.17,.040,smoothstep(.0,.75,l)):.16)*smoothstep(-1.1,-.3,l), nA=smoothstep(1.9,1.3,length(ia)), nB=smoothstep(1.9,1.3,length(ib+.5)), freshA=mix(pale,1.,up1*nA), freshB=mix(pale,1.,up1*nB);
+      vec2 us=u-vec2(.13,.17)*big, bs=floor(us); vec3 hs=h3(bs+float(k)*17.); float sh=max(smoothstep(rA*1.45,rA*.45,length(us-floor(us+.5)))*up1*smoothstep(1.9,1.3,length(floor(us+.5))),up1*smoothstep(1.9,1.3,length(bs+.5))*smoothstep(rB*1.5,rB*.4,length(us-bs-.5-(Tl*(hs.x-.2)*.20+(hs.yz-.5)*.10)*big)))*big; vec3 up=(S(k+1)*freshA*exp(-max(da-rA,0.)*8.)+B(k)*.8*freshB*exp(-max(db-rB,0.)*9.));
+      col=k==0?col*(1.-sh*.26)+up*.10*big*(1.-sh):col*(1.-sh*.6)+up*.34*big;
+      float dof=mix(fu,.05+.09*hb.x,smoothstep(3.0,4.4,l));
+      // a ball of ink: light goes into it on one side and comes out of the other
+      float ab=smoothstep(rB+dof,rB-dof,db)*freshB; if(ab>0.){ vec2 q=qb/rB; float z=sqrt(max(0.,1.-dot(q,q))); vec3 nn=normalize(vec3(q,z)); float d=dot(nn,lt), fr=pow(1.-z,2.4), g2=(n(q*3.+hb.xy*9.)-.5)*.5; vec3 b=B(k), ink2=b*(.14+.95*smoothstep(-.35,1.,d+g2*.35))+b*b*.75*pow(max(0.,dot(q,-lt.xy)),2.)*z*1.3+mix(vec3(1.),b,.35)*fr*(.12+.75*max(0.,.35+dot(q,lt.xy)))+vec3(1.,.96,.9)*(pow(max(0.,dot(reflect(vec3(0.,0.,-1.),nn),lt)),60.)*.9); col=mix(col,mix(b,ink2,big),ab); }
+      // the other one, and its skin is the next paper down
+      float aa=smoothstep(rA+fu,rA-fu,da)*freshA, haze=deep*smoothstep(.35,1.25,far)*.75*big; vec3 hz=sf*.09; col=mix(col,hz,haze); col=col*mul+add; if(aa<=0.){ res+=w*col; break; }
+      res+=w*(1.-aa)*col; w*=aa; vec2 q=qa/rA; float r=min(length(q),.9995), z=sqrt(1.-r*r); vec3 nn=vec3(q,z); float d=dot(nn,lt), fr=pow(1.-z,2.4), ball=big*(1.-smoothstep(3.9,5.4,l)); vec3 b=S(k+1); float hh=1.-haze*.8;
+      mul*=mix(vec3(1.),vec3(.12+1.05*smoothstep(-.35,1.,d))*hh,ball); add=add*mix(1.,.0,ball)+(b*b*.80*pow(max(0.,dot(q,-lt.xy)),2.)*z*1.3+mix(vec3(1.),b,.35)*fr*(.12+.75*max(0.,.35+dot(q,lt.xy)))+vec3(1.,.96,.9)*pow(max(0.,dot(reflect(vec3(0.,0.,-1.),nn),lt)),60.)*.9)*ball*hh;
+      p=q*(r>.001?asin(r)/r:1.)*rA*cell; }
+    vec3 c=res;
+    // what's loose in the air down there goes past us, out of focus
+    float fast=smoothstep(1.6,3.2,L)*(1.-.85*smoothstep(8.,10.,L)); if(fast>0.) for(int i=0;i<2;i++){ float k=float(i); vec2 lp=vec2(atan(raw.y,raw.x)*(7.+k*4.)/6.28319,log(max(length(raw),1.)/R.x)*(1.5+k*.5)-L*(.75+k*.35)); vec2 id=floor(lp); vec3 h=h3(id+k*31.); vec2 o=fract(lp)-.5-(h.xy-.5)*.45; float ar=length(raw)/R.x, rr=.10+.17*h.z, dd=length(o*vec2(1.,1.)); float a=smoothstep(rr,rr*.72,dd)*(.45+.75*smoothstep(rr*.5,rr,dd))*step(.60,h.x)*smoothstep(.10,.55,ar)*fast; vec3 bc=mix(vec3(1.,.72,.30),mix(vec3(1.,.36,.42),vec3(.45,.62,1.),step(.5,h.y)),clamp(L*.16+h.z-.5,0.,1.)); c+=bc*a*(.05+.20*dark); }
+    // the light he carries
+    float hl=exp(-dot(v-Hc,v-Hc)/(Wd*Wd)); c+=vec3(1.,.94,.82)*hl*.55*dark; c*=1.-.35*dark*smoothstep(.35,.95,length((v-R*.5)/R));
+    // the marks on the paper go by first
+    if(Mk>0.){ vec4 m=texture2D(M,(C+raw/Mk)/R); vec2 e=(C+raw/Mk)/R; if(e.x>0.&&e.y>0.&&e.x<1.&&e.y<1.) c=c*(1.-m.a)+m.rgb; }
+    c+=(n(v*1.9+T*70.)-.5)*.02*dark; gl_FragColor=vec4(clamp(c,0.,1.),1.); }`;
 quantum = function (h, s0) {
   if (REDUCED) { found("quantum"); return; } if (quantumOn) return;
-  const W = innerWidth, H = innerHeight, mn = Math.min(W, H), K = glKit(W, H, FXVERT, QR_FRAG); if (!K) { found("quantum"); return; }
-  quantumOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 6000, DOWN = 750, VOID = 2250, LAND = 3050, UP = 4550, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
-  m.use(); K.tex(0, NOISE(), true); gl.uniform1i(m.u("N"), 0); gl.uniform2f(m.u("R"), W, H);
-  const { cv, g } = fxCanvas(49), sc = panel, sr = (sc.style.transform = "", sc.getBoundingClientRect()), s1 = s0 || 1, small = mn * .30 / Math.max(sr.width, 1);
-  // copies for the nothing, where he sees himself again and again
-  const ghosts = [1, 2, 3, 4].map(i => { const d = document.createElement("div"); d.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:49;pointer-events:none;overflow:hidden;opacity:0;will-change:transform,opacity`; const c = pageSheet.last || (pageSheet.last = pageSheet(W, H, 1)); const x = document.createElement("canvas"); x.width = c.width; x.height = c.height; x.style.cssText = `position:absolute;left:${-sr.left}px;top:${-sr.top}px;width:${W}px;height:${H}px`; x.getContext("2d").drawImage(c, 0, 0); d.appendChild(x); document.body.appendChild(d); return d; }); pageSheet.last = null;
-  // the way he falls: over and over, slower the further down
-  const at = t => { const d = 1 - Math.pow(1 - seg(t, 0, DOWN), 2.4), u = seg(t, UP, T - 500), up = u * u * u, k = t > UP ? lerp(small, 1.09, up) : lerp(s1, small, d), a = d * (1 - Math.min(1, up * 1.7)), s = t / 1000; const last = t > T - 500 ? 1 + .09 * (1 - E(seg(t, T - 500, T))) : k; return { k: last, x: a * mn * (.13 * Math.sin(s * 1.5) + .05 * Math.sin(s * 3.7)), y: a * H * (.075 * Math.sin(s * 1.9 + 1) - .02), rx: a * 58 * Math.sin(s * 1.35 + .4), ry: a * 72 * Math.sin(s * 1.05 + .2), rz: a * (34 * Math.sin(s * .9) + 12 * Math.sin(s * 2.3)) }; };
-  const css = q => `perspective(${Math.round(mn * 2.2)}px) translate(${q.x}px,${q.y}px) rotateX(${q.rx}deg) rotateY(${q.ry}deg) rotateZ(${q.rz}deg) scale(${q.k})`, org = `${W / 2 - sr.left}px ${H / 2 - sr.top}px`; const R0 = sc.style.borderRadius; sc.style.transformOrigin = org; sc.style.willChange = "transform";
-  ghosts.forEach(d => { d.style.transformOrigin = org; });
-  // thirteen microbes, from far to near; each one passes as he shrinks
-  let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, MB = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + rnd(), r = .16 + rnd() * .5; return { x: Math.cos(a) * r * W, y: Math.sin(a) * r * H, z: 5.4 - i * .40, s: mn * (.15 + rnd() * .17), ty: [0, 1, 2, 1, 0][i % 5], sd: rnd(), sp: (rnd() - .5) * 1.6 }; }); const pos = new Float32Array(52), rot = new Float32Array(39); const ease = glEase(K); haptic([20, 30, 20, 30, 20]); let grew = false;
-  const free = () => { sc.style.transform = sc.style.transformOrigin = sc.style.willChange = ""; sc.style.borderRadius = R0; ghosts.forEach(d => d.remove()); cv.remove(); lock.remove(); K.free(); };
+  const W = innerWidth, H = innerHeight, k = Math.min(1.5, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, DOTS_FRAG); if (!K) { found("quantum"); return; }
+  quantumOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4950, TURN = 3400, HOME = 4600, DEEP = 9.3, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const sc = fxScope(), org = sc.style.transformOrigin, em = [...panel.children].filter(e => e !== sc), s1 = s0 || 1; sc.style.transform = ""; const sr = sc.getBoundingClientRect(), C = [9 + 12 * Math.round((W / 2 - 9) / 12), 9 + 12 * Math.round((H * .47 - 9) / 12)];   // the red dot he falls at
+  m.use(); K.tex(0, NOISE(), true); K.tex(1, pageSheet(W, H, Math.min(2, window.devicePixelRatio || 1), false, null, "marks")); gl.uniform1i(m.u("N"), 0); gl.uniform1i(m.u("M"), 1); gl.uniform2f(m.u("R"), W, H); gl.uniform2f(m.u("C"), ...C);
+  // behind the words, in front of the paper
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = K.cv.width; cv.height = K.cv.height; cv.className = "qr-cv"; cv.style.cssText = `position:fixed;inset:0;width:${W}px;height:${H}px;z-index:-1;pointer-events:none`; panel.prepend(cv); em.forEach(e => { e.style.visibility = "hidden"; });
+  sc.style.transformOrigin = `${C[0] - sr.left}px ${Math.max(0, sr.height / 2)}px`; const cy = C[1] - (sr.top + Math.max(0, sr.height / 2)), wide = Math.max(.1, sr.width / W); sc.style.willChange = "transform";
+  // down: he goes slowly, then all the way; up: at once, and a little too far
+  const depth = t => t < TURN ? DEEP * (() => { const f = t / TURN, a = .28, b = .34, v = 1 / (1 - (a + b) / 2), g = 1 - f; return f < a ? v * f * f / (2 * a) : g < b ? 1 - v * g * g / (2 * b) : v * (f - a / 2); })() : DEEP * (1 - E(seg(t, TURN, HOME)));
+  haptic([20, 30, 20, 30, 20]); let up = false; const ease = glEase(K);
   fxRun(T, (t, dt) => {
-    if (!panel.isConnected || panel.hidden) return true; ease(dt);
-    const q = at(t), cam = 4.9 * (1 - Math.pow(1 - seg(t, 60, VOID + 500), 1.7)), rush = t > UP ? Math.pow(seg(t, UP, T - 500), 2) : 0; sc.style.transform = t < T - 5 ? css(q) : "";
-    MB.forEach((b, i) => { const z = b.z - cam + .35, k = z > .12 ? 1 / z : 0, near = z < .9 ? (.9 - z) * .55 : (z - 1.5) * .045; pos[i * 4] = W / 2 + b.x * k; pos[i * 4 + 1] = H / 2 + b.y * k; pos[i * 4 + 2] = k * b.s * clamp01((z - .12) * 5); pos[i * 4 + 3] = Math.max(0, near); rot[i * 3] = t / 1000 * b.sp; rot[i * 3 + 1] = b.ty; rot[i * 3 + 2] = b.sd; });
-    const bz = 3.15 - cam * .62, bk = bz > .2 ? 1 / bz : 0, U = { T: t / 1000, Dk: E(seg(t, 0, 340)) * (1 - E(seg(t, T - 900, T - 480))), X1: E(seg(t, VOID - 350, VOID + 450)), X2: seg(t, LAND - 200, LAND + 800), Zm: 1 + .16 * seg(t, 0, UP) - rush * .75 };
-    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform4fv(m.u("Mb[0]"), pos); gl.uniform3fv(m.u("Mr[0]"), rot); gl.uniform4f(m.u("G"), W / 2 - mn * (.46 - .06 * seg(t, 900, 2200)) * bk * .62, H / 2 + H * .20 * bk * .8, mn * .33 * bk, t < VOID + 300 ? 1 : 0); gl.uniform3f(m.u("Gr"), lerp(-.55, .80, E(seg(t, 650, 1350))), .12 + .1 * Math.sin(t / 500), .22 + .1 * Math.sin(t / 700));
-    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
-    const gh = seg(t, VOID - 100, VOID + 250) * (1 - seg(t, LAND + 150, LAND + 600)); ghosts.forEach((d, i) => { d.style.opacity = gh * [.42, .28, .17, .09][i]; if (gh) { const p = at(t - 130 * (i + 1)); p.x -= mn * .10 * (i + 1) * gh; p.y += H * .018 * (i + 1) * gh; d.style.transform = css(p); } });
-    if (t > UP + 500 && !grew) { grew = true; haptic([30, 30, 60, 30, 160]); }
-  }, () => { free(); quantumOn = false; found("quantum"); });
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const L = depth(t), f = L / DEEP, s = t / 1000, away = Math.min(1, L / 2.2), back = t > HOME ? 1 + .055 * Math.sin(seg(t, HOME, T) * Math.PI) * (1 - seg(t, HOME, T)) : 1, sm = t < TURN ? Math.exp(-1.75 * E(seg(t, 0, 1250)) - .40 * seg(t, 1250, TURN)) * lerp(s1, 1, E(seg(t, 0, 1000))) : Math.exp(-2.15 * Math.pow(f, .8)), ws = sm * back;
+    const wob = Math.min(1, f * 2.2) * (t < TURN ? 1 : 1 - seg(t, TURN, HOME - 150)), fall = E(seg(L, 5.6, 9)), wx = wob * W * .035 * Math.sin(s * 2.1) - fall * W * .20, wy = wob * H * .02 * Math.sin(s * 1.7 + 1) + fall * H * .13;
+    sc.style.transform = `translate(${wx}px,${cy * away + wy}px) perspective(900px) rotateX(${wob * 20 * Math.sin(s * 1.9)}deg) rotateY(${wob * 26 * Math.sin(s * 1.4 + .5)}deg) rotateZ(${wob * 16 * Math.sin(s * 1.25)}deg) scale(${ws})`;
+    const U = { T: s, L, Sp: t > TURN ? Math.sin(Math.PI * seg(t, TURN, HOME)) : 0, An: -.55 * f * f - .10 * Math.sin(s) * f, Wd: Math.max(26, sr.width * ws * .62), Mk: L < 3.2 ? Math.exp(L) : 0 }; for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform2f(m.u("Hc"), C[0] + wx, C[1] + wy + cy * (away - 1)); gl.uniform2f(m.u("Tl"), Math.sin(s * 1.6), Math.cos(s * 1.3));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); if (cv.width !== K.cv.width) { cv.width = K.cv.width; cv.height = K.cv.height; } g.drawImage(K.cv, 0, 0);
+    if (t > HOME - 250 && !up) { up = true; haptic([30, 30, 60, 30, 160]); }
+  }, () => { cv.remove(); lock.remove(); K.free(); sc.style.transform = sc.style.willChange = ""; sc.style.transformOrigin = org && s0 ? "" : org; em.forEach(e => { e.style.visibility = ""; }); quantumOn = false; found("quantum"); });
 };
 /* ---------- Doc Ock (one of the five in The Sony Spider-Men, same hold). His arms, off the No Way Home frames: black steel vertebrae with brass between them,
    three long pincers and a red light in the middle. All four come in over the edges and look the page over; one takes a title, shakes it, and throws it ---------- */
@@ -14503,6 +14510,212 @@ villainOck = function () {
   // a soft shadow on the page: the same picture, black, shrunk and blown back up
   const sm = document.createElement("canvas"), sq = sm.getContext("2d"); sm.width = Math.round(W / 7); sm.height = Math.round(H / 7);
   function shade(src) { sq.globalCompositeOperation = "source-over"; sq.clearRect(0, 0, sm.width, sm.height); sq.drawImage(src, 0, 0, sm.width, sm.height); sq.globalCompositeOperation = "source-in"; sq.fillStyle = "#000"; sq.fillRect(0, 0, sm.width, sm.height); g.imageSmoothingEnabled = true; g.globalAlpha = .42; g.drawImage(sm, 10 * u, 26 * u, W, H); g.globalAlpha = .25; g.drawImage(sm, 18 * u, 40 * u, W, H); }
+};
+/* ---------- The Green Goblin. The balcony in the 2002 film: the pumpkin bomb rolls in over the page, the lights round its glass count up, and the blast turns
+   everyone standing there to skeletons, then to ash. The bomb is the prop: copper panels, green channels, a green glass eye in a ring of black teeth ---------- */
+const BOMB_FRAG = `precision highp float; varying vec2 v; uniform vec2 R; uniform vec3 B; uniform mat3 O; uniform float T,Lit,Gl,Bk,Wv,Fz,Hm; uniform sampler2D N,W,S; ${GLNOISE}
+  float sg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
+  vec3 env(vec3 r){ float y=-r.y; vec3 c=mix(vec3(.05,.045,.06),vec3(.55,.60,.70),smoothstep(-.1,.8,y)); c+=vec3(1.3,1.25,1.2)*smoothstep(.16,.0,abs(y-.55-.12*r.x)); c+=vec3(.10,.55,.16)*smoothstep(-.1,-.9,y)*.5; return c; }
+  void main(){ vec2 p=v; vec4 o=vec4(0.);
+    if(Bk<.5){ vec2 e=(p-B.xy)/B.z; float r=length(e);
+      // its shadow, and the green it throws on the page
+      vec2 se=(p-B.xy-B.z*vec2(.22,.42))/B.z; float sh=.62*smoothstep(1.35,.55,length(se*vec2(1.,1.08))); float g=(.20+.8*Gl)*exp(-dot(e,e)*.30)*.62; o=vec4(vec3(.10,1.,.22)*g,sh*(1.-g)+g*.10);
+      if(r<1.03){ float z=sqrt(max(0.,1.-r*r)); vec3 n0=vec3(e,z), q=O*n0; float lat=acos(clamp(-q.y,-1.,1.)), az=atan(q.z,q.x); vec3 nb=n0, col; float em=0.;
+        float a8=az/.785398, s8=fract(a8)-.5, i8=floor(a8); float metal=1.;
+        vec2 kn=vec2(az*sin(lat),lat)*26.; float knurl=(abs(fract(kn.x+kn.y)-.5)+abs(fract(kn.x-kn.y)-.5)-.5)*step(.5,mod(i8,2.))*smoothstep(1.02,1.08,lat);
+        vec3 base=mix(vec3(.62,.16,.05),vec3(.90,.36,.10),.35+.5*n_(q)); nb=normalize(n0+vec3(knurl*.30,knurl*.22,0.));
+        float seam=min(min(abs(s8)*0.+abs(abs(s8)-.5)*.785*sin(lat),abs(lat-1.05)),min(abs(lat-1.72),abs(lat-2.45)));
+        // the green channels: a hook, six round
+        float a6=fract(az/1.0472)-.5; vec2 c=vec2(a6*1.0472*max(sin(lat),.3),lat); float ch=min(min(sg(c,vec2(-.30,1.62),vec2(-.24,1.26)),sg(c,vec2(-.24,1.26),vec2(.20,1.36))),sg(c,vec2(.20,1.36),vec2(.26,2.25))); ch=min(ch,sg(c,vec2(-.24,1.26),vec2(-.13,1.24)));
+        float ro=.35; vec3 rf=reflect(vec3(0.,0.,-1.),nb); vec3 ev=mix(env(rf),env(nb),ro); float L=clamp(dot(nb,normalize(vec3(-.45,-.65,.6))),0.,1.); col=base*(ev*1.15+.30*L+.05); col+=vec3(1.,.8,.6)*pow(max(0.,dot(rf,normalize(vec3(-.45,-.65,.6)))),30.)*.8;
+        col*=1.-.75*smoothstep(.030,.008,seam); float cg=smoothstep(.050,.030,ch); col=mix(col,vec3(.02,.05,.02),smoothstep(.075,.055,ch)); col=mix(col,vec3(.12,1.,.20)*(.75+.9*Gl)+vec3(.6,1.,.6)*smoothstep(.02,.0,ch)*(.3+Gl),cg);
+        // the collar, the teeth, the glass
+        float tooth=.72+.13*max(0.,1.-abs(fract(az/.785398+.5)-.5)*5.2); if(lat<tooth) col=vec3(.030,.034,.036)+env(rf)*.16; if(lat<.60){ float k=lat/.60; vec3 gl=mix(vec3(.70,1.,.78),vec3(.10,.72,.26),pow(k,2.2)); col=gl*(.62+1.0*Gl)*(1.-.35*smoothstep(.85,1.,k))+env(rf)*.22*smoothstep(.3,1.,k); col+=vec3(1.)*pow(max(0.,dot(rf,normalize(vec3(-.5,-.6,.6)))),70.)*.8; }
+        for(int i=0;i<8;i++){ float fi=float(i), a=fi*.785398+.39; vec3 lp=vec3(cos(a)*sin(.93),-cos(.93),sin(a)*sin(.93)); float d=length(q-lp), on=clamp(Lit-fi,0.,1.); col=mix(col,mix(vec3(.10,.22,.14),vec3(1.,.97,1.),on),smoothstep(.085,.065,d)); col+=vec3(.86,.80,1.)*on*exp(-d*d*42.)*.95; }
+        col*=.55+.45*smoothstep(0.,.5,z); col+=vec3(.15,.9,.25)*pow(1.-z,3.)*(.15+.4*Gl); float al=smoothstep(1.+1.2/B.z,1.-1.2/B.z,r); o=vec4(min(col,1.2)*al+o.rgb*(1.-al),al+o.a*(1.-al)); }
+      // the lit bulbs glare
+      gl_FragColor=vec4(min(o.rgb,1.),min(o.a,1.)); return; }
+    // the blast: a wall of light runs out from it; past the wall there's only bone, and then not even that
+    vec2 e=p-B.xy; float d=length(e); vec2 dir=e/max(d,1.); float wob=(fbm(p/90.+T)-.5)*46., f=Wv+wob-d; float hit=max(f,0.)/820.;   // how long ago it passed, in seconds
+    float ash=clamp((hit-.26-.22*n(p/60.))/.62,0.,1.); vec2 cell=floor(p/2.2), rn=vec2(n(cell*1.7),n(cell*1.7+40.))-.5; vec2 fl=vec2(fbm(p/60.+vec2(T*.7,0.))-.5,fbm(p/60.+vec2(9.,T*.6))-.5); vec2 q=p-dir*(ash*ash*120.+ash*10.)-fl*ash*ash*120.-rn*ash*46.+vec2(0.,ash*ash*30.); q-=dir*20.*exp(-f*f/900.);
+    vec4 w=texture2D(W,q/R), b=texture2D(S,q/R); float gr=n(cell*3.1+7.), keep=smoothstep(ash*1.12-.10,ash*1.12+.02,gr*.70+n(q/9.)*.30);
+    float x=smoothstep(0.,14.,f)*(1.-Hm); vec3 bone=vec3(.93,1.,.86); float glow=exp(-hit*4.5);
+    vec4 sk=vec4(bone*b.a*(1.+glow),b.a)*(1.-ash*.55)*keep; sk+=vec4(vec3(.10,.62,.20)*w.a*(.20+.55*glow),w.a*.30)*keep*(1.-ash)*(1.-sk.a);
+    vec4 c=mix(w,sk,x); float dk=x*(.80*Fz); o=vec4(c.rgb+vec3(.010,.050,.018)*dk*(1.-c.a),c.a+dk*(1.-c.a));
+    // the wall of light
+    float fr=exp(-f*f/(f>0.?2600.:240.))*Fz*smoothstep(0.,60.,Wv); vec3 lc=mix(vec3(.18,1.,.34),vec3(.95,1.,.90),exp(-f*f/500.)); o.rgb+=lc*fr*.62; o.a=max(o.a,fr*.6);
+    // and what the bomb leaves: fire going to smoke
+    float sz=54.+150.*(1.-exp(-Wv/330.)), rr=d/sz; vec2 fq=e/sz; float w1=fbm(fq*2.2+vec2(0.,-T*.9)), w2=fbm(fq*(4.6-1.1*(1.-Fz))+w1*3.1+vec2(T*.5,-T*1.1)), bl=pow(1.-abs(2.*w2-1.),2.); float body=smoothstep(1.02,.55,rr+(w1-.5)*1.5+(w2-.5)*.9)*smoothstep(0.,.45,Fz);
+    float ht=clamp(1.35-rr*1.05-(1.-Fz)*1.9+(w2-.5)*1.7,0.,1.); vec3 fire=mix(vec3(.045,.050,.040)+.10*w2,vec3(.75,.12,.02),smoothstep(.10,.38,ht)); fire=mix(fire,vec3(1.,.52,.08),smoothstep(.34,.62,ht)); fire=mix(fire,vec3(1.,.96,.74),smoothstep(.62,.95,ht)); fire+=vec3(.05,.42,.10)*bl*smoothstep(.5,.0,ht)*Fz; o=mix(o,vec4(fire,1.),body*mix(.62,.96,smoothstep(.1,.5,ht)));
+    gl_FragColor=vec4(min(o.rgb,1.),clamp(o.a,0.,1.)); }`.replace("n_(q)", "n(vec2(az*3.,lat*4.))");
+villainGoblin = function () {
+  const W = innerWidth, H = innerHeight, k = Math.min(2, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, BOMB_FRAG); if (!K) return;
+  const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4300, STOP = 1050, BOOM = 2150, BACK = 3300, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const sc = fxScope(); m.use(); K.tex(0, NOISE(), true); K.tex(1, pageSheet(W, H, k, false, null, "words")); K.tex(2, pageSheet(W, H, k, "bone", null, "words")); [["N", 0], ["W", 1], ["S", 2]].forEach(([n, i]) => gl.uniform1i(m.u(n), i)); gl.uniform2f(m.u("R"), W, H);
+  const { cv, g } = fxCanvas(98), rad = Math.min(W, H) * .165, A = [W + rad * 1.3, H * .30], Z = [W * .47, H * .52], dist = Math.hypot(Z[0] - A[0], Z[1] - A[1]), u = [(Z[0] - A[0]) / dist, (Z[1] - A[1]) / dist];
+  // rolling: it has turned exactly as far as it has come, and ends with the glass looking up at you
+  const mul = (a, b) => [0, 1, 2].map(i => [0, 1, 2].map(j => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j])), rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]], about = (ax, a) => { const [x, y] = ax, c = Math.cos(a), s = Math.sin(a), q = 1 - c; return [[c + x * x * q, x * y * q, y * s], [x * y * q, c + y * y * q, -x * s], [-y * s, x * s, c]]; }, END = mul(rx(1.02), [[.985, 0, -.17], [0, 1, 0], [.17, 0, .985]]);
+  const LIT = [1180, 1370, 1540, 1690, 1820, 1930, 2020, 2090]; const rows = listItems().map(it => it.t.getBoundingClientRect()).concat([document.getElementById("panelTitle").getBoundingClientRect()]).filter(r => r.top < H && r.bottom > 0); let boom = false, n = 0, ash = null; const ease = glEase(K); haptic([8, 40, 8, 40, 8, 40, 8]);
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const f = 1 - Math.pow(1 - seg(t, 0, STOP), 2.3), rock = t > STOP * .8 ? Math.sin((t - STOP * .8) / 95) * .10 * Math.exp(-(t - STOP * .8) / 260) : 0, left = dist * (1 - f), hop = Math.abs(Math.sin(f * 9)) * 16 * Math.pow(1 - f, 1.2);
+    const O = mul(END, about([-u[1], u[0]], -(left / rad) + rock)), lit = LIT.filter(x => t >= x).length; if (lit > n) { n = lit; haptic(12); }
+    if (t > BOOM && !boom) { boom = true; sc.style.transition = "none"; sc.style.opacity = "0"; haptic([220, 30, 260]); panel.animate([{ transform: "none" }, { transform: "translate(7px,5px)" }, { transform: "translate(-6px,-4px)" }, { transform: "translate(3px,-2px)" }, { transform: "none" }], { duration: 420 }); }
+    const b = t > BOOM, wv = b ? 1500 * Math.pow(seg(t, BOOM, BOOM + 1500), .72) * Math.max(W, H) / 844 : 0;
+    gl.uniform3f(m.u("B"), A[0] + (Z[0] - A[0]) * f, A[1] + (Z[1] - A[1]) * f - hop, rad * (1 + hop / 160)); gl.uniformMatrix3fv(m.u("O"), false, [0, 1, 2].flatMap(j => [0, 1, 2].map(i => O[i][j])));
+    const U = { T: t / 1000, Lit: lit, Gl: seg(t, LIT[0], BOOM) ** 1.5, Bk: b ? 1 : 0, Wv: wv, Fz: b ? 1 - E(seg(t, BOOM + 350, BACK + 420)) : 0, Hm: 0 }; for (const x in U) gl.uniform1f(m.u(x), U[x]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.drawImage(K.cv, 0, 0, W, H);
+    // flakes off the ones that went
+    if (b) { if (!ash) ash = [...Array(260)].map(() => { const it = rows[Math.floor(Math.random() * rows.length)]; if (!it) return null; const x = it.left + Math.random() * it.width, y = it.top + Math.random() * it.height, d = Math.hypot(x - Z[0], y - Z[1]) || 1; return { x, y, ux: (x - Z[0]) / d, uy: (y - Z[1]) / d, at: BOOM + d / 1.05 + 330 + Math.random() * 380, sp: 40 + Math.random() * 120, r: .6 + Math.random() * 1.7, a: Math.random() * 6, l: 700 + Math.random() * 700 }; }).filter(Boolean);
+      ash.forEach(q => { const f = (t - q.at) / q.l; if (f <= 0 || f >= 1) return; const s = 1 - Math.pow(1 - f, 2), x = q.x + q.ux * q.sp * s + Math.sin(q.a + f * 5) * 9, y = q.y + q.uy * q.sp * s + 46 * f * f; g.globalAlpha = (1 - f) * .85; g.fillStyle = f < .22 ? "#E9FFD8" : "#8E968A"; g.save(); g.translate(x, y); g.rotate(q.a + f * 6); g.fillRect(-q.r, -q.r * .6, q.r * 2, q.r * 1.2); g.restore(); }); g.globalAlpha = 1; }
+    if (t > BACK) sc.style.opacity = String(E(seg(t, BACK, T - 100)));
+  }, () => { wordsBack(sc); cv.remove(); lock.remove(); K.free(); });
+};
+/* ---------- The Lizard. He's under the page: four claws come up through the paper and drag down it, and he puts his eye to the hole to see who's there. The page
+   underneath is left alone; only the tear, the paper curling back off it and what's behind it are drawn ---------- */
+const RIP_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Lk; uniform vec4 X,Y; uniform float T,Op,Pu,Br,Wd,Wt,Cl,Dk,Zm,Y0,Dn,Sz; uniform sampler2D N; ${GLNOISE}
+  vec2 h2(vec2 i){ return fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5453); }
+  // scales: distance to the crack between them, which one, and where on it
+  vec4 sc(vec2 p){ vec2 i=floor(p),f=fract(p), id=vec2(0.), at=vec2(0.); float a=9.,b=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)), o=h2(i+g)*.62+.19, d=g+o-f; float l=dot(d,d); if(l<a){ b=a; a=l; id=i+g; at=d; } else if(l<b) b=l; } return vec4(sqrt(b)-sqrt(a),h2(id+3.).x,at); }
+  float E0,hgt,cid; vec2 cat;
+  float lidUp(float x){ return -Op*.44*pow(max(0.,1.-x*x),.62)-.015; } float lidDn(float x){ return Op*.30*pow(max(0.,1.-x*x),.70)+.015; }
+  float skin(vec2 e){ // e from the eye, in its half widths
+    float r=length(e*vec2(1.,1.25)); vec2 q=e+vec2(n(e*2.1)-.5,n(e*2.1+7.)-.5)*.30; vec4 s=sc(q*vec2(4.6,5.4)); cid=s.y; cat=s.zw; float h=1.-pow(1.-clamp(s.x*1.25,0.,1.),2.2); h*=.80+.35*s.y;
+    // finer ones close to the eye and in the creases, and the folds that ring it
+    vec4 s2=sc(q*vec2(11.,12.5)+5.); float h2=(1.-pow(1.-clamp(s2.x*1.4,0.,1.),2.))*.62, fine=clamp(smoothstep(1.35,.80,r)+smoothstep(.60,.74,n(e*1.6+11.)),0.,1.); h=mix(h,h2,fine); cid=mix(cid,s2.y,fine); float ed=e.y<0.?lidUp(clamp(e.x,-1.,1.))-e.y:e.y-lidDn(clamp(e.x,-1.,1.)); ed=max(ed,(abs(e.x)-1.)*.6); float fold=exp(-max(ed,0.)*3.2); h=mix(h,h*.55+.45+.40*sin(ed*30.+n(e*4.)*2.5),fold*.55); h+=1.1*exp(-pow((ed-.10)*8.,2.))*.6; h+=1.6*(n(e*.9+T*.10)-.5)+.5*Br*exp(-r*r*.5); return h; }
+  float sl(float i,float y){ return -.17*(y-R.y*.5)+((n(vec2(y/42.,i*7.+.5))-.5)*20.+(n(vec2(y/11.,i*7.+3.5))-.5)*6.)*Sz; }   // the line a claw takes down the page
+  vec3 behind(vec2 p){ float u=min(R.x,R.y)*.315; vec2 e=(p-C)/u*Zm; e.y-=(1.-smoothstep(.0,1.,Dk))*T*1.5; vec2 d=vec2(.012,0.); float h=skin(e), ci=cid; float hx=skin(e+d.xy)-h, hy=skin(e+d.yx)-h; vec3 nn=normalize(vec3(-vec2(hx,hy),.030)); cid=ci;
+    vec3 L=normalize(vec3(-.42,-.72,.55)); float df=max(0.,dot(nn,L)), sp=max(0.,dot(reflect(vec3(0.,0.,-1.),nn),L)); float crack=smoothstep(.02,.42,h-1.6*(n(e*.9+T*.10)-.5));
+    vec3 base=mix(vec3(.022,.034,.018),mix(vec3(.17,.23,.075),vec3(.36,.36,.14),n(e*1.7+3.)),crack); base=mix(base,vec3(.06,.15,.10)*crack,smoothstep(.42,.8,n(e*2.2))*.75); base*=.70+.65*ci;
+    vec3 iri=.5+.5*cos(6.28*(vec3(.0,.33,.60)+dot(nn.xy,vec2(.55,.35))+ci*.45)); vec3 c=base*(.26+1.45*df)+mix(vec3(.85,.95,.85),iri,.5)*(pow(sp,34.)*.75+pow(sp,6.)*.13)*crack;
+    float ed=e.y<0.?lidUp(clamp(e.x,-1.,1.))-e.y:e.y-lidDn(clamp(e.x,-1.,1.)); ed=max(ed,(abs(e.x)-1.)*.6); c=mix(c,vec3(.40,.17,.09)*(.25+1.1*df)+vec3(1.,.8,.7)*pow(sp,16.)*.25,exp(-max(ed,0.)*11.)*.75*smoothstep(0.,.3,Op));
+    if(ed<0.&&Op>.02&&abs(e.x)<1.){ // the eye
+      vec2 q=(e-Lk)/.52; float l=length(q), a=atan(q.y,q.x); float z=sqrt(max(0.,1.-dot(e,e)*.6)); float fib=n(vec2(a*9.,l*3.))*.55+n(vec2(a*23.,l*5.+3.))*.45; vec3 ir=mix(vec3(1.,.80,.16),vec3(.82,.33,.03),smoothstep(.25,1.,l+(fib-.5)*.5)); ir*=.45+.95*fib; ir+=vec3(1.,.9,.35)*smoothstep(.20,.0,abs(l-Pu-.10))*.35; ir*=1.-.85*smoothstep(.80,1.02,l);
+      vec3 wh=mix(vec3(.62,.40,.16),vec3(.20,.06,.03),smoothstep(.2,1.,abs(e.x)))*(.6+.5*n(vec2(a*7.,l*2.))); wh=mix(wh,vec3(.45,.06,.03),smoothstep(.62,.80,n(vec2(e.x*5.+n(e*6.)*2.,e.y*16.)))*.5); vec3 k=mix(ir,wh,smoothstep(.98,1.06,l)); k*=smoothstep(Pu-.03,Pu+.035,length(q*vec2(1.18,.94)));
+      float up=e.y-lidUp(e.x), dn=lidDn(e.x)-e.y; k*=.22+.78*smoothstep(.0,.30,up); k*=.55+.45*smoothstep(.0,.10,dn); k*=.55+.55*z; vec2 g=q-vec2(-.26,-.30); k+=vec3(.92,.97,1.)*smoothstep(.17,.13,length(g*vec2(1.,1.25)+.03*sin(g.yx*22.)))*.92; k+=vec3(.6,.75,.9)*smoothstep(.30,.0,length(q-vec2(.34,.36)))*.16; k+=vec3(1.,.75,.6)*smoothstep(.035,.0,abs(dn-.022))*.55*n(e*30.); c=mix(c,k,smoothstep(0.,.018,-ed)); }
+    return c*(.10+.90*Dk); }
+  void main(){ vec2 p=v; float g=-1e4,cu=1e4,cs=0.,cw=1.,sh=0.; vec3 L=normalize(vec3(-.45,-.62,.64));
+    for(int i=0;i<4;i++){ float fi=float(i), x0=i==0?X.x:i==1?X.y:i==2?X.z:X.w, y1=i==0?Y.x:i==1?Y.y:i==2?Y.z:Y.w; float y0=Y0+(fi==0.?46.:fi==1.?8.:fi==2.?0.:30.)*Sz; if(y1<=y0+2.) continue;
+      float dx=p.x-x0-sl(fi,p.y), sd=sign(dx), mid=(i==1||i==2)?1.:.12; float ly=(p.y-C.y)/(R.y*.27); float w=Wt*(13.*Sz*smoothstep(0.,64.*Sz,y1-p.y)*smoothstep(0.,56.*Sz,p.y-y0)+Wd*mid*exp(-ly*ly*ly*ly)*smoothstep(0.,120.*Sz,min(y1-p.y,p.y-y0))); if(p.y<y0||p.y>y1) w=-30.*Sz;
+      w+=(n(vec2(p.y/5.,fi*9.+sd*3.+20.))-.5)*4.5*Sz*smoothstep(0.,6.,w); float o=w-abs(dx); g=max(g,o); float c=clamp(w*.42,0.,27.*Sz)*(.72+.6*n(vec2(p.y/30.,fi*5.+sd*2.+50.))), q=-o/max(c,.01); if(w>.5&&q<cu){ cu=q; cs=sd; cw=c; } if(w>0.) sh=max(sh,smoothstep(7.*Sz+c*1.9,c*.9,-o+dx*.10)*.55*smoothstep(0.,8.*Sz,w)); }
+    vec4 o=vec4(0.);
+    // where they push before they come through
+    if(Dn>0.) for(int i=0;i<4;i++){ float fi=float(i), x0=i==0?X.x:i==1?X.y:i==2?X.z:X.w, y0=Y0+(fi==0.?46.:fi==1.?8.:fi==2.?0.:30.)*Sz; vec2 q=(p-vec2(x0+sl(fi,y0),y0))/(21.*Sz); float k=exp(-dot(q,q))*Dn, l=dot(q,vec2(-.6,-.8))*k*1.7; o+=l>0.?vec4(vec3(.80,.78,.90)*l*.30,l*.30):vec4(0.,0.,0.,-l*.95); }
+    o=mix(o,vec4(0.,0.,0.,1.),sh);
+    if(g>0.){ vec3 c=behind(p); c*=.16+.84*smoothstep(0.,46.*Sz,g+(p.x-C.x)*.03+(p.y-C.y)*.02); o=vec4(clamp(c,0.,1.),1.); }
+    else if(cu<1.&&cw>1.5){ // the paper, rolled back off the tear: you see the back of it
+      float a=(cu*2.-1.); vec3 m=normalize(vec3(cs*a,.10*(n(p/9.)-.5),sqrt(max(.02,1.-a*a)))); float f=.55*n(p*vec2(.9,.16))+.45*n(p*1.3); vec3 bk=mix(vec3(.50,.47,.56),vec3(.70,.67,.75),f); bk*=.16+.98*max(0.,dot(m,L)); bk=mix(bk,vec3(.95,.93,.97)*(.55+.5*max(0.,dot(m,L))),smoothstep(.16,.02,cu+(n(p/3.)-.5)*.16)); float k=smoothstep(1.,1.-1.5/cw,cu); o=vec4(bk*k+o.rgb*(1.-k),k+o.a*(1.-k)); }
+    // the claws, at the bottom of what they've torn
+    if(Cl>0.) for(int i=0;i<4;i++){ float fi=float(i), x0=i==0?X.x:i==1?X.y:i==2?X.z:X.w, y1=i==0?Y.x:i==1?Y.y:i==2?Y.z:Y.w; float ln=112.*Sz*Cl, by=y1-ln*.74; vec2 q=vec2(p.x-x0-sl(fi,y1)-.17*(y1-p.y)*.0,p.y-by); q.x-=-.17*(p.y-y1); float t=q.y/ln; if(t<-.15||t>1.25) continue; float s=clamp(t,0.,1.), cx=(9.*sin(s*3.14)-3.)*Sz, r=18.*Sz*Cl*pow(1.-s,.62)*(.86+.14*smoothstep(0.,.3,s));
+      vec2 z=q-vec2(9.,12.)*Sz*s; float zs=clamp(z.y/ln,0.,1.); float zr=18.*Sz*Cl*pow(1.-zs,.62); if(t>.22&&g<=0.) o=mix(o,vec4(0.,0.,0.,1.),.5*smoothstep(zr+7.*Sz,zr-3.*Sz,abs(z.x-(9.*sin(zs*3.14)-3.)*Sz))*step(zs,.995)*smoothstep(.2,.4,zs));
+      float d=abs(q.x-cx)-r; float al=smoothstep(.8,-.8,d)*step(t,1.)*step(0.,t); if(t<.30) al*=smoothstep(-1.,1.5,g); if(al<=0.) continue;
+      float a=clamp((q.x-cx)/max(r,1.),-1.,1.); vec3 m=normalize(vec3(a,.30-.5*s,sqrt(max(.03,1.-a*a)))); float rf=max(0.,dot(reflect(vec3(0.,0.,-1.),m),L)); float gr=n(vec2(a*7.+fi*9.,s*3.))*.6+n(vec2(a*17.,s*8.+fi))*.4; vec3 hc=mix(vec3(.16,.145,.10),vec3(.66,.58,.40),smoothstep(.25,1.,s)*.75+.30*gr-.05); hc*=.28+1.15*max(0.,dot(m,L)); hc+=vec3(1.,.98,.90)*(pow(rf,22.)*.80+pow(rf,4.)*.14); hc*=.40+.60*smoothstep(.0,.38,s); o=mix(o,vec4(hc,1.),al); }
+    gl_FragColor=vec4(min(o.rgb,1.),clamp(o.a,0.,1.)); }`;
+villainLizard = function () {
+  const W = innerWidth, H = innerHeight, k = Math.min(1.75, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, RIP_FRAG); if (!K) return;
+  const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4300, RIP = 240, TORN = 760, LEAN = 900, OPEN = 1380, SEE = 2050, SHUT = 3120, HEAL = 3400, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  m.use(); K.tex(0, NOISE(), true); gl.uniform1i(m.u("N"), 0); gl.uniform2f(m.u("R"), W, H); const sz = Math.max(.72, Math.min(W, H) / 390), S = Math.min(W, H), y0 = H * .15, y1 = H * .87, C = [W * .5, H * .5]; gl.uniform2f(m.u("C"), ...C); gl.uniform4f(m.u("X"), ...[-.345, -.125, .105, .325].map(x => W * .5 + x * S)); gl.uniform1f(m.u("Y0"), y0); gl.uniform1f(m.u("Sz"), sz);
+  const { cv, g } = fxCanvas(98); let torn = false, seen = false; const ease = glEase(K); haptic([12, 70, 18]);
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); if (t > RIP && !torn) { torn = true; haptic([40, 20, 40, 20, 40, 20, 90]); panel.animate([{ transform: "none" }, { transform: "translate(-2px,5px)" }, { transform: "translate(2px,7px)" }, { transform: "translate(-1px,4px)" }, { transform: "none" }], { duration: TORN - RIP + 160 }); } if (t > SEE && !seen) { seen = true; haptic([60, 30, 90]); }
+    const lag = [60, 15, 0, 40], ends = [-.045, 0, .012, -.03], Y = lag.map((l, i) => lerp(y0, y1 + ends[i] * H, Math.pow(seg(t, RIP + l, TORN + l), 1.25)));
+    const shut = 1 - E(seg(t, HEAL, T - 80)), lean = E(seg(t, LEAN, LEAN + 620)), gone = E(seg(t, SHUT + 160, HEAL + 250)), blink = 1 - .96 * Math.exp(-Math.pow((t - 2700) / 65, 2)), op = E(seg(t, OPEN, OPEN + 380)) * (1 - E(seg(t, SHUT, SHUT + 300))) * blink, look = E(seg(t, SEE - 80, SEE + 30));
+    const U = { T: t / 1000, Dn: E(seg(t, 0, RIP)) * (1 - seg(t, RIP, RIP + 120)), Wt: shut, Wd: S * .185 * lean * shut, Cl: seg(t, RIP - 60, RIP + 60) * (1 - E(seg(t, TORN + 40, TORN + 260))), Dk: Math.max(.16 * seg(t, RIP, RIP + 200), E(seg(t, LEAN + 40, LEAN + 760))) * (1 - gone), Zm: 1.42 - .42 * lean + .45 * gone, Op: op, Pu: lerp(.40, .16, E(seg(t, SEE, SEE + 160))) + .010 * Math.sin(t / 90), Br: Math.sin(t / 420) }; for (const x in U) gl.uniform1f(m.u(x), U[x]);
+    gl.uniform4f(m.u("Y"), ...Y); gl.uniform2f(m.u("Lk"), lerp(-.36 + .05 * Math.sin(t / 60), .012 * Math.sin(t / 47), look), lerp(.04, 0, look)); gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
+  }, () => { cv.remove(); lock.remove(); K.free(); });
+};
+/* ---------- Sandman. Only what he's made of: everything written on the page is sand. It runs down into a heap, the heap gets up and turns into a storm that fills
+   the screen, and then it settles back where it was written. Every grain on screen is a speck of a letter ---------- */
+const SAND_PATH = `uniform vec2 R; uniform float t,Hh,RISE,BLOW,Wm;
+  float prof(float x){ float c=(x-R.x*.5)/max(R.x,Wm); return .26+.74*exp(-c*c*7.)+.020*sin(x*.021+1.)+.008*sin(x*.047); }
+  float swell(){ float b=clamp((t-BLOW)/820.,0.,1.); return 1.+2.9*b*b*(3.-2.*b); }
+  float axis(float s,float ts){ return R.x*.5+Wm*(.13*sin(ts*2.3+s*2.9)*s+.03*sin(ts*4.1+s*7.)); }
+  float wide(float s,float ts){ return Wm*(.085+.40*pow(clamp(s,0.,1.2),1.25))*(1.+.10*sin(s*9.-ts*5.))*swell(); }`;
+const GRAIN_VERT = `precision highp float; attribute vec4 h,r; attribute vec3 c; uniform float px; varying vec4 q; ${SAND_PATH}
+  float E(float x){ x=clamp(x,0.,1.); return x*x*(3.-2.*x); }
+  void main(){ float a=(t-h.z)/1000.; if(a<=0.||t>=h.w){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; q=vec4(0.); return; }
+    vec3 sand=mix(vec3(.62,.45,.26),vec3(.98,.85,.62),r.y)*(.80+.35*fract(r.x*37.)), lit;
+    // down into the heap
+    float hx=mix(h.x,R.x*.5+(r.x-.5)*R.x*1.12,.72), tp=R.y-Hh*prof(hx), hy=tp+r.w*(R.y+8.-tp), y=h.y+50.*a+820.*a*a*(.75+.5*r.y), k=clamp((y-h.y)/max(hy-h.y,1.),0.,1.); vec3 p=vec3(mix(h.x,hx,k*k)+sin(a*9.+r.x*40.)*3.*(1.-k),min(y,hy),0.); float sl=(prof(hx+6.)-prof(hx-6.))*Hh/12.; lit=vec3(1.)*mix(.95,clamp(.66+sl*.85,.30,1.12)*(1.-.45*r.w)*(.90+.10*sin((y-tp)*.42+sin(hx*.045)*2.4+hx*.03)),step(1.,k)); float sz=1.,zz=.2-r.w*.1;
+    // up into the storm
+    float f=E((t-RISE-430.*r.w-300.*abs(hx/R.x-.5))/680.); if(f>0.){ float ts=(t-RISE)/1000., s=r.z*1.14-.07, th=r.x*6.28319+ts*(5.4-2.0*s)+s*4.6+1.3*sin(s*6.+ts), rid=sin(r.x*18.8496+s*19.), rr=wide(s,ts)*(.78+.22*sqrt(r.y)+.075*rid); rr*=1.+step(.90,r.w)*(r.w-.90)*9.*r.y; vec2 n=vec2(cos(th),sin(th)); vec3 v=vec3(axis(s,ts)+rr*n.x,R.y*1.03-s*R.y*1.10+rr*n.y*.17,rr*n.y);
+      float w=max(.24,1.-v.z/(Wm*1.75)); v.xy=(v.xy-R*.5)/w+R*.5; vec3 l=vec3(1.18,1.06,.88)*max(0.,dot(vec3(n.x,-.10,n.y),vec3(-.72,.20,.66)))*(1.+.60*rid)+vec3(.24,.20,.19)+vec3(.05,.09,.17)*max(0.,n.x); l*=mix(.42,1.,smoothstep(-.35,.25,n.y)); p=mix(p,v,f); p.x+=sin(f*3.1416)*26.*(r.y-.5); lit=mix(lit,l,f); sz=mix(1.,1.18/w,f); if(f>.7&&n.y<-.05&&abs(n.x)<.94&&r.w<.9&&swell()<1.6&&t<h.w-900.) sz=0.;   // round the back, behind the dust
+      zz=mix(zz,v.z/1600.,f); }
+    // and home
+    float b=E((t-h.w+760.+200.*r.y)/(760.+200.*r.y)); p.xy=mix(p.xy,h.xy,b)+vec2(sin(b*5.+r.x*6.28),cos(b*4.+r.w*6.28))*sin(b*3.1416)*22.; sz=mix(sz,1.,b); lit=mix(lit,vec3(1.),b); zz=mix(zz,.1,b);
+    vec3 col=mix(c,sand*lit,smoothstep(0.,.16,a)*(1.-smoothstep(.82,1.,b))); q=vec4(col,sz); gl_Position=vec4(p.x/R.x*2.-1.,1.-p.y/R.y*2.,-clamp(zz,-.9,.9),1.); gl_PointSize=px*(1.05+.85*r.y)*min(sz,3.4); }`;
+const GRAIN_FRAG = `precision highp float; varying vec4 q; void main(){ if(q.w>1.7&&length(gl_PointCoord-.5)>.5) discard; gl_FragColor=vec4(min(q.rgb,1.),1.); }`;
+const DUNE_FRAG = `precision highp float; varying vec2 v; uniform vec2 Cn; uniform float Go,Bc,Far,Dm,Up,Du; uniform sampler2D N,W; ${SAND_PATH.replace("uniform vec2 R;", "uniform vec2 R;")} ${GLNOISE}
+  void main(){ vec2 p=v; vec4 o=vec4(0.,0.,0.,Dm*.66); float gr=n(p*1.9+3.), r0=fract(sin(dot(floor(p/1.5),vec2(12.99,78.23)))*43758.5), d=length(p-Cn)/Far;
+    // what's still written, or written again
+    float hold=1.-step(0.,Go*1.32-d-r0*.20), back=step(0.,Bc*1.32-d-r0*.24); vec4 w=texture2D(W,p/R)*max(hold,back); float turn=hold*smoothstep(-.16,.0,Go*1.32-d)*(1.-back); w.rgb=mix(w.rgb,vec3(.93,.77,.52)*w.a*(.65+.6*gr),turn*.85); o=w+o*(1.-w.a);
+    // under the grains: the heap in shadow, and the dust that hangs in the storm
+    float ty=R.y-Hh*prof(p.x)+3., u=p.y-ty; if(u>0.&&Up<1.){ vec3 c=vec3(.42,.30,.17)*(.7+.5*gr)*(1.-.5*smoothstep(0.,Hh+1.,u)); o=mix(o,vec4(c,1.),smoothstep(0.,4.,u)*(1.-Up)*min(1.,Hh/8.)); }
+    if(Du>0.){ float ts=(t-RISE)/1000., s=(R.y*1.03-p.y)/(R.y*1.10), x=(p.x-axis(s,ts))/wide(s,ts), a=asin(clamp(x,-1.,1.)), e=1.-abs(x), sw=fbm(vec2(a*1.5-ts*2.6+s*3.,s*7.+a*1.3)), body=smoothstep(-.28,.35,e+(fbm(p/40.+vec2(-ts*2.,ts))-.5)*.7); vec3 c=mix(vec3(.20,.14,.09),vec3(.86,.67,.42),clamp(.66-.58*x,0.,1.)*(.10+1.45*sw)); o=mix(o,vec4(c,1.),body*Du*(.52+.45*sw)); }
+    gl_FragColor=vec4(min(o.rgb,1.),clamp(o.a,0.,1.)); }`;
+villainSandman = function () {
+  const W = innerWidth, H = innerHeight, k = Math.min(1.75, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, DUNE_FRAG, { depth: true }); if (!K) return; const gl = K.gl, m = K.main, P = K.prog(GRAIN_VERT, GRAIN_FRAG); if (!P) { K.free(); return; }
+  const E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4800, RUN = 760, RISE = 1120, BLOW = 2480, HOME = 3150, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const sc = fxScope(), sheet = pageSheet(W, H, k, false, null, "words"), Cn = [W * .5, H * .60], far = Math.hypot(W, H) * .62, Wm = Math.min(W, H * .78), hp = H * .20;
+  // the grains, picked off the letters
+  const M = 64000, sm = document.createElement("canvas"); sm.width = W; sm.height = H; const sq = sm.getContext("2d", { willReadFrequently: true }); sq.drawImage(sheet, 0, 0, W, H); const D = sq.getImageData(0, 0, W, H).data, on = []; for (let i = 0; i < W * H; i++) if (D[i * 4 + 3] > 50) on.push(i);
+  if (!on.length) { K.free(); lock.remove(); return; } const A = new Float32Array(M * 11); for (let i = 0; i < M; i++) { const j = on[Math.floor(Math.random() * on.length)], x = j % W + Math.random(), y = Math.floor(j / W) + Math.random(), d = Math.hypot(x - Cn[0], y - Cn[1]) / far, al = D[j * 4 + 3] / 255; A.set([x, y, (d + Math.random() * .2) / 1.32 * RUN, HOME + (d + Math.random() * .24) / 1.32 * (T - 150 - HOME), Math.random(), Math.random(), Math.random(), Math.random(), D[j * 4] / 255 * al, D[j * 4 + 1] / 255 * al, D[j * 4 + 2] / 255 * al], i * 11); }
+  const quad = gl.createBuffer(), pts = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.bufferData(gl.ARRAY_BUFFER, A, gl.STATIC_DRAW);
+  K.tex(0, NOISE(), true); K.tex(1, sheet); m.use(); gl.uniform1i(m.u("N"), 0); gl.uniform1i(m.u("W"), 1); gl.uniform2f(m.u("Cn"), ...Cn); gl.uniform1f(m.u("Far"), far); const { cv, g } = fxCanvas(98); const aq = m.a("a"), at = ["h", "r", "c"].map(x => P.a(x));
+  let up = false, blow = false, home = false; let hid = false; const ease = glEase(K); haptic([6, 40, 6, 40, 6, 40, 6, 40, 6]);
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); if (t > RISE && !up) { up = true; haptic([20, 30, 30, 30, 40, 20, 50, 20, 60]); } if (t > BLOW && !blow) { blow = true; haptic([260]); } if (t > HOME && !home) { home = true; haptic([5, 60, 5, 60, 5, 60, 5]); }
+    const heap = hp * E(seg(t, 120, 1250)) * (1 - .92 * E(seg(t, RISE + 120, RISE + 900))), both = p => { gl.uniform2f(p.u("R"), W, H); for (const [n, x] of [["t", t], ["Hh", heap], ["RISE", RISE], ["BLOW", BLOW], ["Wm", Wm]]) gl.uniform1f(p.u(n), x); };
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); m.use(); both(m); gl.uniform1f(m.u("Go"), seg(t, 0, RUN)); gl.uniform1f(m.u("Bc"), seg(t, HOME, T - 150)); gl.uniform1f(m.u("Dm"), E(seg(t, 250, 1100)) * (1 - E(seg(t, HOME - 100, HOME + 900)))); gl.uniform1f(m.u("Up"), E(seg(t, RISE + 200, RISE + 700))); gl.uniform1f(m.u("Du"), E(seg(t, RISE + 260, RISE + 1000)) * (1 - E(seg(t, BLOW + 250, HOME + 250))));
+    at.forEach(l => gl.disableVertexAttribArray(l)); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aq); gl.vertexAttribPointer(aq, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST); P.use(); both(P); gl.uniform1f(P.u("px"), K.cv.width / W); gl.disableVertexAttribArray(aq); gl.bindBuffer(gl.ARRAY_BUFFER, pts); at.forEach((l, i) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, i < 2 ? 4 : 3, gl.FLOAT, false, 44, i * 16); }); gl.drawArrays(gl.POINTS, 0, M);
+    g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
+    if (!hid) { hid = true; sc.style.transition = "none"; sc.style.opacity = "0"; }   // only once the drawn ones are there
+  }, () => { wordsBack(sc); cv.remove(); lock.remove(); K.free(); });
+};
+/* ---------- Electro. Only his power, never him: it takes the page's light, row by row, out along the lines, until the page is black and the lightning is the only
+   thing left to see it by. Then it lets go and everything comes back on ---------- */
+const VOLT_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,F; uniform float T,Dr,Pw,On,Wv,S; uniform sampler2D N,W,L; ${GLNOISE}
+  void main(){ vec2 p=v; float dy=abs(p.y-F.y)/max(F.y,R.y-F.y), dl=length(p-F); vec3 yl=vec3(1.,.80,.36), wh=vec3(1.,.96,.84);
+    // the titles: drained from the outside in, and lit again as it passes
+    float lv=Dr*1.45-(1.-dy)-.10*n(vec2(p.x/70.,floor(p.y/20.))), off=smoothstep(.0,.16,lv), hot=smoothstep(-.24,-.02,lv)*(1.-off); float bk=Wv-dl+(n(p/26.)-.5)*60., lit=smoothstep(0.,30.,bk)*On, warm=exp(-max(bk,0.)/210.)*lit; off*=1.-lit;
+    vec4 w=texture2D(W,p/R); vec3 c=w.rgb*(1.-.95*off); c=mix(c,vec3(1.,.88,.42)*w.a*1.1,hot*.85); c=mix(c,vec3(1.,.95,.70)*w.a*1.15,warm*.9);
+    // what the lightning lights: the paper, its dots and the letters, near the bolts and only there
+    vec3 l3=texture2D(L,p/R).rgb; float l=min(1.6,l3.g*1.25); float dk=.94*smoothstep(.05,1.,Dr)*(1.-lit); c+=w.rgb*mix(yl,wh,.5)*l*1.5*off; vec4 o=vec4(c,w.a*(1.-.8*off*(1.-min(1.,l)))); o.a+=dk*(1.-min(.80,l*.85))*(1.-o.a);
+    float dust=.72+.56*fbm(p/44.+vec2(T*.25,0.)); o.rgb+=(mix(vec3(.62,.34,.08),yl,min(1.,l))*l*.30+wh*l*l*.13)*dust*(1.-lit*.8);
+    // where they all meet
+    float r=dl/S; o.rgb+=(wh*exp(-r*r*900.)*1.2+yl*.55*exp(-r*22.)+vec3(.26,.46,1.)*.22*exp(-r*8.))*Pw;
+    // letting go
+    if(On>0.){ float f=Wv-dl+(fbm(p/52.+T)-.5)*64.; float q=exp(-f*f/(f>0.?2400.:130.))*smoothstep(R.y*.95,R.y*.3,Wv); o.rgb+=mix(yl,wh,exp(-f*f/220.))*q*.62; float zz=1.-abs(fbm(p/34.+vec2(T*1.4,3.))*2.-1.); o.rgb+=vec3(1.,.92,.62)*pow(zz,18.)*exp(-max(f,0.)/90.)*smoothstep(-6.,10.,f)*smoothstep(R.y*.95,R.y*.4,Wv); }
+    gl_FragColor=vec4(min(o.rgb,1.),clamp(max(o.a,max(o.r,max(o.g,o.b))),0.,1.)); }`;
+villainElectro = function () {
+  const W = innerWidth, H = innerHeight, k = Math.min(1.75, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, VOLT_FRAG); if (!K) return;
+  const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 4100, FED = 1400, REACH = 1350, LET = 3000, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const sc = fxScope(), S = Math.min(H, W * 2.16), F = [W * .5, H * .48], lw = Math.round(W / 6), lh = Math.round(H / 6), lc = document.createElement("canvas"); lc.width = lw; lc.height = lh; const q = lc.getContext("2d"); q.fillRect(0, 0, lw, lh);
+  m.use(); K.tex(0, NOISE(), true); K.tex(1, pageSheet(W, H, k, false, null, "words")); const lt = K.tex(2, lc); [["N", 0], ["W", 1], ["L", 2]].forEach(([n, i]) => gl.uniform1i(m.u(n), i)); gl.uniform2f(m.u("R"), W, H); gl.uniform2f(m.u("F"), ...F); gl.uniform1f(m.u("S"), S);
+  const { cv, g } = fxCanvas(98); const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  // a crooked line from A to B; and a bolt, which is one of those with others coming off it, thinner each time
+  const path = (P, sd, amp) => { const pts = [], len = []; let L = 0, k0 = 0, acc = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) || 1; len.push(d); L += d; } const n = Math.max(5, Math.round(L / 7));
+    for (let i = 0; i <= n; i++) { const d = i / n * L; while (k0 < len.length - 1 && d > acc + len[k0]) { acc += len[k0]; k0++; } const f = (d - acc) / len[k0], A = P[k0], B = P[k0 + 1], ux = (B[0] - A[0]) / len[k0], uy = (B[1] - A[1]) / len[k0], env = Math.min(1, i / 4, (n - i) / 3); let o = 0; for (const [w, a] of [[1, 1], [2.7, .52], [6.5, .30], [13, .14]]) { const z = d / 74 * w, z0 = Math.floor(z), r = z - z0; o += (lerp(rnd(z0 + sd * 57.3 + w * 13), rnd(z0 + 1 + sd * 57.3 + w * 13), r) - .5) * 2 * a; } pts.push([lerp(A[0], B[0], f) - uy * o * amp * env, lerp(A[1], B[1], f) + ux * o * amp * env]); } return pts; };
+  const bolt = (P, sd, amp, wd, lvl, out) => { const pts = path(P, sd, amp), n = pts.length - 1; out.push({ pts, wd, lvl }); const kids = lvl === 0 ? 6 : lvl === 1 ? 3 : 0; for (let i = 0; i < kids; i++) { const at = Math.min(n - 1, Math.floor((.10 + .85 * rnd(sd * 3.1 + i * 7.7)) * n)), a = pts[at], b = pts[Math.min(n, at + 3)], L = n * 7, an = Math.atan2(b[1] - a[1], b[0] - a[0]) + (rnd(sd + i * 5.3) < .5 ? -1 : 1) * (.35 + .65 * rnd(sd * 1.7 + i)), ln = L * (.16 + .26 * rnd(sd * 2.3 + i * 3)) * (1 - .45 * at / n) + 14; bolt([a, [a[0] + Math.cos(an) * ln, a[1] + Math.sin(an) * ln]], sd * 1.37 + i * 11.1 + 1, amp * .55, wd * .50, lvl + 1, out); } return out; };
+  const draw = (Q, a, light) => { const line = (c, ps, i0, i1) => { c.beginPath(); for (let i = i0; i <= i1; i++) i === i0 ? c.moveTo(ps[i][0], ps[i][1]) : c.lineTo(ps[i][0], ps[i][1]); c.stroke(); }; g.lineCap = g.lineJoin = q.lineCap = q.lineJoin = "round";
+    Q.forEach(({ pts, wd, lvl }) => { const n = pts.length - 1; if (!light) for (const [w, al, col] of lvl < 2 ? [[7, .13, "255,170,46"], [3, .42, "255,212,110"], [1.35, 1, "255,252,236"]] : [[2.6, .24, "255,196,84"], [1.2, .75, "255,238,190"]]) { g.strokeStyle = `rgba(${col},${al * a})`; if (lvl) for (let i = 0; i < 3; i++) { g.lineWidth = Math.max(.35, w * wd * (1 - i * .30)); line(g, pts, Math.floor(n * i / 3), Math.floor(n * (i + 1) / 3)); } else { g.lineWidth = w * wd; line(g, pts, 0, n); } }
+      if (light && lvl < 2) for (const [w, al] of lvl ? [[60, .05], [22, .09]] : [[150, .055], [84, .075], [34, .14], [12, .26]]) { q.lineWidth = w * Math.max(.6, Math.min(1.3, wd)); q.strokeStyle = `rgba(255,255,255,${al * a})`; line(q, pts, 0, n); } }); };
+  const far = Math.max(F[1], H - F[1]), rows = listItems().map(({ row, t }) => ({ r: row.getBoundingClientRect(), t: t.getBoundingClientRect() })).filter(o => o.r.bottom > 0 && o.r.top < H).map((o, i) => ({ y: o.r.bottom - 1, x: o.t.left, x1: o.r.right, i })), edge = a => { const c = Math.cos(a), s = Math.sin(a), d = Math.min(c ? Math.abs((c > 0 ? W - F[0] : F[0]) / c) : 1e9, s ? Math.abs((s > 0 ? H - F[1] : F[1]) / s) : 1e9) + 26; return [F[0] + c * d, F[1] + s * d]; };
+  let fed = false, let_ = false; let hid = false; const ease = glEase(K); haptic([10, 30, 10, 30, 14, 30, 14, 30, 18, 30, 22]);
+  fxRun(T, (t, dt) => {
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); if (t > FED && !fed) { fed = true; haptic([50, 40, 30, 60, 70, 30, 30, 80, 60, 30, 40]); } if (t > LET && !let_) { let_ = true; haptic([240]); }
+    g.clearRect(0, 0, W, H); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.fillStyle = "#000"; q.fillRect(0, 0, lw, lh); q.setTransform(lw / W, 0, 0, lh / H, 0, 0); q.globalCompositeOperation = "lighter"; g.globalCompositeOperation = "source-over"; const all = [];
+    // each row's share runs along its line and in
+    rows.forEach(o => { const at = 40 + (FED - 40) * (1 - Math.abs(o.y - F[1]) / far) / 1.45, f = (t - at) / 460; if (f <= 0 || f >= 1) return; const left = o.i % 2 === 0, x0 = left ? o.x - 20 : o.x1; all.push([bolt([[x0, o.y], [lerp(x0, F[0], .40 + .3 * rnd(o.i + 5)), o.y], F], o.i * 9.7 + Math.floor(t / 95 + o.i * .37) * 3.3 + 1, 9, .85, 1, []), Math.min(1, f * 6, (1 - f) * 3)]); });
+    // the page is black, and there's this. Each holds its shape a moment, fades a little, and is another one; they don't all change at once
+    if (t > REACH && t < LET + 90) { const grow = 1 - Math.pow(1 - seg(t, REACH, REACH + 420), 2), back = E(seg(t, LET - 170, LET + 60)); for (let i = 0; i < 6; i++) { const per = 250, z = t / per + i * .618, s = Math.floor(z), f = z - s, a = i * 1.0472 + .55 + .30 * Math.sin(t / 900 + i * 1.9) + .22 * (rnd(s * 5.1 + i * 3.7) - .5), e = edge(a), g1 = grow * (1 - back), en = [lerp(F[0], e[0], g1), lerp(F[1], e[1], g1)], nx = -(e[1] - F[1]) * .10 * (rnd(s * 3.3 + i) - .5) * 2, ny = (e[0] - F[0]) * .10 * (rnd(s * 3.3 + i) - .5) * 2; if (g1 < .04) continue; all.push([bolt([F, [lerp(F[0], en[0], .5) + nx, lerp(F[1], en[1], .5) + ny], en], s * 17.3 + i * 101.7, 26 * g1 + 4, .95 + .75 * rnd(s * 7 + i * 2.2), 0, []), (1 - .45 * f) * Math.min(1, f * 9 + .35)]); } }
+    // a knot of it in the middle
+    const pw = E(seg(t, 260, FED)) * (1 - E(seg(t, LET, LET + 220))); if (pw > .02) for (let i = 0; i < 5; i++) { const s = Math.floor(t / 80 + i * .4), rk = S * (.018 + .040 * pw), a = rnd(s * 3 + i * 7) * 6.283, b = a + 1.5 + 2.6 * rnd(s + i * 13); all.push([bolt([[F[0] + Math.cos(a) * rk, F[1] + Math.sin(a) * rk], [F[0] + (rnd(s * 9 + i) - .5) * rk * .6, F[1] + (rnd(s * 4 + i) - .5) * rk * .6], [F[0] + Math.cos(b) * rk, F[1] + Math.sin(b) * rk]], s * 5.9 + i * 31, 7, .55 + .4 * pw, 2, []), pw]); }
+    // the light it gives first, then the page by that light, then the bolts themselves
+    all.forEach(([Q, a]) => draw(Q, a, true)); K.tex(2, lc, false, lt); const wv = 1150 * Math.pow(seg(t, LET, LET + 900), .85) * Math.max(W, H) / 844;
+    const U = { T: t / 1000, Dr: seg(t, 40, FED), Pw: pw, On: t > LET ? 1 : 0, Wv: wv }; for (const x in U) gl.uniform1f(m.u(x), U[x]); gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H); g.globalCompositeOperation = "lighter"; all.forEach(([Q, a]) => draw(Q, a)); g.globalCompositeOperation = "source-over";
+    if (!hid) { hid = true; sc.style.transition = "none"; sc.style.opacity = "0"; }   // only once the drawn ones are there
+  }, () => { wordsBack(sc); cv.remove(); lock.remove(); K.free(); });
 };
 /* MOCKUP END */
 
