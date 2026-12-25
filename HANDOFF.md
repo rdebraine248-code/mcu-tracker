@@ -99,8 +99,8 @@ part wins.
        says which titles he has reached. 6.2 seconds. `AQ` lowers his detail by itself on a slow phone.
      - **The batch** ("Do a bunch at a time", 25 December 2026), each from the film's own frames, the page itself acting it out, same starts as before. Clips sent, not
        yet answered:
-       - *Daredevil* (`radar`; tap a heartbeat on his name): the world on fire. Black; each beat rolls out from the name and what it touches burns and dies down; the
-         third sets the whole page alight. 5 seconds.
+       - *Daredevil* (`radar`; tap a heartbeat on his name): the world on fire. Black; each beat rolls out from the name and what it touches burns and dies down;
+         two beats, then his sight goes. 3.4 seconds. The whole page burning at the end is cut ("don't do the final full burning effect").
        - *Strange* (`strangeRunes`; double-tap the rings at the top right): Kamar-Taj's seal (two squares crossed, seven small seals, the star) opens over the page, and
          the page turns and folds in rings like the Mirror Dimension, then winds home. 4.7 seconds. The rings turn slowly on purpose: a full spin flickered over a
          third of the screen.
@@ -112,7 +112,7 @@ part wins.
      - Next, if they'd gain from it: the Eternals' circles, the webs, the X-Men's claws, then Ock's four neighbours. Leave alone: the Punisher's skull, Hulk, the
        Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
      Flashing: no more than a quarter of the screen may flash over three times in any second. Measured on the clips: rings 21%, Hela 12%, the Quantum Realm 9%,
-     Daredevil 6%, Loki 5%, Alioth 3%, Strange and Ock under 1%.
+     Loki 5%, Alioth 3%, Daredevil 2%, Strange and Ock under 1%.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,

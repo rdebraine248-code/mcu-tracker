@@ -14289,10 +14289,10 @@ function pageSheet(W, H, k, ink, bg) {
 const glEase = K => { let slow = 0, k = 1; const w = K.cv.width, h = K.cv.height; return dt => { slow = dt > .026 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && k > .45) { slow = 0; k *= .75; K.cv.width = Math.round(w * k); K.cv.height = Math.round(h * k); K.gl.viewport(0, 0, K.cv.width, K.cv.height); } }; };
 /* ---------- A world on fire (owner, 25 December 2026: "Do a bunch at a time"). Same start: tap a heartbeat on Daredevil's name. Drawn from the frame in
    World on Fire: black, and in it everything burning at its edges, orange to yellow, throwing wisps. The page goes dark; each beat of the heart rolls out
-   from the name and what it touches takes light and dies down; the third sets the whole page alight. Then his eyes are yours again ---------- */
-const FIRE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C; uniform float T,Dk,Al; uniform vec4 Wv,Ws; uniform sampler2D M,S,L,N; ${GLNOISE}
+   from the name and what it touches takes light and dies down; two beats, the way it was tapped, and as the second dies his sight goes and yours comes back (the whole page burning at the end: cut, owner, 25 December 2026) ---------- */
+const FIRE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C; uniform float T,Dk; uniform vec4 Wv,Ws; uniform sampler2D M,S,L,N; ${GLNOISE}
   float sf(vec2 p){ return texture2D(S,p/R).r; }
-  void main(){ vec2 p=v, e=p-C; float d=length(e), E=Al, F=0.;
+  void main(){ vec2 p=v, e=p-C; float d=length(e), E=0., F=0.;
     for(int i=0;i<4;i++){ float b=Wv[i]-d; E+=Ws[i]*smoothstep(-4.,12.,b)*exp(-max(b,0.)/210.); F+=Ws[i]*exp(-b*b/520.); }
     p-=e/max(d,1.)*F*8.; float hot=clamp(E,0.,1.6);
     vec2 z=vec2(fbm(p/52.+vec2(0.,T*1.3))-.5,fbm(p/52.+vec2(9.,T*1.3))-.5)*7.*hot; p+=z;
@@ -14302,26 +14302,24 @@ const FIRE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C; unif
     float fl=0.; for(int j=0;j<12;j++){ float k=float(j), u=k*k*.30+k*1.5, sw=(n(vec2(p.x/13.+k*.11,(p.y+u)/24.+T*2.7))-.5)*u*1.25; fl+=sf(p+vec2(sw,u))*(1.-k/12.)*smoothstep(.30,.74,n(vec2((p.x+sw)/6.,p.y/17.+T*4.6+k*.22))); }
     float core=texture2D(M,p/R).r, gl=texture2D(L,(p+z)/R).r;
     float q=fbm(p/130.+vec2(T*.08,T*.30)), r=fbm(p/48.+vec2(q*3.2,T*.85+q*2.)), w=pow(1.-abs(2.*fbm(p/70.+vec2(r*2.4,T*.7))-1.),14.);
-    // out of focus behind it, whole panes of light
-    float pane=smoothstep(.50,.86,fbm(p/vec2(170.,250.)+vec2(3.,T*.12)))*smoothstep(.2,.8,r);
-    float h=hot*(.10+.42*r*r+.38*pane*Al+w*(.16+.5*gl)+gl*1.05*(.6+.7*r)+side*.62+fl*.34)+core*hot*.95+F*(.20+.85*core+.5*side+.55*gl+.35*w);
+    float h=hot*(.10+.42*r*r+w*(.16+.5*gl)+gl*1.05*(.6+.7*r)+side*.62+fl*.34)+core*hot*.95+F*(.20+.85*core+.5*side+.55*gl+.35*w);
     h*=.86+.28*n(vec2(T*7.,p.y/300.)); h*=1.-.45*smoothstep(.35,1.,length((p-V)/R));
     vec3 c=vec3(smoothstep(.0,.62,h),pow(smoothstep(.16,1.20,h),1.45)*.90,pow(smoothstep(.85,2.1,h),1.6)*.75); c+=(n(v*1.7+T*60.)-.5)*.035*Dk;
     gl_FragColor=vec4(max(c,0.)*Dk,Dk); }`;
 radar = function (q) {
   if (REDUCED) { found("radar"); return; } if (radarOn) return;
   const W = innerWidth, H = innerHeight, k = Math.min(1.25, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, FIRE_FRAG); if (!K) { found("radar"); return; }
-  radarOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 5000, BLAZE = 2450, SEE = 4150, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  radarOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 3400, SEE = 2500, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
   const ink = pageSheet(W, H, k, true), black = (w, h, from) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); return c; };
   const m0 = black(ink.width, ink.height, ink), s1 = black(W * .5, H * .5, m0), l1 = black(W / 5, H / 5, s1), l2 = black(W / 16, H / 16, l1), l3 = black(W / 6, H / 6, l2);
   m.use(); K.tex(0, m0); K.tex(1, s1); K.tex(2, l3); K.tex(3, NOISE(), true); [["M", 0], ["S", 1], ["L", 2], ["N", 3]].forEach(([n, i]) => gl.uniform1i(m.u(n), i)); gl.uniform2f(m.u("R"), W, H);
   const h = q && q.getBoundingClientRect ? q : document.getElementById("panelTitle"), C = centerOf(h); gl.uniform2f(m.u("C"), C[0], C[1]);
-  const { cv, g } = fxCanvas(98), far = Math.hypot(W, H) + 200, BEAT = [[380, .5], [600, .95], [1480, .6], [1700, 1.15], [BLAZE, .9], [BLAZE + 210, 1.3]], hit = new Set();
+  const { cv, g } = fxCanvas(98), far = Math.hypot(W, H) + 200, BEAT = [[380, .5], [600, .95], [1480, .6], [1700, 1.15]], hit = new Set();
   // the name is the heart: it kicks with every beat
   const ease = glEase(K); fxRun(T, (t, dt) => {
     if (!panel.isConnected || panel.hidden) return true; ease(dt); const now = BEAT.filter(b => t >= b[0] && t < b[0] + 1500).slice(-4), w = [0, 0, 0, 0], s = [0, 0, 0, 0];
     now.forEach((b, i) => { const f = (t - b[0]) / 1500; w[i] = far * (1 - Math.pow(1 - f, 1.7)); s[i] = b[1] * (1 - f * f); }); BEAT.forEach((b, i) => { if (t >= b[0] && !hit.has(i)) { hit.add(i); haptic(i % 2 ? 45 : 22); } });
-    gl.uniform1f(m.u("T"), t / 1000); gl.uniform4f(m.u("Wv"), ...w); gl.uniform4f(m.u("Ws"), ...s); gl.uniform1f(m.u("Dk"), E(seg(t, 0, 330)) * (1 - E(seg(t, SEE, T - 120)))); gl.uniform1f(m.u("Al"), .92 * E(seg(t, BLAZE + 260, BLAZE + 950)) * (1 - .55 * E(seg(t, SEE, T))));
+    gl.uniform1f(m.u("T"), t / 1000); gl.uniform4f(m.u("Wv"), ...w); gl.uniform4f(m.u("Ws"), ...s); gl.uniform1f(m.u("Dk"), E(seg(t, 0, 330)) * (1 - E(seg(t, SEE, T - 120))));
     gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.drawImage(K.cv, 0, 0, W, H);
   }, () => { cv.remove(); lock.remove(); K.free(); radarOn = false; found("radar"); });
 };
