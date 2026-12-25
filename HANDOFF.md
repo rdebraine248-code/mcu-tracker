@@ -74,10 +74,13 @@ part wins.
        the Expo model to the Atlas, Flushing Meadows in New York: Howard's ivory model comes up out of the map, is scanned into a hologram, its ground
        and trees flicked away, its walks stand up as the atom's rings and the Atlas's own pins fly in to ride them ("use the atlas pins"; "atom is
        good but I liked the map of the old one"); the film's order is model, hologram, atom; in the falls T'Challa now knocks Killmonger off the middle and every line turns to him ("tchalla seems to accept
-       kilmonger"); the dance's two circles are 26 px (owner on both: "good"); the whips to the Atlas (owner on the clip: "hmmm idk"; undecided, Claude's pick is to cut), hold Monaco till they light, then swing ("Would the whips work in
-       atlas? I asked and you just cut": answer the question first). All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
-     - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor.
-     - **Open:** the Raft's one egg (not the ceiling: "not a good raft wide egg"; pitched: the breakout); the Compound's one; the Accords' home ("maybe
+       kilmonger"); the dance's two circles are 26 px (owner on both: "good"); 
+       All in the `movedeggs` block; the Darkhold back on Multiverse of Madness's title.
+     - *Raft's one:* Please hold (`breach`, `raftBreach`), "it could work if done well" (owner, 25 December 2026). The moment is Civil War's: after Steve breaks them out,
+       F.R.I.D.A.Y. puts Ross through ("There's been a breach at the Raft prison"), and Tony says "Please hold." Hold anywhere on the Raft's page: the lights go, a red
+       beacon turns, the page becomes the shaft's wall of cells, the doors go up and every name flies out. **Ross stays on hold until you let go.** Clip sent, no answer yet.
+     - *Cut:* The one you admire (Supreme Intelligence), Extremis, The reactor, and the whips ("Cut whips or redesign"; they never earned their place in the Atlas).
+     - **Open:** the Compound's one, pitched only: the portals (Endgame's battle was on the Compound's ruins); the Accords' home ("maybe
        compound maybe not"; on the Civil War title for now, where it started out); the ceiling's home (now built at Asgard in the Atlas, Claude's pick, waiting for a yes). On main it's
        still in Hela's Raft file: a push moves it.
      - Smile and Avengers… as page eggs were not approved and are gone.
@@ -104,10 +107,10 @@ part wins.
        - *Strange* (`strangeRunes`; double-tap the rings at the top right): Kamar-Taj's seal (two squares crossed, seven small seals, the star) opens over the page, and
          the page turns and folds in rings like the Mirror Dimension, then winds home. 4.7 seconds. The rings turn slowly on purpose: a full spin flickered over a
          third of the screen.
-       - *The Quantum Realm* (`quantum`; pinch the box smaller): redone, the first one was a tour of microbes ("Quantum isnt great"). The words shrink under the
-         fingers and the page follows them down into its own printed dots: they swell into balls, the red one's skin is another page of dots, then violet, then a ball
-         with a whole galaxy in it, the words a speck beside it; then all the way back. One unbroken zoom, 5 seconds. Only the dots nearest the words come up out of the print: with all of them doing it, 95% of the screen flashed.
-       - *The Sony Spider-Men's five* (`villainX`; hold anywhere, one a hold, unseen ones first; "should show all the spiderman ones redesigned"):
+       - *The Quantum Realm* (`quantum`; spread two fingers, like zooming in): fourth version, on the owner's idea ("it zooms in and in and in... all the way down to
+         atom... until it goes back"). The first three (a tour of microbes, dots into balls, the page shrinking) had no familiar things for scale. Now: the words grow into giant type,
+         an ant walks in, paper fibres and ink, a water bear, finer fibres, molecules, one atom, the red-gold realm; on the way back the realm shrinks to a speck in the ink.
+       - *The Sony Spider-Men's five* (`villainX`; hold anywhere, one a hold, unseen ones first): **"All the spidermen one are good"** (owner, 25 December 2026).
          *Doc Ock*: four real 3D arms over the edges; one takes a title, shakes it and throws it. 4 seconds.
          *Goblin*: the 2002 balcony. The bomb rolls in, its eight lights count, the blast turns the titles to bone outlines, then ash. 4.3 seconds.
          *The Lizard*: he's under the page. Four claws come up through the paper and tear down it, and he puts his eye to the hole, finds you, and goes. 4.3 seconds.
@@ -118,10 +121,20 @@ part wins.
          lights up); it lets go and they come back on. 4.1 seconds. No man in it: "don't want electro to be a body egg just his power".
          The lesson for the rest: no drawn people. What a character does to the page, not a figure of them.
        `pageSheet()` paints the open box onto a canvas (as printed, its lines alone, worn to bone, or only the words or only the paper's marks); `glEase()` draws coarser when a phone can't keep up. None seen on a real phone yet.
-     - Next, if they'd gain from it: the Eternals' circles, the webs, the X-Men's claws (not a page tear, the Lizard has that now). Leave alone: the Punisher's skull, Hulk, the
-       Defenders, the Mind Stone, Doom, Iron Man's HUD, Fury's cards, the Thunderbolts, the Atlas ones.
-     Flashing: no more than a quarter of the screen may flash over three times in any second. Measured on the clips: the Quantum Realm 23%, rings 21%, Hela 12%,
-     Loki 5%, Alioth 3%, Daredevil and Electro 2%, the rest under 1%.
+     - **The second batch** (25 December 2026), same boxes and gestures as before, all on `pageFx()` (paints the open box to a texture, runs one shader over it; a step returns a
+       function to draw on top, `true` to stop unrecorded, `"end"` to finish). Clips sent, not yet answered:
+       *Cap's shield* (thrown over your shoulder, off three titles and both edges, back to your hand); *Hawkeye* (Kate's arrow, the Pym arrow, the giant one slams down where
+       you held); *Captain Marvel* (her name flies up through the clouds to space and lands back; the flick asked for 64 pixels above a name that sits about 44 from the top, so on a phone
+       with no notch it could not be started, on live main too: it now asks for what room there is); *the Mind Stone* (red strands into the box's stone, it breaks, the colour goes and comes back;
+       letting go early stops it); *the Uni-Mind* (the page lies down, each title sends its light, the beam goes up); *the web* (sticks, pulls the page like elastic, snaps back).
+     - **The whole list, so nobody has to audit it again.** *Redesigned, 21:* Battleworld, the red illusion, the dance, Is this your king, I'm the Mandarin, the Expo, Hela's ceiling, ten rings, Loki's
+       tree, Alioth, Daredevil, Strange, the Spider-Man villains, the Quantum Realm, the Raft's breakout and the six above. *Still to do, 10:* Bloodstone, the X-Men's powers (ten of them),
+       Awesome Mix, Dormammu, Witches' Road, the Duat's scales, Sokovia, Titan's moon, Tiamut, Bifrost. *Maybe, 4:* Assemble, Doom, Battle of New York, the jump point. *Leave alone:* Hulk, the
+       Punisher, Defenders, Fury's cards, Iron Man, Worthy, Moon Knight, Winter Soldier, Fantastic Four, Thunderbolts, New realities, Whistle, Civil War, and the 24 that are small on purpose or open a page.
+     Flashing: the safety rule for people with photosensitive epilepsy (WCAG 2.3.1): at most three flashes in any second over a quarter of the screen. A flash is a quarter of
+     the screen going lighter and darker again together. Measured on the clips, counting strictly (up and down changes weighed equally, "together" tried as 3, 5 and 7 frames, the
+     worst kept): the ten rings 3 (right at the limit: don't add any light to them), Mind Stone 2.5, Quantum Realm, Loki and the web 2, the rest 1.5 or less. The Quantum Realm was at 6 before its letters were streaked outward (`rush()`) and its molecules lit from the
+     middle only. The older percentages in this file's history counted any one spot changing, so letters rushing past read as flashing; don't compare the two.
      Rendering clips: a stepped clock has to step CSS and Web Animations too, or they run on the real one and skip where parts join (that was the "skips and spazes").
      Start a clip on the untouched page and show the finger, so it's clear how the egg starts.
      **Battleworld replaced the plain incursion** ("so it should start no matter what"): any world dropped on any other in the Atlas's Multiverse plays it,
