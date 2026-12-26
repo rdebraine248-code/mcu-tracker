@@ -445,7 +445,7 @@ function wrap(text, w, max) { const out = []; let line = '';
 function frame(t) {
   if (!LIVE) { looping = false; return; }
   const kFight = CW && (CW.phase === 'duel' || CW.phase === 'sea');   // the Civil War's fighters move sharp, not gliding
-  for (const p of N) { if (p.cw) { const w = p.cw, k = (t - w.t0) / w.d; if (k < 0) continue; if (k < 1) { const e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; p.wx = w.x0 + (w.x1 - w.x0) * e2; p.wy = w.y0 + (w.y1 - w.y0) * e2; continue; } p.wx = w.x1; p.wy = w.y1; p.cw = null; }   // the Civil War: walking to a spot
+  for (const p of N) { if (p.cw) { const w = p.cw, k = (t - w.t0) / w.d; if (k < 0) continue; if (k < 1) { const e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; const bw = w.bx || w.by ? 2 * e2 * (1 - e2) : 0; p.wx = w.x0 + (w.x1 - w.x0) * e2 + (w.bx || 0) * bw; p.wy = w.y0 + (w.y1 - w.y0) * e2 + (w.by || 0) * bw; continue; } p.wx = w.x1; p.wy = w.y1; p.cw = null; }   // the Civil War: walking to a spot
     if (t < p.go) continue; const k = REDUCED ? 1 : kFight && CW.side.has(p.i) ? .3 : .085; p.wx += (p.tx - p.wx) * k; p.wy += (p.ty - p.wy) * k; }
   if (glide) { const k = Math.max(0, Math.min(1, (t - glide.t0) / (glide.ms || 560))), e = glide.ms ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3); cam.x = glide.x0 + (glide.x1 - glide.x0) * e; cam.y = glide.y0 + (glide.y1 - glide.y0) * e;
     if (glide.z1) zoom = glide.z0 + (glide.z1 - glide.z0) * e; if (k >= 1) glide = null; }
@@ -539,7 +539,7 @@ function frame(t) {
     let r = 21 * Math.max(q.s, key ? .7 : 0) * (key ? 1.12 : 1); if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30) continue;
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
     let pop = 1; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
-    const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : 1; g.globalAlpha = dim * fade;
+    const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
     // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them they're drawn on their own little canvas
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
     if (p.dz) { g.globalAlpha = 1; if (p.dz.gone || p.dz.back && t < p.dz.t0) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
@@ -680,7 +680,7 @@ cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts
   if (mapOn && mcam) { const ms = mscale(); mcam.x -= dx / ms; mcam.y -= dy / ms; } else { cam.x -= dx / zoom; cam.y -= dy / zoom; vel = { x: dx / zoom, y: dy / zoom }; }
   drag.x = e.clientX; drag.y = e.clientY; });
 const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null;
-  if (drag && !drag.moved) { if (CW) { if (CW.phase === 'stand' && performance.now() - CW.t0 > 1500) cwFight(); } else tap(e.clientX, e.clientY); } drag = null; };   // the Civil War: a tap plays its finish
+  if (drag && !drag.moved) { if (CW) { if (CW.phase === 'stand' && performance.now() - CW.t0 > 3600) cwFight(); } else tap(e.clientX, e.clientY); } drag = null; };   // the Civil War: a tap plays its finish
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); glide = null; const f = e.deltaY < 0 ? 1.08 : .93; if (mapOn) setMZ(mz * f, e.clientX, e.clientY); else setZoom(zoom * f); }, { passive: false });
 
@@ -1240,7 +1240,7 @@ function civilWar() {
   // the way in (owner: "still jumps into the animation ... how the card and lines disappear"): the room as it stood, lines and all, fades
   // away over the live one, the card slides off, and no one moves until their walk begins
   if (sel || link) { try { const sh = document.createElement('canvas'); sh.id = 'cwShot'; sh.width = cv.width; sh.height = cv.height; sh.getContext('2d').drawImage(cv, 0, 0); cv.after(sh);
-      sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sh.remove(); } catch (e) {}
+      sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => sh.remove(); } catch (e) {}
     home(); N.forEach(p => { p.tx = p.wx; p.ty = p.wy; p.go = 0; }); }
   const room = N.filter(p => p.vis && p.u === 'mcu' && !SNAPS.has(p.id));
   const cx = cam.x, cy = cam.y - 40, col = new Map(), place = [], side = new Map();   // the stage is where you're already looking: the camera never moves (owner: it "jumps the bubbles down")
@@ -1256,12 +1256,12 @@ function civilWar() {
   const L = cells(-1), R = cells(1); let li = 0, ri = 0;
   const ross = byId('thaddeus-ross'); if (ross) { rest.splice(rest.indexOf(ross), 1); place.push([ross, R[ri][0], R[ri][1], 1, 14]); ri++; }   // the Accords' man, front of Team Iron Man's crowd
   rest.forEach((p, k) => { const sd = k % 2 ? 1 : -1, c = sd < 0 ? L[li++] : R[ri++]; place.push([p, c[0], c[1], sd, 14 + c[2] / 60]); });
-  place.forEach(([p, x, y, sd, d]) => { cwMove(p, x, y, t + 700 + d * 40 + Math.random() * 160, true); if (sd) { col.set(p.i, CW_C[sd < 0 ? 0 : 1]); side.set(p.i, sd); } });
+  place.forEach(([p, x, y, sd, d]) => { cwMove(p, x, y, t + 1350 + d * 40 + Math.random() * 160, true); cwRound(p, cx, cy, 190); if (sd) { col.set(p.i, CW_C[sd < 0 ? 0 : 1]); side.set(p.i, sd); } });
   if (zemo) col.set(zemo.i, '#3B4152');
-  setTimeout(() => { if (CW && CW.t0 === t) glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1: Math.max(.72, Math.min(1, W / 560)), ms: 2200 }; }, 1500);   // a slow pull back, once they're walking
+  setTimeout(() => { if (CW && CW.t0 === t) { const z1 = Math.max(.72, Math.min(1, W / 560)); CW.home = [cam.x, cam.y, z1]; glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1, ms: 3000 }; } }, 1350);   // a slow pull back, once they're walking
   const fx = document.createElement('canvas'); fx.id = 'cwFx'; document.body.appendChild(fx);
   const tag = document.createElement('div'); tag.id = 'cwTags'; tag.innerHTML = '<b style="color:#8DB2FF">Team Cap</b><span>vs</span><b style="color:#FF7A6B">Team Iron Man</b>'; document.body.appendChild(tag);   // the title as the film's own campaign put it: Team Cap vs Team Iron Man
-  tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 1800, fill: 'both' });
+  tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 2700, fill: 'both' });
   CW = { col, side, t0: t, room, phase: 'stand', cx, cy, steve, tony, zemo, fx, g: fx.getContext('2d'), tag, byId, bits: [], flash: [], size: new Map(), unf: 0 };
   if (navigator.vibrate) try { navigator.vibrate([30, 60, 30, 60, 80]); } catch (e) {}
   requestAnimationFrame(cwDraw);
@@ -1273,6 +1273,7 @@ function civilWar() {
 // red-and-blue duelling pairs on a honeycomb across the middle. Then home, each colour easing back to their group's as they walk
 const CW_DUEL = [['steve-rogers', 'tony-stark'], ['bucky-barnes', 'tchalla'], ['sam-wilson', 'james-rhodes'], ['clint-barton', 'natasha-romanoff'], ['wanda-maximoff', 'vision'], ['scott-lang', 'peter-parker'], ['sharon-carter', 'everett-ross']];
 function cwFight() { const C = CW; if (!C || C.phase !== 'stand') return; C.phase = 'duel'; C.f0 = performance.now(); const { cx, cy, byId } = C;
+  if (C.home && (Math.hypot(cam.x - C.home[0], cam.y - C.home[1]) > 30 || Math.abs(zoom / C.home[2] - 1) > .08)) { vel.x = vel.y = 0; glide = { t0: C.f0, x0: cam.x, y0: cam.y, x1: C.home[0], y1: C.home[1], z0: zoom, z1: C.home[2], ms: 900 }; }   // you'd been looking round: back to the middle, or the fight starts where you can't see it
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 120, 40, 60, 40, 200]); } catch (e) {}
   // the duels: each pair meets at a point between the two teams, the leaders' in the middle, the rest round them
   C.duels = CW_DUEL.map(([a, b], k) => { const A = byId(a), B = byId(b); if (!A || !B) return null;
@@ -1297,8 +1298,8 @@ function cwSea(C) { if (CW !== C || C.phase !== 'duel') return; C.phase = 'sea';
   cells.sort((a, b) => a[2] - b[2]);
   C.sea = pairs.map((pr, k) => ({ A: pr[0], B: pr[1], x: cells[k][0], y: cells[k][1], d: cells[k][2] }));
   extra.forEach((p, k) => { const c = C.sea[Math.min(C.sea.length - 1, Math.floor((k + .5) * C.sea.length / Math.max(1, extra.length)))]; if (!c) return; (c.X = c.X || []).push(p); });
-  C.sea.forEach(c => { const t0 = C.s0 + 300 + (c.d - 230) * 1.1 + Math.random() * 100; if (c.A) cwMove(c.A, c.x - 20, c.y, t0); if (c.B) cwMove(c.B, c.x + 20, c.y, t0);
-    (c.X || []).forEach((p, j) => { const sd = C.side.get(p.i); cwMove(p, c.x + sd * 34, c.y + (j % 2 ? -16 : 16), t0 + 80); }); });
+  C.sea.forEach(c => { const t0 = C.s0 + 300 + (c.d - 230) * 1.1 + Math.random() * 100; if (c.A) { cwMove(c.A, c.x - 20, c.y, t0); cwRound(c.A, C.cx, C.cy, 260); } if (c.B) { cwMove(c.B, c.x + 20, c.y, t0); cwRound(c.B, C.cx, C.cy, 260); }
+    (c.X || []).forEach((p, j) => { const sd = C.side.get(p.i); cwMove(p, c.x + sd * 34, c.y + (j % 2 ? -16 : 16), t0 + 80); cwRound(p, C.cx, C.cy, 260); }); });
   setTimeout(() => cwEnd(), 9000); }
 function cwEnd() { const C = CW; if (!C || C.phase === 'end') return; const t1 = performance.now(); C.phase = 'end'; C.home = t1; C.size && C.size.clear(); if (EMB) try { parent.found && parent.found('civilwar'); } catch (e) {}   // found once the finish has played, so its pill never covers the fight
   C.room.forEach(p => { p.cw = null; p.d0 = Math.max(1, Math.hypot(p.wx - p.hx, p.wy - p.hy)); p.tx = p.hx; p.ty = p.hy; p.go = t1 + Math.random() * 400; });
@@ -1310,6 +1311,7 @@ function cwEnd() { const C = CW; if (!C || C.phase === 'end') return; const t1 =
 // each person's colour on the walk home: their side's, easing into their group's as they near their spot
 const cwRGB = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h).trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [142, 162, 194]; };
 // a walk to a spot: eased in and out, longer for a longer way (owner: "they should MOVE there not ZIIIIP there")
+function cwRound(p, cx, cy, R) { const w = p.cw; if (!w || CW && CW.duels && CW.duels.some(d => d.A === p || d.B === p)) return; const dx = w.x1 - w.x0, dy = w.y1 - w.y0, l = Math.hypot(dx, dy); if (l < 1) return; const k = Math.max(0, Math.min(1, ((cx - w.x0) * dx + (cy - w.y0) * dy) / (l * l))), nx = w.x0 + dx * k - cx, ny = w.y0 + dy * k - cy, d = Math.hypot(nx, ny); if (d >= R || k <= 0 || k >= 1) return; const s = (nx * -dy + ny * dx) >= 0 ? 1 : -1; w.bx = -dy / l * s * (R - d) * 2; w.by = dx / l * s * (R - d) * 2; w.d = Math.min(3000, w.d * 1.15); }   // bends the walk out past R
 function cwMove(p, x, y, t0, turn) { const d = Math.hypot(x - p.wx, y - p.wy); p.cw = { x0: p.wx, y0: p.wy, x1: x, y1: y, t0, d: Math.min(2600, 900 + d * 1.6) }; p.tx = x; p.ty = y; p.go = 0; p.d1 = Math.max(1, d); p.turn = !!turn; }   // turn: the first walk, when their colour turns to their side's
 // on the way there, their group's colour easing into their side's
 function cwGo(p) { if (!p.turn) return CW.col.get(p.i); const a = cwRGB((p.z && p.z.col) || NOCREW), b = cwRGB(CW.col.get(p.i)), k = p.cw ? Math.max(0, Math.min(1, 1 - Math.hypot(p.wx - p.cw.x1, p.wy - p.cw.y1) / (p.d1 || 1))) : 1;
@@ -1317,6 +1319,8 @@ function cwGo(p) { if (!p.turn) return CW.col.get(p.i); const a = cwRGB((p.z && 
 function cwHome(p) { const a = cwRGB(CW.col.get(p.i)), b = cwRGB((p.z && p.z.col) || NOCREW), k = Math.max(0, Math.min(1, 1 - Math.hypot(p.wx - p.hx, p.wy - p.hy) / (p.d0 || 1)));
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; }
 const cwFade = t => CW ? (CW.phase === 'end' ? 0 : Math.max(0, 1 - (t - CW.t0) / 700)) : CWOFF ? Math.min(1, (t - CWOFF) / 800) : 1;   // the floor's names and the Earths fade back once everyone is home
+const CW_LEAD = new Set([...CW_CAP, ...CW_IRON]);
+function cwQuiet(p, t) { const C = CW, to = !C.side.has(p.i) || CW_LEAD.has(p.id) || C.phase === 'end' ? 1 : p.cw ? (C.phase === 'stand' ? .5 : .28) : C.phase === 'stand' ? .8 : .62, q = C.qt || (C.qt = new Map()), a = q.has(p.i) ? q.get(p.i) : 1, v = a + (to - a) * .07; q.set(p.i, v); return v; }   // the leads at full strength, the crowd behind them, fainter still while it's walking
 // one exchange in a fight, each frame: A and B face each other along the pair's axis; every 260 to 900 ms one of them lunges, the other is
 // knocked back or slips to the side; in between they hold, shifting their feet. The blow lands as a spark (owner: "too much like dancing ...
 // their 1v1 movements need a little bit eraticness")
@@ -1334,10 +1338,10 @@ function cwJab(c, now, spark, at, base) { const ax = c.ax || 0, ux = Math.cos(ax
 // splits: blue from one side, red from the other, and a crack that runs from Zemo up between the two of them. Where Steve and Tony meet it goes across
 // the whole floor; every blow after that throws real sparks
 const cwGlow = c => prPuff(c), cwJag = i => Math.sin(i * 12.9898) * 43758.5453 % 1;
-function cwFloor(C, g, now, at, cl, H) { const st = prEase((now - C.t0 - 1300) / 1500), end = C.phase === 'end' ? prEase((now - C.home) / 900) : 0, a = st * (1 - end); if (a <= .01) return; const [mx, my] = at({ wx: C.cx, wy: C.cy }), W2 = innerWidth, hit = C.boom ? Math.exp(-(now - C.boom) / 420) : 0;
+function cwFloor(C, g, now, at, cl, H) { const st = prEase((now - C.t0 - 1500) / 2400), end = C.phase === 'end' ? prEase((now - C.home) / 900) : 0, a = st * (1 - end); if (a <= .01) return; const [mx, my] = at({ wx: C.cx, wy: C.cy }), W2 = innerWidth, hit = C.boom ? Math.exp(-(now - C.boom) / 420) : 0;
   g.save(); g.globalCompositeOperation = 'lighter'; [[-1, '70,130,255'], [1, '255,62,44']].forEach(([sd, c]) => { const x0 = mx, x1 = sd < 0 ? Math.min(-40, mx - W2 * .75) : Math.max(W2 + 40, mx + W2 * .75), q = g.createLinearGradient(x0, 0, x1, 0), k = a * (.17 + .16 * hit); q.addColorStop(0, `rgba(${c},${k * .55})`); q.addColorStop(.35, `rgba(${c},${k * .5})`); q.addColorStop(1, `rgba(${c},${k})`); g.fillStyle = q; g.fillRect(Math.min(x0, x1), H, Math.abs(x1 - x0), innerHeight - H); });
   // the crack: from him, up between them, and on out the far side
-  const grow = prEase((now - C.t0 - 1500) / 1700), heal = C.phase === 'end' ? 0 : 1, N0 = 46, y0 = C.cy + 540, y1 = C.cy - 760, P = []; for (let i = 0; i <= N0 * grow; i++) { const f = i / N0, w = 15 * Math.min(1, f * 6); P.push(at({ wx: C.cx + cwJag(i + 3) * w + Math.sin(i * .5) * 6, wy: y0 + (y1 - y0) * f })); }
+  const grow = prEase((now - C.t0 - 2500) / 1900), heal = C.phase === 'end' ? 0 : 1, N0 = 46, y0 = C.cy + 540, y1 = C.cy - 760, P = []; for (let i = 0; i <= N0 * grow; i++) { const f = i / N0, w = 15 * Math.min(1, f * 6); P.push(at({ wx: C.cx + cwJag(i + 3) * w + Math.sin(i * .5) * 6, wy: y0 + (y1 - y0) * f })); }
   if (P.length > 2 && a > .02) { const pl = .85 + .15 * Math.sin(now / 160), fade = C.phase === 'stand' ? 1 : .45 + .55 * hit; const line = (dx, w, c, al) => { g.lineWidth = w; g.strokeStyle = `rgba(${c},${al * a * fade * heal})`; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x + dx, y) : g.moveTo(x + dx, y)); g.stroke(); }; g.lineJoin = 'miter'; g.lineCap = 'round'; for (let w = 40; w > 3; w *= .8) { const o = 1.4 + w * .19, k = .030 + .045 * Math.pow(1 - w / 40, 2); line(-o, w, '70,130,255', k * pl); line(o, w, '255,70,48', k * pl); } line(0, 1.5, '255,240,228', .85 * pl);
     for (let i = 4; i < P.length - 2; i += 3) { const [x, y] = P[i], sd = i & 1 ? 1 : -1, l = 14 + Math.abs(cwJag(i)) * 34, up = cwJag(i + 9) * 22; g.lineWidth = 1; g.strokeStyle = `rgba(${sd > 0 ? '255,130,104' : '130,176,255'},${.5 * a * fade * pl})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sd * l * .45, y + up * .7); g.lineTo(x + sd * l, y + up * .4 - 6); g.stroke(); } }
   // it fades out under the header instead of stopping at a line

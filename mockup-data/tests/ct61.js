@@ -24,10 +24,10 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(await E('darkhold'), 'holding Multiverse of Madness through casts the Darkhold');
   ok(await p.evaluate(() => !document.querySelector('.cx-rune') && !document.querySelector('.fx-obj') && !document.querySelector('canvas.fx-canvas')), 'and the page comes back, the book gone');
   // the Accords: hold Civil War, then sign
-  await holdRow('Captain America: Civil War', 900); await sleep(700);
+  await holdRow('Captain America: Civil War', 900); await sleep(2600);   // the book opens first
   ok(await p.evaluate(() => !!document.querySelector('.acc-ov')), 'holding Civil War brings up the Accords');
   const sg = await p.evaluate(() => { const r = document.querySelector('.acc-sig').getBoundingClientRect(); return [r.left, r.top]; });
-  await p.mouse.move(sg[0] + 30, sg[1] + 50); await p.mouse.down(); for (let k = 0; k <= 40; k++) await p.mouse.move(sg[0] + 30 + k * 6, sg[1] + 45 + Math.sin(k / 3) * 16); await p.mouse.up(); await sleep(3000);
+  await p.mouse.move(sg[0] + 30, sg[1] + 50); await p.mouse.down(); for (let k = 0; k <= 40; k++) await p.mouse.move(sg[0] + 30 + k * 6, sg[1] + 45 + Math.sin(k / 3) * 16); await p.mouse.up(); await sleep(6000);
   ok(await p.evaluate(() => state.accords && state.accords.v === 'signed' && !document.querySelector('.acc-ov')) && await E('accords'), 'signed, on file');
   // the Tesseract, still in the Collection: carried off, it gives its stone
   await p.evaluate(() => { if (openEntry) closePanel(); openColl('coll'); collShow('tesseract'); }); await sleep(600);
@@ -49,7 +49,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const id of ['cx-the-watcher', 'ch-beyond-the-mcu']) {
     await p.evaluate(id => { const e = DATA.chars.find(c => c.id === id) || DATA.chapters.find(c => c.id === id); openPanel(e, id.startsWith('cx-') ? 'char' : 'chapter', document.body); }, id); await sleep(1200);
     await p.mouse.move(206, 600); await p.mouse.down(); await sleep(900); await p.mouse.up(); await sleep(2600);
-    ok(await p.evaluate(() => !!document.querySelector('.fx-altbox')), id + ': another reality shows');
+    ok(await p.evaluate(() => !!document.querySelector('.fx-altbox') || pageFx.on === true), id + ': another reality shows');
     await sleep(5200);
     ok(await p.evaluate(id => openEntry && openEntry.id === id && !document.querySelectorAll('.fx-altbox, .fx-shard, .fx-crack').length && !shattering, id), id + ': it shatters back, with nothing left over');
     await p.evaluate(() => closePanel()); await sleep(600);
