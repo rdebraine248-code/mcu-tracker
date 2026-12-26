@@ -18215,7 +18215,7 @@ sideLucky = function (card) {
       const gone = t > B1 ? 1 : 0; set("St", sx + Z * .02, H - Z * .34, gone * seg(t, B2, B3) * (1 - E(seg(t, 3900, 4650))), Z * .40);
       return () => { crumbs.forEach(c => { if (c.t0 == null) c.t0 = t; c.vy += 1500 * dt; c.x += c.vx * dt; c.y += c.vy * dt; if (c.y > H + 10) return; g.fillStyle = c.c; g.beginPath(); g.ellipse(c.x, c.y, c.r, c.r * .7, c.a + t / 80, 0, 7); g.fill(); }); }; }; }, { k: 2, host: card.closest(".dossier") || panel, done: () => { sideOn = false; } }); if (!pageFx.on) sideOn = false;
 };
-SIDE["cx-hawkeye|Lucky"] = card => sideLucky(card);
+SIDE["cx-hawkeye|Lucky"] = sideLucky; Object.defineProperty(sideLucky, "name", { value: "sideLucky" });   // with motion off the log goes by the name
 /* ---------- H.E.R.B.I.E.: the family's robot himself. He leans in, has a look at the page with those two tape reels, looks at you, and switches the screen off, because that's his job. Then he remembers you're reading it ---------- */
 const HERB_FRAG = `uniform vec3 Pz,Hd,Ar,Eg; uniform vec2 Sc; uniform float Lt,Gw,Dt,Sp; uniform mat3 Hm;
   float hx(vec2 p,float o){ p.x=abs(p.x); float d=max(p.y-.66,-p.y-.66); d=max(d,dot(p-vec2(.93,.66),vec2(.875,.485))); d=max(d,dot(p-vec2(.66,-.66),vec2(.835,-.55))); return d-o; }
@@ -18271,7 +18271,7 @@ sideHerbie = function (card) {
       if (t > OFF) buzz(2, [20, 30, 60]); if (t > ON) buzz(3, 24); const d = t - OFF, u = t - ON, dark = t > OFF + 30 && t < ON + 60; let sx = 1, sy2 = 1; if (d > 0 && u < 0) { const a1 = E(clamp01(d / 190)), b1 = E(clamp01((d - 170) / 210)); sy2 = lerp(1, .0022, Math.pow(a1, .7)); sx = lerp(1, 0, b1); } else if (u >= 0) { const a1 = E(clamp01(u / 160)), b1 = E(clamp01((u - 130) / 240)); sx = lerp(.0, 1, a1); sy2 = lerp(.0022, 1, b1); if (u > 380) sx = sy2 = 1; } set("Sc", sx, sy2); set("Dt", d > 330 && u < 0 ? Math.exp(-(d - 330) / 230) : 0);
       const L = d > 0 ? Math.max(1 - E(clamp01((d - 60) / 260)), u > 0 ? E(clamp01((u - 120) / 260)) : 0) : 1; set("Lt", Math.max(.0001, L)); set("Gw", (1 - L) * (.75 + .25 * Math.sin(t / 90))); }; }, { k: 1.75, host: card.closest(".dossier") || panel, done: () => { sideOn = false; } }); if (!pageFx.on) sideOn = false;
 };
-SIDE["cx-the-fantastic-four|H.E.R.B.I.E."] = card => sideHerbie(card);
+SIDE["cx-the-fantastic-four|H.E.R.B.I.E."] = sideHerbie; Object.defineProperty(sideHerbie, "name", { value: "sideHerbie" });
 /* MOCKUP END */
 
 /* MOCKUP BEGIN movedeggs */
