@@ -1,7 +1,7 @@
 // the S.H.I.E.L.D. keycard (October 2026): a sideways swipe on the box's stripes brings up the reader with your own Agent ID; a swipe of the
-// card through it verifies; once any of the Level 7 files is on your watch the doors open on them, each tied to one title (Pegasus to
-// Captain Marvel, the Avengers Initiative to The Avengers, T.A.H.I.T.I. to Agents of S.H.I.E.L.D. S1) and the rest classified; with none of
-// them watched, access denied; the egg counts once you close the files, and the box only pans up and down
+// card through it reads your level: Level 7 (Top Secret) and up gets in, the doors part on one short scene and shut again by themselves, and
+// that files the egg; a tap leaves early and still counts; below it you're turned away and told your level, whatever you've watched. No files
+// behind it any more (owner, 26 December 2026). The box only pans up and down. Run it on the BUILT app
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
@@ -14,7 +14,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   const swipe = async (x0, x1, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] }); for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 12, y: y + 2 }] }); await sleep(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const run = async watched => {
     await p.evaluate(w => { const st = state; st.checks = {}; st.eggs = {}; const c = DATA.chars.find(c => c.id === SHIELD_BOX); (st.charOpen = st.charOpen || {})[c.id] = 1; (st.seen = st.seen || {})[c.id] = true;
-      c.items.forEach(i => { if (w.includes(i.t) || w === 'all') st.checks[ck(c, i.t)] = true; }); st.mode = 'chars'; persist(); }, watched);
+      c.items.forEach(i => { if (w !== 'all' && w.includes(i.t)) st.checks[ck(c, i.t)] = true; }); if (w === 'all') { DATA.chapters.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); DATA.chars.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); } st.mode = 'chars'; persist(); }, watched);
     await p.reload(); await sleep(2500);
     await p.evaluate(() => activate(document.querySelector(`.tile[data-id="${SHIELD_BOX}"]`))); await sleep(1500);
     ok(await p.evaluate(() => panel.style.touchAction === 'pan-y'), 'the S.H.I.E.L.D. box pans only up and down');
@@ -22,21 +22,20 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
     await swipe(r[0] + 20, r[0] + r[2] - 20, r[1] + 6); await sleep(1000);
     ok(await p.evaluate(() => { const k = document.getElementById('kcReader'); return k && !k.hidden && !!k.querySelector('.kcard .hf-id'); }), 'the reader comes up with the Agent ID');
     const c = await p.evaluate(() => { const k = document.getElementById('kcard').getBoundingClientRect(); return [k.left, k.top, k.width, k.height]; });
-    await swipe(c[0] + 40, c[0] + c[2] + 80, c[1] + c[3] / 2); await sleep(5600);
-    return p.evaluate(() => ({ files: [...document.querySelectorAll('#kcReader .kx-r')].map(x => x.classList.contains('lk') ? 'locked' : x.dataset.kf), egg: !!(state.eggs || {}).level7, denied: !!document.querySelector('#kcReader .kr.no') }));
+    await swipe(c[0] + 40, c[0] + c[2] + 80, c[1] + c[3] / 2);
+    await p.waitForSelector('#kcReader .l7-scr.ok, #kcReader .l7-scr.no', { timeout: 20000 }).catch(() => {});
+    return p.evaluate(() => { const s = document.querySelector('#kcReader .l7-scr'), A = achList(); return { lv: xpLevel(xpOf(A), A), ok: !!s && s.classList.contains('ok'), no: !!s && s.classList.contains('no'), says: s ? s.textContent : '', egg: !!(state.eggs || {}).level7, files: document.querySelectorAll('#kcReader .kfile, #kcReader [data-kf]').length }; });
   };
+  // your own level decides (owner, 26 December 2026): Level 7, Top Secret, and up get in, everyone else is turned away, whatever they've watched; and there's no file behind the door, only the place
   let R = await run('all');
-  ok(!R.egg && JSON.stringify(R.files) === '["pegasus","initiative","tahiti"]', 'granted with everything watched, and the egg waits until the files are closed: ' + JSON.stringify(R));
-  await p.evaluate(() => document.querySelector('[data-kf="initiative"]').click()); await sleep(5200);
-  ok(await p.evaluate(() => /Avengers Initiative/i.test(document.querySelector('#kcReader h4').textContent) && document.querySelectorAll('#kcReader p').length === 4 && /Avenger\.$/.test(document.querySelector('#kcReader p').textContent)), 'the Avengers Initiative file types out its four lines');
-  await p.evaluate(() => document.getElementById('kcReader').click()); await sleep(400);
-  ok(await p.evaluate(() => document.getElementById('kcReader').hidden && !!(state.eggs || {}).level7), 'closing the files counts the egg');
-  R = await run(['Captain America: The First Avenger']);
-  ok(R.denied && !R.egg, 'with none of the three files watched the reader turns you away: ' + JSON.stringify(R));
-  R = await run(['Agents of S.H.I.E.L.D. S1']);
-  ok(!R.denied && JSON.stringify(R.files) === '["locked","locked","tahiti"]', 'Agents of S.H.I.E.L.D. S1 alone opens T.A.H.I.T.I. and nothing else: ' + JSON.stringify(R));
-  R = await run(['The Avengers']);
-  ok(!R.denied && JSON.stringify(R.files) === '["locked","initiative","locked"]', 'The Avengers alone opens the Initiative: ' + JSON.stringify(R));
+  ok(R.lv >= 7 && R.ok && !R.no, 'Level 7 and up is let in: ' + JSON.stringify(R));
+  const gone = async ms => { for (let i = 0; i < ms / 200; i++) { if (await p.evaluate(() => document.getElementById('kcReader').hidden)) return true; await sleep(200); } return false; };
+  ok(await p.waitForSelector('#kcReader .l7-room canvas', { timeout: 20000, state: 'attached' }).then(() => 1, () => 0), 'there is a place behind the doors');
+  ok(await gone(40000) && await p.evaluate(() => !!(state.eggs || {}).level7 && !document.querySelector('#kcReader canvas') && !document.querySelector('#kcReader [data-kf]')), 'the doors shut by themselves, it is filed, and nothing is left behind');
+  R = await run('all'); await p.waitForSelector('#kcReader .l7-room canvas', { timeout: 20000, state: 'attached' }).catch(() => {}); await sleep(2500); await p.evaluate(() => document.getElementById('kcReader').click());
+  ok(await gone(3000) && await p.evaluate(() => !!(state.eggs || {}).level7), 'a tap leaves early, and it still counts');
+  R = await run(['Captain Marvel', 'The Avengers', 'Agents of S.H.I.E.L.D. S1']);
+  ok(R.lv < 7 && R.no && !R.ok && !R.egg && R.says.includes('Level ' + R.lv), 'below Level 7 the reader turns you away and says your level, even with the three old titles watched: ' + JSON.stringify(R));
   ok(await p.evaluate(() => EGGS.some(e => e[0] === 'level7') && EGGS.find(e => e[0] === 'fury')[1] === 'They were in his jacket'), 'the eggs list');
   console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok', errs.length ? 'errors ' + errs.join(' | ') : '');
   await b.close(); process.exit(fails.length || errs.length ? 1 : 0); })();
