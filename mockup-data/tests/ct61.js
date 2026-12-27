@@ -32,7 +32,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   // the Tesseract, still in the Collection: carried off, it gives its stone
   await p.evaluate(() => { if (openEntry) closePanel(); openColl('coll'); collShow('tesseract'); }); await sleep(600);
   let [x, y] = await p.evaluate(() => { const r = document.querySelector('.uf-mark .cx-obj').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-  await p.mouse.move(x, y); await p.mouse.down(); await sleep(600); for (let k = 1; k <= 8; k++) await p.mouse.move(x - 10 * k, y + 40 * k); await p.mouse.up(); await sleep(5500);
+  await p.mouse.move(x, y); await p.mouse.down(); await sleep(600); for (let k = 1; k <= 8; k++) await p.mouse.move(x - 10 * k, y + 40 * k); await p.mouse.up(); await p.waitForFunction(() => !!(state.stones || {}).space && !pageFx.on, null, { timeout: 30000 }).catch(() => {});
   ok(await p.evaluate(() => !!(state.stones || {}).space), 'the Tesseract gives the Space Stone');
   await p.evaluate(() => closeColl()); await sleep(600);
   // the sling ring: three circles drawn anywhere open a portal onto a place in the Atlas: Earth (its cities too), the Cosmos, Beyond and the multiverse (inside other universes too), never the Incursions
@@ -79,7 +79,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   const [rx, rY] = await p.evaluate(() => { const pr = document.getElementById('panel').getBoundingClientRect(); return [pr.right - 14, pr.top + 14]; });
   await p.mouse.click(rx, rY); await sleep(120); await p.mouse.click(rx, rY); await sleep(400);
   ok(await p.evaluate(() => __runes === 1), 'a double-tap on the rings in the corner does');
-  await sleep(5600);   // the runes play out
+  await p.waitForFunction(() => !(typeof pageFx === 'function' && pageFx.on) && !document.querySelector('.fx-lock'), null, { timeout: 30000 }); await sleep(600);   // the runes play out, however long a busy machine takes
   const [ux, uy] = await p.evaluate(() => { const q = document.querySelector('#panel .pwm').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });   // the eye's middle: the corner zone alone never reached it
   await p.mouse.click(ux, uy); await sleep(120); await p.mouse.click(ux, uy); await sleep(400);
   ok(await p.evaluate(() => __runes === 2), 'the middle of the eye counts too');

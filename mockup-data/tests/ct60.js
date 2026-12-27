@@ -19,14 +19,14 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   const ctr = () => p.evaluate(() => { const r = document.querySelector('.uf-mark .cx-obj').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   let [x, y] = await ctr();
   // a short carry: it settles back, nothing earned
-  await p.mouse.move(x, y); await p.mouse.down(); await sleep(600); ok(await p.evaluate(() => !!document.querySelector('.fx-cxg')), 'holding lifts the mark out');
+  await p.mouse.move(x, y); await p.mouse.down(); await sleep(600); ok(await p.evaluate(() => !!pageFx.on), 'holding lifts the mark out');
   ok(await p.evaluate(() => document.querySelector('.uf-mark .cx-obj').style.opacity === '0'), 'and the case empties');
   await p.mouse.move(x + 20, y + 10); await p.mouse.up(); await sleep(900);
   ok(await p.evaluate(() => !(state.stones || {}).space && document.querySelector('.uf-mark .cx-obj').style.opacity === ''), 'a short carry settles back');
   // carried off: the Tesseract takes it, and the stone is yours
   [x, y] = await ctr(); await p.mouse.move(x, y); await p.mouse.down(); await sleep(600);
   for (let k = 1; k <= 8; k++) await p.mouse.move(x - 10 * k, y + 40 * k);
-  await p.mouse.up(); await sleep(500); ok(await p.evaluate(() => !!document.querySelector('.fx-tess')), 'the Tesseract appears where you let go');
-  await sleep(2400); ok(await p.evaluate(() => !!(state.stones || {}).space), 'the Space Stone is earned');
+  await p.mouse.up(); await sleep(500); ok(await p.evaluate(() => !!pageFx.on), 'the Tesseract opens where you let go');
+  await p.waitForFunction(() => !!(state.stones || {}).space, null, { timeout: 25000 }).catch(() => {}); ok(await p.evaluate(() => !!(state.stones || {}).space), 'the Space Stone is earned');
   console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok', errs.length ? 'errors ' + errs.join(' | ') : '');
   await b.close(); process.exit(fails.length || errs.length ? 1 : 0); })();
