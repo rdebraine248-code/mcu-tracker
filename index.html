@@ -19766,7 +19766,7 @@ const POW_FRAG = `uniform vec2 F; uniform float En,Rl,Rg,Gl; uniform vec4 Hq[9];
 chargeStart = function (x, y) {
   if (charging || pageFx.on) return;
   if (REDUCED) { charging = { release() { charging = null; awardStone("power", x, y); } }; return; }
-  const ctl = { up: false }; let ran = false; charging = { release() { charging = null; ctl.up = true; } };
+  const ctl = { up: false }; let ran = false, held = true; const go = () => { charging = null; ctl.up = true; }, off = () => ["pointerup", "pointercancel"].forEach(n => window.removeEventListener(n, lift, true)), lift = () => { held = false; off(); if (charging) go(); }; ["pointerup", "pointercancel"].forEach(n => window.addEventListener(n, lift, true)); charging = { release() { if (!held) go(); } };   // with a mouse the page says you left it as soon as the light covers it; only letting go counts
   pageFx(null, 120000, POW_FRAG, ({ W, H, K, gl, m, set, g, E, seg }) => {
     ran = true; const hits = [], HL = m.u("Hq[0]"), arr = new Float32Array(36), far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), rnd = (a, b) => a + Math.random() * (b - a); let next = 260, n = 0, en = 0, rel = 0, p = 0, buzz = 0, sp = [], won = false; set("F", x, y); const HOT = puffSprite("255,214,160"), PU = puffSprite("190,130,255");
     // the blows come in from all over, never where the last one did, and faster the longer you stand there
@@ -19779,8 +19779,8 @@ chargeStart = function (x, y) {
       arr.fill(0); hits.forEach((h, i) => arr.set([h.p[0], h.p[1], (t - h.t) / 1000 + .001, 0], i * 4)); gl.uniform4fv(HL, arr); set("En", en); set("Rl", rel ? 8 + (far + 160) * (1 - Math.pow(1 - Math.min(1, z / life), 2.1)) : 0); set("Rg", rel ? (.45 + .65 * p) * Math.min(1, z / .05) * (1 - E(seg(z, life * .55, life))) : 0); set("Gl", Math.min(1, t / 240) * (rel ? 1 - E(seg(z, life * .6, life + .1)) : 1));
       return () => { g.save(); g.globalCompositeOperation = "lighter"; g.lineCap = "round"; sp = sp.filter(s => (s.l += dt) < s.m); sp.forEach(s => { const k = Math.exp(-dt * 2.6); s.vx *= k; s.vy = s.vy * k + 240 * dt; s.x += s.vx * dt; s.y += s.vy * dt; const e = 1 - s.l / s.m, z = Math.hypot(s.vx, s.vy) || 1, l = Math.min(16, z * .035); g.globalAlpha = e; g.strokeStyle = s.c ? "#D9B8FF" : "#FFD9A0"; g.lineWidth = 1 + .8 * e; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx / z * l, s.y - s.vy / z * l); g.stroke(); g.globalAlpha = e * .5; const r = s.c ? 6 : 5; g.drawImage(s.c ? PU : HOT, s.x - r, s.y - r, r * 2, r * 2); }); g.restore(); };
     };
-  }, { host: topPage(), k: 1.6, done: () => { if (charging) charging = null; } });
-  if (!ran) { charging = null; awardStone("power", x, y); }
+  }, { host: topPage(), k: 1.6, done: () => { off(); if (charging) charging = null; } });
+  if (!ran) { off(); charging = null; awardStone("power", x, y); }
 };
 /* ---------- the Soul Stone: hold Black Widow's name, then let go. All of it is as it was: the trip, the catch, the fall into the dark, the stone left behind, the long dark, the page coming back.
    Only the glow at the bottom of the fall is drawn properly now: it's Vormir's own evening, a burnt-out sun with one bead of light on its edge, red cloud and still water, and then the
