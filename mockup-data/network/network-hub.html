@@ -540,9 +540,9 @@ function frame(t) {
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
     let pop = 1; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
     const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
-    // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them they're drawn on their own little canvas
+    // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them the app's dust draws them over it
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
-    if (p.dz) { g.globalAlpha = 1; if (p.dz.gone || p.dz.back && t < p.dz.t0) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
+    if (p.dz && (p.dz.gone || p.dz.back || t >= p.dz.t0)) { g.globalAlpha = 1; if (!dzOn(p, t)) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
       if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]); continue; }
     g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fillStyle = '#132036'; g.fill();
     const gk = GAME && (p.i === GAME.a || p.i === GAME.b || GAME.ch.includes(p.i)); g.lineWidth = key || gk ? 3 : 2; g.strokeStyle = key || gk ? '#E9C46A' : ringOf(p); g.stroke();
@@ -557,7 +557,7 @@ function frame(t) {
   for (const [p, q, r, key] of names) { const fz = Math.round(10.5 * Math.max(q.s, key ? .9 : 0) + 1), w = p.n.split(' '), L = w.length > 1 ? [w[0], w.slice(1).join(' ')] : w; g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`;
     { const bw = Math.max(...L.map(l => g.measureText(l).width)) / 2 + 2, x0 = q.x - bw, x1 = q.x + bw, y0 = q.y + r + 1, y1 = y0 + L.length * (fz + 1) + 1;
       if (!key && (taken.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b) || rings.some(([cx, cy, cr, o]) => o !== p && cx + cr * .42 > x0 && cx - cr * .42 < x1 && cy + cr * .42 > y0 && cy - cr * .42 < y1))) continue;
-      taken.push([x0, y0, x1, y1]); } if (p.dz) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = key ? '#FFFFFF' : '#C9D3E2';
+      taken.push([x0, y0, x1, y1]); } if (dzOn(p, t)) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = key ? '#FFFFFF' : '#C9D3E2';
       L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); });
       // another version of someone says which one: where they're from
       if (p.cl && sel && (wk(p) !== wk(sel) || sel.V.includes(p.i))) { const vt = earthOf(p) && earthOf(p) !== earthOf(sel) ? earthOf(p) : p.u !== sel.u ? UL[p.u] : vtag(p), y = q.y + r + 2 + L.length * (fz + 1) + 1, f0 = g.fillStyle; g.font = `${Math.max(8, fz - 2)}px 'Share Tech Mono', monospace`; g.fillStyle = '#9FB4D6';
@@ -570,37 +570,23 @@ function frame(t) {
 
 // ---- the Snap (the Gauntlet's, played from the app: netSnapIds, netSnapPlay, netPool) ----
 // the app says who is lost (every universe, by their file's id); they stay off the floor until it's undone. When the Snap plays here, each
-// one on screen turns to dust the way the Characters boxes do (the boxes' own SVG filter: turbulence, displacement, the edges eaten away),
-// at random moments all over the screen, with a flake or two of ash; then the room closes up behind them. Undone, the room opens up with
+// one on screen turns to dust the way the Characters boxes do (it's the same dust: the app draws it),
+// at random moments all over the screen; then the room closes up behind them. Undone, the room opens up with
 // their places empty, and they gather back out of the dust one by one
 let SNAPS = new Set();
-const DZ = new Map(); let dzN = 0, ASH = [];
-function dzPaint(L, t) { const live = new Set(), D = DPR;
-  L.forEach(([p, q, r, al]) => { const z = p.dz; live.add(p.i); let el = DZ.get(p.i);
-    if (!el) { const id = 'netDust' + (++dzN), c = document.createElement('canvas'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.style.position = 'absolute';
-      svg.innerHTML = `<filter id="${id}" x="-10%" y="-10%" width="140%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="${1 + dzN % 97}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feOffset in="d" dx="0" dy="0" result="o"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 1" result="m"/><feComposite in="o" in2="m" operator="in"/></filter>`;
-      c.style.cssText = `position:fixed;pointer-events:none;filter:url(#${id})`; cv.after(c, svg);   // just above the floor, under the header
-      el = { c, svg, dm: svg.querySelector('feDisplacementMap'), off: svg.querySelector('feOffset'), cm: svg.querySelector('feColorMatrix') }; DZ.set(p.i, el); }
-    const f = Math.max(0, Math.min(1, (t - z.t0) / z.ms)), k = z.back ? 1 - f : f, e = k * k;
-    el.dm.setAttribute('scale', (40 * e).toFixed(1)); el.off.setAttribute('dx', (26 * e).toFixed(1)); el.off.setAttribute('dy', (-18 * e).toFixed(1));
-    el.cm.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 ${(1 - 10 * k).toFixed(2)}`);
-    const nm = z.nm; let nw = 0; if (nm) { g.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; nw = Math.max(...nm.L.map(l => g.measureText(l).width)); }
-    const w = Math.max(2 * r, nw) + 24, h = 2 * r + 12 + (nm ? nm.L.length * (nm.fz + 1) + 4 : 0), x0 = q.x - w / 2, y0 = q.y - r - 6, c = el.c;
-    if (c.width !== Math.ceil(w * D) || c.height !== Math.ceil(h * D)) { c.width = Math.ceil(w * D); c.height = Math.ceil(h * D); c.style.width = w + 'px'; c.style.height = h + 'px'; }
-    c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
-    const cg = c.getContext('2d'); cg.setTransform(D, 0, 0, D, -x0 * D, -y0 * D); cg.clearRect(x0, y0, w, h); cg.globalAlpha = al;
-    cg.beginPath(); cg.arc(q.x, q.y, r, 0, 6.2832); cg.fillStyle = '#132036'; cg.fill(); cg.lineWidth = 2; cg.strokeStyle = ringOf(p); cg.stroke();
-    if (r > 9) { cg.fillStyle = '#EEF1F6'; cg.font = `400 ${Math.round(r * .78)}px Anton, Impact, sans-serif`; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(initials(p.n), q.x, q.y + 1); }
-    if (nm) { cg.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; cg.textAlign = 'center'; cg.textBaseline = 'top'; cg.lineWidth = 3.5; cg.lineJoin = 'round'; cg.strokeStyle = '#0B1019'; cg.fillStyle = '#C9D3E2';
-      nm.L.forEach((l, j) => { const y = q.y + r + 2 + j * (nm.fz + 1); cg.strokeText(l, q.x, y); cg.fillText(l, q.x, y); }); }
-    // coming back, the ash gathers: flakes start off where it drifted and fly in onto them (owner: "network bring back has no dust")
-    if (z.back && f > 0 && f < .75) for (let k = 0; k < 2; k++) { const tx = q.x - r + Math.random() * 2 * r, ty = q.y - r + Math.random() * 2 * r, n = 26 + Math.random() * 14, vx = .5 + Math.random() * 1.4, vy = -.2 - Math.random();
-      ASH.push({ x: tx + vx * n, y: ty + vy * n, vx: -vx, vy: -vy, s: 1 + Math.random() * 1.6, l: n * .028, l0: n * .028, inb: 1, c: Math.random() < .6 ? '138,125,114' : '200,206,214' }); }
-    if (!z.back && f > 0 && f < .85 && Math.random() < .8) ASH.push({ x: q.x - r + Math.random() * 2 * r, y: q.y - r + Math.random() * 2 * r, vx: .5 + Math.random() * 1.4, vy: -.2 - Math.random(), s: 1 + Math.random() * 1.6, l: .9, c: Math.random() < .6 ? '138,125,114' : '200,206,214' });
-    if (f >= 1) { if (z.back) delete p.dz; else z.gone = true; } });   // back: drawn on the floor from the next frame, the same frame this canvas goes
-  DZ.forEach((el, i) => { if (!live.has(i)) { el.c.remove(); el.svg.remove(); DZ.delete(i); } });
-  if (ASH.length) { ASH = ASH.filter(a => a.l > 0); ASH.forEach(a => { a.x += a.vx; a.y += a.vy; if (!a.inb) a.vy -= .015; a.l -= .028; if (a.l > 0) { const al = a.inb ? Math.min(1, (a.l0 - a.l) * 4) * .9 : a.l; g.globalAlpha = 1; g.fillStyle = `rgba(${a.c},${al})`; g.fillRect(a.x, a.y, a.s, a.s); } }); } }
+let ASHK = null;   // the app's own dust (snapAsh in index.html): the same flakes and smoke the boxes and the files go to, so every page of it matches (owner, 27 December 2026)
+const dzOn = (p, t) => p.dz && !p.dz.gone && t >= p.dz.t0;
+function dzPaint(L, t) {
+  if (!L.length) { if (ASHK) ASHK.free(); ASHK = null; return; }
+  if (!ASHK) { try { ASHK = parent !== self && parent.snapAsh && parent.snapAsh(frameElement) || null; } catch (e) { ASHK = null; } }
+  const T = ASHK ? (ASHK.ln + ASHK.lf) * 1000 : 0, items = L.map(([p, q, r, al]) => { const z = p.dz, nm = z.nm, f = Math.max(0, Math.min(1, (t - z.t0) / z.ms)); let nw = 0; if (nm) { g.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; nw = Math.max(...nm.L.map(l => g.measureText(l).width)); }
+    const w = Math.max(2 * r, nw) + 10, h = 2 * r + 8 + (nm ? nm.L.length * (nm.fz + 1) + 4 : 0), x0 = q.x - w / 2, y0 = q.y - r - 4;
+    const paint = c => { c.globalAlpha = al; c.beginPath(); c.arc(q.x, q.y, r, 0, 6.2832); c.fillStyle = '#132036'; c.fill(); c.lineWidth = 2; c.strokeStyle = ringOf(p); c.stroke();
+      if (r > 9) { c.fillStyle = '#EEF1F6'; c.font = `400 ${Math.round(r * .78)}px Anton, Impact, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(initials(p.n), q.x, q.y + 1); }
+      if (nm) { c.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = '#0B1019'; c.fillStyle = '#C9D3E2'; nm.L.forEach((l, j) => { const y = q.y + r + 2 + j * (nm.fz + 1); c.strokeText(l, q.x, y); c.fillText(l, q.x, y); }); } c.globalAlpha = 1; };
+    if (f >= 1) { if (z.back) delete p.dz; else z.gone = true; }   // back: drawn on the floor from the next frame, the same frame this goes
+    return { id: p.i, key: [r.toFixed(1), al.toFixed(2), nm ? nm.fz + nm.L.join('/') : ''].join(), x: x0, y: y0, w, h, q: (z.back ? 1 - f : f) * T / 1000, k: z.back ? f : 1 - f, paint }; });
+  if (ASHK) { const top = document.querySelector('header').offsetHeight; ASHK.draw(items.filter(o => o.y + 12 > top)); } else items.forEach(o => { g.save(); const a = g.globalAlpha; o.paint(new Proxy(g, { set: (c, k, v) => { c[k] = k === 'globalAlpha' ? v * o.k : v; return true; }, get: (c, k) => typeof c[k] === 'function' ? c[k].bind(c) : c[k] })); g.restore(); g.globalAlpha = a; }); }
 // everyone walks from where they stand to their new place together, on the Characters list's curve (700ms, cubic-bezier(.3,0,.2,1)),
 // the view carried along so the group it was on stays put
 function roomMove(ms, spot) { return new Promise(res => { const S = N.filter(p => p.vis).map(p => [p, p.wx, p.wy, p.hx, p.hy]), z = Z.find(z => z.name === spot),
@@ -637,15 +623,15 @@ self.netSnapPlay = async (ids, back) => { const NEW = new Set(ids || []), OLD = 
   // the layout changes under everyone at once; they stay where they stand until roomMove walks them over
   const swap = () => { SNAPS = NEW; applyCut(CUT, true); N.forEach(p => { if (p.vis && !hit(p)) { p.tx = p.wx; p.ty = p.wy; } }); };
   if (!back) { const V = N.filter(p => p.vis && hit(p)), now = performance.now(); let end = now;
-    V.forEach(p => { if (onScreen(p)) { const t0 = now + 300 + Math.random() * 5200; p.dz = { t0, ms: 1500 }; end = Math.max(end, t0 + 1500); } else p.dz = { gone: true }; });
+    V.forEach(p => { if (onScreen(p)) { const t0 = now + 300 + Math.random() * 5200; p.dz = { t0, ms: 2950 }; end = Math.max(end, t0 + 2950); } else p.dz = { gone: true }; });
     await wait(end - now + 400);
     // the room closes up behind them, the view on the group on screen that kept the most people
     const best = Z.filter(z => z.name !== 'Independent' && z.L.some(onScreen)).map(z => [z.name, z.L.filter(p => !hit(p)).length]).sort((a, b) => b[1] - a[1])[0];
     swap(); N.forEach(p => { delete p.dz; }); await roomMove(900, best ? best[0] : '');
   } else { // the room opens up with their places empty, the view on the same group; once it's still they gather back, at random
     swap(); const now = performance.now() + 1100;
-    N.forEach(p => { if (p.vis && hit(p)) { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.dz = { back: true, t0: now + Math.random() * 3600, ms: 1800 }; p.landAt = p.dz.t0 + 1800; } });
-    await roomMove(900, z ? z.name : ''); await wait(3600 + 1800 + 500); }
+    N.forEach(p => { if (p.vis && hit(p)) { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.dz = { back: true, t0: now + Math.random() * 3600, ms: 2950 }; p.landAt = p.dz.t0 + 2950; } });
+    await roomMove(900, z ? z.name : ''); await wait(3600 + 2950 + 500); }
   return true; };
 let LIVE = !EMB, looping = LIVE; if (LIVE) requestAnimationFrame(frame);
 new ResizeObserver(() => document.documentElement.style.setProperty('--hb', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));   // the empty floor's middle sits below the header
