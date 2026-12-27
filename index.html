@@ -18076,9 +18076,9 @@ void main(){ vec3 d=ray(v); float Z=far(v,d), t0=0., t1=15000.; if(Z>3800.) Z=1e
   float j=dith(), t=t0+j*(5.+t0*.012), A=1., mu=dot(d,Sun), ph=.86+.5*pow(max(mu,0.),5.)+.10*mu*mu; vec3 c=vec3(0.); float hz=0., wz=0.; vec3 S=Sp-Cam; float S2=dot(S,S);
   for(int i=0;i<104;i++){ if(t>t1||A<.02) break; vec3 p=Cam+d*t; vec4 B=texture(CV,vec3(p.x/2600.+.11,p.z/2600.+.08,(p.y-4.)/288.)); float R=(B.r-.5)*200., mn=4.+t*.011;
     R+=70.*(texture(V3,vec3(p.x*.000171,.4,p.z*.000171)).g-.5)*smoothstep(500.,2500.,t);
-    // it's open over the bay, and the ship and you each push a way through
+    // it's open over the bay, and the ship and you each push a way through. The ship only parts the tops of them: there's always cloud under it
     if(t<2600.){ float br=(B.b-.5)*40.; vec2 g=p.xz, h=(g-vec2(0.,-70.))/vec2(170.,420.); h*=h; h*=h; float q=pow(h.x+h.y,.25); R=min(R,(q-1.)*150.+(p.y>84.?Ex*smoothstep(80.,120.,p.y):-30.)); vec3 w=p-Sp; w.xz=vec2(Yw.x*w.x-Yw.y*w.z,Yw.y*w.x+Yw.x*w.z); R=min(R,(length(w*vec3(.0088,.019,.0050))-1.)*52.); float u=clamp(dot(p-Cam,S)/S2,0.,1.); R=min(R,length(p-Cam-S*u)-60.);
-      if(Wk.w>0.){ vec2 a=g-Wk.xy, h2=vec2(Yw.y,Yw.x); float z=dot(a,h2), e=clamp(z,0.,Wk.z), f=length(a-h2*e), wd=(40.+110.*(1.-exp(-(Wk.z-e)/500.)))*Wk.w; R=min(R,(f-wd)*.8); } R=min(R,(t-60.)*.8); }
+      if(Wk.w>0.){ vec2 a=g-Wk.xy, h2=vec2(Yw.y,Yw.x); float z=dot(a,h2), e=clamp(z,0.,Wk.z), f=length(a-h2*e), wd=(34.+34.*(1.-exp(-(Wk.z-e)/500.)))*Wk.w; R=min(R,max((f-wd)*.7,(150.-p.y+br*.8)*.9)); } R=min(R,(t-60.)*.8); }
     if(R<-34.){ t+=clamp((-R-20.)*.8,mn,260.); continue; }
     // its skin: billows on the billows, the small ones only where you're near enough to see them
     float lo=1.-smoothstep(900.,5200.,t), n1=texture(V3,p*.0071+vec3(0.,-T*.003,0.)).r, n2=texture(V3,p*.0205+vec3(T*.002,0.,0.)).b, n3=lo>.5?texture(V3,p*.061).b:.6; float f=(n1-.62)*64.+((n2-.60)*26.+(n3-.60)*11.*smoothstep(1800.,300.,t))*lo; R+=f-9.*smoothstep(1500.,4500.,t);
