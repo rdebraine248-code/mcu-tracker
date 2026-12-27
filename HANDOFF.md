@@ -28,6 +28,13 @@ part wins.
   egg scripts to rebuild from (`raft.js`, `home.js` and the rest named below): edit `index.html` itself. Only `snapstones` is still a block (it hands the test build the six Stones; main never gets it).
 - **The launch page is 3.59 MB** (it had grown to 4.48 with the eggs' drawings): `mainsplit.py` now also moves the character logs, the cases, the emblems, the episode tags, the file extras and
   the step audit (`DOSSIERS`, `AT_CASE`, `EMBLEMS`, `EPTAGS`, `FILEX`, `STEP_AUDIT`) into `data.<hash>.js`.
+- **On trial, NOT on main: Damage Control's own egg, "You break it"** (owner, 27 December 2026, on finding the page had none: "It does need an egg though forgot about that age you did too when I asked").
+  Hold anywhere on Damage Control's page: it cracks under the finger, everything on it comes loose and lands in a heap (real falling bodies, `rubble`), the last letter of the title hangs on and then drops. Three of
+  the white Stark drones Damage Control flies in Ms. Marvel come in (drawn live, `DRONE_FRAG`, from Josh Nizzi's Far From Home designs), go over the wreck with their three green lasers, put every piece back in
+  its place, weld the cracks shut, and file a report on you: "The Fall of This Page", the next number in the open tab's register, "Rogue agent". About 11 seconds. In `index.html` as three blocks:
+  `cleanup-list`, `cleanup-order`, `cleanup` (`KEEP="cleanup cleanup-list cleanup-order"` puts it in a main build). It makes 74 eggs, Archives 4.
+  *Checked:* 390x844, 360x740 and 844x390; scrolled down the list; another tab; going back while it plays; the page after it is the page before it; no more than 1.2% of the screen over the flashing limit;
+  ct58, ct59, ct35, check.js. *When approved:* the counts in the tests, a ct81 part for it, the full suite, markers off, then main only on a new "push".
 - **Next: landscape** (the owner: "landscape gets revisited once the eggs are done"). Known already: the "Generations" heading runs into Close at 360 px; Civil War's title sits over the fighters on small and
   sideways screens; then the indexes and their files, the dialogs, the pills and the eggs sideways. Another pass on the New realities pages only if the owner asks ("Well improve them later").
 - **Main before that:** `531053e` (24 December 2026, the owner's "Whatever is fully approved, build and push"). Full suite: 48 checks, 0 fails
