@@ -1,12 +1,14 @@
 # main's launch page, slimmed (owner, 5 November 2026, question 61: "Slim it"): the files' data (the Raft, the Compound, the Collection,
-# the episode lists, the id moves) goes into its own script, data.<hash>.js, loaded by a plain <script src> just before the app's own,
+# the episode lists, the id moves, the character logs, the cases, the emblems) goes into its own script, data.<hash>.js, loaded by a plain <script src> just before the app's own,
 # so the app runs exactly as before with every name already defined. The hash is the data's own, so a code-only update keeps the same
 # file and the phone keeps its saved copy; sw.js keeps it for offline and only ever hands it over whole.
 #   python3 mainsplit.py out/main.html out/mainroot     -> out/mainroot/index.html + out/mainroot/data.<hash>.js
 import hashlib, os, sys
 src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 L = open(src, encoding='utf8').read().split('\n')
-MOVE = ('const COLLX = ', 'const THREATS = ', 'const ALLIES = ', 'const IDMOVE = ', 'const EPS = ')
+MOVE = ('const COLLX = ', 'const THREATS = ', 'const ALLIES = ', 'const IDMOVE = ', 'const EPS = ',
+        # 27 December 2026: the new eggs' own drawings took the page to 4.48 MB, so more of what's only data went over (back to 3.59 MB)
+        'const DOSSIERS = ', 'const AT_CASE = ', 'const EMBLEMS = ', 'const EPTAGS = ', 'const FILEX = ', 'const STEP_AUDIT = ')
 idx = [n for n, l in enumerate(L) if l.startswith(MOVE)]
 assert len(idx) == len(MOVE), ('expected one line each', [L[n][:30] for n in idx])
 opens = [n for n, l in enumerate(L) if l.strip() == '<script>' and n < idx[0]]
