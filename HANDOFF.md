@@ -1,10 +1,111 @@
 # MCU Tracker: handoff
 
-A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). **This top part is the current handoff (rewritten 28
-November 2026).** Below it, under "Reference", is every older note, kept word for word for detail. Where the two disagree, this top
-part wins.
+A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). **This top part is the current handoff (rewritten 27 December 2026) and is all a new chat needs to start.** Below it, under
+"Reference", is every older note, kept word for word. Where the two disagree, this top part wins.
 
 ## Starting a new chat
+
+1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/relaxed-galileo-ka70k8`, not on main:** main holds only the built app. Start your session's own branch from it:
+   `git fetch origin claude/relaxed-galileo-ka70k8 && git checkout -B <your session's branch> FETCH_HEAD`, and push your own branch from then on. Every other branch on GitHub is older.
+2. If the owner uploads a copy of this file and it differs from the branch's, the branch's is newer. There is only this one handoff; don't make another.
+3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
+4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
+
+## Where things stand (27 December 2026)
+
+- **main is at `@@MAIN@@`** (the owner's "Good, push it", 27 December 2026) and the live site was checked against the build, file for file. **Nothing is waiting on "push".**
+  Full suite on that exact build: @@SUITE@@
+- **The eggs are finished.** 74 eggs in six Agent File tiles: Archives 4, Story 41, Atlas 16, Character logs 4, Network & Comms 6, Elsewhere 3. The owner approved every one of them, new or old, on the review page
+  or in the chat. The four index pages have one egg each, held from anywhere on the page: the Raft (Prisoner transfer), the Collection (Whatever I want), the Compound (Everybody's home), Damage Control (You break it).
+- **`@@MAIN@@`: Damage Control's egg, "You break it"** (id `cleanup`; the owner: "It does need an egg though forgot about that age you did too when I asked", then "Good, push it"). Hold anywhere on the page: it
+  cracks under the finger, everything on it comes loose and lands in a heap, the title's last letter hangs on and then drops. Three white Stark drones (Far From Home's, which Damage Control flies in Ms. Marvel) go
+  over it with green lasers, put every piece back, weld the cracks, and file a report on you with the register's next case number. About 11 seconds. In `index.html`: `breakIt` (the scene), `rubble` (the falling
+  bodies) and `DRONE_FRAG` (the drone), just above `const PLAY`. Test: ct80 part `damage`. Not tried on a real phone; the drones are its heaviest part and draw smaller by themselves if frames run slow.
+- **The launch page is 3.63 MB.** `mainsplit.py` moves the big tables into `data.<hash>.js`; add another to its `MOVE` if the page passes 3.7.
+- **No mockups are pending.** The only `MOCKUP` block left in `index.html` is `snapstones`: it hands the test build all six Infinity Stones, and main never gets it.
+
+## What's next
+
+1. **Landscape** (the owner: "landscape gets revisited once the eggs are done"). They haven't said yes to a way of starting. The offer they were left with: take a picture of every screen sideways, show them, and fix
+   what they pick. Known already:
+   - the "Generations" heading runs into Close at 360 px;
+   - Civil War's title sits over the fighters on small and sideways screens;
+   - still to look at sideways: the indexes and their files, the dialogs, the pills, the eggs.
+   What was built and what the owner turned down is in the Reference under "Landscape (on main since cba03a9". Their phone sideways is about 832 x 384.
+2. **Only if the owner asks:** another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and the seven-chapter split of the Multiverse Saga (12 November 2026, undecided).
+3. Then the app is done. The owner is tired and wants it finished and fun again: **don't propose new features, new eggs or new rounds of review.**
+
+## Done and closed (don't reopen, don't offer again)
+
+- Eggs: no quota for chapters, no eggs tied to one character's file or one line of a list, no list, label or marker pointing to an egg on its page.
+- Tile subtitles in the Agent File. The Time Machine and the Play page. The Egg Plan's old picks and backlog. The VisionQuest audit and the October pitches.
+- Egg ideas the owner turned down are listed in the Reference under "The egg rounds" (whips, the Void, a Compound group photo or check-in, a solid carved Dormammu, a Phoenix for Jean, and more). Look there before suggesting any change to an egg.
+
+## The owner, and how to work with them
+
+- **Never push main without the owner's explicit "push", every time.** A yes for one push doesn't carry over.
+- **Show, never describe.** Look up references, make it, then show a clip or a picture from the real app. "Not gonna read. Reference look up a d draft and show always." Text only for decisions, short, no option lists.
+- **Fix exactly what was asked** ("Did I ask?"), keep the rest as approved, and prefer a small fix to a rebuild. Fixing something means keeping its intent; start from the owner's own version.
+- **Answer every question** in a message, including the ones asked in passing, before or besides doing the work. "How would it work in X?" is a question, not a yes and not a cut.
+- **Say what you think,** with one clear pick and why. Admit a miss plainly. When asked what's left, check every page against the list yourself: Damage Control's missing egg was the owner's catch.
+- **The owner decides what gets fixed next.** They see screenshots as you work, so say when one is a try or an old one.
+- **Accuracy above all:** check story facts against sources yourself and follow a fix through everywhere it applies. **Spoiler-free:** a file's details appear only once their title is watched.
+- **No full suite until the look is approved;** then one full run for each push.
+- Their phone: Samsung Internet on a Galaxy S25 Ultra (432 px wide, 120 Hz). Don't recommend Chrome.
+- Wording in the app: no em dashes, no film dialogue or lyrics added, never the MARVEL logotype. The universes' order everywhere: Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions.
+- Don't put model names in commits or files; commits end with the attribution lines the session gives you. No pull request unless asked. Use "they" for the owner.
+
+The full list with the reasons is in the Reference: "Standing rules from the owner", "What the owner cares about", "Mistakes not to repeat".
+
+## If an egg is ever touched again
+
+- **References first, every time, for every redraw,** and match the shape and the moment they show. "You reference for every egg. I dont know why you sometimes don't."
+- One gesture, one strong payoff, short, with a story reason. An ending finishes what it started; nothing just vanishes; a blow needs a gap, one spot it lands on, and a reaction.
+- The app acts it out; no movie props pasted over a page. No drawn people. Things falling must fall like things, not "like jpegs being dragged off".
+- The page behind must not move while it plays, and comes back exactly as it was. No camera shakes, no harsh pans, no cracked screen without a reason.
+- Atlas eggs happen inside the live map, at the map's own size, with at most a small zoom onto the place.
+- Eggs always work: no "after you've watched it" wait on a new one, and none that switches off.
+- Never more than three flashes a second (`tools/flash.py`). With motion off, the gesture only records it. A hold is not a tap: letting go opens nothing.
+- Every egg has its Agent File entry (`EGGS`, `EGG_AT`; an index page's also `EGG_CH`). The idle Watcher has none on purpose.
+- Marvel's emblems: only those already in the app or given by the owner.
+
+## Build, test, record, push
+
+Everything is in `index.html` (source, with data placeholders) and `mockup-data/` (data, build scripts, tests). Run from the repo's root.
+
+- **Build:** `bash mockup-data/tools/rebuild.sh "note for the test build"` builds main, the Network, the test build (`mockup-data/out/datapad-test.html`) and the split build main gets (`mockup-data/out/mainroot`). It stops on
+  a broken op ("no step", "no file", "dup").
+- **Test:** `bash mockup-data/tools/suite.sh <name>` runs everything against `out/mainroot`, three browsers at a time, in the background; `/tmp/<name>/ALL` has a line for each and ends with DONE. One test alone:
+  `ROOT=$PWD/mockup-data/out/mainroot node mockup-data/tests/ct80.js $PWD/mockup-data/out/mainroot/index.html damage` (ct79 to ct82 take part names; each file's first lines list them). Quick syntax check: `node mockup-data/tests/check.js`.
+- **Record an egg:** `bash mockup-data/tools/clip.sh cleanup 700 4600 8200 13200` makes `mockup-data/out/rec/cleanup.mp4` from the real gesture with the finger showing, and measures its flashing. Scenes for every egg are in
+  `tools/rec.js` (`RL`); its first lines explain the rest.
+- **Mock something first:** put it between `/* MOCKUP BEGIN name */` and `/* MOCKUP END */` in `index.html`. The test build has it, main's build leaves it out (`KEEP="name"` before `mainprep.py` puts it in). When it's
+  approved, take the markers off and fold it into the code it changes.
+- **Push main** (only on "push"):
+  1. Build, run the full suite, and push exactly the build that passed.
+  2. `git worktree add --detach <dir> origin/main`; in it, `git rm` the old `data.*.js` if its name changed, and copy in `out/mainroot`'s `index.html`, `network.html`, `data.*.js`, `sw.js`, icons and manifest.
+  3. Commit, `git push origin HEAD:main`, remove the worktree. Wait for GitHub Pages, then compare the live files with the build.
+  4. On the working branch: `git merge -s ours origin/main`, update "Where things stand", push the branch, and update the test build's artifact.
+
+## Links
+
+- **Live app:** https://rdebraine248-code.github.io/mcu-tracker/
+- **Test build** (main plus the six Stones): https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. Update it with `mockup-data/out/datapad-test.html` whenever something new is there to try.
+- **Egg review page** (a recording of each egg with the owner's verdicts, all good; Damage Control's came after it and was approved in the chat): https://claude.ai/artifact/XZN8rNx2FhAVKyvsUH1d1G
+
+## Open items
+
+- The record slips left for the owner (in the Reference under "Record slips left for the owner"). Nothing else is owed.
+
+---
+
+# Reference: every older note, word for word
+
+## The egg rounds, 24 to 27 December 2026 (this was the top part until then, kept word for word)
+
+Everything in it is on main or was turned down, whatever it says of waiting. Its rules are gathered, up to date, in the top part above.
+
+### Starting a new chat
 
 - The owner uploads this file. Work on the repo `rdebraine248-code/mcu-tracker`. Check out the working branch: it holds the source;
   main holds only the built app.
@@ -14,7 +115,7 @@ part wins.
 - There is only this one handoff file. Don't make another.
 - Read "The owner's rules" and "Designing an egg" below before changing anything. Before touching an area, read its notes in the Reference.
 
-## Where things stand (27 December 2026)
+### Where things stand (27 December 2026)
 
 - **main is at `138b7fc`** (27 December 2026, the owner's "Push", in answer to "do you want me to remove the old egg code, run the full test suite and, if everything
   passes, push it all to main?"). Full suite on the split build: 49 test scripts, 0 fails; also compared before and after the clean-up: 24 screens, upright and sideways, not a pixel different.
@@ -458,7 +559,7 @@ part wins.
 - **Egg Plan:** https://claude.ai/artifact/MBUUmqKYw5ZLeSrAsqhNHj (its picks are in the page's `picks` collection). It doesn't yet
   carry the new triggers or this round's verdicts.
 
-## The owner's rules (always)
+### The owner's rules (always)
 
 1. **Never push main without the owner's explicit "push", every time.** A yes for one push doesn't carry over to the next.
 2. **Never describe a design in text: build it and show it** as a video (MP4) or a mockup. Text is only for decisions.
@@ -479,7 +580,7 @@ part wins.
 The full list, with the reasons behind each rule, is in the Reference under "Standing rules from the owner", "What the owner cares
 about" and "Mistakes not to repeat".
 
-## Designing an egg (the owner's rules)
+### Designing an egg (the owner's rules)
 
 1. **Mock it before building it.** "Keep" in the Egg Plan means mock first; nothing goes into the app until the owner approves the
    mockup.
@@ -516,7 +617,7 @@ whether eggs should work from the start. Don't add a new "after the title" wait 
 **Superseded:** the 13 November note "never put an egg inside one file or one connection". The owner later moved eggs into files and
 approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling).
 
-## Egg status (28 November 2026)
+### Egg status (28 November 2026)
 
 **Superseded by the 24 December 2026 entry at the top** (no more filling places, no backlog of picks); kept for the record.
 
@@ -541,7 +642,7 @@ approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling)
   and its recorded gesture). It's gone when the session ends. The pushed eggs are in `index.html` ("three more eggs in the files" and Hela's
   ceiling). Ask the owner before committing the rest to the working branch.
 
-## Build, test, push
+### Build, test, push
 
 - **Build:** `bash mockup-data/tools/rebuild.sh`. It builds main, the Network, the test build and the split `out/mainroot`, and it
   stops on any "no step", "no file" or "dup" line.
@@ -558,16 +659,12 @@ approved file eggs (Drax, Extremis, the three from `647071b` and Hela's ceiling)
   7. On the working branch: `git merge -s ours origin/main`, then push all four branches.
 - **When eggs change,** update ct72's sector counts (the Raft has 6 since `531053e`).
 
-## Open items
+### Open items
 
 - The question above: should eggs wait for their titles?
 - The record slips left for the owner (in the Reference under "Record slips left for the owner").
 - Cut (owner, 24 December 2026: "Cut time machine and play page"): the Time Machine and the Play page, mockups removed from the source.
 - Landscape stays; the owner revisits it after the eggs. Doomsday is on main (`531053e`); the eggs are the only thing left.
-
----
-
-# Reference: every older note, word for word
 
 
 A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). This page is everything a new chat needs to pick up the
