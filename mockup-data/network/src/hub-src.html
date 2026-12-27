@@ -1389,20 +1389,23 @@ const prBuzz = p => { if (navigator.vibrate) try { navigator.vibrate(p); } catch
 function prRing(g, p, x, y, r, o = {}) { const a = o.a == null ? 1 : o.a; if (a <= .01) return; g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.globalAlpha = a; if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = o.blur || 16; }
   g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fillStyle = o.fill || '#132036'; g.fill(); g.lineWidth = o.w || 2.6; g.strokeStyle = o.c || '#E9C46A'; g.stroke(); g.shadowBlur = 0;
   g.fillStyle = o.ink || '#EEF1F6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `400 ${r * .78}px Anton, Impact, sans-serif`; g.fillText(initials(p.n), 0, r * .05);
-  const na = o.na == null ? 1 : o.na; if (na > .01) { g.globalAlpha = a * na; const fz = Math.max(9, r * .52); g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,10,18,.85)'; const n = short(p.n); g.strokeText(n, 0, r + 4); g.fillStyle = o.nc || '#FFFFFF'; g.fillText(n, 0, r + 4); }
+  const nf = PAIR && PAIR.nf && PAIR.hide.has(p.i) ? PAIR.nf : 0, na = (o.na == null ? 1 : o.na) * (1 - nf);
+  if (nf > .01) { const fz = Math.round(10.5 * Math.max(r / 23.5, .9) + 1), w = p.n.split(' '), L = w.length > 1 ? [w[0], w.slice(1).join(' ')] : w; g.globalAlpha = a * nf; g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = '#FFFFFF';   // their full name, the way the room writes it, as they leave it and come back
+    L.forEach((l, k) => { g.strokeText(l, 0, r + 2 + k * (fz + 1)); g.fillText(l, 0, r + 2 + k * (fz + 1)); }); }
+  if (na > .01) { g.globalAlpha = a * na; const fz = Math.max(9, r * .52); g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,10,18,.85)'; const n = short(p.n); g.strokeText(n, 0, r + 4); g.fillStyle = o.nc || '#FFFFFF'; g.fillText(n, 0, r + 4); }
   g.restore(); }
-function pairPlay(a, b, id, T, make) {
+function pairPlay(a, b, id, T, make, F) {   // F: how the rest of the room goes and comes back: [ms going, how much of it stays, ms coming back]
   if (PAIR || CW) return; const done = () => { if (EMB) try { parent.found && parent.found(id); } catch (e) {} }; if (REDUCED) { done(); return; }
   const fx = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); fx.id = 'prFx'; fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fx.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:4;touch-action:none`; document.body.appendChild(fx);
   const lock = document.createElement('div'); lock.style.cssText = 'position:fixed;inset:0;z-index:60;touch-action:none'; document.body.appendChild(lock);   // you only watch now
   const g2 = fx.getContext('2d'), hb = ((document.querySelector('header') || {}).offsetHeight || 0), t0 = performance.now(), P0 = p => { const q = lens(p, performance.now()); return [q.x, q.y, 21 * Math.max(q.s, .7) * 1.12]; };
   const ca = new Set(gathered), cb = new Set(conn(b)), near = p => (ca.has(p.i) && cb.has(p.i) ? 2 : 0) + (p.z && (p.z === a.z || p.z === b.z) ? 1 : 0);
   const others = [...new Set([...ca, ...cb])].map(j => N[j]).filter(p => p && p.vis && p !== a && p !== b).sort((x, y) => near(y) - near(x) || y.d - x.d);   // those tied to both of them first, then their own people
-  PAIR = { hide: new Set([a.i, b.i]) }; vel = { x: 0, y: 0 }; const wasOn = card.classList.contains('on'); card.classList.remove('on'); cv.style.transition = 'opacity .8s'; cv.style.opacity = .13; prBuzz(12);
-  const draw = make({ g: g2, a, b, others, hb, A0: P0(a), B0: P0(b), at: P0 }); let last = t0, back = false;
-  const end = () => { fx.remove(); lock.remove(); PAIR = null; cv.style.transition = ''; cv.style.opacity = ''; if (wasOn && sel) card.classList.add('on'); };
+  PAIR = { hide: new Set([a.i, b.i]) }; vel = { x: 0, y: 0 }; const wasOn = card.classList.contains('on'); card.classList.remove('on'); prBuzz(12); const [fi, fk, fo] = F || [800, .13, 900], ss = x => { x = prCl(x); return x * x * (3 - 2 * x); };
+  const draw = make({ g: g2, a, b, others, hb, A0: P0(a), B0: P0(b), at: P0 }); let last = t0;
+  const end = () => { fx.remove(); lock.remove(); PAIR = null; cv.style.opacity = ''; if (wasOn && sel) card.classList.add('on'); };
   const f = now => { if (!fx.isConnected) return; if (!LIVE) { end(); return; } const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now; g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
-    if (t > T - 900 && !back) { back = true; cv.style.opacity = 1; } draw(t, dt); if (t < T) requestAnimationFrame(f); else { end(); done(); } };
+    cv.style.opacity = prMix(1, fk, Math.min(ss(t / fi), 1 - ss((t - T + fo) / fo))); PAIR.nf = Math.max(1 - prCl(t / 450), prCl((t - T + 450) / 450)); draw(t, dt); if (t < T) requestAnimationFrame(f); else { end(); done(); } };
   requestAnimationFrame(f); }
 
 // The dance (Avengers: Endgame): Steve goes back, and he and Peggy have the dance they were promised. The two of them walk in to the middle,
@@ -1490,11 +1493,11 @@ const pairKing = s => { const { g, a, b, others, hb, A0, B0, at } = s, Tc = /^tc
     g.lineCap = 'round'; for (let i = sparks.length - 1; i >= 0; i--) { const q = sparks[i]; q.t += dt * 1000; if (q.t > q.life) { sparks.splice(i, 1); continue; } q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.strokeStyle = `rgba(${q.c},${1 - q.t / q.life})`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .035, q.y - q.vy * .035); g.stroke(); }
     for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt * 1000; const k = q.t / q.ms; if (k >= 1) { rings.splice(i, 1); continue; } g.strokeStyle = `rgba(${q.c},${1 - k})`; g.lineWidth = q.w; g.beginPath(); g.arc(q.x, q.y, 10 + q.r * out3(k), 0, 7); g.stroke(); }
     g.fillStyle = '#E2D2FF'; for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; m.t += dt * 1000; if (m.t > m.life) { motes.splice(i, 1); continue; } m.y += m.vy * dt; g.globalAlpha = .7 * (1 - m.t / m.life); g.fillRect(m.x, m.y, 2, 2); } g.globalAlpha = 1; g.restore(); }; };
-const PAIRS = [['steve-rogers', 'peggy-carter', 'Avengers: Endgame', 'lastdance', DANCE, pairDance], ['tchalla', 'killmonger', 'Black Panther', 'killmonger', KING, pairKing]];
+const PAIRS = [['steve-rogers', 'peggy-carter', 'Avengers: Endgame', 'lastdance', DANCE, pairDance, [2700, 0, 2300]], ['tchalla', 'killmonger', 'Black Panther', 'killmonger', KING, pairKing]];
 // the hold: on a pair's card, press the two names for a moment: Tony and Steve's split, Steve and Peggy's dance, T'Challa and Killmonger at the falls
 { let hold = null; const nm = $('lName');
   nm.addEventListener('pointerdown', () => { const a = sel && sel.id, b = link && link.id; const is = (x, y) => (a === x && b === y) || (a === y && b === x), pr = PAIRS.find(q => is(q[0], q[1])); if (pr ? !seen(TT.indexOf(pr[2])) : !is('steve-rogers', 'tony-stark')) return;
-    hold = setTimeout(() => { hold = null; pr ? pairPlay(sel, link, pr[3], pr[4], pr[5]) : civilWar(); }, 800); });
+    hold = setTimeout(() => { hold = null; pr ? pairPlay(sel, link, pr[3], pr[4], pr[5], pr[6]) : civilWar(); }, 800); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => nm.addEventListener(e, () => { clearTimeout(hold); hold = null; })); }
 self.netLandOn = () => { document.documentElement.classList.add('land'); };   // the app turns its landscape layout on
 const LANDQ = matchMedia('(orientation: landscape) and (max-height: 540px)'), landOn = () => document.documentElement.classList.contains('land') && LANDQ.matches;
