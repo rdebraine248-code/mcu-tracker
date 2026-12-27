@@ -445,7 +445,7 @@ function wrap(text, w, max) { const out = []; let line = '';
 function frame(t) {
   if (!LIVE) { looping = false; return; }
   const kFight = CW && (CW.phase === 'duel' || CW.phase === 'sea');   // the Civil War's fighters move sharp, not gliding
-  for (const p of N) { if (p.cw) { const w = p.cw, k = (t - w.t0) / w.d; if (k < 0) continue; if (k < 1) { const e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; p.wx = w.x0 + (w.x1 - w.x0) * e2; p.wy = w.y0 + (w.y1 - w.y0) * e2; continue; } p.wx = w.x1; p.wy = w.y1; p.cw = null; }   // the Civil War: walking to a spot
+  for (const p of N) { if (p.cw) { const w = p.cw, k = (t - w.t0) / w.d; if (k < 0) continue; if (k < 1) { const e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; const bw = w.bx || w.by ? 2 * e2 * (1 - e2) : 0; p.wx = w.x0 + (w.x1 - w.x0) * e2 + (w.bx || 0) * bw; p.wy = w.y0 + (w.y1 - w.y0) * e2 + (w.by || 0) * bw; continue; } p.wx = w.x1; p.wy = w.y1; p.cw = null; }   // the Civil War: walking to a spot
     if (t < p.go) continue; const k = REDUCED ? 1 : kFight && CW.side.has(p.i) ? .3 : .085; p.wx += (p.tx - p.wx) * k; p.wy += (p.ty - p.wy) * k; }
   if (glide) { const k = Math.max(0, Math.min(1, (t - glide.t0) / (glide.ms || 560))), e = glide.ms ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3); cam.x = glide.x0 + (glide.x1 - glide.x0) * e; cam.y = glide.y0 + (glide.y1 - glide.y0) * e;
     if (glide.z1) zoom = glide.z0 + (glide.z1 - glide.z0) * e; if (k >= 1) glide = null; }
@@ -535,14 +535,14 @@ function frame(t) {
     th(GAME.ch, '#E9C46A', 3.4, 1); }
   // everyone, smallest first so the middle of the room is drawn on top; zoomed out, only the one locked on (and a picked link) stay
   const order = N.map((p, i) => i).sort((a, b) => pos[a].s - pos[b].s), names = [], rings = [], dzs = [];
-  for (const i of order) { const p = N[i], q = pos[i], key = p === sel || p === link || !!(gameMem && gameMem.has(i)), fade = key || !groupOf(p) ? 1 : e; if (fade <= .02 || !(p.vis || p.guest)) continue;
+  for (const i of order) { const p = N[i], q = pos[i], key = p === sel || p === link || !!(gameMem && gameMem.has(i)), fade = key || !groupOf(p) ? 1 : e; if (fade <= .02 || !(p.vis || p.guest) || PAIR && PAIR.hide.has(i)) continue;
     let r = 21 * Math.max(q.s, key ? .7 : 0) * (key ? 1.12 : 1); if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30) continue;
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
     let pop = 1; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
-    const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : 1; g.globalAlpha = dim * fade;
-    // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them they're drawn on their own little canvas
+    const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
+    // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them the app's dust draws them over it
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
-    if (p.dz) { g.globalAlpha = 1; if (p.dz.gone || p.dz.back && t < p.dz.t0) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
+    if (p.dz && (p.dz.gone || p.dz.back || t >= p.dz.t0)) { g.globalAlpha = 1; if (!dzOn(p, t)) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
       if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]); continue; }
     g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fillStyle = '#132036'; g.fill();
     const gk = GAME && (p.i === GAME.a || p.i === GAME.b || GAME.ch.includes(p.i)); g.lineWidth = key || gk ? 3 : 2; g.strokeStyle = key || gk ? '#E9C46A' : ringOf(p); g.stroke();
@@ -557,7 +557,7 @@ function frame(t) {
   for (const [p, q, r, key] of names) { const fz = Math.round(10.5 * Math.max(q.s, key ? .9 : 0) + 1), w = p.n.split(' '), L = w.length > 1 ? [w[0], w.slice(1).join(' ')] : w; g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`;
     { const bw = Math.max(...L.map(l => g.measureText(l).width)) / 2 + 2, x0 = q.x - bw, x1 = q.x + bw, y0 = q.y + r + 1, y1 = y0 + L.length * (fz + 1) + 1;
       if (!key && (taken.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b) || rings.some(([cx, cy, cr, o]) => o !== p && cx + cr * .42 > x0 && cx - cr * .42 < x1 && cy + cr * .42 > y0 && cy - cr * .42 < y1))) continue;
-      taken.push([x0, y0, x1, y1]); } if (p.dz) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = key ? '#FFFFFF' : '#C9D3E2';
+      taken.push([x0, y0, x1, y1]); } if (dzOn(p, t)) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = key ? '#FFFFFF' : '#C9D3E2';
       L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); });
       // another version of someone says which one: where they're from
       if (p.cl && sel && (wk(p) !== wk(sel) || sel.V.includes(p.i))) { const vt = earthOf(p) && earthOf(p) !== earthOf(sel) ? earthOf(p) : p.u !== sel.u ? UL[p.u] : vtag(p), y = q.y + r + 2 + L.length * (fz + 1) + 1, f0 = g.fillStyle; g.font = `${Math.max(8, fz - 2)}px 'Share Tech Mono', monospace`; g.fillStyle = '#9FB4D6';
@@ -570,37 +570,23 @@ function frame(t) {
 
 // ---- the Snap (the Gauntlet's, played from the app: netSnapIds, netSnapPlay, netPool) ----
 // the app says who is lost (every universe, by their file's id); they stay off the floor until it's undone. When the Snap plays here, each
-// one on screen turns to dust the way the Characters boxes do (the boxes' own SVG filter: turbulence, displacement, the edges eaten away),
-// at random moments all over the screen, with a flake or two of ash; then the room closes up behind them. Undone, the room opens up with
+// one on screen turns to dust the way the Characters boxes do (it's the same dust: the app draws it),
+// at random moments all over the screen; then the room closes up behind them. Undone, the room opens up with
 // their places empty, and they gather back out of the dust one by one
 let SNAPS = new Set();
-const DZ = new Map(); let dzN = 0, ASH = [];
-function dzPaint(L, t) { const live = new Set(), D = DPR;
-  L.forEach(([p, q, r, al]) => { const z = p.dz; live.add(p.i); let el = DZ.get(p.i);
-    if (!el) { const id = 'netDust' + (++dzN), c = document.createElement('canvas'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('width', 0); svg.setAttribute('height', 0); svg.style.position = 'absolute';
-      svg.innerHTML = `<filter id="${id}" x="-10%" y="-10%" width="140%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="${1 + dzN % 97}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feOffset in="d" dx="0" dy="0" result="o"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 1" result="m"/><feComposite in="o" in2="m" operator="in"/></filter>`;
-      c.style.cssText = `position:fixed;pointer-events:none;filter:url(#${id})`; cv.after(c, svg);   // just above the floor, under the header
-      el = { c, svg, dm: svg.querySelector('feDisplacementMap'), off: svg.querySelector('feOffset'), cm: svg.querySelector('feColorMatrix') }; DZ.set(p.i, el); }
-    const f = Math.max(0, Math.min(1, (t - z.t0) / z.ms)), k = z.back ? 1 - f : f, e = k * k;
-    el.dm.setAttribute('scale', (40 * e).toFixed(1)); el.off.setAttribute('dx', (26 * e).toFixed(1)); el.off.setAttribute('dy', (-18 * e).toFixed(1));
-    el.cm.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 ${(1 - 10 * k).toFixed(2)}`);
-    const nm = z.nm; let nw = 0; if (nm) { g.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; nw = Math.max(...nm.L.map(l => g.measureText(l).width)); }
-    const w = Math.max(2 * r, nw) + 24, h = 2 * r + 12 + (nm ? nm.L.length * (nm.fz + 1) + 4 : 0), x0 = q.x - w / 2, y0 = q.y - r - 6, c = el.c;
-    if (c.width !== Math.ceil(w * D) || c.height !== Math.ceil(h * D)) { c.width = Math.ceil(w * D); c.height = Math.ceil(h * D); c.style.width = w + 'px'; c.style.height = h + 'px'; }
-    c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
-    const cg = c.getContext('2d'); cg.setTransform(D, 0, 0, D, -x0 * D, -y0 * D); cg.clearRect(x0, y0, w, h); cg.globalAlpha = al;
-    cg.beginPath(); cg.arc(q.x, q.y, r, 0, 6.2832); cg.fillStyle = '#132036'; cg.fill(); cg.lineWidth = 2; cg.strokeStyle = ringOf(p); cg.stroke();
-    if (r > 9) { cg.fillStyle = '#EEF1F6'; cg.font = `400 ${Math.round(r * .78)}px Anton, Impact, sans-serif`; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText(initials(p.n), q.x, q.y + 1); }
-    if (nm) { cg.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; cg.textAlign = 'center'; cg.textBaseline = 'top'; cg.lineWidth = 3.5; cg.lineJoin = 'round'; cg.strokeStyle = '#0B1019'; cg.fillStyle = '#C9D3E2';
-      nm.L.forEach((l, j) => { const y = q.y + r + 2 + j * (nm.fz + 1); cg.strokeText(l, q.x, y); cg.fillText(l, q.x, y); }); }
-    // coming back, the ash gathers: flakes start off where it drifted and fly in onto them (owner: "network bring back has no dust")
-    if (z.back && f > 0 && f < .75) for (let k = 0; k < 2; k++) { const tx = q.x - r + Math.random() * 2 * r, ty = q.y - r + Math.random() * 2 * r, n = 26 + Math.random() * 14, vx = .5 + Math.random() * 1.4, vy = -.2 - Math.random();
-      ASH.push({ x: tx + vx * n, y: ty + vy * n, vx: -vx, vy: -vy, s: 1 + Math.random() * 1.6, l: n * .028, l0: n * .028, inb: 1, c: Math.random() < .6 ? '138,125,114' : '200,206,214' }); }
-    if (!z.back && f > 0 && f < .85 && Math.random() < .8) ASH.push({ x: q.x - r + Math.random() * 2 * r, y: q.y - r + Math.random() * 2 * r, vx: .5 + Math.random() * 1.4, vy: -.2 - Math.random(), s: 1 + Math.random() * 1.6, l: .9, c: Math.random() < .6 ? '138,125,114' : '200,206,214' });
-    if (f >= 1) { if (z.back) delete p.dz; else z.gone = true; } });   // back: drawn on the floor from the next frame, the same frame this canvas goes
-  DZ.forEach((el, i) => { if (!live.has(i)) { el.c.remove(); el.svg.remove(); DZ.delete(i); } });
-  if (ASH.length) { ASH = ASH.filter(a => a.l > 0); ASH.forEach(a => { a.x += a.vx; a.y += a.vy; if (!a.inb) a.vy -= .015; a.l -= .028; if (a.l > 0) { const al = a.inb ? Math.min(1, (a.l0 - a.l) * 4) * .9 : a.l; g.globalAlpha = 1; g.fillStyle = `rgba(${a.c},${al})`; g.fillRect(a.x, a.y, a.s, a.s); } }); } }
+let ASHK = null;   // the app's own dust (snapAsh in index.html): the same flakes and smoke the boxes and the files go to, so every page of it matches (owner, 27 December 2026)
+const dzOn = (p, t) => p.dz && !p.dz.gone && t >= p.dz.t0;
+function dzPaint(L, t) {
+  if (!L.length) { if (ASHK) ASHK.free(); ASHK = null; return; }
+  if (!ASHK) { try { ASHK = parent !== self && parent.snapAsh && parent.snapAsh(frameElement) || null; } catch (e) { ASHK = null; } }
+  const T = ASHK ? (ASHK.ln + ASHK.lf) * 1000 : 0, items = L.map(([p, q, r, al]) => { const z = p.dz, nm = z.nm, f = Math.max(0, Math.min(1, (t - z.t0) / z.ms)); let nw = 0; if (nm) { g.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; nw = Math.max(...nm.L.map(l => g.measureText(l).width)); }
+    const w = Math.max(2 * r, nw) + 10, h = 2 * r + 8 + (nm ? nm.L.length * (nm.fz + 1) + 4 : 0), x0 = q.x - w / 2, y0 = q.y - r - 4;
+    const paint = c => { c.globalAlpha = al; c.beginPath(); c.arc(q.x, q.y, r, 0, 6.2832); c.fillStyle = '#132036'; c.fill(); c.lineWidth = 2; c.strokeStyle = ringOf(p); c.stroke();
+      if (r > 9) { c.fillStyle = '#EEF1F6'; c.font = `400 ${Math.round(r * .78)}px Anton, Impact, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(initials(p.n), q.x, q.y + 1); }
+      if (nm) { c.font = `600 ${nm.fz}px 'IBM Plex Sans Condensed', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = '#0B1019'; c.fillStyle = '#C9D3E2'; nm.L.forEach((l, j) => { const y = q.y + r + 2 + j * (nm.fz + 1); c.strokeText(l, q.x, y); c.fillText(l, q.x, y); }); } c.globalAlpha = 1; };
+    if (f >= 1) { if (z.back) delete p.dz; else z.gone = true; }   // back: drawn on the floor from the next frame, the same frame this goes
+    return { id: p.i, key: [r.toFixed(1), al.toFixed(2), nm ? nm.fz + nm.L.join('/') : ''].join(), x: x0, y: y0, w, h, q: (z.back ? 1 - f : f) * T / 1000, k: z.back ? f : 1 - f, paint }; });
+  if (ASHK) { const top = document.querySelector('header').offsetHeight; ASHK.draw(items.filter(o => o.y + 12 > top)); } else items.forEach(o => { g.save(); const a = g.globalAlpha; o.paint(new Proxy(g, { set: (c, k, v) => { c[k] = k === 'globalAlpha' ? v * o.k : v; return true; }, get: (c, k) => typeof c[k] === 'function' ? c[k].bind(c) : c[k] })); g.restore(); g.globalAlpha = a; }); }
 // everyone walks from where they stand to their new place together, on the Characters list's curve (700ms, cubic-bezier(.3,0,.2,1)),
 // the view carried along so the group it was on stays put
 function roomMove(ms, spot) { return new Promise(res => { const S = N.filter(p => p.vis).map(p => [p, p.wx, p.wy, p.hx, p.hy]), z = Z.find(z => z.name === spot),
@@ -637,15 +623,15 @@ self.netSnapPlay = async (ids, back) => { const NEW = new Set(ids || []), OLD = 
   // the layout changes under everyone at once; they stay where they stand until roomMove walks them over
   const swap = () => { SNAPS = NEW; applyCut(CUT, true); N.forEach(p => { if (p.vis && !hit(p)) { p.tx = p.wx; p.ty = p.wy; } }); };
   if (!back) { const V = N.filter(p => p.vis && hit(p)), now = performance.now(); let end = now;
-    V.forEach(p => { if (onScreen(p)) { const t0 = now + 300 + Math.random() * 5200; p.dz = { t0, ms: 1500 }; end = Math.max(end, t0 + 1500); } else p.dz = { gone: true }; });
+    V.forEach(p => { if (onScreen(p)) { const t0 = now + 300 + Math.random() * 5200; p.dz = { t0, ms: 2950 }; end = Math.max(end, t0 + 2950); } else p.dz = { gone: true }; });
     await wait(end - now + 400);
     // the room closes up behind them, the view on the group on screen that kept the most people
     const best = Z.filter(z => z.name !== 'Independent' && z.L.some(onScreen)).map(z => [z.name, z.L.filter(p => !hit(p)).length]).sort((a, b) => b[1] - a[1])[0];
     swap(); N.forEach(p => { delete p.dz; }); await roomMove(900, best ? best[0] : '');
   } else { // the room opens up with their places empty, the view on the same group; once it's still they gather back, at random
     swap(); const now = performance.now() + 1100;
-    N.forEach(p => { if (p.vis && hit(p)) { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.dz = { back: true, t0: now + Math.random() * 3600, ms: 1800 }; p.landAt = p.dz.t0 + 1800; } });
-    await roomMove(900, z ? z.name : ''); await wait(3600 + 1800 + 500); }
+    N.forEach(p => { if (p.vis && hit(p)) { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.dz = { back: true, t0: now + Math.random() * 3600, ms: 2950 }; p.landAt = p.dz.t0 + 2950; } });
+    await roomMove(900, z ? z.name : ''); await wait(3600 + 2950 + 500); }
   return true; };
 let LIVE = !EMB, looping = LIVE; if (LIVE) requestAnimationFrame(frame);
 new ResizeObserver(() => document.documentElement.style.setProperty('--hb', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));   // the empty floor's middle sits below the header
@@ -680,7 +666,7 @@ cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts
   if (mapOn && mcam) { const ms = mscale(); mcam.x -= dx / ms; mcam.y -= dy / ms; } else { cam.x -= dx / zoom; cam.y -= dy / zoom; vel = { x: dx / zoom, y: dy / zoom }; }
   drag.x = e.clientX; drag.y = e.clientY; });
 const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null;
-  if (drag && !drag.moved) { if (CW) { if (CW.phase === 'stand' && performance.now() - CW.t0 > 1500) cwFight(); } else tap(e.clientX, e.clientY); } drag = null; };   // the Civil War: a tap plays its finish
+  if (drag && !drag.moved) { if (CW) { if (CW.phase === 'stand' && performance.now() - CW.t0 > 3600) cwFight(); } else tap(e.clientX, e.clientY); } drag = null; };   // the Civil War: a tap plays its finish
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); glide = null; const f = e.deltaY < 0 ? 1.08 : .93; if (mapOn) setMZ(mz * f, e.clientX, e.clientY); else setZoom(zoom * f); }, { passive: false });
 
@@ -1240,7 +1226,7 @@ function civilWar() {
   // the way in (owner: "still jumps into the animation ... how the card and lines disappear"): the room as it stood, lines and all, fades
   // away over the live one, the card slides off, and no one moves until their walk begins
   if (sel || link) { try { const sh = document.createElement('canvas'); sh.id = 'cwShot'; sh.width = cv.width; sh.height = cv.height; sh.getContext('2d').drawImage(cv, 0, 0); cv.after(sh);
-      sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = () => sh.remove(); } catch (e) {}
+      sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => sh.remove(); } catch (e) {}
     home(); N.forEach(p => { p.tx = p.wx; p.ty = p.wy; p.go = 0; }); }
   const room = N.filter(p => p.vis && p.u === 'mcu' && !SNAPS.has(p.id));
   const cx = cam.x, cy = cam.y - 40, col = new Map(), place = [], side = new Map();   // the stage is where you're already looking: the camera never moves (owner: it "jumps the bubbles down")
@@ -1256,13 +1242,13 @@ function civilWar() {
   const L = cells(-1), R = cells(1); let li = 0, ri = 0;
   const ross = byId('thaddeus-ross'); if (ross) { rest.splice(rest.indexOf(ross), 1); place.push([ross, R[ri][0], R[ri][1], 1, 14]); ri++; }   // the Accords' man, front of Team Iron Man's crowd
   rest.forEach((p, k) => { const sd = k % 2 ? 1 : -1, c = sd < 0 ? L[li++] : R[ri++]; place.push([p, c[0], c[1], sd, 14 + c[2] / 60]); });
-  place.forEach(([p, x, y, sd, d]) => { cwMove(p, x, y, t + 700 + d * 40 + Math.random() * 160, true); if (sd) { col.set(p.i, CW_C[sd < 0 ? 0 : 1]); side.set(p.i, sd); } });
+  place.forEach(([p, x, y, sd, d]) => { cwMove(p, x, y, t + 1350 + d * 40 + Math.random() * 160, true); cwRound(p, cx, cy, 190); if (sd) { col.set(p.i, CW_C[sd < 0 ? 0 : 1]); side.set(p.i, sd); } });
   if (zemo) col.set(zemo.i, '#3B4152');
-  setTimeout(() => { if (CW && CW.t0 === t) glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1: Math.max(.72, Math.min(1, W / 560)), ms: 2200 }; }, 1500);   // a slow pull back, once they're walking
+  setTimeout(() => { if (CW && CW.t0 === t) { const z1 = Math.max(.72, Math.min(1, W / 560)); CW.home = [cam.x, cam.y, z1]; glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1, ms: 3000 }; } }, 1350);   // a slow pull back, once they're walking
   const fx = document.createElement('canvas'); fx.id = 'cwFx'; document.body.appendChild(fx);
   const tag = document.createElement('div'); tag.id = 'cwTags'; tag.innerHTML = '<b style="color:#8DB2FF">Team Cap</b><span>vs</span><b style="color:#FF7A6B">Team Iron Man</b>'; document.body.appendChild(tag);   // the title as the film's own campaign put it: Team Cap vs Team Iron Man
-  tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 1800, fill: 'both' });
-  CW = { col, side, t0: t, room, phase: 'stand', cx, cy, steve, tony, zemo, fx, g: fx.getContext('2d'), tag, byId, sparks: [], size: new Map(), unf: 0 };
+  tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 2700, fill: 'both' });
+  CW = { col, side, t0: t, room, phase: 'stand', cx, cy, steve, tony, zemo, fx, g: fx.getContext('2d'), tag, byId, bits: [], flash: [], size: new Map(), unf: 0 };
   if (navigator.vibrate) try { navigator.vibrate([30, 60, 30, 60, 80]); } catch (e) {}
   requestAnimationFrame(cwDraw);
 }
@@ -1273,14 +1259,14 @@ function civilWar() {
 // red-and-blue duelling pairs on a honeycomb across the middle. Then home, each colour easing back to their group's as they walk
 const CW_DUEL = [['steve-rogers', 'tony-stark'], ['bucky-barnes', 'tchalla'], ['sam-wilson', 'james-rhodes'], ['clint-barton', 'natasha-romanoff'], ['wanda-maximoff', 'vision'], ['scott-lang', 'peter-parker'], ['sharon-carter', 'everett-ross']];
 function cwFight() { const C = CW; if (!C || C.phase !== 'stand') return; C.phase = 'duel'; C.f0 = performance.now(); const { cx, cy, byId } = C;
+  if (C.home && (Math.hypot(cam.x - C.home[0], cam.y - C.home[1]) > 30 || Math.abs(zoom / C.home[2] - 1) > .08)) { vel.x = vel.y = 0; glide = { t0: C.f0, x0: cam.x, y0: cam.y, x1: C.home[0], y1: C.home[1], z0: zoom, z1: C.home[2], ms: 900 }; }   // you'd been looking round: back to the middle, or the fight starts where you can't see it
   if (navigator.vibrate) try { navigator.vibrate([60, 40, 120, 40, 60, 40, 200]); } catch (e) {}
-  if (EMB) try { parent.found && parent.found('civilwar'); } catch (e) {}   // found once the finish plays: the Agent File's Civil War
   // the duels: each pair meets at a point between the two teams, the leaders' in the middle, the rest round them
   C.duels = CW_DUEL.map(([a, b], k) => { const A = byId(a), B = byId(b); if (!A || !B) return null;
     const ang = k ? (k - 1) / (CW_DUEL.length - 1) * 6.283 : 0, R = k ? 150 : 0;
     const x = cx + Math.cos(ang) * R * 1.2, y = cy + Math.sin(ang) * R * .9; cwMove(A, x - 24, y, C.f0 + k * 60); cwMove(B, x + 24, y, C.f0 + k * 60);
     return { A, B, x, y, ph: Math.random() * 6.283, sp: .9 + Math.random() * .5 }; }).filter(Boolean);
-  C.size = new Map(); C.sparks = [];
+  C.size = new Map(); C.bits = []; C.flash = [];
   cwSea(C); }   // the duels and the crowds' fight start together (owner: "merge the supporting and ensemble beats")
 function cwSea(C) { if (CW !== C || C.phase !== 'duel') return; C.phase = 'sea'; C.s0 = performance.now();
   // Zemo steps out of the shadows to an empty spot just behind the duels, so the sea never closes over him
@@ -1298,10 +1284,10 @@ function cwSea(C) { if (CW !== C || C.phase !== 'duel') return; C.phase = 'sea';
   cells.sort((a, b) => a[2] - b[2]);
   C.sea = pairs.map((pr, k) => ({ A: pr[0], B: pr[1], x: cells[k][0], y: cells[k][1], d: cells[k][2] }));
   extra.forEach((p, k) => { const c = C.sea[Math.min(C.sea.length - 1, Math.floor((k + .5) * C.sea.length / Math.max(1, extra.length)))]; if (!c) return; (c.X = c.X || []).push(p); });
-  C.sea.forEach(c => { const t0 = C.s0 + 300 + (c.d - 230) * 1.1 + Math.random() * 100; if (c.A) cwMove(c.A, c.x - 20, c.y, t0); if (c.B) cwMove(c.B, c.x + 20, c.y, t0);
-    (c.X || []).forEach((p, j) => { const sd = C.side.get(p.i); cwMove(p, c.x + sd * 34, c.y + (j % 2 ? -16 : 16), t0 + 80); }); });
+  C.sea.forEach(c => { const t0 = C.s0 + 300 + (c.d - 230) * 1.1 + Math.random() * 100; if (c.A) { cwMove(c.A, c.x - 20, c.y, t0); cwRound(c.A, C.cx, C.cy, 260); } if (c.B) { cwMove(c.B, c.x + 20, c.y, t0); cwRound(c.B, C.cx, C.cy, 260); }
+    (c.X || []).forEach((p, j) => { const sd = C.side.get(p.i); cwMove(p, c.x + sd * 34, c.y + (j % 2 ? -16 : 16), t0 + 80); cwRound(p, C.cx, C.cy, 260); }); });
   setTimeout(() => cwEnd(), 9000); }
-function cwEnd() { const C = CW; if (!C || C.phase === 'end') return; const t1 = performance.now(); C.phase = 'end'; C.home = t1; C.size && C.size.clear();
+function cwEnd() { const C = CW; if (!C || C.phase === 'end') return; const t1 = performance.now(); C.phase = 'end'; C.home = t1; C.size && C.size.clear(); if (EMB) try { parent.found && parent.found('civilwar'); } catch (e) {}   // found once the finish has played, so its pill never covers the fight
   C.room.forEach(p => { p.cw = null; p.d0 = Math.max(1, Math.hypot(p.wx - p.hx, p.wy - p.hy)); p.tx = p.hx; p.ty = p.hy; p.go = t1 + Math.random() * 400; });
   if (zoom < FOLD[1]) glide = { t0: t1, x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1: FOLD[1] + .02 };   // people stay themselves, never folding into a bubble mid-walk
   C.tag.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).onfinish = () => C.tag.remove();
@@ -1311,6 +1297,7 @@ function cwEnd() { const C = CW; if (!C || C.phase === 'end') return; const t1 =
 // each person's colour on the walk home: their side's, easing into their group's as they near their spot
 const cwRGB = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h).trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [142, 162, 194]; };
 // a walk to a spot: eased in and out, longer for a longer way (owner: "they should MOVE there not ZIIIIP there")
+function cwRound(p, cx, cy, R) { const w = p.cw; if (!w || CW && CW.duels && CW.duels.some(d => d.A === p || d.B === p)) return; const dx = w.x1 - w.x0, dy = w.y1 - w.y0, l = Math.hypot(dx, dy); if (l < 1) return; const k = Math.max(0, Math.min(1, ((cx - w.x0) * dx + (cy - w.y0) * dy) / (l * l))), nx = w.x0 + dx * k - cx, ny = w.y0 + dy * k - cy, d = Math.hypot(nx, ny); if (d >= R || k <= 0 || k >= 1) return; const s = (nx * -dy + ny * dx) >= 0 ? 1 : -1; w.bx = -dy / l * s * (R - d) * 2; w.by = dx / l * s * (R - d) * 2; w.d = Math.min(3000, w.d * 1.15); }   // bends the walk out past R
 function cwMove(p, x, y, t0, turn) { const d = Math.hypot(x - p.wx, y - p.wy); p.cw = { x0: p.wx, y0: p.wy, x1: x, y1: y, t0, d: Math.min(2600, 900 + d * 1.6) }; p.tx = x; p.ty = y; p.go = 0; p.d1 = Math.max(1, d); p.turn = !!turn; }   // turn: the first walk, when their colour turns to their side's
 // on the way there, their group's colour easing into their side's
 function cwGo(p) { if (!p.turn) return CW.col.get(p.i); const a = cwRGB((p.z && p.z.col) || NOCREW), b = cwRGB(CW.col.get(p.i)), k = p.cw ? Math.max(0, Math.min(1, 1 - Math.hypot(p.wx - p.cw.x1, p.wy - p.cw.y1) / (p.d1 || 1))) : 1;
@@ -1318,6 +1305,8 @@ function cwGo(p) { if (!p.turn) return CW.col.get(p.i); const a = cwRGB((p.z && 
 function cwHome(p) { const a = cwRGB(CW.col.get(p.i)), b = cwRGB((p.z && p.z.col) || NOCREW), k = Math.max(0, Math.min(1, 1 - Math.hypot(p.wx - p.hx, p.wy - p.hy) / (p.d0 || 1)));
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; }
 const cwFade = t => CW ? (CW.phase === 'end' ? 0 : Math.max(0, 1 - (t - CW.t0) / 700)) : CWOFF ? Math.min(1, (t - CWOFF) / 800) : 1;   // the floor's names and the Earths fade back once everyone is home
+const CW_LEAD = new Set([...CW_CAP, ...CW_IRON]);
+function cwQuiet(p, t) { const C = CW, to = !C.side.has(p.i) || CW_LEAD.has(p.id) || C.phase === 'end' ? 1 : p.cw ? (C.phase === 'stand' ? .5 : .28) : C.phase === 'stand' ? .8 : .62, q = C.qt || (C.qt = new Map()), a = q.has(p.i) ? q.get(p.i) : 1, v = a + (to - a) * .07; q.set(p.i, v); return v; }   // the leads at full strength, the crowd behind them, fainter still while it's walking
 // one exchange in a fight, each frame: A and B face each other along the pair's axis; every 260 to 900 ms one of them lunges, the other is
 // knocked back or slips to the side; in between they hold, shifting their feet. The blow lands as a spark (owner: "too much like dancing ...
 // their 1v1 movements need a little bit eraticness")
@@ -1331,33 +1320,170 @@ function cwJab(c, now, spark, at, base) { const ax = c.ax || 0, ux = Math.cos(ax
   if (a) { const g = gap - S.lunge * strike; a.tx = ox - dir * ux * g + (Math.random() - .5) * 1.5; a.ty = oy - dir * uy * g + (Math.random() - .5) * 1.5; a.go = 0; }
   if (d) { const g = gap + S.back * hold; d.tx = ox + dir * ux * g + vx * S.side * hold; d.ty = oy + dir * uy * g + vy * S.side * hold; d.go = 0; }
   if (!S.hit && k > .45 && c.A && c.B) { S.hit = true; const [x, y] = at({ wx: c.x, wy: c.y }); if (x > 0 && y > 0 && x < innerWidth && y < innerHeight) spark(x, y); } }
+// the light in it (owner, 26 December 2026: "some are small yes but maybe could still be better?"; their moves are the owner's and stay). The floor is what
+// splits: blue from one side, red from the other. Where Steve and Tony meet it goes across
+// the whole floor; every blow after that throws real sparks
+const cwGlow = c => prPuff(c);
+function cwFloor(C, g, now, at, cl, H) { const st = prEase((now - C.t0 - 1500) / 2400), end = C.phase === 'end' ? prEase((now - C.home) / 900) : 0, a = st * (1 - end); if (a <= .01) return; const [mx, my] = at({ wx: C.cx, wy: C.cy }), W2 = innerWidth, hit = C.boom ? Math.exp(-(now - C.boom) / 420) : 0;
+  g.save(); g.globalCompositeOperation = 'lighter'; [[-1, '70,130,255'], [1, '255,62,44']].forEach(([sd, c]) => { const x0 = mx, x1 = sd < 0 ? Math.min(-40, mx - W2 * .75) : Math.max(W2 + 40, mx + W2 * .75), q = g.createLinearGradient(x0, 0, x1, 0), k = a * (.17 + .16 * hit); q.addColorStop(0, `rgba(${c},${k * .55})`); q.addColorStop(.35, `rgba(${c},${k * .5})`); q.addColorStop(1, `rgba(${c},${k})`); g.fillStyle = q; g.fillRect(Math.min(x0, x1), H, Math.abs(x1 - x0), innerHeight - H); });
+  // it fades out under the header instead of stopping at a line
+  g.globalCompositeOperation = 'destination-out'; const top = g.createLinearGradient(0, H, 0, H + 96); top.addColorStop(0, 'rgba(0,0,0,1)'); top.addColorStop(.35, 'rgba(0,0,0,.7)'); top.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = top; g.fillRect(0, H, W2, 96);
+  g.restore(); return [mx, my]; }
 // the effects over the room, and the fighters' moves, each frame
-function cwDraw(now) { const C = CW; if (!C) return; const fx = C.fx, g2 = C.g, dpr = Math.min(2, devicePixelRatio || 1);
+function cwDraw(now) { const C = CW; if (!C) return; const fx = C.fx, g2 = C.g, dpr = Math.min(2, devicePixelRatio || 1), dt = Math.min(.05, (now - (C.last || now)) / 1000); C.last = now;
   if (fx.width !== Math.round(innerWidth * dpr)) { fx.width = Math.round(innerWidth * dpr); fx.height = Math.round(innerHeight * dpr); }
   g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, innerWidth, innerHeight);
-  const at = p => { const q = lens(p, now); return [q.x, q.y]; }, cl = v => Math.max(0, Math.min(1, v));
-  const hb = (document.querySelector('header') || {}).offsetHeight || 0, spark = (x, y, c) => { if (y > hb + 8) C.sparks.push({ x, y, t: now, c }); };   // never over the header
+  const at = p => { const q = lens(p, now); return [q.x, q.y]; }, cl = v => Math.max(0, Math.min(1, v)), sz = p => { const q = lens(p, now); return 17 * (q.s || 1) * (C.size.get(p.i) || 1); };
+  const hb = (document.querySelector('header') || {}).offsetHeight || 0; g2.save(); g2.beginPath(); g2.rect(0, hb + 2, innerWidth, innerHeight); g2.clip();   // never over the header
+  // a blow lands: a flash where it hits, and sparks off it. big: how hard
+  const spark = (x, y, c, big = 1, dir) => { if (y < hb + 8) return; C.flash.push({ x, y, t: now, c, r: 9 + 15 * big }); const n = Math.round(4 + 7 * big); if (C.bits.length > 900) return; for (let i = 0; i < n; i++) { const a = dir == null ? Math.random() * 6.283 : dir + (Math.random() - .5) * 2, v = (50 + Math.random() * 190) * (.7 + .5 * big); C.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 24, t: 0, l: 180 + Math.random() * 300 * (.6 + .4 * big), c, w: .7 + Math.random() * .7 * big }); } };
+  const F = cwFloor(C, g2, now, at, cl, hb), puff = (c, x, y, r, a) => { if (a <= .01) return; g2.globalAlpha = Math.min(1, a); g2.drawImage(cwGlow(c), x - r, y - r, r * 2, r * 2); g2.globalAlpha = 1; };
   // Zemo in the shadows: a dark pool round him
   if (C.zemo && C.phase !== 'end') { const [x, y] = at(C.zemo); const gr = g2.createRadialGradient(x, y, 0, x, y, 90); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = gr; g2.beginPath(); g2.arc(x, y, 90, 0, 6.283); g2.fill(); }
-  if (C.phase === 'duel' || C.phase === 'sea') { const f = now - C.f0;
-    C.duels.forEach((d, k) => { if (d.A.cw || d.B.cw) return; if (d.ax == null) d.ax = (Math.random() - .5) * .9; cwJab(d, now, (x, y) => spark(x, y, k ? '255,236,190' : '255,255,255'), at, k ? 22 : 26); });
+  if (C.phase === 'duel' || C.phase === 'sea') { const f = now - C.f0, glow = [];
+    C.duels.forEach((d, k) => { if (d.A.cw || d.B.cw) return; if (d.ax == null) d.ax = k ? (Math.random() - .5) * .9 : -.12; const [ax, ay] = at(d.A), [bx, by] = at(d.B), an = Math.atan2(by - ay, bx - ax);
+      if (!k && !C.boom) { C.boom = now; const [x, y] = at({ wx: d.x, wy: d.y }); spark(x, y, '255,250,240', 4.5); spark(x, y, '150,190,255', 2.5); prBuzz([140, 30, 60]); }   // the two of them, the first time they meet
+      cwJab(d, now, (x, y) => { spark(x, y, k ? '255,214,140' : '235,244,255', k ? 1.1 : 1.9); if (!k) d.zap = { t: now, tony: d.st.atk < 0 }; }, at, k ? 22 : 26);
+      if (!k && d.zap) { const q = (now - d.zap.t) / 240; if (q < 1) { const e = 1 - q; if (d.zap.tony) { const hx = bx - Math.cos(an) * sz(d.B), hy = by - Math.sin(an) * sz(d.B), tx = ax + Math.cos(an) * sz(d.A), ty = ay + Math.sin(an) * sz(d.A); glow.push(() => { g2.lineCap = 'round'; [[9, '90,170,255', .35], [4, '170,220,255', .7], [1.6, '255,255,255', 1]].forEach(([w, c, o]) => { g2.strokeStyle = `rgba(${c},${o * e})`; g2.lineWidth = w * (.5 + e * .7); g2.beginPath(); g2.moveTo(hx, hy); g2.lineTo(tx, ty); g2.stroke(); }); puff('190,225,255', hx, hy, 20, e * .9); }); }
+          else glow.push(() => { const R = sz(d.A) + 5 + q * 7; g2.lineCap = 'round'; [[7, '110,165,255', .35], [2.2, '240,247,255', 1]].forEach(([w, c, o]) => { g2.strokeStyle = `rgba(${c},${o * e})`; g2.lineWidth = w; g2.beginPath(); g2.arc(ax, ay, R, an - .95, an + .95); g2.stroke(); }); }); } } });   // Steve's shield, Tony's repulsor
     // Giant-Man: Scott grows, then Peter brings him down
     const sc = C.duels.find(d => d.A.id === 'scott-lang'); if (sc) { const up = cl((f - 900) / 700), down = cl((f - 3000) / 500); C.size.set(sc.A.i, 1 + 2.4 * up * (1 - down) * (1 - down));
-      if (f > 3000 && f < 3300 && Math.random() < .6) { const [x, y] = at(sc.A); spark(x, y, '255,255,255'); } }
-    // Wanda's red and Vision's gold, as glows round them while they duel
-    const wv = C.duels.find(d => d.A.id === 'wanda-maximoff'); if (wv) [[wv.A, '255,40,80'], [wv.B, '255,205,90']].forEach(([p, c]) => { const [x, y] = at(p), r = 34 + Math.sin(now / 120) * 6;
-      const gr = g2.createRadialGradient(x, y, 8, x, y, r); gr.addColorStop(0, `rgba(${c},.45)`); gr.addColorStop(1, `rgba(${c},0)`); g2.fillStyle = gr; g2.beginPath(); g2.arc(x, y, r, 0, 6.283); g2.fill(); }); }
+      if (f > 2300 && f < 3500) { const [x, y] = at(sc.A), R = sz(sc.A), [px, py] = at(sc.B), sh = cl((f - 2300) / 260), o = 1 - cl((f - 3300) / 200); g2.save(); g2.strokeStyle = `rgba(240,246,255,${.9 * o})`; g2.lineWidth = 1.5; g2.beginPath(); g2.moveTo(px, py); g2.lineTo(px + (x - px) * sh, py + (y - py) * sh); g2.stroke(); if (f > 2560) { g2.beginPath(); g2.arc(x, y, R + 2, 0, 6.283); g2.clip(); const w = cl((f - 2560) / 500); g2.beginPath(); for (let i = 0; i < 5; i++) if (w * 5 > i) { const a = .5 + i * .62, c = Math.cos(a) * R * 1.1, s0 = Math.sin(a) * R * 1.1, off = (i - 2) * R * .22; g2.moveTo(x - c - s0 * .2 + off, y - s0 + off * .4); g2.quadraticCurveTo(x + off, y + off + 4, x + c + s0 * .2 + off, y + s0 + off * .4); } g2.stroke(); } g2.restore(); }   // the web that does it
+      if (!C.fell && f > 3440) { C.fell = 1; const [x, y] = at(sc.A); spark(x, y + 8, '214,206,190', 2.6); prBuzz(70); } }
+    // Wanda's red and Vision's gold, round them, never over their letters
+    const wv = C.duels.find(d => d.A.id === 'wanda-maximoff'); if (wv) { const [wx, wy] = at(wv.A), [vx, vy] = at(wv.B), wr = sz(wv.A), vr = sz(wv.B), t = now / 1000, met = !wv.A.cw && !wv.B.cw; glow.push(() => { g2.lineCap = 'round'; for (let i = 0; i < 5; i++) { const a = t * (2.1 + i * .35) + i * 1.9, r = wr + 5 + Math.sin(t * 5 + i * 2) * 4; [[6, '255,30,70', .20], [1.6, '255,120,140', .85]].forEach(([w, c, o]) => { g2.strokeStyle = `rgba(${c},${o})`; g2.lineWidth = w; g2.beginPath(); g2.arc(wx, wy, r, a, a + 1.05); g2.stroke(); }); }
+        if (met) { const an = Math.atan2(wy - vy, wx - vx), x0 = vx + Math.cos(an) * vr * .2, y0 = vy - vr * .55, x1 = wx - Math.cos(an) * (wr + 7), y1 = wy - Math.sin(an) * (wr + 7), on = .55 + .45 * Math.sin(t * 2.6); if (on > .25) { [[8, '255,190,60', .22], [3, '255,220,120', .75], [1.2, '255,252,230', 1]].forEach(([w, c, o]) => { g2.strokeStyle = `rgba(${c},${o * on})`; g2.lineWidth = w; g2.beginPath(); g2.moveTo(x0, y0); g2.lineTo(x1, y1); g2.stroke(); }); puff('255,120,90', x1, y1, 15, .8 * on); } } }); }
+    g2.save(); g2.globalCompositeOperation = 'lighter'; glow.forEach(q => q()); g2.restore(); }
   if (C.phase === 'sea') { C.sea.forEach(c => { (c.X || []).forEach((p, j) => { if (p.cw) return; const sd = C.side.get(p.i), mate = sd < 0 ? c.A : c.B; if (!mate) return; p.tx = mate.tx + sd * 16 + (Math.random() - .5) * 3; p.ty = mate.ty + (j % 2 ? -18 : 18); p.go = 0; });
-    if ((c.A && c.A.cw) || (c.B && c.B.cw)) return; if (c.ax == null) c.ax = (Math.random() - .5) * .3; cwJab(c, now, (x, y) => spark(x, y, '255,236,190'), at, 20); }); }
-  // the sparks: a small cross of light where a blow lands
-  C.sparks = C.sparks.filter(s => now - s.t < 260); C.sparks.forEach(s => { const k = (now - s.t) / 260, L = 3 + k * 7; g2.strokeStyle = `rgba(${s.c},${1 - k})`; g2.lineWidth = 1.6;
-    for (let r = 0; r < 4; r++) { const a = r * 1.5708 + .785; g2.beginPath(); g2.moveTo(s.x + Math.cos(a) * 2, s.y + Math.sin(a) * 2); g2.lineTo(s.x + Math.cos(a) * L, s.y + Math.sin(a) * L); g2.stroke(); } });
+    if ((c.A && c.A.cw) || (c.B && c.B.cw)) return; if (c.ax == null) c.ax = (Math.random() - .5) * .3; cwJab(c, now, (x, y) => spark(x, y, c.st.atk > 0 ? '150,190,255' : '255,170,130', .3), at, 20); }); }
+  // the light it all throws
+  g2.save(); g2.globalCompositeOperation = 'lighter'; g2.lineCap = 'round';
+  if (C.boom && F) { const q = (now - C.boom) / 950; if (q < 1) { const e = 1 - Math.pow(1 - q, 2.4), r = 20 + e * Math.max(innerWidth, innerHeight) * .75; [[-1, '120,170,255'], [1, '255,120,96']].forEach(([sd, c]) => { [[16, .16], [2.4, .8]].forEach(([w, o]) => { g2.strokeStyle = `rgba(${c},${o * Math.pow(1 - q, 1.4)})`; g2.lineWidth = w; g2.beginPath(); g2.arc(F[0], F[1], r, sd < 0 ? 1.571 : -1.571, sd < 0 ? 4.712 : 1.571); g2.stroke(); }); }); puff('255,246,232', F[0], F[1], 74 * (1 - q * .4), Math.pow(1 - q, 3)); } }
+  C.flash = C.flash.filter(s => now - s.t < 170); C.flash.forEach(s => { const k = 1 - (now - s.t) / 170; puff(s.c, s.x, s.y, s.r * (.7 + .3 * k), k * .7); });
+  C.bits = C.bits.filter(b => b.t < b.l); C.bits.forEach(b => { b.t += dt * 1000; b.vx *= 1 - 2.6 * dt; b.vy = b.vy * (1 - 2.6 * dt) + 260 * dt; b.x += b.vx * dt; b.y += b.vy * dt; const k = 1 - b.t / b.l; g2.strokeStyle = k > .6 ? `rgba(255,252,244,${k})` : `rgba(${b.c},${k * 1.3})`; g2.lineWidth = b.w; g2.beginPath(); g2.moveTo(b.x, b.y); g2.lineTo(b.x - b.vx * .028, b.y - b.vy * .028); g2.stroke(); }); g2.restore(); g2.restore();
   requestAnimationFrame(cwDraw); }
 self.netCivilWar = civilWar;
-// the hold: on Tony and Steve's card, press the two names for a moment
+// ---------- two people's own moment, played in the room from their card (owner, 24 December 2026: the file eggs move to where they belong, the way
+// Tony and Steve's split already works): hold the two names. The room dims to a crowd round them, their card slides off, and the two of them
+// step out of it onto a stage of their own; at the end they step back, and the card is as you left it
+let PAIR = null;
+const prEase = v => { v = Math.max(0, Math.min(1, v)); return v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2; }, prCl = v => Math.max(0, Math.min(1, v)), prMix = (a, b, k) => a + (b - a) * k, prRnd = (a, b) => a + Math.random() * (b - a);
+const prHex = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(prMix(v, B[i], prCl(k))).toString(16).padStart(2, '0')).join(''); };
+const PRP = {}, prPuff = rgb => { if (PRP[rgb]) return PRP[rgb]; const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(.45, `rgba(${rgb},.5)`); r.addColorStop(1, `rgba(${rgb},0)`); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return PRP[rgb] = c; };
+const prBuzz = p => { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
+// a person as the room draws them, anywhere, any size, in any light
+function prRing(g, p, x, y, r, o = {}) { const a = o.a == null ? 1 : o.a; if (a <= .01) return; g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.globalAlpha = a; if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = o.blur || 16; }
+  g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fillStyle = o.fill || '#132036'; g.fill(); g.lineWidth = o.w || 2.6; g.strokeStyle = o.c || '#E9C46A'; g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = o.ink || '#EEF1F6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `400 ${r * .78}px Anton, Impact, sans-serif`; g.fillText(initials(p.n), 0, r * .05);
+  const nf = PAIR && PAIR.nf && PAIR.hide.has(p.i) ? PAIR.nf : 0, na = (o.na == null ? 1 : o.na) * (1 - nf);
+  if (nf > .01) { const fz = Math.round(10.5 * Math.max(r / 23.5, .9) + 1), w = p.n.split(' '), L = w.length > 1 ? [w[0], w.slice(1).join(' ')] : w; g.globalAlpha = a * nf; g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = '#0B1019'; g.fillStyle = '#FFFFFF';   // their full name, the way the room writes it, as they leave it and come back
+    L.forEach((l, k) => { g.strokeText(l, 0, r + 2 + k * (fz + 1)); g.fillText(l, 0, r + 2 + k * (fz + 1)); }); }
+  if (na > .01) { g.globalAlpha = a * na; const fz = Math.max(9, r * .52); g.font = `600 ${fz}px 'IBM Plex Sans Condensed', sans-serif`; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,10,18,.85)'; const n = short(p.n); g.strokeText(n, 0, r + 4); g.fillStyle = o.nc || '#FFFFFF'; g.fillText(n, 0, r + 4); }
+  g.restore(); }
+function pairPlay(a, b, id, T, make, F) {   // F: how the rest of the room goes and comes back: [ms going, how much of it stays, ms coming back]
+  if (PAIR || CW) return; const done = () => { if (EMB) try { parent.found && parent.found(id); } catch (e) {} }; if (REDUCED) { done(); return; }
+  const fx = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); fx.id = 'prFx'; fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); fx.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:4;touch-action:none`; document.body.appendChild(fx);
+  const lock = document.createElement('div'); lock.style.cssText = 'position:fixed;inset:0;z-index:60;touch-action:none'; document.body.appendChild(lock);   // you only watch now
+  const g2 = fx.getContext('2d'), hb = ((document.querySelector('header') || {}).offsetHeight || 0), t0 = performance.now(), P0 = p => { const q = lens(p, performance.now()); return [q.x, q.y, 21 * Math.max(q.s, .7) * 1.12]; };
+  const ca = new Set(gathered), cb = new Set(conn(b)), near = p => (ca.has(p.i) && cb.has(p.i) ? 2 : 0) + (p.z && (p.z === a.z || p.z === b.z) ? 1 : 0);
+  const others = [...new Set([...ca, ...cb])].map(j => N[j]).filter(p => p && p.vis && p !== a && p !== b).sort((x, y) => near(y) - near(x) || y.d - x.d);   // those tied to both of them first, then their own people
+  PAIR = { hide: new Set([a.i, b.i]) }; vel = { x: 0, y: 0 }; const wasOn = card.classList.contains('on'); card.classList.remove('on'); prBuzz(12); const [fi, fk, fo] = F || [800, .13, 900], ss = x => { x = prCl(x); return x * x * (3 - 2 * x); };
+  const draw = make({ g: g2, a, b, others, hb, A0: P0(a), B0: P0(b), at: P0 }); let last = t0;
+  const end = () => { fx.remove(); lock.remove(); PAIR = null; cv.style.opacity = ''; if (wasOn && sel) card.classList.add('on'); };
+  const f = now => { if (!fx.isConnected) return; if (!LIVE) { end(); return; } const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now; g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
+    cv.style.opacity = prMix(1, fk, Math.min(ss(t / fi), 1 - ss((t - T + fo) / fo))); PAIR.nf = Math.max(1 - prCl(t / 450), prCl((t - T + 450) / 450)); draw(t, dt); if (t < T) requestAnimationFrame(f); else { end(); done(); } };
+  requestAnimationFrame(f); }
+
+// The dance (Avengers: Endgame): Steve goes back, and he and Peggy have the dance they were promised. The two of them walk in to the middle,
+// come together under a warm light and sway, turning slowly, then go back to where they stood
+const DANCE = 10300;
+const pairDance = s => { const { g, a, b, hb, A0, B0 } = s, cx = W / 2, cy = (hb + H) / 2 - 8, R = Math.min(26, (H - hb) * .075), IN = 2300, SW = 6400, OUT = 1600;
+  const [L, Rr] = A0[0] <= B0[0] ? [a, b] : [b, a], pl = L === a ? A0 : B0, pr = L === a ? B0 : A0, HUE = ['255,196,120', '255,160,110', '255,140,150', '255,214,160'];
+  const lights = Array.from({ length: 38 }, (_, i) => ({ x: prRnd(-.05, 1.05) * W, y: prRnd(hb + 10, H), r: prRnd(4, 21), ph: prRnd(0, 6.3), v: prRnd(.3, .9), c: HUE[i % 4], a: prRnd(.08, .26) }));
+  return (t, dt) => { const meet = prEase((t - 500) / (IN - 500)) * (1 - (t > IN + SW ? prEase((t - IN - SW) / OUT) : 0)), s = Math.max(0, t - IN) / 1000, amp = Math.min(1, Math.max(0, t - IN) / 900) * (t > IN + SW ? 1 - prEase((t - IN - SW) / OUT) : 1);
+    // the light on the floor, and the rest of the hall out of focus behind them
+    g.save(); g.globalCompositeOperation = 'lighter'; const lamp = (x, y, r, k) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,176,98,${.5 * k})`); q.addColorStop(.22, `rgba(222,108,52,${.3 * k})`); q.addColorStop(.52, `rgba(140,42,48,${.17 * k})`); q.addColorStop(1, 'rgba(70,14,50,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+    lamp(cx, cy + R * .3, Math.min(W * .95, (H - hb) * .62), meet * (.94 + .06 * Math.sin(t / 700)));
+    lights.forEach(l => { const x = l.x + Math.sin(t / 3100 + l.ph) * 16, y = l.y + Math.cos(t / 3900 + l.ph) * 9; g.globalAlpha = meet * l.a * (.65 + .35 * Math.sin(t / 700 * l.v + l.ph)); g.fillStyle = `rgb(${l.c})`; g.beginPath(); g.arc(x, y, l.r, 0, 7); g.fill(); g.globalAlpha *= .6; g.lineWidth = 1; g.strokeStyle = `rgb(${l.c})`; g.stroke(); }); g.restore();
+    const ang = Math.sin(s * 2 * Math.PI / 3.6) * .13 * amp, bob = Math.sin(s * 2 * Math.PI / 1.8) * R * .12 * amp, mx = cx + Math.sin(s * 2 * Math.PI / 7.2) * R * .36 * amp, rot = (x, y) => [mx + x * Math.cos(ang) - y * Math.sin(ang), cy + bob + x * Math.sin(ang) + y * Math.cos(ang)];
+    const A = rot(-R * 1.05, 0), B = rot(R * 1.05, 0), ax = prMix(pl[0], A[0], meet), ay = prMix(pl[1], A[1], meet), bx = prMix(pr[0], B[0], meet), by = prMix(pr[1], B[1], meet), ra = prMix(pl[2], R, meet), rb = prMix(pr[2], R, meet);
+    // the thread between them, drawing in until there's nothing left of it
+    g.globalAlpha = .8 * (1 - meet); g.strokeStyle = '#FF8FB1'; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - 26, bx, by); g.stroke(); g.globalAlpha = 1;
+    const c = prHex('#E9C46A', '#FFB7A0', meet), gl = meet > .1 ? `rgba(255,160,110,${(.8 * meet).toFixed(2)})` : null; prRing(g, L, ax, ay, ra, { c, glow: gl, rot: ang * .8 }); prRing(g, Rr, bx, by, rb, { c, glow: gl, rot: ang * .8 }); }; };
+
+// Is this your king? (Black Panther): at Warrior Falls Killmonger beats T'Challa for the throne, holds him up over the edge for the tribes to see
+// and throws him off. He takes the middle in gold and every line runs to him. Then the herb's purple light comes up out of the mist and T'Challa
+// climbs the falls: he never yielded. He knocks Killmonger off the middle, the gold goes out, and every line turns to him (owner, 24 December 2026,
+// of him landing beside Killmonger: "tchalla seems to accept kilmonger"). The room itself is the falls: the crowd on the ledges is whoever they're tied to
+const KING = 12300;
+const pairKing = s => { const { g, a, b, others, hb, A0, B0, at } = s, Tc = /^tchalla/.test(a.id) ? a : b, Kc = Tc === a ? b : a, T0 = Tc === a ? A0 : B0, K0 = Tc === a ? B0 : A0;
+  const GOLD = '#F2C14E', PURP = '#A77CFF', SILV = '#C9D6EA', BLOOD = '#E0574A', y0 = hb - 14, lip = y0 + (H - y0) * .55, ph = lip - y0, U = Math.min(1.35, W / 320, ph / 190), xL = 10, xR = W - 10, C = [W / 2, y0 + ph * .47], MID = [W / 2, y0 + ph * .66], HOLD = [W / 2 + 26 * U, lip - 16 * U], r0 = 17 * U;
+  const crowdP = others.slice(0, 9).map((p, i, L) => { const th = Math.PI * (1.04 + .92 * (L.length > 1 ? i / (L.length - 1) : .5)), f = at(p); return { p, x: W / 2 + Math.cos(th) * Math.min(W * .37, 300), y: C[1] + 4 + Math.sin(th) * ph * .34, f }; });
+  const wall = side => { const L = []; for (let i = 0; i <= 9; i++) { const x = W * .1 + prRnd(-9, 11); L.push([side ? W - x : x, y0 + ph * i / 9]); } return L; }, CL = [wall(0), wall(1)], gorge = [0, 1].map(() => Array.from({ length: 24 }, () => prRnd(0, 14)));
+  const folk = []; [0, 1].forEach(sd => [.24, .5, .76].forEach(f => { const n = 3 + (Math.random() * 2 | 0); for (let i = 0; i < n; i++) { const x = prMix(4, W * .1, (i + .5) / n); folk.push({ x: sd ? W - x : x, y: y0 + ph * f, h: prRnd(1.05, 1.4), ph: prRnd(0, 6), sp: Math.random() < .35 }); } }));
+  const streak = Array.from({ length: 120 }, () => ({ u: Math.random(), s: prRnd(1, 1.8), o: prRnd(0, 900), l: prRnd(30, 100), a: prRnd(.16, .6), w: Math.random() < .25 ? 2.6 : 1.3 })), far = Array.from({ length: 46 }, () => ({ u: Math.random(), s: prRnd(.5, 1), o: prRnd(0, 400), l: prRnd(14, 40), a: prRnd(.1, .34) })), bands = Array.from({ length: 48 }, Math.random), mist = Array.from({ length: 18 }, () => ({ u: Math.random(), s: prRnd(90, 180), ph: prRnd(0, 6) }));
+  const sparks = [], motes = [], rings = [], W1 = prPuff('226,236,240'), PP = prPuff('170,120,255'), GP = prPuff('255,205,110');
+  const spark = (x, y, n, c) => { for (let i = 0; i < n; i++) { const q = prRnd(0, 6.28), v = prRnd(120, 420); sparks.push({ x, y, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 80, t: 0, life: prRnd(260, 620), c: c || (Math.random() < .5 ? '255,240,200' : '255,180,90') }); } }, ring = (x, y, r, c, ms, w) => rings.push({ x, y, r, c, ms, w, t: 0 });
+  const CLASH = [1400, 2100, 2800], FE = 3000, THROW = 4150, GOLDAT = 4800, HERB = 6500, CLIMB = 7000, TOP = 8450, HIT = TOP + 480, HOME = 11050, hit = new Set(); let fly = null, splash = false, crowned = false, struck = false, shake = 0, st = 0;
+  const K1 = [Math.max(W * .1 + 30 * U, C[0] - 112 * U), lip - 30 * U], G1 = [W * .62, lip - 6];   // where Killmonger ends up, and where T'Challa comes over the edge
+  const bump = (t, c, q, w) => t < c - q || t > c + w ? 0 : t < c ? 1 - (c - t) / q : 1 - (t - c) / w, out3 = v => 1 - Math.pow(1 - prCl(v), 3);
+  return (t, dt) => { const amb = prEase(t / 900) * (1 - prEase((t - KING + 1200) / 1100)), inn = prEase(t / 900), home = prEase((t - HOME) / 1050), won = prEase((t - HIT) / 420) * (1 - prEase((t - HOME) / 900)), lost = prCl((t - HIT) / 620);
+    g.save(); if (shake > 0) { shake = Math.max(0, shake - dt * 30); g.translate(prRnd(-shake, shake), prRnd(-shake * .6, shake * .6)); }
+    // the falls behind, the pool, the cliffs with the tribes along them
+    if (amb > 0) { g.globalAlpha = amb; const sky = g.createLinearGradient(0, y0, 0, lip); sky.addColorStop(0, '#152A2E'); sky.addColorStop(.36, '#1D3B3C'); sky.addColorStop(.4, '#123335'); sky.addColorStop(1, '#0A2224'); g.fillStyle = sky; g.fillRect(-9, y0, W + 18, ph);
+      const fy = y0 + ph * .38, fg = g.createLinearGradient(0, y0, 0, fy); fg.addColorStop(0, 'rgba(170,210,210,.10)'); fg.addColorStop(1, 'rgba(220,240,240,.28)'); g.fillStyle = fg; g.fillRect(W * .1, y0, W * .8, fy - y0); g.lineCap = 'round';
+      far.forEach(q => { const x = prMix(W * .12, W * .88, q.u), y = y0 + ((t * .2 * q.s + q.o) % (fy - y0 + 40)) - 30, ya = Math.max(y0, y), yb = Math.min(fy, y + q.l); if (yb <= ya) return; g.strokeStyle = `rgba(235,248,248,${q.a})`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, ya); g.lineTo(x, yb); g.stroke(); });
+      for (let i = 0; i < 10; i++) { const x = W * (.1 + .8 * i / 9) + Math.sin(t / 500 + i) * 6; g.globalAlpha = amb * .28; g.drawImage(W1, x - 40, fy - 30, 80, 50); } g.globalAlpha = amb;
+      g.strokeStyle = 'rgba(170,225,220,.13)'; g.lineWidth = 1; for (let i = 0; i < 22; i++) { const y = fy + 10 + ((i * 37 + t * .014) % (lip - fy - 12)), x = W * (.14 + (i * .37) % .64); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18 + i % 3 * 10, y); g.stroke(); }
+      const cr = Math.max(prEase((t - GOLDAT) / 1000) * (1 - prCl((t - HIT) / 160)), won); if (cr > 0) { const hue = t > HIT ? '150,104,255' : '242,193,78', q = g.createRadialGradient(C[0], C[1], 0, C[0], C[1], W * .6); q.addColorStop(0, `rgba(${hue},${.28 * cr})`); q.addColorStop(1, `rgba(${hue},0)`); g.fillStyle = q; g.fillRect(0, y0, W, ph); }
+      CL.forEach((L, sd) => { g.beginPath(); g.moveTo(sd ? W + 9 : -9, y0); L.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(sd ? W + 9 : -9, lip); g.closePath(); const q = g.createLinearGradient(sd ? W : 0, 0, sd ? W * .86 : W * .14, 0); q.addColorStop(0, '#0E0C0A'); q.addColorStop(1, '#3B3129'); g.fillStyle = q; g.fill(); });
+      folk.forEach(c => { const x = c.x + Math.sin(t / 260 + c.ph) * .7, y = c.y, z = c.h; g.fillStyle = '#080706'; g.fillRect(x - 8, y, 16, 2); g.beginPath(); g.moveTo(x - 2.4 * z, y); g.lineTo(x - 1.8 * z, y - 7 * z); g.lineTo(x + 1.8 * z, y - 7 * z); g.lineTo(x + 2.4 * z, y); g.fill(); g.beginPath(); g.arc(x, y - 9 * z, 2 * z, 0, 7); g.fill(); if (c.sp) { g.strokeStyle = '#080706'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3 * z, y); g.lineTo(x + 3.4 * z, y - 16 * z); g.stroke(); } });
+      // over the lip and down: the gorge, the sheet of water, the mist where it lands
+      const reach = prMix(lip, H, prEase(t / 1000)); g.fillStyle = '#05090B'; g.fillRect(-9, lip, W + 18, H - lip + 9);
+      [[xL + 10, -1, gorge[0]], [xR - 10, 1, gorge[1]]].forEach(([x, d, J]) => { g.beginPath(); g.moveTo(x, lip); J.forEach((j, i) => g.lineTo(x + d * (j - 4), prMix(lip, H + 9, i / (J.length - 1)))); g.lineTo(d < 0 ? -9 : W + 9, H + 9); g.lineTo(d < 0 ? -9 : W + 9, lip); g.closePath(); const q = g.createLinearGradient(x + d * 30, 0, x, 0); q.addColorStop(0, '#14110E'); q.addColorStop(1, '#3A322A'); g.fillStyle = q; g.fill(); });
+      const wg = g.createLinearGradient(0, lip, 0, H); wg.addColorStop(0, '#5E8E8C'); wg.addColorStop(.35, '#2E5A5C'); wg.addColorStop(.8, '#3F6D70'); wg.addColorStop(1, '#9DB9BC'); const wl = xL + 6, ww = xR - xL - 12; g.fillStyle = wg; g.fillRect(wl, lip, ww, reach - lip);
+      bands.forEach((v, i) => { g.fillStyle = v > .5 ? `rgba(225,242,242,${((v - .5) * .34).toFixed(3)})` : `rgba(4,20,22,${((.5 - v) * .5).toFixed(3)})`; g.fillRect(wl + i * ww / 48, lip, ww / 48 + .5, reach - lip); });
+      streak.forEach(q => { const x = prMix(wl + 2, wl + ww - 2, q.u), y = lip + ((t * .5 * q.s + q.o) % (H - lip + 90)) - 40, ya = Math.max(lip, y), yb = Math.min(reach, y + q.l); if (yb <= ya) return; g.strokeStyle = `rgba(240,250,250,${q.a})`; g.lineWidth = q.w; g.beginPath(); g.moveTo(x, ya); g.lineTo(x + .5, yb); g.stroke(); });
+      g.fillStyle = 'rgba(240,250,250,.75)'; g.beginPath(); g.moveTo(wl, lip); for (let x = wl; x <= wl + ww; x += 8) g.lineTo(x, lip + 3 + Math.sin(x * .3 + t / 120) * 1.8); g.lineTo(wl + ww, lip); g.closePath(); g.fill();
+      mist.forEach(m => { const x = prMix(-10, W + 10, m.u) + Math.sin(t / 900 + m.ph) * 16, y = H - 24 + Math.sin(t / 700 + m.ph) * 7; g.globalAlpha = amb * .36 * prCl((reach - H + 60) / 60); g.drawImage(W1, x - m.s / 2, y - m.s / 2, m.s, m.s); }); g.globalAlpha = 1; }
+    if (amb > 0) { g.save(); g.globalCompositeOperation = 'destination-out'; const q = g.createLinearGradient(0, y0 - 2, 0, y0 + 34); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-9, y0 - 6, W + 18, 40); g.restore(); }
+    // the two of them: circling and clashing, then he's down, carried to the lip and held up over it
+    let tx, ty, kx, ky, kr = r0, tA = 1; const crown = prEase((t - GOLDAT) / 1000) * (1 - prCl((t - HIT) / 200)), a1 = Math.PI * 1.9, spin = Math.PI + Math.max(0, t - 900) / (FE - 900) * Math.PI * .9;
+    if (t < FE) { const h = Math.max(...CLASH.map(c => bump(t, c, 160, 260))), rad = (46 - 33 * h) * U, ox = Math.cos(spin) * rad, oy = Math.sin(spin) * rad * .45; tx = prMix(T0[0], MID[0] + ox, inn); ty = prMix(T0[1], MID[1] + oy, inn); kx = prMix(K0[0], MID[0] - ox, inn); ky = prMix(K0[1], MID[1] - oy, inn);
+      CLASH.forEach((c, i) => { if (t >= c && !hit.has(c)) { hit.add(c); const x = (tx + kx) / 2, y = (ty + ky) / 2; spark(x, y, 18 + i * 5); shake = 3 + i * 1.6; prBuzz(18 + i * 8); if (i === 2) ring(x, y, 40, '255,210,150', 380, 2); } }); }
+    else { const ox = Math.cos(a1) * 46 * U, oy = Math.sin(a1) * 46 * U * .45, go = prEase((t - FE) / 700), up = prEase((t - FE - 350) / 500); kx = prMix(MID[0] - ox, HOLD[0], go); ky = prMix(MID[1] - oy, HOLD[1], go); tx = prMix(MID[0] + ox, HOLD[0], go); ty = prMix(prMix(MID[1] + oy, HOLD[1], go), HOLD[1] - 44 * U, up) + (t > FE + 700 && t < THROW ? Math.sin(t / 30) * .9 : 0); }
+    if (t >= THROW && !fly) { fly = { x: tx, y: ty, vx: 80, vy: -300, rot: 0 }; prBuzz([40, 30, 60]); spark(tx, ty, 8, '255,230,190'); }
+    if (t >= GOLDAT - 400) { const go = prEase((t - GOLDAT) / 1000); kx = prMix(HOLD[0], C[0], go); ky = prMix(HOLD[1], C[1], go); } if (crown > .98 && !crowned) { crowned = true; ring(C[0], C[1], 90, '242,193,78', 700, 3); ring(C[0], C[1], 160, '242,193,78', 1000, 2); prBuzz([25, 50, 25]); }
+    let krot = 0, ka = 1; kr = prMix(r0, 27 * U, crown);
+    // T'Challa's way back: up the falls in five pulls, over the edge, and straight at him
+    const hx = W / 2 + 20, hy = H - 44, n5 = 5, pc = prCl((t - CLIMB) / (TOP - CLIMB)), step = Math.min(n5 - 1, Math.floor(pc * n5)), fc = pc * n5 - step, prog = (step + out3(fc * 1.6)) / n5; let bx = 0, by = 0, bz = 1;
+    if (t >= HERB) { bx = prMix(hx, G1[0], prog) + (t < TOP ? (step % 2 ? 9 : -9) * Math.sin(Math.PI * prCl(fc * 1.6)) : 0); by = prMix(H - 50, G1[1], prog); bz = prMix(.66, 1, prog); }
+    if (t >= TOP) { const j = prCl((t - TOP) / (HIT - TOP)), q = j * j, to = [C[0] + 20 * U, C[1] + 12 * U]; bx = prMix(G1[0], to[0], q); by = prMix(G1[1], to[1], q) - Math.sin(j * Math.PI) * 46; if (t >= HIT) { const s2 = out3((t - HIT) / 380); bx = prMix(to[0], C[0], s2); by = prMix(to[1], C[1], s2); } }
+    if (t >= HIT && !struck) { struck = true; shake = 9; prBuzz([60, 30, 90]); const x = C[0] + 8 * U, y = C[1] + 4 * U; spark(x, y, 34, '214,190,255'); spark(x, y, 16, '255,214,120'); ring(x, y, 70, '196,160,255', 420, 4); ring(x, y, 190, '150,104,255', 900, 3); }
+    // and Killmonger off the middle, across the rock, the gold gone out of him
+    if (t >= HIT) { const q = out3(lost), up = Math.abs(Math.sin(Math.PI * Math.pow(lost, .7) * 1.5)) * (1 - lost) * 46 * U; kx = prMix(C[0], K1[0], q); ky = prMix(C[1], K1[1], lost * lost * (3 - 2 * lost)) - up; krot = -2 * Math.PI * q; ka = prMix(1, .5, prEase((t - HIT - 300) / 500)); }
+    if (home > 0) { kx = prMix(K1[0], K0[0], home); ky = prMix(K1[1], K0[1], home); ka = prMix(.5, 1, home); bx = prMix(C[0], T0[0], home); by = prMix(C[1], T0[1], home); }
+    const lx = prMix(kx, bx, t >= HIT ? prEase((t - HIT) / 420) : 0), ly = prMix(ky, by, t >= HIT ? prEase((t - HIT) / 420) : 0), lit = Math.max(crown, won), LC = t >= HIT ? PURP : GOLD;   // the lines let go of one and take hold of the other
+    // whoever they're tied to, up on the ledges, every line running to the one in the middle
+    crowdP.forEach(c => { const x = prMix(c.f[0], c.x, inn), y = prMix(c.f[1], c.y, inn), al = inn * (1 - prEase((t - KING + 1200) / 900)); g.globalAlpha = al * (.16 + .7 * lit); g.strokeStyle = prHex('#5B7F92', LC, lit); g.lineWidth = 1.4; g.beginPath(); g.moveTo(lx, ly); g.quadraticCurveTo((lx + x) / 2, (ly + y) / 2 - 18, x, y); g.stroke(); g.globalAlpha = 1; prRing(g, c.p, x, y, 11 * U, { a: al * (.5 + .4 * lit), c: prHex('#7FA3B5', LC, lit * .7), w: 1.8, na: 0 }); });
+    if (crown > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .34 * crown; g.drawImage(GP, kx - 130, ky - 130, 260, 260); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    const kIn = t < 900 ? inn : 1 - home; prRing(g, Kc, kx, ky, prMix(K0[2], kr, Math.min(kIn, 1)), { rot: krot, a: ka, c: prHex(prHex('#E9C46A', t >= HIT ? '#7D8A9E' : BLOOD, kIn), GOLD, crown), fill: prHex('#132036', '#3A2A08', crown), w: 2.6 + 1.4 * crown, glow: crown > .02 ? GOLD : null, blur: 16 * crown, na: 1 });
+    // T'Challa: in the fight, then off the edge and down into the mist, then up out of it by the herb's light
+    if (!fly) prRing(g, Tc, tx, ty, prMix(T0[2], r0, inn), { c: t > FE + 350 ? '#7D8A9E' : prHex('#E9C46A', SILV, inn), a: 1 });
+    else if (t < HERB) { fly.vy += 1000 * dt; fly.x += fly.vx * dt; fly.y += fly.vy * dt; if (fly.y > lip) fly.vx *= .9; fly.rot += dt * 7; const q = prCl((fly.y - lip) / (H - lip)); prRing(g, Tc, fly.x, fly.y, r0 * prMix(1, .66, q), { c: SILV, rot: fly.rot, a: 1 - prCl((fly.y - (H - 110)) / 70) });
+      if (!splash && fly.y > H - 70) { splash = true; prBuzz(40); for (let i = 0; i < 26; i++) { const q2 = prRnd(-2.8, -.35), v = prRnd(80, 280); sparks.push({ x: fly.x, y: H - 60, vx: Math.cos(q2) * v, vy: Math.sin(q2) * v, t: 0, life: prRnd(400, 800), c: '235,245,248' }); } } }
+    if (t >= HERB) { const glow = prEase((t - HERB) / 600) * (1 - prEase((t - TOP) / 500)); if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .75 * glow; g.drawImage(PP, hx - 90, hy - 90, 180, 180); g.globalAlpha = glow; g.shadowColor = PURP; g.shadowBlur = 18; g.fillStyle = 'rgba(196,160,255,.95)'; const z = 11; g.beginPath(); g.moveTo(hx, hy + z * .9); g.bezierCurveTo(hx - z * 1.4, hy - z * .1, hx - z * .6, hy - z * 1.2, hx, hy - z * .45); g.bezierCurveTo(hx + z * .6, hy - z * 1.2, hx + z * 1.4, hy - z * .1, hx, hy + z * .9); g.fill(); g.restore(); if (t < TOP && Math.random() < .5) motes.push({ x: hx + prRnd(-36, 36), y: hy, vy: prRnd(-50, -110), t: 0, life: prRnd(900, 1700) }); }
+      if (won > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .4 * won; g.drawImage(PP, bx - 130, by - 130, 260, 260); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+      const pu = 1 - prEase((t - HOME) / 900); if (t >= CLIMB - 300) prRing(g, Tc, bx, by, prMix(prMix(r0 * bz, 27 * U, prEase((t - HIT) / 500)), T0[2], home), { c: prHex('#E9C46A', PURP, Math.max(pu, 0)), fill: prHex('#132036', '#241650', won), w: 2.6 + 1.4 * won, glow: pu > .02 ? PURP : null, blur: 16 * pu, a: prEase((t - CLIMB + 300) / 400) }); if (t > CLIMB && t < TOP && fc < .1 && step !== st) { st = step; prBuzz(12); } }
+    // sparks, rings of light, motes of the herb
+    g.lineCap = 'round'; for (let i = sparks.length - 1; i >= 0; i--) { const q = sparks[i]; q.t += dt * 1000; if (q.t > q.life) { sparks.splice(i, 1); continue; } q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.strokeStyle = `rgba(${q.c},${1 - q.t / q.life})`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .035, q.y - q.vy * .035); g.stroke(); }
+    for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.t += dt * 1000; const k = q.t / q.ms; if (k >= 1) { rings.splice(i, 1); continue; } g.strokeStyle = `rgba(${q.c},${1 - k})`; g.lineWidth = q.w; g.beginPath(); g.arc(q.x, q.y, 10 + q.r * out3(k), 0, 7); g.stroke(); }
+    g.fillStyle = '#E2D2FF'; for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; m.t += dt * 1000; if (m.t > m.life) { motes.splice(i, 1); continue; } m.y += m.vy * dt; g.globalAlpha = .7 * (1 - m.t / m.life); g.fillRect(m.x, m.y, 2, 2); } g.globalAlpha = 1; g.restore(); }; };
+const PAIRS = [['steve-rogers', 'peggy-carter', 'Avengers: Endgame', 'lastdance', DANCE, pairDance, [2700, 0, 2300]], ['tchalla', 'killmonger', 'Black Panther', 'killmonger', KING, pairKing]];
+// the hold: on a pair's card, press the two names for a moment: Tony and Steve's split, Steve and Peggy's dance, T'Challa and Killmonger at the falls
 { let hold = null; const nm = $('lName');
-  nm.addEventListener('pointerdown', () => { const a = sel && sel.id, b = link && link.id; if (!((a === 'steve-rogers' && b === 'tony-stark') || (a === 'tony-stark' && b === 'steve-rogers'))) return;
-    hold = setTimeout(() => { hold = null; civilWar(); }, 800); });
+  nm.addEventListener('pointerdown', () => { const a = sel && sel.id, b = link && link.id; const is = (x, y) => (a === x && b === y) || (a === y && b === x), pr = PAIRS.find(q => is(q[0], q[1])); if (pr ? !seen(TT.indexOf(pr[2])) : !is('steve-rogers', 'tony-stark')) return;
+    hold = setTimeout(() => { hold = null; pr ? pairPlay(sel, link, pr[3], pr[4], pr[5], pr[6]) : civilWar(); }, 800); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => nm.addEventListener(e, () => { clearTimeout(hold); hold = null; })); }
 self.netLandOn = () => { document.documentElement.classList.add('land'); };   // the app turns its landscape layout on
 const LANDQ = matchMedia('(orientation: landscape) and (max-height: 540px)'), landOn = () => document.documentElement.classList.contains('land') && LANDQ.matches;
