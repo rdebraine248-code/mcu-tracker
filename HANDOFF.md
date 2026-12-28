@@ -26,15 +26,21 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
   over it with green lasers, put every piece back, weld the cracks, and file a report on you with the register's next case number. About 11 seconds. In `index.html`: `breakIt` (the scene), `rubble` (the falling
   bodies) and `DRONE_FRAG` (the drone), just above `const PLAY`. Test: ct80 part `damage`. Not tried on a real phone; the drones are its heaviest part and draw smaller by themselves if frames run slow.
 - **The launch page is 3.63 MB.** `mainsplit.py` moves the big tables into `data.<hash>.js`; add another to its `MOVE` if the page passes 3.7.
-- **One draft is waiting for the owner's word: New York** (see "What's next"). It is not in the app. The only `MOCKUP` block left in `index.html` is `snapstones`: it hands the test build all six Infinity Stones, and main never gets it.
+- **One draft is waiting for the owner's word: Cases** (see "What's next"). It is on the test build only, in `index.html` between `MOCKUP BEGIN cases-css` and `MOCKUP BEGIN cases`, with small `MOCK && cfPg` hooks around the page switching. The only other `MOCKUP` block is `snapstones`: it hands the test build all six Infinity Stones. Main gets neither.
 
 ## What's next
 
 **The owner's list of 28 December 2026.** Not all at once: the new idea first, the big ones overnight, each on their go.
 
-- **A. The next big thing: New York** (their words: "New page? New interactive element? New content or feature ... maybe they could work like the play room or idk ... something that is unique and not in the app yet so not like a save feature or time
-  machine or make your own watching list"). A playable draft was made and shown: Midtown from the city's real building data, where Spider-Man swings with one finger and Doctor Strange folds the city overhead. The pick, because every page in the
-  app is for reading and nothing in it lets you use a power. Source and notes: `mockup-data/newyork/` (README.md there). Private page to play it: https://claude.ai/artifact/Ur1iDjqtNrbbFGz4k8L7LF. If they say yes, it would open from New York in the Atlas. Never tried on a real phone.
+- **A. The next big thing.** **New York was turned down** (28 December 2026: "I asked for like new features, new pages, interactivity within an app that's sort of diegetic, which is a data pad for a shield agent, but it's also like a watch list and it's useful, right? Like,
+  network was a good update ... You gave me a swinging sim in a Inception sim ... it's Marvel, but it doesn't fit whatsoever"). Don't bring it back. **The rule for anything new: a S.H.I.E.L.D. agent's datapad would have it, and it helps you with the watch list.** The Network is the
+  model: explicit, means something, grows only with what you've watched, spoiler-safe. The turned-down draft stays in `mockup-data/newyork/` until they say otherwise.
+  - **In its place: Cases, a draft page** (shown 28 December 2026, waiting for their word). Every question the story has left hanging, as far as you've watched. A case is a thread with a knot for each clue: loose at the end while it's open, tied at both ends once closed, the wrong
+    answer struck through when it's reopened. It says how many titles away the next lead is, never which title. "Up next" goes to your next title in Story, and that title says how many open cases it moves. Checking a title off says what it did ("Case closed"), and the page then ties the thread
+    and gives the answer. 23 cases, Sacred Timeline only. The loose end takes a finger; the threads stop moving when nothing touches them.
+  - Its data is `CF` in the `cases` block: `[title or title#episode, o opens / + clue / r reopens / c closes, year, what's on file, the answer]`. Facts are the app's own records plus a search, except two from memory that need checking before main: the 1991 crash being filed as an accident (Iron Man's newspaper), and
+    the kidnappers calling themselves the Ten Rings in Iron Man. If approved: check every line again, add the cases still missing, and give it a proper test. `mockup-data/cases/`: `test.js W H NAME` (back, dock, sideways, asleep when still), `clip.js seed` then `clip.js FROM TO` (the clip's frames).
+  - Checked: 432x892, 360x740, 832x384, check.js, flashing 0.5% at most, main's build has none of it. Not run: the full suite. Not tried on a real phone.
 - **B. Landscape:** "fully functional and tweaked for optimized use (respaced headers, boxes, etc), content moved etc". See 1 below. Not started.
 - **C. A design pass over the whole app:** main pages, themes, assets, the opening animation, the code behind it; say what should improve and what should stay. Show pictures before changing anything. Not started.
 - **D. An audit of content accuracy.** Not started.
@@ -52,6 +58,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 - Eggs: no quota for chapters, no eggs tied to one character's file or one line of a list, no list, label or marker pointing to an egg on its page.
 - Tile subtitles in the Agent File. The Time Machine and the Play page. The Egg Plan's old picks and backlog. The VisionQuest audit and the October pitches.
+- **New York, the web-swinging and city-folding page** (28 December 2026: "it doesn't fit whatsoever"). No games or sims that a datapad wouldn't have.
 - **Never propose again:** a build-your-own Avengers lineup, the Citadel at the end of time, a "Previously on" recap, "unlock characters as you meet them", scheduling anything for them.
 - **Features the owner cut:** the datapad Home screen (Story is the front page), J.A.R.V.I.S. search, sound and the sound board, the War Room, the TVA and Wakanda skins, the clearance exams, links and replies in
   messages, the paper case-file look. Older cut eggs: every Falcon egg, Ship of Theseus, the Scarlet Witch egg, the touchable cases (the arc reactor, the Aether, the Rolex and the rest).
@@ -136,7 +143,7 @@ Everything is in `index.html` (source, with data placeholders) and `mockup-data/
 ## Links
 
 - **Live app:** https://rdebraine248-code.github.io/mcu-tracker/
-- **Test build** (main plus the six Stones): https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. Update it with `mockup-data/out/datapad-test.html` whenever something new is there to try.
+- **Test build** (main plus the six Stones and the Cases draft): https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. Update it with `mockup-data/out/datapad-test.html` whenever something new is there to try.
 - **Egg review page** (a recording of each egg with the owner's verdicts, all good; Damage Control's came after it and was approved in the chat): https://claude.ai/artifact/XZN8rNx2FhAVKyvsUH1d1G
 
 ## Open items
@@ -172,7 +179,7 @@ Everything in it is on main or was turned down, whatever it says of waiting. Its
   or "waiting for push", it's older than this: all of it is on main.**
 - **The old egg code is gone from `index.html`** (about 0.8 MB): the new eggs are ordinary functions where they stand, the versions they replaced are deleted with their CSS, and the approved blocks'
   MOCKUP markers are off (`redo-css`, `redo`, `movedeggs-css`, `movedeggs`, `listeggs-css`, `listeggs`; `cxback` and `neweggs` deleted). So nothing needs `KEEP=` any more, and there are no separate
-  egg scripts to rebuild from (`raft.js`, `home.js` and the rest named below): edit `index.html` itself. Only `snapstones` is still a block (it hands the test build the six Stones; main never gets it).
+  egg scripts to rebuild from (`raft.js`, `home.js` and the rest named below): edit `index.html` itself. `snapstones` (it hands the test build the six Stones; main never gets it) and the Cases draft are the only blocks left.
 - **The launch page is 3.59 MB** (it had grown to 4.48 with the eggs' drawings): `mainsplit.py` now also moves the character logs, the cases, the emblems, the episode tags, the file extras and
   the step audit (`DOSSIERS`, `AT_CASE`, `EMBLEMS`, `EPTAGS`, `FILEX`, `STEP_AUDIT`) into `data.<hash>.js`.
 - **On trial, NOT on main: Damage Control's own egg, "You break it"** (owner, 27 December 2026, on finding the page had none: "It does need an egg though forgot about that age you did too when I asked").

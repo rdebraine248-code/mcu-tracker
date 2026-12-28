@@ -1,3 +1,5 @@
+> **Turned down by the owner on 28 December 2026** (it doesn't fit a S.H.I.E.L.D. datapad or help with the watch list). Kept only as a record.
+
 # New York (draft, 28 December 2026)
 
 A playable draft of a possible new page. Not in the app: `index.html` doesn't use anything here. Waiting for the owner's word.
