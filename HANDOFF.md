@@ -1,6 +1,6 @@
 # MCU Tracker: handoff
 
-A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). **This top part is the current handoff (rewritten 28 December 2026) and is all a new chat needs to start.** Below it, under
+A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). **This top part is the current handoff (rewritten 28 December 2026, evening) and is all a new chat needs to start.** Below it, under
 "Reference", is every older note, kept word for word. Where the two disagree, this top part wins.
 
 ## Starting a new chat
@@ -11,7 +11,174 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
 4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
 
-## Where things stand (28 December 2026)
+## Where things stand (28 December 2026, evening)
+
+- **main is at `9e22626`, live, and nothing is waiting for a push.** The live files were compared with the build and are the same. The branch's source builds exactly what's live.
+- **Everything on the owner's list of 28 December is done:** the sideways pass, the design pass, the accuracy audit, and the new thing (the field reports). So are the notes that came after it: turning the phone, the Endgame hold, the first start's emblem and its lines.
+- **The last full suite: 88 of 88, on `266f432`.** `9e22626` changed only the first start's six lines and got the tests that cover them (smoke, feat, ct83 `sling`, ct86 `gate`).
+- **Not tried on a real phone by me:** turning it mid-egg, the first start's drawing, the pills' touch area, the field reports. The owner is the one who tries those; a note about one of them comes first.
+- **73 eggs, all approved:** Story 41, Atlas 15, Network & Comms 6, Character logs 4, Archives 4 (one on each index page), Elsewhere 3.
+- **The launch page is 3.69 MB, right at its limit of 3.7.** Before adding anything sizeable, move another big table into `data.<hash>.js` (`MOVE` in `mainsplit.py`).
+- The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
+
+**What went live on 28 December, newest first** (the owner's words, the reasons and the tests are in the Reference, "The 28 December 2026 round"):
+
+| main | what |
+|---|---|
+| `9e22626` | The first start's lines name the datapad's own pages; nothing denied, no title count |
+| `266f432` | Turning the phone midway; Endgame plays again on a hold, its old button gone; the first start's emblem |
+| `69b2b23` | The old Paths page back, its names a step larger |
+| `28efff3` | The sideways pass, the redrawn emblems, the Story tops, the Agent File, the opening, the audit, Logan's files |
+| `7979614` | The field reports |
+| `45a18db` | Pills take a touch only where you can see them |
+| `95a87dc` | Six eggs no longer wait for their film |
+
+## What's next
+
+**Nothing is owed.** Wait for what the owner brings: most likely a note after trying the above on their phone. They are tired and want the app finished and fun again, so **don't propose features, eggs, redesigns or rounds of review.**
+
+Only if the owner asks: another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and splitting the Multiverse Saga into seven chapters (their answer to it on 28 December: "Why splitting multiverse? Also i mean it's fine the app is good").
+
+**The rule for anything new, if they ever ask for it:** a S.H.I.E.L.D. agent's datapad would have it, and it helps with the watch list. The Network is the model: explicit, means something, grows only with what you've watched, spoiler-safe. Nothing built on finding out what happens (it has to work on a rewatch), and nothing only a few films can fill.
+
+## The newest pieces, and what to know before touching them
+
+All in `index.html`; search for the names.
+
+- **Turning the phone** (the block "turning the phone while something is open or playing"). Anything new has to survive a turn:
+  - A new egg on `fxRun` or `pageFx` is ended cleanly by itself. To have it **start again** for the new shape, add its start function to the `_again` list at the end of the file; one started from a lookup table is wrapped where it's called (`_again(sf)(sd)`). One that a finger holds or steers stays off the list and just ends.
+  - A scene that keeps its own time joins with `fxTrack(T, stop)`. Something that sizes itself once registers `turnFit.set(element, fn)`.
+  - Lists stay on the row being read (`turnAt`). Tests: ct86; `node mockup-data/tour/turn.js` turns every scene part-way and takes pictures.
+- **The opening.** `gateFrame` is the first start (and after Reset datapad), `bootFrame` every launch after it, `gateLog` the first start's six lines. `gateClock` lets the clock wait for drawn frames **only while the emblem is being drawn on a first start**; everything else keeps real time, or a slow phone waits 7 seconds at every launch
+  (it did, on the way; the suite caught it). `node mockup-data/tour/opening.js 1,6 BUILD MAINBUILD` times it beside main's.
+- **Avengers: Endgame.** Checking it off plays On your left the first time (`onLeftSeen`); holding its title in any box or timeline plays it again (`rowEgg`, `ROW_EGGS`).
+- **Pills.** One element, `.hit`, moves and stretches with the pill and is all that takes a touch. Test: ct84.
+- **The field reports** (Agent File › Archives, from the first title checked off). One report for each title seen, in two windows, Briefing and Debrief; it opens on the Briefing and only a tap changes it. Damage Control's 243 incidents and its egg live here, so there are four indexes. Nothing in it is written for it: it's read from the app's other tables.
+  A name goes to its file only once that index is unlocked. Tests: ct85, ct58. Full notes in the Reference.
+- **The emblems** are done, nothing is out for a vote. `EMBLEMS` changes one on its box, its files, the field reports and the Agent File. **Eggs that draw one by hand need checking one by one:** Assemble, On your left, Everybody's home, Level 7, Penny and dime, The shield, the ceiling, the main titles comic, the opening, the FoX-Men's powers.
+- **Paths** is the old page, line for line, with its names no smaller than 9.8 px on the glass (`MAP_NF`). No panel behind the names, ever.
+- **Logan has three film files on purpose** (Earth-41578, Earth-10005, and Logan's own). Marvel Zombies' Peter, Scott and Katy are **Missing**, not Deceased. Don't turn either back.
+
+## Done and closed (don't reopen, don't offer again)
+
+- New York (web-swinging, folding city) and Cases (the story's open questions): both turned down 28 December 2026 ("it doesn't fit whatsoever"; "Mcu isn't a mystery show"). The New York draft is still in `mockup-data/newyork/`; leave it until they say otherwise.
+- A full redesign (version 2.0, steel and slanted tabs): turned down 28 December 2026: "Pretty terrible no thank you." The app keeps its look and its organisation; don't offer pieces of it either.
+- Paths with bigger names on a panel ("I can't see the paths"). Drawn objects in the Collection ("looks uncanny in a bad way"; it keeps its line icons, and they may want it done another way one day). An insignia on closed character boxes.
+- On the field reports: a map, shelves of covers, a page in the movie's own look, a Briefing/Debrief switch that flips itself, one board with arrows, a way in from a title's name on the Timeline.
+- "Play the recording" in Endgame's case file, the chapter on the Archives' egg cards, anyone greyed out in a Debrief, "Access denied" and title counts on the start screen.
+- Eggs: no quota for chapters, no eggs tied to one character's file or one line of a list, no list, label or marker pointing to an egg on its page.
+- Tile subtitles in the Agent File. The Time Machine and the Play page. The Egg Plan's old picks and backlog. The VisionQuest audit and the October pitches.
+- **New York, the web-swinging and city-folding page** (28 December 2026: "it doesn't fit whatsoever"). No games or sims that a datapad wouldn't have.
+- **Never propose again:** a build-your-own Avengers lineup, the Citadel at the end of time, a "Previously on" recap, "unlock characters as you meet them", scheduling anything for them.
+- **Features the owner cut:** the datapad Home screen (Story is the front page), J.A.R.V.I.S. search, sound and the sound board, the War Room, the TVA and Wakanda skins, the clearance exams, links and replies in
+  messages, the paper case-file look. Older cut eggs: every Falcon egg, Ship of Theseus, the Scarlet Witch egg, the touchable cases (the arc reactor, the Aether, the Rolex and the rest).
+- Egg ideas the owner turned down are listed in the Reference under "The egg rounds" (whips, the Void, a Compound group photo or check-in, a solid carved Dormammu, a Phoenix for Jean, and more). Look there before suggesting any change to an egg.
+
+## The owner, and how to work with them
+
+- **Never push main without the owner's explicit "push", every time.** A yes for one push doesn't carry over.
+- **Show, never describe.** Look up references, make it, then show a clip or a picture from the real app. "Not gonna read. Reference look up a d draft and show always." Text only for decisions, short, no option lists.
+- **Fix exactly what was asked** ("Did I ask?"), keep the rest as approved, and prefer a small fix to a rebuild. Fixing something means keeping its intent; start from the owner's own version.
+- **Answer every question** in a message, including the ones asked in passing, before or besides doing the work. "How would it work in X?" is a question, not a yes and not a cut.
+- **Say what you think,** with one clear pick and why. Admit a miss plainly. When asked what's left, check every page against the list yourself: Damage Control's missing egg was the owner's catch.
+- **"We'll move on to" is a plan, not a go** ("never said to get started on overnight stuff but whatever").
+- **A note on something they like means:** keep all of it, change only what the note names, and show it beside the version they liked. Moving things are shown as a video.
+- **A failed test is a fault until proven otherwise.** Run the live build the same way, on an equally busy machine: that's how the slow opening was found.
+- **The owner decides what gets fixed next.** They see screenshots as you work, so say when one is a try or an old one.
+- **Accuracy above all:** check story facts against sources yourself and follow a fix through everywhere it applies. **Spoiler-free:** a file's details appear only once their title is watched.
+- **No full suite until the look is approved;** then one full run for a push of new work. A small change gets only the tests that cover it, run to their end (smoke alone needs about two minutes), and the push waits for them (the owner, about a full run for six conditions: "A whole suite for turning off watch conditions? Ugh").
+- Their phone: Samsung Internet on a Galaxy S25 Ultra (432 px wide, 120 Hz). Don't recommend Chrome.
+- Wording in the app: no em dashes. The universes' order everywhere: Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions.
+- Don't put model names in commits or files; commits end with the attribution lines the session gives you. No pull request unless asked. Use "they" for the owner.
+
+The full list with the reasons is in the Reference: "Standing rules from the owner", "What the owner cares about", "Mistakes not to repeat".
+
+## Design rules (the app's look; read before changing any screen, landscape included)
+
+Gathered 28 December 2026 from the owner's rules in the Reference; the sizes and colours were measured in the live build.
+
+**What a design has to be**
+- **It has a reason.** Every shape and gap is there for something ("proportion, intentionality, character"). No arbitrary bars, bands or filler art.
+- **Built around what the page is used for.** What people came for gets the room, labels give way ("Think a little bit about actual usability before doing some changes"). What you only read scrolls; what you use stays.
+- **It lives in the datapad's own world.** Things look like S.H.I.E.L.D.'s device, and its start screen says what S.H.I.E.L.D. would: no "MCU", no "titles", no count of films (28 December 2026). Text names what's there and never says how to use it: no "tap", "hold" or "swipe to" (only a found egg's own how-to in the Agent File does). Empty states are only their status ("No data", "No signal."), with no "yet".
+- **The same everywhere.** A fix for one page goes to every page like it, and to all three Story views ("No standard. I've said time and time again at consistency").
+- **Shown before it's approved:** a picture or clip from the app, never a written plan.
+
+**Set values**
+- **Page titles:** Anton, 28px, capitals, 20px from the left, 6px under the status bar, with the soft blue glow. The same on every page, upright and sideways. Story's own title fits its width when upright.
+- **Type:** Anton for titles, Share Tech Mono for labels, status and data, IBM Plex Sans Condensed for reading.
+- **Each index has its colour** (`--ix`, `--ixt`): Compound blue #5E9BEF, Raft red #D45A4F, the field reports green #5FAF7E (Damage Control's), Collection gold #D9AE52. Never neon or slime green. Blue is also the colour of anything new.
+- **One screen texture** (`--padimg`) behind every page, not flat dark. The dock is solid.
+- **Chapter and character boxes are the exception:** each has its own type, colours and mark, with a reason from its story. Never a recolour of another one. As simple as the real ones: one mark, the title, the quote, a rule, the rows; no art along the bottom.
+
+**How things behave**
+- A box closes with one thin **Close** pill at the title's right; a character log has **Back** there. Pop-ups have no Back button: back, or a tap off it, closes the top thing only. A pop-up opens the way it closes.
+- A page held still never jumps. Nothing sits under the news ticker. No tap flash, and no text can be selected.
+- The Compound's and the Raft's files share one layout in two styles.
+- The Network stands tight, with no wasted floor, and never opens on a reshuffle, a flash or a blank page.
+- Motion needs life, a reason and the right timing; a picture sliding across isn't an animation. What's new is revealed on every page.
+
+**Sideways** (`(orientation: landscape) and (max-height: 540px)`)
+- **Approved, leave alone:** the dock as a rail on the right; Story in two columns with its side panel on the left; the Atlas with its map left and its list right; an open box in one column, its small head scrolling away; the Network's one bar, with a person's card as a panel on the right.
+- **Turned down:** an open box split into a head column and a list; Story in one column; the Network's bar as pills with a search field ("looks cheap"); any hard edge or line cutting a page in two.
+- Height is what's short, so the titles get it. Check at 832 x 384 with the news ticker running too.
+- **Check it turned midway too,** both ways round, with the thing open or playing.
+
+## If an egg is ever touched again
+
+- **References first, every time, for every redraw,** and match the shape and the moment they show. "You reference for every egg. I dont know why you sometimes don't."
+- One gesture, one strong payoff, short, with a story reason. An ending finishes what it started; nothing just vanishes; a blow needs a gap, one spot it lands on, and a reaction.
+- The app acts it out; no movie props pasted over a page. No drawn people. Things falling must fall like things, not "like jpegs being dragged off".
+- The page behind must not move while it plays, and comes back exactly as it was. No camera shakes, no harsh pans, no cracked screen without a reason.
+- Atlas eggs happen inside the live map, at the map's own size, with at most a small zoom onto the place.
+- Eggs always work: no "after you've watched it" wait, and none that switches off. An egg that replaces an old one must not keep the old one's wait (Battleworld did, by mistake).
+- Never more than three flashes a second (`tools/flash.py`). With motion off, the gesture only records it. A hold is not a tap: letting go opens nothing.
+- It has to end cleanly and start again when the phone is turned (see "Turning the phone" above).
+- Every egg has its Agent File entry (`EGGS`, `EGG_AT`; an index page's also `EGG_CH`). The idle Watcher has none on purpose.
+- Marvel's emblems: only those already in the app or given by the owner.
+
+## Build, test, record, push
+
+Everything is in `index.html` (source, with data placeholders) and `mockup-data/` (data, build scripts, tests). Run from the repo's root.
+
+- **Build:** `bash mockup-data/tools/rebuild.sh "note for the test build"` builds main, the Network, the test build (`mockup-data/out/datapad-test.html`) and the split build main gets (`mockup-data/out/mainroot`). It stops on
+  a broken op ("no step", "no file", "dup").
+- **Test:** `bash mockup-data/tools/suite.sh <name>` runs everything against `out/mainroot`, three browsers at a time, in the background, about 25 minutes; `/tmp/<name>/ALL` (or `$LOGDIR/<name>/ALL`) has a line for each and ends with "DONE, N failed of 88". It copies the build first, so the source can be edited meanwhile. One test alone:
+  `ROOT=$PWD/mockup-data/out/mainroot node mockup-data/tests/ct80.js $PWD/mockup-data/out/mainroot/index.html damage` (ct79 to ct86 take part names; each file's first lines list them). Quick syntax check: `node mockup-data/tests/check.js`. `smoke.js`, `feat.js` and `content.js` take no file, only `ROOT`.
+- **Pictures of any page:** `mockup-data/tour/tour.js W H OUTDIR groups`; every scene turned midway: `tour/turn.js`; the opening's length: `tour/opening.js`. Their first lines explain them.
+- **Record an egg:** `bash mockup-data/tools/clip.sh cleanup 700 4600 8200 13200` makes `mockup-data/out/rec/cleanup.mp4` from the real gesture with the finger showing, and measures its flashing. Scenes for every egg are in
+  `tools/rec.js` (`RL`); its first lines explain the rest.
+- **Mock something first:** put it between `/* MOCKUP BEGIN name */` and `/* MOCKUP END */` in `index.html`. The test build has it, main's build leaves it out (`KEEP="name"` before `mainprep.py` puts it in). When it's
+  approved, take the markers off and fold it into the code it changes.
+- **Push main** (only on "push"):
+  1. Build, run the full suite (for a small change, only the tests that cover it), and push exactly the build that passed.
+  2. **A push takes only what the owner named.** To send some and not the rest, build from a copy of `index.html` with the others taken out, and put the branch's own back after.
+  3. `git worktree add --detach <dir> origin/main`; in it, `git rm` the old `data.*.js` if its name changed, and copy in `out/mainroot`'s `index.html`, `network.html`, `data.*.js`, `sw.js`, icons and manifest.
+  4. Commit, `git push origin HEAD:main`, remove the worktree. Wait for GitHub Pages, then compare the live files with the build.
+  5. On the working branch: `git merge -s ours origin/main`, update "Where things stand", push the branch, and update the test build's artifact.
+
+## Links
+
+- **Live app:** https://rdebraine248-code.github.io/mcu-tracker/
+- **Test build** (main plus the six Stones and whatever is waiting for "push"; right now nothing is): https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. Update it with `mockup-data/out/datapad-test.html` whenever something new is there to try.
+- **Egg review page** (a recording of each egg with the owner's verdicts, all good; Damage Control's came after it and was approved in the chat): https://claude.ai/artifact/XZN8rNx2FhAVKyvsUH1d1G
+- **The emblem votes,** all answered: [first](https://claude.ai/artifact/3J8AAwYuqFUcnLtuHR9QBZ), [second](https://claude.ai/artifact/GiQxvcavA4L4FFFqy9g2CK), [third](https://claude.ai/artifact/DUyq1rbVrnu3zmjQCAAXAA), [fourth](https://claude.ai/artifact/C77Ub1VDJdT6zKiCADUXmH). The picks are in `mockup-data/emblems/ideas/`.
+- Delete any of these only if the owner asks.
+
+## Open items
+
+- Small slips in the older records, mostly the cartoons' episode numbers and a few repeated steps (in the Reference, "Record slips left for the owner"). They wait for the owner's say because fixing them moves other records. Some may have been settled since: look in the app before raising one.
+- Two claims with no published plot to check against: Eyes of Wakanda's episode 2, and Spider-Noir's headline about Silvermane surviving an attempt on his life.
+
+---
+
+# Reference: every older note, word for word
+
+## The 28 December 2026 round (this was the top part until that evening, kept word for word)
+
+Everything in it is live or was turned down, whatever it says of waiting. What still matters from it is in the top part above.
+
+### Where things stood
 
 - **main is at `9e22626`** (28 December 2026; the owner: "Push"): the first start's lines after the tap, and nothing else. Checked with the tests that cover it (smoke, feat, ct83 `sling`, ct86 `gate`), not the full suite. The live files were compared with the build and are the same. **Nothing is waiting for a push.**
 - **The push before that, `266f432`** (28 December 2026; the owner: "Yes push all four once the tests pass"): the four things under "What `266f432` brought" below. **The full suite passed on exactly that build: 88 of 88.** The live files were compared with it and are the same. Not tried on a real phone by me.
@@ -49,7 +216,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 - The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
   **A push takes only what the owner named.** To send some and not the rest: build from a copy of `index.html` with the others taken out, run the suite on that build, then put the branch's own back.
 
-## What's next
+### What was next
 
 **The owner's list of 28 December 2026.** Not all at once: the new idea first, the big ones overnight, each on their go.
 
@@ -113,110 +280,6 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
    Approved before and left alone: the dock rail on the right, Story's side panel, the Atlas's map and list, an open box in one column, the Network's one bar. Tool: `mockup-data/tour/tour.js W H OUTDIR groups` and `sheet.py`.
 2. **Only if the owner asks:** another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and the seven-chapter split of the Multiverse Saga (12 November 2026, undecided).
 3. Then the app is done. The owner is tired and wants it finished and fun again: **don't propose new features, new eggs or new rounds of review** beyond the list above, which they asked for themselves.
-
-## Done and closed (don't reopen, don't offer again)
-
-- New York (web-swinging, folding city) and Cases (the story's open questions): both turned down 28 December 2026. The reasons are under A above.
-- A full redesign (version 2.0, steel and slanted tabs): turned down 28 December 2026. See C above.
-- Eggs: no quota for chapters, no eggs tied to one character's file or one line of a list, no list, label or marker pointing to an egg on its page.
-- Tile subtitles in the Agent File. The Time Machine and the Play page. The Egg Plan's old picks and backlog. The VisionQuest audit and the October pitches.
-- **New York, the web-swinging and city-folding page** (28 December 2026: "it doesn't fit whatsoever"). No games or sims that a datapad wouldn't have.
-- **Never propose again:** a build-your-own Avengers lineup, the Citadel at the end of time, a "Previously on" recap, "unlock characters as you meet them", scheduling anything for them.
-- **Features the owner cut:** the datapad Home screen (Story is the front page), J.A.R.V.I.S. search, sound and the sound board, the War Room, the TVA and Wakanda skins, the clearance exams, links and replies in
-  messages, the paper case-file look. Older cut eggs: every Falcon egg, Ship of Theseus, the Scarlet Witch egg, the touchable cases (the arc reactor, the Aether, the Rolex and the rest).
-- Egg ideas the owner turned down are listed in the Reference under "The egg rounds" (whips, the Void, a Compound group photo or check-in, a solid carved Dormammu, a Phoenix for Jean, and more). Look there before suggesting any change to an egg.
-
-## The owner, and how to work with them
-
-- **Never push main without the owner's explicit "push", every time.** A yes for one push doesn't carry over.
-- **Show, never describe.** Look up references, make it, then show a clip or a picture from the real app. "Not gonna read. Reference look up a d draft and show always." Text only for decisions, short, no option lists.
-- **Fix exactly what was asked** ("Did I ask?"), keep the rest as approved, and prefer a small fix to a rebuild. Fixing something means keeping its intent; start from the owner's own version.
-- **Answer every question** in a message, including the ones asked in passing, before or besides doing the work. "How would it work in X?" is a question, not a yes and not a cut.
-- **Say what you think,** with one clear pick and why. Admit a miss plainly. When asked what's left, check every page against the list yourself: Damage Control's missing egg was the owner's catch.
-- **The owner decides what gets fixed next.** They see screenshots as you work, so say when one is a try or an old one.
-- **Accuracy above all:** check story facts against sources yourself and follow a fix through everywhere it applies. **Spoiler-free:** a file's details appear only once their title is watched.
-- **No full suite until the look is approved;** then one full run for a push of new work. A small change gets only the tests that cover it (the owner, about a full run for six conditions: "A whole suite for turning off watch conditions? Ugh").
-- Their phone: Samsung Internet on a Galaxy S25 Ultra (432 px wide, 120 Hz). Don't recommend Chrome.
-- Wording in the app: no em dashes. The universes' order everywhere: Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions.
-- Don't put model names in commits or files; commits end with the attribution lines the session gives you. No pull request unless asked. Use "they" for the owner.
-
-The full list with the reasons is in the Reference: "Standing rules from the owner", "What the owner cares about", "Mistakes not to repeat".
-
-## Design rules (the app's look; read before changing any screen, landscape included)
-
-Gathered 28 December 2026 from the owner's rules in the Reference; the sizes and colours were measured in the live build.
-
-**What a design has to be**
-- **It has a reason.** Every shape and gap is there for something ("proportion, intentionality, character"). No arbitrary bars, bands or filler art.
-- **Built around what the page is used for.** What people came for gets the room, labels give way ("Think a little bit about actual usability before doing some changes"). What you only read scrolls; what you use stays.
-- **It lives in the datapad's own world.** Things look like S.H.I.E.L.D.'s device. Text names what's there and never says how to use it: no "tap", "hold" or "swipe to" (only a found egg's own how-to in the Agent File does). Empty states are only their status ("No data", "No signal."), with no "yet".
-- **The same everywhere.** A fix for one page goes to every page like it, and to all three Story views ("No standard. I've said time and time again at consistency").
-- **Shown before it's approved:** a picture or clip from the app, never a written plan.
-
-**Set values**
-- **Page titles:** Anton, 28px, capitals, 20px from the left, 6px under the status bar, with the soft blue glow. The same on every page, upright and sideways. Story's own title fits its width when upright.
-- **Type:** Anton for titles, Share Tech Mono for labels, status and data, IBM Plex Sans Condensed for reading.
-- **Each index has its colour** (`--ix`, `--ixt`): Compound blue #5E9BEF, Raft red #D45A4F, Damage Control green #5FAF7E, Collection gold #D9AE52. Never neon or slime green. Blue is also the colour of anything new.
-- **One screen texture** (`--padimg`) behind every page, not flat dark. The dock is solid.
-- **Chapter and character boxes are the exception:** each has its own type, colours and mark, with a reason from its story. Never a recolour of another one. As simple as the real ones: one mark, the title, the quote, a rule, the rows; no art along the bottom.
-
-**How things behave**
-- A box closes with one thin **Close** pill at the title's right; a character log has **Back** there. Pop-ups have no Back button: back, or a tap off it, closes the top thing only. A pop-up opens the way it closes.
-- A page held still never jumps. Nothing sits under the news ticker. No tap flash, and no text can be selected.
-- The Compound's and the Raft's files share one layout in two styles.
-- The Network stands tight, with no wasted floor, and never opens on a reshuffle, a flash or a blank page.
-- Motion needs life, a reason and the right timing; a picture sliding across isn't an animation. What's new is revealed on every page.
-
-**Sideways** (`(orientation: landscape) and (max-height: 540px)`)
-- **Approved, leave alone:** the dock as a rail on the right; Story in two columns with its side panel on the left; the Atlas with its map left and its list right; an open box in one column, its small head scrolling away; the Network's one bar, with a person's card as a panel on the right.
-- **Turned down:** an open box split into a head column and a list; Story in one column; the Network's bar as pills with a search field ("looks cheap"); any hard edge or line cutting a page in two.
-- Height is what's short, so the titles get it. Check at 832 x 384 with the news ticker running too.
-
-## If an egg is ever touched again
-
-- **References first, every time, for every redraw,** and match the shape and the moment they show. "You reference for every egg. I dont know why you sometimes don't."
-- One gesture, one strong payoff, short, with a story reason. An ending finishes what it started; nothing just vanishes; a blow needs a gap, one spot it lands on, and a reaction.
-- The app acts it out; no movie props pasted over a page. No drawn people. Things falling must fall like things, not "like jpegs being dragged off".
-- The page behind must not move while it plays, and comes back exactly as it was. No camera shakes, no harsh pans, no cracked screen without a reason.
-- Atlas eggs happen inside the live map, at the map's own size, with at most a small zoom onto the place.
-- Eggs always work: no "after you've watched it" wait, and none that switches off. An egg that replaces an old one must not keep the old one's wait (Battleworld did, by mistake).
-- Never more than three flashes a second (`tools/flash.py`). With motion off, the gesture only records it. A hold is not a tap: letting go opens nothing.
-- Every egg has its Agent File entry (`EGGS`, `EGG_AT`; an index page's also `EGG_CH`). The idle Watcher has none on purpose.
-- Marvel's emblems: only those already in the app or given by the owner.
-
-## Build, test, record, push
-
-Everything is in `index.html` (source, with data placeholders) and `mockup-data/` (data, build scripts, tests). Run from the repo's root.
-
-- **Build:** `bash mockup-data/tools/rebuild.sh "note for the test build"` builds main, the Network, the test build (`mockup-data/out/datapad-test.html`) and the split build main gets (`mockup-data/out/mainroot`). It stops on
-  a broken op ("no step", "no file", "dup").
-- **Test:** `bash mockup-data/tools/suite.sh <name>` runs everything against `out/mainroot`, three browsers at a time, in the background; `/tmp/<name>/ALL` has a line for each and ends with DONE. One test alone:
-  `ROOT=$PWD/mockup-data/out/mainroot node mockup-data/tests/ct80.js $PWD/mockup-data/out/mainroot/index.html damage` (ct79 to ct84 take part names; each file's first lines list them). Quick syntax check: `node mockup-data/tests/check.js`.
-- **Record an egg:** `bash mockup-data/tools/clip.sh cleanup 700 4600 8200 13200` makes `mockup-data/out/rec/cleanup.mp4` from the real gesture with the finger showing, and measures its flashing. Scenes for every egg are in
-  `tools/rec.js` (`RL`); its first lines explain the rest.
-- **Mock something first:** put it between `/* MOCKUP BEGIN name */` and `/* MOCKUP END */` in `index.html`. The test build has it, main's build leaves it out (`KEEP="name"` before `mainprep.py` puts it in). When it's
-  approved, take the markers off and fold it into the code it changes.
-- **Push main** (only on "push"):
-  1. Build, run the full suite (for a small change, only the tests that cover it), and push exactly the build that passed.
-  2. `git worktree add --detach <dir> origin/main`; in it, `git rm` the old `data.*.js` if its name changed, and copy in `out/mainroot`'s `index.html`, `network.html`, `data.*.js`, `sw.js`, icons and manifest.
-  3. Commit, `git push origin HEAD:main`, remove the worktree. Wait for GitHub Pages, then compare the live files with the build.
-  4. On the working branch: `git merge -s ours origin/main`, update "Where things stand", push the branch, and update the test build's artifact.
-
-## Links
-
-- **Live app:** https://rdebraine248-code.github.io/mcu-tracker/
-- **Emblem ideas** (the second vote: three redraws for each, with references): https://claude.ai/artifact/GiQxvcavA4L4FFFqy9g2CK
-- **Emblem review page** (the first vote, all 33): https://claude.ai/artifact/3J8AAwYuqFUcnLtuHR9QBZ
-- **Test build** (main plus the six Stones and whatever is waiting for "push"): https://claude.ai/artifact/LJbjs1D5nCM5BCKhqKdv4s. Update it with `mockup-data/out/datapad-test.html` whenever something new is there to try.
-- **Egg review page** (a recording of each egg with the owner's verdicts, all good; Damage Control's came after it and was approved in the chat): https://claude.ai/artifact/XZN8rNx2FhAVKyvsUH1d1G
-
-## Open items
-
-- The record slips left for the owner (in the Reference under "Record slips left for the owner"). Nothing else is owed.
-
----
-
-# Reference: every older note, word for word
 
 ## The egg rounds, 24 to 27 December 2026 (this was the top part until then, kept word for word)
 
