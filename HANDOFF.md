@@ -13,9 +13,12 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (28 December 2026)
 
-- **main is at `95a87dc`** (pushed 28 December 2026; the owner: "Yes take it off those 6 and push"). The live page was compared with the build and is the same; nothing else in the build changed. **Nothing is waiting on "push".**
+- **main is at `95a87dc`** (pushed 28 December 2026; the owner: "Yes take it off those 6 and push"). The live page was compared with the build and is the same; nothing else in the build changed.
   What it changed: six eggs no longer wait for their film: Hail Hydra, the sling ring, I'm the Mandarin, the Expo model, the ceiling and Battleworld. Checked with the tests that cover those six (ct61, ct78, ct79 `hela`,
   ct81 `hydra`, and the new ct83, which plays each with its film unwatched), not the full suite. The full suite's last whole pass was on the build before it, `b72c0d9` (75 runs, all ok).
+- **Waiting on "push": pills take a touch only where you can see them** (owner, 28 December 2026). On the branch and in the test build, not on main. On main the touch area opened far faster than the pill did, so for about a
+  third of a second it took touches up to 134 px from anything drawn; and a tap on the page was lost if the pill slid under the finger before it lifted. Now one element, `.hit`, moves and stretches with the pill's two
+  corners. How it works is in the Reference under "Pills". Test: ct84 (real touches). ct40 and ct54 pass too; the pill looks the same to the pixel.
 - **The eggs are finished.** 74 eggs in six Agent File tiles: Archives 4, Story 41, Atlas 16, Character logs 4, Network & Comms 6, Elsewhere 3. The owner approved every one of them, new or old, on the review page
   or in the chat. The four index pages have one egg each, held from anywhere on the page: the Raft (Prisoner transfer), the Collection (Whatever I want), the Compound (Everybody's home), Damage Control (You break it).
 - **From the push before it, `b72c0d9`: Damage Control's egg, "You break it"** (id `cleanup`; the owner: "It does need an egg though forgot about that age you did too when I asked", then "Good, push it"). Hold anywhere on the page: it
@@ -110,7 +113,7 @@ Everything is in `index.html` (source, with data placeholders) and `mockup-data/
 - **Build:** `bash mockup-data/tools/rebuild.sh "note for the test build"` builds main, the Network, the test build (`mockup-data/out/datapad-test.html`) and the split build main gets (`mockup-data/out/mainroot`). It stops on
   a broken op ("no step", "no file", "dup").
 - **Test:** `bash mockup-data/tools/suite.sh <name>` runs everything against `out/mainroot`, three browsers at a time, in the background; `/tmp/<name>/ALL` has a line for each and ends with DONE. One test alone:
-  `ROOT=$PWD/mockup-data/out/mainroot node mockup-data/tests/ct80.js $PWD/mockup-data/out/mainroot/index.html damage` (ct79 to ct83 take part names; each file's first lines list them). Quick syntax check: `node mockup-data/tests/check.js`.
+  `ROOT=$PWD/mockup-data/out/mainroot node mockup-data/tests/ct80.js $PWD/mockup-data/out/mainroot/index.html damage` (ct79 to ct84 take part names; each file's first lines list them). Quick syntax check: `node mockup-data/tests/check.js`.
 - **Record an egg:** `bash mockup-data/tools/clip.sh cleanup 700 4600 8200 13200` makes `mockup-data/out/rec/cleanup.mp4` from the real gesture with the finger showing, and measures its flashing. Scenes for every egg are in
   `tools/rec.js` (`RL`); its first lines explain the rest.
 - **Mock something first:** put it between `/* MOCKUP BEGIN name */` and `/* MOCKUP END */` in `index.html`. The test build has it, main's build leaves it out (`KEEP="name"` before `mainprep.py` puts it in). When it's
@@ -1886,8 +1889,10 @@ Numbers are the report's (`mockup-data/audit2/owner_answers`). Where the owner w
 - **A page held still never jumps** (owner's recording, November 2026): `bodyLock` keeps the status bar's room (`netSat()`), so opening a
   box no longer drops the page behind it 36px. A profile measured while scrolled no longer pads its top (`pinTop` counts `scrollTop`).
 - **Pills** (owner: "no longer swipeable away when they're in their icon form"; "touch what's underneath when the pill isn't explicitly
-  covering it"): a pill takes touches only where it's drawn (`swipeAway` hit-tests with `elementFromPoint`; while it's the small closed
-  frame its `clip-path` is that frame), and a swipe moves it with `translate`, so it works mid-animation.
+  covering it"): a pill takes touches only where it's drawn, and a swipe moves it with `translate`, so it works mid-animation. Redone 28 December 2026: the
+  pill's box takes no touches itself; its child `.hit` does, with the same animation as the two corners (the closed frame plus 8px of room, up to the open
+  panel). There's no `clip-path` any more: it ran on its own easing and got far ahead of the corners. A touch that began on the page stays the page's (`.under`,
+  put on by `swipeAway` until the click has come), and the tap right after a swipe counts. `pass` is only for a pill that's already on its way out.
 - **No "Transferred" status** in either index: a file the other index took over keeps its last status. **First and last seen** are two
   small lines in the name box (`seenLine`; "Seen in" when they're one title), not two tiles ("a space suck").
 - **Each index wears its own colour** (owner, November 2026: "the Raft red, Damage Control green, but not neon or slime green"):
