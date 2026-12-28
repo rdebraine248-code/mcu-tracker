@@ -55,7 +55,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 - **Accuracy above all:** check story facts against sources yourself and follow a fix through everywhere it applies. **Spoiler-free:** a file's details appear only once their title is watched.
 - **No full suite until the look is approved;** then one full run for each push.
 - Their phone: Samsung Internet on a Galaxy S25 Ultra (432 px wide, 120 Hz). Don't recommend Chrome.
-- Wording in the app: no em dashes, no film dialogue or lyrics added, never the MARVEL logotype. The universes' order everywhere: Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions.
+- Wording in the app: no em dashes. The universes' order everywhere: Sacred Timeline, Beyond, Spider-Verse, FoX-Men, Pruned, Incursions.
 - Don't put model names in commits or files; commits end with the attribution lines the session gives you. No pull request unless asked. Use "they" for the owner.
 
 The full list with the reasons is in the Reference: "Standing rules from the owner", "What the owner cares about", "Mistakes not to repeat".
