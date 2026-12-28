@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(1800);
   await p.evaluate(() => { [...DATA.chapters, ...DATA.chars].forEach(c => c.items.forEach(i => { state.checks[ck(c, i.t)] = true; }));
-    state.eggs = Object.assign(state.eggs || {}, { compound: 1, raft: 1, collector: 1, damagecontrol: 1 }); persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
+    state.eggs = Object.assign(state.eggs || {}, { compound: 1, raft: 1, collector: 1 }); persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
   // the fixed terms
   const bad = await p.evaluate(() => { const IDX = ['Human', 'Enhanced', 'Super soldier', 'Mutant', 'Inhuman', 'Sorcerer', 'Witch', 'Werewolf', 'Vampire', 'Artificial intelligence', 'Synthezoid', 'Robot', 'Cyborg', 'Asgardian', 'Frost Giant', 'Eternal', 'Deviant', 'Celestial', 'Kree', 'Skrull', 'Alien', 'Cosmic being'];
     // every researched value is a stage [value, title] whose title the app knows (everything is watched here, so each must be open)
@@ -38,7 +38,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   // the incident count opens her reports alone; back comes down to her file
   const n = await p.evaluate(() => { document.querySelector('[data-ufinc]').click(); return 0; }); await sleep(700);
   const dc = await p.evaluate(() => [collMode, document.querySelectorAll('#collView .dc-row').length, (document.querySelector('#collView .tf-bar b') || {}).textContent]);
-  ok(dc[0] === 'dc' && dc[1] === +c.facts['Incident reports'].replace('›', '') && dc[2] === 'Wanda Maximoff', 'the count opens just her reports ' + JSON.stringify(dc));
+  ok(dc[0] === 'rep' && dc[1] === +c.facts['Incident reports'].replace('›', '') && dc[2] === 'Wanda Maximoff', 'the count opens just her reports ' + JSON.stringify(dc));
   await p.goBack(); await sleep(700); ok(await p.evaluate(() => collMode === 'cp' && collRec === 'wanda-maximoff'), 'back comes down to her file');
   // the Raft: a codename's real name and the threat class are facts; one person in two indexes reads one entry
   await open('raft', 'T', 'winter-soldier'); c = await card();

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Emblem review</title>
+<meta name="claude:search" content="A review page for every emblem in a watch-tracker app. It shows one emblem at a time, large, then at the small sizes the app uses and on its own page, and lets you mark each one keep or change and leave a note. Below is the full set. Deep red screening room look. Also called an approval board, an icon review or a sign-off page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#7d1022;--deep:#4a0813;--deeper:#2c040b;--ink:#fff6f1;--soft:#f3c9c4;--line:#b04a58;--go:#ffe14d;--on:#2c040b;--pad:#0a101c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:10px;background:var(--deep)}
+header h1{font-size:24px;flex:1}
+#count{font-size:15px;color:var(--soft);white-space:nowrap}
+#bar{height:4px;background:var(--deeper)}#bar i{display:block;height:100%;width:0;background:var(--go);transition:width .3s}
+main{display:grid;background:var(--deep)}
+.stage{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;background:var(--pad);touch-action:pan-y}
+.show{display:grid;justify-items:center;gap:14px;padding:18px 0 14px}
+.emb{position:relative;display:block;width:64px;height:64px;isolation:isolate;transform-origin:0 0}.emb i{position:absolute;inset:0;display:block}
+.disc{position:relative;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#1b2b4a,#0b1424 72%);box-shadow:0 0 0 1.5px #3d5680;overflow:hidden}
+.disc .emb{position:absolute;left:50%;top:50%;margin:-32px 0 0 -32px;transform-origin:50% 50%}
+.sizes{display:flex;align-items:center;gap:18px}
+.nav{height:100%;min-height:160px;display:grid;place-items:center}
+.nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nav[disabled]{opacity:.25}
+#box{display:block;width:100%;max-width:432px;height:auto;aspect-ratio:432/216;object-fit:cover;object-position:top;margin:0 auto;border-top:1px solid #22304a}
+.left{background:var(--pad)}
+.panel{padding-top:16px;padding-bottom:24px;display:grid;gap:12px;align-content:start}
+.panel h2{font-size:30px}.panel p{margin:0;color:var(--soft)}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk{height:56px;font-weight:600;font-size:17px;border:2px solid var(--ink)}
+.mk[data-v=keep][aria-pressed=true]{background:var(--ink);color:var(--on)}
+.mk[data-v=change][aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+label{font-size:15px;color:var(--soft)}
+textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font-size:16px;line-height:1.4;background:var(--deeper);border:2px solid var(--line);border-radius:0;resize:vertical;min-height:52px;color:var(--ink)}
+.say{font-size:14px;color:var(--soft);min-height:21px}.say.warn{color:var(--go)}
+.all{padding-top:28px;padding-bottom:36px}.all h2{font-size:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips button{height:44px;padding:0 16px;border:2px solid var(--line);font-size:16px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:18px 10px}
+.it{display:block;align-self:start;text-align:left;width:100%}
+.it .pic{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:var(--pad);border:3px solid transparent}
+.it .pic .emb{position:absolute;left:50%;top:50%;margin:-32px 0 0 -32px;transform-origin:50% 50%}
+.it.on .pic{border-color:var(--go)}
+.it u{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;background:var(--ink);color:var(--on)}.it u:empty{display:none}.it.change u{background:var(--go)}
+.it b{display:block;font-size:15px;line-height:1.25;margin-top:7px;font-weight:600}
+#none{color:var(--soft)}
+footer{background:var(--deep);padding-top:28px;padding-bottom:44px}footer h2{font-size:26px;margin-bottom:8px}
+#copy{height:48px;padding:0 20px;border:2px solid var(--ink);font-weight:600;margin-top:12px}
+[hidden]{display:none!important}
+@media(min-width:820px){main{grid-template-columns:minmax(360px,46%) minmax(0,1fr)}.panel{padding-top:44px;max-width:620px}.panel h2{font-size:48px}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="g"><h1>Emblem review</h1><span id="count">0 of {{N}} marked</span></header><div id="bar"><i></i></div>
+<main id="top">
+ <div class="left">
+  <div class="stage" id="stage">
+   <button class="nav" data-go="-1" aria-label="Previous emblem"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <div class="show"><span class="disc" id="d1"></span><div class="sizes"><span class="disc" id="d2"></span><span class="disc" id="d3"></span></div></div>
+   <button class="nav" data-go="1" aria-label="Next emblem"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <img id="box" width="432" height="300" alt="">
+ </div>
+ <div class="panel g">
+  <h2 id="name"></h2><p id="where"></p>
+  <div class="marks"><button class="mk" data-v="keep" aria-pressed="false">Keep</button><button class="mk" data-v="change" aria-pressed="false">Change it</button></div>
+  <div><label for="note">Note, if you have one</label><textarea id="note" rows="2"></textarea></div>
+  <div class="say" id="saved" role="status"></div>
+ </div>
+</main>
+<section class="all g"><h2>Every emblem</h2>
+ <div class="chips" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="open" aria-pressed="false">Not marked</button><button data-f="change" aria-pressed="false">Change it</button></div>
+ <div class="grid" id="list"></div><p id="none" hidden></p>
+</section>
+<footer class="g"><h2>Anything else</h2><label for="extra">About the whole set</label><textarea id="extra" rows="4"></textarea><button id="copy" type="button">Copy all my marks</button><div class="say" id="saved2" role="status"></div></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],D=JSON.parse($('#data').textContent),N=D.length;
+const LS='emblem-review-1';let nt=0,et=0,typed=false,M={},cur=0,filter='all',db=null,ready=false,dirty=new Set,busy=new Set;
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');M=s.M||{};cur=Math.max(0,D.findIndex(d=>d.k===s.at));(s.dirty||[]).forEach(k=>dirty.add(k))}catch(e){}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({M,at:D[cur].k,dirty:[...dirty]}))}catch(e){}},note=$('#note'),extra=$('#extra'),get=k=>M[k]||{v:'',note:''};
+const emb=(d,s,glow)=>{const e=document.createElement('span');e.className='emb';e.style.transform=`scale(${s})`;if(glow)e.style.filter=`drop-shadow(0 0 4px ${d.g})`;for(const l of d.l){const i=document.createElement('i');i.style.clipPath=`path('${l.d}')`;i.style.background=l.b;if(l.t)i.style.transform=l.t;if(l.m)i.style.mixBlendMode=l.m;e.append(i)}return e};
+const disc=(id,d,px,k)=>{const e=$(id);e.style.width=e.style.height=px+'px';e.replaceChildren(emb(d,px/64*k,true))};
+D.forEach((d,i)=>{const b=document.createElement('button'),p=document.createElement('span'),u=document.createElement('u'),t=document.createElement('b');b.className='it';b.dataset.i=i;p.className='pic';p.append(emb(d,1.05),u);t.textContent=d.n;b.append(p,t);b.onclick=()=>show(i,true);$('#list').append(b)});
+const items=$$('.it');
+function paint(){let c=0;for(const el of items){const d=D[el.dataset.i],m=get(d.k);if(m.v)c++;el.classList.toggle('change',m.v==='change');el.classList.toggle('on',+el.dataset.i===cur);el.querySelector('u').textContent=m.v==='keep'?'Keep':m.v==='change'?'Change it':m.note?'Note':'';el.hidden=filter==='open'?!!m.v:filter==='change'?m.v!=='change':false}
+ const none=items.every(e=>e.hidden);$('#none').hidden=!none;$('#none').textContent=filter==='open'?'Every emblem is marked.':'Nothing is marked to change.';
+ $('#count').textContent=`${c} of ${N} marked`;$('#bar i').style.width=c/N*100+'%';const m=get(D[cur].k);$$('.mk').forEach(b=>b.setAttribute('aria-pressed',m.v===b.dataset.v))}
+function show(i,scroll){flush();cur=Math.max(0,Math.min(N-1,i));const d=D[cur],m=get(d.k);disc('#d1',d,204,.74);disc('#d2',d,72,.78);disc('#d3',d,40,.72);$('#box').src=`box/${d.k}.jpg`;$('#box').alt=`${d.n}'s page, with the emblem behind it`;$('#name').textContent=d.n;$('#where').textContent='On '+d.w.join(', ');
+ note.value=m.note||'';$$('[data-go="-1"]').forEach(b=>b.disabled=!cur);$$('[data-go="1"]').forEach(b=>b.disabled=cur===N-1);paint();keep();if(D[cur+1])new Image().src=`box/${D[cur+1].k}.jpg`;if(scroll)$('#top').scrollIntoView({block:'start'})}
+function flush(){clearTimeout(nt);if(!typed)return;typed=false;const k=D[cur].k,v=note.value;if(v!==(get(k).note||''))put(k,{note:v})}
+function put(k,ch){M[k]={...get(k),...ch};dirty.add(k);keep();paint();push()}
+$$('.mk').forEach(b=>b.onclick=()=>{flush();const k=D[cur].k,v=get(k).v===b.dataset.v?'':b.dataset.v;put(k,{v});if(v==='keep'){let n=D.findIndex((d,i)=>i>cur&&!get(d.k).v);if(n<0)n=D.findIndex(d=>!get(d.k).v);if(n>=0)setTimeout(()=>show(n),240)}else if(v==='change'){note.focus({preventScroll:true});note.scrollIntoView({block:'center'})}});
+note.oninput=()=>{typed=true;clearTimeout(nt);nt=setTimeout(flush,700)};note.onblur=flush;
+extra.value=get('_all').note||'';extra.oninput=()=>{clearTimeout(et);et=setTimeout(()=>put('_all',{note:extra.value}),700)};extra.onblur=()=>{if(extra.value!==(get('_all').note||''))put('_all',{note:extra.value})};
+const say=(t,w)=>{for(const e of [$('#saved'),$('#saved2')]){e.textContent=t;e.className='say'+(w?' warn':'')}};
+async function push(){if(!db||!ready){if(dirty.size)say(ready===null?'Kept on this phone only. Use Copy all my marks at the bottom and paste it in the chat.':'Saving',ready===null);return}
+ for(const k of [...dirty]){if(busy.has(k))continue;busy.add(k);dirty.delete(k);const m=get(k),d=D.find(x=>x.k===k);say('Saving');try{await db.doc('marks/'+k).set({v:m.v||'',note:m.note||'',name:d?d.n:'Anything else'});busy.delete(k);keep();if(dirty.has(k)){push();continue}if(!dirty.size)say('Saved')}catch(e){busy.delete(k);dirty.add(k);keep();say("Couldn't save just now. It's kept on this phone; I'll try again.",true);clearTimeout(push.t);push.t=setTimeout(push,6000)}}}
+(async()=>{const off=setTimeout(()=>{if(!db){ready=null;push()}},12000);try{db=await claude.use('db')}catch(e){}clearTimeout(off);if(!db){ready=null;push();return}ready=false;
+ db.collection('marks').onSnapshot(s=>{for(const x of s.docs){const k=x.id;if(dirty.has(k)){if(!ready){const o=x.data(),l=get(k);M[k]={v:l.v||o.v||'',note:l.note||o.note||''}}continue}if(busy.has(k))continue;const o=x.data();M[k]={v:o.v||'',note:o.note||''};if(k===D[cur].k&&!typed&&document.activeElement!==note)note.value=M[k].note;if(k==='_all'&&document.activeElement!==extra)extra.value=M[k].note}ready=true;keep();paint();push()},()=>{ready=null;push()})})();
+$('#copy').onclick=async()=>{flush();const L=D.filter(d=>get(d.k).v||get(d.k).note).map(d=>`${d.n}: ${get(d.k).v==='keep'?'keep':get(d.k).v==='change'?'change it':'not marked'}${get(d.k).note?'. '+get(d.k).note:''}`);if(get('_all').note)L.push('Anything else: '+get('_all').note);const t=L.join('\n')||'Nothing marked yet.';try{await navigator.clipboard.writeText(t);say('Copied')}catch(e){extra.value+=(extra.value?'\n\n':'')+t;extra.select();say('Select the text above to copy it.')}};
+$$('[data-go]').forEach(b=>b.onclick=()=>show(cur+ +b.dataset.go));$$('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint()});
+let sw=null;const st=$('#stage');st.onpointerdown=e=>sw=[e.clientX,e.clientY];st.onpointerup=e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+(dx<0?1:-1))};st.onpointercancel=()=>sw=null;
+onkeydown=e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)};
+addEventListener('pagehide',flush);show(cur);
+}</script></body></html>

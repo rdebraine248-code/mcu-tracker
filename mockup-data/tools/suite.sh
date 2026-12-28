@@ -41,6 +41,7 @@ ct83 expo mandarin
 ct83 ceiling worlds
 ct84 map touch
 ct85 open links
+ct85 locked
 ct85 boards sideways
 LIST
 for x in smoke feat ct32 ct36 ct37b $(seq -f 'ct%g' 38 78 | grep -vE 'ct(69|74|76)$') ct35 content swtest check; do echo $x; done; } | tr '\n' '\0' | xargs -0 -P 3 -I{} bash -c 't {}'

@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://t/'); await sleep(1800);
   await p.evaluate(() => { [...DATA.chapters, ...DATA.chars].forEach(c => c.items.forEach(i => { state.checks[ck(c, i.t)] = true; }));
-    state.eggs = Object.assign(state.eggs || {}, { compound: 1, raft: 1, collector: 1, damagecontrol: 1 }); state.collIn = 1; state.raftIn = 1; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
+    state.eggs = Object.assign(state.eggs || {}, { compound: 1, raft: 1, collector: 1 }); state.collIn = 1; state.raftIn = 1; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); });
   const at = () => p.evaluate(() => collMode + ':' + (collRec || (collMode === 'raft' ? 'list/' + rfTeamF : collMode === 'coll' ? 'list/' + cxHoldF : 'list')));
   const tap = async sel => { const h = await p.$('#collView ' + sel); if (!h) return false; await h.scrollIntoViewIfNeeded(); await h.tap(); await sleep(800); return true; };
   await p.evaluate(() => { openColl('cp'); }); await sleep(300); await p.evaluate(() => fileGo('A', 'wanda-maximoff')); await sleep(700);

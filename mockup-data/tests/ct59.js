@@ -1,4 +1,4 @@
-// every index opens with its place (October 2026): Damage Control's door is in Midtown as soon as Midtown is on the map (The Avengers), and the
+// every index opens with its place (October 2026; the field reports need none, ct85): the
 // Collector's on Knowhere as soon as Knowhere is (any title there, not only the ones he's in); the Compound and the Raft already did
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -13,7 +13,6 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   await watch(['The Avengers']);
   ok(await p.evaluate(() => atlSeenT('The Avengers') && !atlSeenT('Spider-Man: Homecoming')), 'only The Avengers is watched');
   await p.evaluate(() => { openAtlas(); atlSub('city', 'ny'); }); await sleep(800); await p.evaluate(() => atlSelect(document.getElementById('atlMap'), 'Midtown', true)); await sleep(800);
-  ok(await p.evaluate(() => !!document.querySelector('.atl-dc')), 'Midtown has Damage Control right away');
   await p.evaluate(() => closeAtlas()); await sleep(400);
   await watch(['Guardians of the Galaxy Vol. 3']);
   ok(await p.evaluate(() => !['Thor: The Dark World', 'Guardians of the Galaxy', 'Avengers: Infinity War'].some(atlSeenT)), 'none of the Collector\'s own titles is watched');
