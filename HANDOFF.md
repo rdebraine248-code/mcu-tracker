@@ -15,14 +15,13 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 - **main is at `9e22626`, live.** The live files were compared with the build and are the same.
 - **Waiting for "push": the title under every entry of a record opens that title's field report**, in the Compound, the Raft and the Collection (owner, 28 December 2026: "field report links to other indexes and they all link together but I dont think they link to field report do movie titles in the service record (at least for compound idk about raft and collection) should link to field report"). `stepRep`/`repOf`, `fileGo("R", title)`; it opens on the Briefing, back lands on the line you left (`ky` in the history step), only titles seen are links. Checked: all 6,708 entries, partway through the list, over the Network, 432 / 360 / 832 wide. The line "File transferred to the Raft" still opens the other index, not a report.
-- **Being shown, not approved: Assignments** (blocks `assignments-css` and `assignments`; the test build has them, main never does). Agent File › Assignments › "Request orders", or "Open an assignment" on any file seen in three titles or more. A watch list with its own ticks (`state.asg`), so it works on a rewatch; marking a title files its line of the report. Three written ones in `ORDERS`: The old man (Fury), Proof of death (Coulson), The same symbol (Jimmy Woo). Only watched titles are in one, and a written one doesn't close or give its debrief until every title in it is watched. The old man's 22 sightings were checked against the MCU wiki's "Stan Lee" and "Watcher Informant" pages; no actor's name in the app.
 - **Everything on the owner's list of 28 December is done:** the sideways pass, the design pass, the accuracy audit, and the new thing (the field reports). So are the notes that came after it: turning the phone, the Endgame hold, the first start's emblem and its lines.
 - **The last full suite: 88 of 88, on `266f432`.** `9e22626` changed only the first start's six lines and got the tests that cover them (smoke, feat, ct83 `sling`, ct86 `gate`).
 - **Not tried on a real phone by me:** turning it mid-egg, the first start's drawing, the pills' touch area, the field reports. The owner is the one who tries those; a note about one of them comes first.
 - **73 eggs, all approved:** Story 41, Atlas 15, Network & Comms 6, Character logs 4, Archives 4 (one on each index page), Elsewhere 3.
 - **The launch page is 3.69 MB, right at its limit of 3.7.** Before adding anything sizeable, move another big table into `data.<hash>.js` (`MOVE` in `mainsplit.py`).
-- `MOCKUP` blocks: `snapstones` (hands the test build all six Infinity Stones; main never gets it) and the two `assignments` ones above.
-- **Found and not fixed, waiting on the owner:** opening the app with no signal after exactly one visit gives a dead screen, because `sw.js` doesn't save `data.<hash>.js` until the second visit (a tested fix: in its install step, read the page and add that file too); nothing backs up or moves someone's progress; a shared link has no picture or description; no line says it's an unofficial fan project; at 320 px the start screen's two top labels overlap.
+- The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
+- **Known and left:** nothing in the browser version backs up or moves someone's progress (the owner's Android app does it for them; the save code was cut in October 2026). Safari on an iPhone has never been tried.
 
 **What went live on 28 December, newest first** (the owner's words, the reasons and the tests are in the Reference, "The 28 December 2026 round"):
 
@@ -38,7 +37,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## What's next
 
-**The owner's word on the two things above:** the title links (built, waiting for "push") and Assignments (a first look: does it stay). They asked for features, playability and content on 28 December 2026, so ideas are welcome again; one at a time, shown from the real app. No rounds of review, redesigns or eggs unless they ask.
+**Nothing is owed.** Assignments was shown and turned down (see "Done and closed"). They did ask for features, playability and content on 28 December 2026, so an idea is welcome when they ask; one at a time, shown from the real app, and first ask yourself whether they'd ever open it a second time. No rounds of review, redesigns or eggs unless they ask.
 
 Only if the owner asks: another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and splitting the Multiverse Saga into seven chapters (their answer to it on 28 December: "Why splitting multiverse? Also i mean it's fine the app is good").
 
@@ -65,6 +64,7 @@ All in `index.html`; search for the names.
 ## Done and closed (don't reopen, don't offer again)
 
 - New York (web-swinging, folding city) and Cases (the story's open questions): both turned down 28 December 2026 ("it doesn't fit whatsoever"; "Mcu isn't a mystery show"). The New York draft is still in `mockup-data/newyork/`; leave it until they say otherwise.
+- **Assignments** (28 December 2026: "No it will never be used ... this feature isnt it"): orders from Fury and others, a watch list with its own ticks made from any file, something to look for in every title. Shown working; the code is in commit `be740e8`. Don't bring it back, or a second set of ticks in any other form.
 - A full redesign (version 2.0, steel and slanted tabs): turned down 28 December 2026: "Pretty terrible no thank you." The app keeps its look and its organisation; don't offer pieces of it either.
 - Paths with bigger names on a panel ("I can't see the paths"). Drawn objects in the Collection ("looks uncanny in a bad way"; it keeps its line icons, and they may want it done another way one day). An insignia on closed character boxes.
 - On the field reports: a map, shelves of covers, a page in the movie's own look, a Briefing/Debrief switch that flips itself, one board with arrows, a way in from a title's name on the Timeline.

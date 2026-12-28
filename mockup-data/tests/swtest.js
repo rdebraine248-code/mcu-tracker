@@ -17,8 +17,12 @@ srv.listen(0, async () => { const base = `http://localhost:${srv.address().port}
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }), ctx = await b.newContext(), p = await ctx.newPage();
   await ctx.addInitScript(() => { if (!localStorage.getItem('mcu-watch-tracker-v1')) localStorage.setItem('mcu-watch-tracker-v1', JSON.stringify({ entered: 1, booted: 1, orderPicked: 1, checks: {} })); });
   const app = () => p.evaluate(() => !!document.getElementById('dock') && typeof state === 'object' && typeof THREATS !== 'undefined' && THREATS.length > 0).catch(() => false);   // the app, with its files' data
+  // opened once, never again until the signal is gone
+  let once; { const c1 = await b.newContext(), q = await c1.newPage(); await c1.addInitScript(() => { if (!localStorage.getItem('mcu-watch-tracker-v1')) localStorage.setItem('mcu-watch-tracker-v1', JSON.stringify({ entered: 1, booted: 1, orderPicked: 1, checks: {} })); });
+    await q.goto(base); await sleep(5000); mode = netMode = dataMode = 'down'; await q.goto(base, { timeout: 15000 }).catch(() => {}); await sleep(2500);
+    once = await q.evaluate(() => !!document.getElementById('dock') && typeof THREATS !== 'undefined' && THREATS.length > 0).catch(() => false); mode = netMode = dataMode = 'normal'; await c1.close(); }
   await p.goto(base); await sleep(4000); await p.reload(); await sleep(4000);   // installed, in control, the saved copy in place
-  const res = { controlled: await p.evaluate(() => !!navigator.serviceWorker.controller) };
+  const res = { offlineAfterOneVisit: once, controlled: await p.evaluate(() => !!navigator.serviceWorker.controller) };
   for (const m of ['cut', 'stall', 'down']) { mode = m; const t0 = Date.now(); let err = null;
     try { await p.goto(base, { timeout: 15000, waitUntil: 'domcontentloaded' }); } catch (e) { err = e.message.split('\n')[0]; }
     await sleep(1500); res[m] = { app: await app(), ms: Date.now() - t0 - 1500, err }; }

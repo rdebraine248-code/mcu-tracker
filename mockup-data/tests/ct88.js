@@ -1,0 +1,15 @@
+// the links from a record to its title's field report, the names on the incidents, and a tap on a box that is sliding shut (28 December 2026)
+// ROOT=out/mainroot node tests/ct88.js
+const { start } = require('../tour/tour.js'); const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+(async () => { const { b, p, errs } = await start(432, 936, {}); const w = ms => p.waitForTimeout(ms);
+  // every entry in the three indexes opens a report, and every name on a report or an incident opens a file
+  const r = await p.evaluate(() => { let plain = 0, n = 0; [[ALLIES, cpSteps], [THREATS, rfSteps], [COLLX, cxSteps]].forEach(([L, f]) => L.forEach(o => f(o).forEach(x => { n++; if (!repOf(x)) plain++; }))); const v = document.getElementById('collView'), dead = []; openColl('rep');
+    for (const T of repSeen()) for (const s of [0, 1]) { msSide = s; collRec = T; v.innerHTML = msHTML(T); v.querySelectorAll('[data-msp]').forEach(e => { const k = e.dataset.msp; if (!ixFile(k[0], k.slice(2))) dead.push(T + ' ' + k); }); }
+    const miss = DC.filter(dcSeen).flatMap(d => d.who.filter(x => !dcF(x)).map(x => d.id + ' ' + x)); closeColl(true); return { plain, n, dead, miss }; });
+  ok(r.n > 6000 && !r.plain, 'entries with no report ' + r.plain + ' of ' + r.n); ok(!r.dead.length, 'dead names ' + r.dead.slice(0, 4)); ok(!r.miss.length, 'missing from an incident ' + r.miss.slice(0, 4));
+  // in each index: a title far down the record, its report on the Briefing, and back to the same line
+  for (const [m, id, k] of [['cp', 'bucky-barnes', 6], ['raft', 'loki', 3], ['coll', 'shield', 5]]) { await p.evaluate(([m, id]) => { openColl(m); collShow(id); }, [m, id]); await w(300); const l = p.locator('#collView .rec-t').nth(k); await l.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); const y = await p.evaluate(() => collPanel.scrollTop); await l.tap(); await w(350);
+    const at = await p.evaluate(() => [collMode, msSide, atlSeenT(collRec)].join()); ok(at === 'rep,0,true', m + ' opened ' + at); await p.goBack(); await w(350); const bk = await p.evaluate(() => [collMode, collRec, collPanel.scrollTop]); ok(bk[0] === m && bk[1] === id && Math.abs(bk[2] - y) < 3, m + ' back at ' + bk + ' not ' + y); await p.goBack(); await w(200); await p.goBack(); await w(200); }
+  // a title tapped while its box is closing
+  await p.evaluate(() => { state.mode = 'chapters'; renderAll(); scrollTo(0, 0); openPanel(DATA.chapters[0], 'chapter', document.querySelector('.tile')); }); await w(700); const was = await p.evaluate(() => JSON.stringify(state.checks)); await p.evaluate(() => { closePanel(); document.querySelector('#panel .row').click(); }); await w(700); ok(await p.evaluate(x => JSON.stringify(state.checks) === x, was), 'a tap on a closing box changed something');
+  ok(!errs.length, 'errors ' + errs.slice(0, 2)); await b.close(); console.log(fails.length ? 'FAILED ' + fails.join(' | ') : 'ct88 ok'); process.exit(fails.length ? 1 : 0); })().catch(e => { console.log('FAILED ' + e.message.slice(0, 300)); process.exit(1); });
