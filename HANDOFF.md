@@ -13,7 +13,19 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (28 December 2026)
 
-- **main is at `69b2b23`** (28 December 2026; the owner: "Yes push it"): the old Paths page back, its names a step larger, and nothing else. Checked with the tests that cover it (smoke, feat, content, ct80 `variant`), not the full suite. **Nothing is waiting for a push.**
+- **main is at `69b2b23`** (28 December 2026; the owner: "Yes push it"): the old Paths page back, its names a step larger, and nothing else. Checked with the tests that cover it (smoke, feat, content, ct80 `variant`), not the full suite.
+- **Waiting for a push** (built 28 December 2026 from three notes; the full suite is running on it):
+  - **Turning the phone** ("When i am in landscape and a pill pops up then I switch the veritcla the pill is bigger than my phone screen ... things dont adapt if theyre midway theiugh animation and the orientation is switched"). One block in `index.html`,
+    "turning the phone while something is open or playing", does all of it. A pill up is refitted; the big quote line stands at 36% of whatever the height is; the Log's underline, Paths (same middle, and the fitted size if you hadn't zoomed) and an open
+    Atlas place (still open, same part of the map) carry over; **every list stays on the row you were reading** (`turnAt`: marked 140 ms after a scroll, not for 900 ms after a turn, so turning back comes back to the same row); the Accords, the Level 7
+    door and the end card lay themselves out again (`turnFit.set(element, fn)`: use it for anything new that sizes itself once).
+    **Scenes:** every `fxRun` (so every `pageFx`) is in `fxLive`; one that keeps its own time joins with `fxTrack(T, stop)`. On a turn each is ended through its own clean-up, and one less than 70% through starts again 320 ms later for the new shape. What starts again is
+    the list handed to `_again` at the end of the file: **add a new egg's start function there**, unless a finger holds or steers it (those just end: webAt, yondu, quantum past its middle, the Darkhold, Skrull, Mind Stone, Everybody's home). Its file isn't written until it has played (`fxTurning`).
+  - **Avengers: Endgame, held, plays On your left again** ("Maybe its checl it off and it plays then after that its holding the title?"): `rowEgg`, in any box or timeline, once it's checked off anywhere or has played. The Footage button in its case file is still there.
+  - **The first start's emblem** ("The initial drawing of the shiled logo when the app is first booted up is bugged and skips and spazzes"). Three causes: all ten outlines were drawn against one shared length, so they were done in a third of the time and then stood still;
+    the clock ran on real time, so whatever a busy phone couldn't draw was skipped (up to a second); and the glow was worked out again on every frame while the Network loaded on top. Now each outline has its own length and its own part of the time (`GATE_LN`), the clock moves
+    only with frames that were drawn (`gateClock`, at most 34 ms at a time), the lit emblem is drawn once and stamped (`gateLit`, `bootEagle`), and on a first start the Network waits until the home page is in.
+  - Test: ct86 (`pill line pages atlas scenes papers endgame gate`).
 - **The push before that, `28efff3`** (28 December 2026; the owner: "Yes run the full suite and push it all"): the sideways pass, the pill fix, the Network's rest at idle, the accuracy fixes, the redrawn emblems with their eggs (Thor's has the new hammer), the Story tops, Paths' names, the Agent File, the opening, the ungreyed Debrief, the Archives' egg cards without their chapter, and Logan's files.
   **The full suite passed on exactly that build: 85 of 85.** The live files were compared with the build and are the same.
 - **Then `7979614`** (28 December 2026; the owner: "Push fields report on main ill test it there. It should open on brief not debrief"): **the field reports**, opening on the Briefing, and nothing else. The live files were compared with the build and are the same.
@@ -1354,7 +1366,7 @@ python3 build_tb.py "what this test build is for"          # -> out/datapad-test
   is retired). It's at v149 (5 November 2026: the Time Machine and Six Degrees drafts) and otherwise matches main (b5e096e, pushed 5 November 2026: mutual connections; before it 6f22626, the sliding How they're connected card, and 835b077, pushed 5 November 2026: Dottie's episodes, Team Thor on Earth-16828, S.H.I.E.L.D.'s time travel on Earth-19859) except for the landscape mockup, which only it carries. Republish it whenever a mockup changes: copy `out/datapad-test.html` to the scratchpad
   and publish to that URL.
 
-- **The Endgame "On your left" egg plays once per datapad** (owner, November 2026: "forget the Endgame thing"): marking Endgame watched
+- **The Endgame "On your left" egg plays once per datapad by itself; from 28 December 2026 holding the title plays it again** (see the top part). Before that (owner, November 2026: "forget the Endgame thing"): marking Endgame watched
   again, by hand or by holding a list to mark it all, doesn't replay it. Don't reopen.
 
 - **A file's connections are a small web** (on main since 1 November 2026, replacing the three-row list) (owner, November 2026: "I like a preview of the web from network ... the
