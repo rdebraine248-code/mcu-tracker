@@ -10,6 +10,7 @@ import json
 s=open('out/main.html',encoding='utf8').read(); E=json.load(open('network/rel/uni/earth/earths.json',encoding='utf8'))
 s=s.replace('/*EARTHS*/{}', json.dumps({k:(v or {}).get('earth') for k,v in E.items()}),1).replace('/*NETWORK*/null','"url:network.html"',1); open('out/main.html','w',encoding='utf8').write(s)
 PY
+mkdir -p out/root && cp ../*.png ../manifest.webmanifest ../sw.js out/root/ && cp network/network-hub.html out/root/network.html   # a fresh checkout has no out/root, and without it the Network comes out empty
 cp out/main.html out/root/index.html && export ROOT=$PWD/out/root
 (cd network/src/prof && node hub2.js 2>&1 | tail -1 && node ord.js >/dev/null && node mapx.js >/dev/null && node relbake.js 2>&1 | tail -1 && node bake.js 2>&1 | tail -1 && cp ../network-hub.html ../../network-hub.html)
 python3 build_tb.py "$1" 2>&1 | grep -iE "error|bytes" || true

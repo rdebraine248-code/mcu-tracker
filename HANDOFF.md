@@ -5,21 +5,24 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Starting a new chat
 
-1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/confident-keller-mmbnw8`, not on main:** main holds only the built app. Start your session's own branch from it:
-   `git fetch origin claude/confident-keller-mmbnw8 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
+1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/vigilant-maxwell-sfr865`, not on main** (it carries on from `claude/confident-keller-mmbnw8`)**:** main holds only the built app. Start your session's own branch from it:
+   `git fetch origin claude/vigilant-maxwell-sfr865 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
 2. If the owner uploads a copy of this file and it differs from the branch's, the branch's is newer. There is only this one handoff; don't make another.
 3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
 4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
 
 ## Where things stand (28 December 2026, evening)
 
-- **main is at `9e22626`, live, and nothing is waiting for a push.** The live files were compared with the build and are the same. The branch's source builds exactly what's live.
+- **main is at `9e22626`, live.** The live files were compared with the build and are the same.
+- **Waiting for "push": the title under every entry of a record opens that title's field report**, in the Compound, the Raft and the Collection (owner, 28 December 2026: "field report links to other indexes and they all link together but I dont think they link to field report do movie titles in the service record (at least for compound idk about raft and collection) should link to field report"). `stepRep`/`repOf`, `fileGo("R", title)`; it opens on the Briefing, back lands on the line you left (`ky` in the history step), only titles seen are links. Checked: all 6,708 entries, partway through the list, over the Network, 432 / 360 / 832 wide. The line "File transferred to the Raft" still opens the other index, not a report.
+- **Being shown, not approved: Assignments** (blocks `assignments-css` and `assignments`; the test build has them, main never does). Agent File › Assignments › "Request orders", or "Open an assignment" on any file seen in three titles or more. A watch list with its own ticks (`state.asg`), so it works on a rewatch; marking a title files its line of the report. Three written ones in `ORDERS`: The old man (Fury), Proof of death (Coulson), The same symbol (Jimmy Woo). Only watched titles are in one, and a written one doesn't close or give its debrief until every title in it is watched. The old man's 22 sightings were checked against the MCU wiki's "Stan Lee" and "Watcher Informant" pages; no actor's name in the app.
 - **Everything on the owner's list of 28 December is done:** the sideways pass, the design pass, the accuracy audit, and the new thing (the field reports). So are the notes that came after it: turning the phone, the Endgame hold, the first start's emblem and its lines.
 - **The last full suite: 88 of 88, on `266f432`.** `9e22626` changed only the first start's six lines and got the tests that cover them (smoke, feat, ct83 `sling`, ct86 `gate`).
 - **Not tried on a real phone by me:** turning it mid-egg, the first start's drawing, the pills' touch area, the field reports. The owner is the one who tries those; a note about one of them comes first.
 - **73 eggs, all approved:** Story 41, Atlas 15, Network & Comms 6, Character logs 4, Archives 4 (one on each index page), Elsewhere 3.
 - **The launch page is 3.69 MB, right at its limit of 3.7.** Before adding anything sizeable, move another big table into `data.<hash>.js` (`MOVE` in `mainsplit.py`).
-- The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
+- `MOCKUP` blocks: `snapstones` (hands the test build all six Infinity Stones; main never gets it) and the two `assignments` ones above.
+- **Found and not fixed, waiting on the owner:** opening the app with no signal after exactly one visit gives a dead screen, because `sw.js` doesn't save `data.<hash>.js` until the second visit (a tested fix: in its install step, read the page and add that file too); nothing backs up or moves someone's progress; a shared link has no picture or description; no line says it's an unofficial fan project; at 320 px the start screen's two top labels overlap.
 
 **What went live on 28 December, newest first** (the owner's words, the reasons and the tests are in the Reference, "The 28 December 2026 round"):
 
@@ -35,11 +38,11 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## What's next
 
-**Nothing is owed.** Wait for what the owner brings: most likely a note after trying the above on their phone. They are tired and want the app finished and fun again, so **don't propose features, eggs, redesigns or rounds of review.**
+**The owner's word on the two things above:** the title links (built, waiting for "push") and Assignments (a first look: does it stay). They asked for features, playability and content on 28 December 2026, so ideas are welcome again; one at a time, shown from the real app. No rounds of review, redesigns or eggs unless they ask.
 
 Only if the owner asks: another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and splitting the Multiverse Saga into seven chapters (their answer to it on 28 December: "Why splitting multiverse? Also i mean it's fine the app is good").
 
-**The rule for anything new, if they ever ask for it:** a S.H.I.E.L.D. agent's datapad would have it, and it helps with the watch list. The Network is the model: explicit, means something, grows only with what you've watched, spoiler-safe. Nothing built on finding out what happens (it has to work on a rewatch), and nothing only a few films can fill.
+**When they ask for something new:** on 28 December 2026 they did: "I mesnt more features, playability, content and again features". "Has to help the watch list" and "no new writing" are **not** rules: "No new writing? Help the watch list? I mean I don't think those were necessarily my hard rule". They were single answers about single ideas. New writing is welcome, and something can be there for fun. What does hold: check "Done and closed" first, spoiler-safe, story facts checked, and show it from the real app. The Network is still the best example of one they loved (explicit, means something, grows with what you've watched).
 
 ## The newest pieces, and what to know before touching them
 
