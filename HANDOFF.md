@@ -39,6 +39,9 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 - Eggs: no quota for chapters, no eggs tied to one character's file or one line of a list, no list, label or marker pointing to an egg on its page.
 - Tile subtitles in the Agent File. The Time Machine and the Play page. The Egg Plan's old picks and backlog. The VisionQuest audit and the October pitches.
+- **Never propose again:** a build-your-own Avengers lineup, the Citadel at the end of time, a "Previously on" recap, "unlock characters as you meet them", scheduling anything for them.
+- **Features the owner cut:** the datapad Home screen (Story is the front page), J.A.R.V.I.S. search, sound and the sound board, the War Room, the TVA and Wakanda skins, the clearance exams, links and replies in
+  messages, the paper case-file look. Older cut eggs: every Falcon egg, Ship of Theseus, the Scarlet Witch egg, the touchable cases (the arc reactor, the Aether, the Rolex and the rest).
 - Egg ideas the owner turned down are listed in the Reference under "The egg rounds" (whips, the Void, a Compound group photo or check-in, a solid carved Dormammu, a Phoenix for Jean, and more). Look there before suggesting any change to an egg.
 
 ## The owner, and how to work with them
