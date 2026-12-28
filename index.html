@@ -585,9 +585,6 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .hf-codein{ display:block; width:calc(100% - 68px); box-sizing:border-box; padding:2px 6px; border:1px solid #3A4A6E; border-radius:6px; background:#0B1019; color:#EEF1F6; }
 .hf-strip{ display:flex; align-items:center; gap:10px; margin-top:12px; } .hf-strip i{ flex:1; height:18px; background:repeating-linear-gradient(90deg,#9FB3D1 0 2px,transparent 2px 4px,#9FB3D1 4px 5px,transparent 5px 8px,#9FB3D1 8px 11px,transparent 11px 13px); opacity:.55; } .hf-strip span{ font:11px 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; color:#7FA6D8; }
 .hf-cf{ margin:0; padding:4px 16px 24px; overflow-y:auto; } .hf-cf div{ padding:9px 0; border-top:1px solid #1E2638; } .hf-cf dt{ font:10.5px/1.4 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; text-transform:uppercase; color:#7FA6D8; } .hf-cf dd{ margin:3px 0 0; font:15px/1.45 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; color:#EEF1F6; }
-.hf-cf .hf-rpf dd{ margin-top:6px; }
-.hf-rp{ display:inline-flex; align-items:center; gap:8px; padding:9px 14px 9px 12px; border:1px solid #3A78C9; border-radius:999px; background:#13213A; color:#CFE4FF; font:12px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
-.hf-rp svg{ width:10px; height:10px; }
 .hf-cf dd.st-closed{ color:#7BD88F; } .hf-cf dd.st-open{ color:#FF8A7A; } .hf-cfw{ padding:12px 16px 28px; color:#8EA2C2; }
 .hf-pick{ position:fixed; inset:0 0 var(--dockh); z-index:5; display:flex; align-items:flex-end; justify-content:center; background:rgba(5,8,14,.72); animation:whihfade .2s ease both; }
 .hf-pickin{ width:100%; max-width:760px; max-height:78%; display:flex; flex-direction:column; border:1px solid #26314A; border-bottom:0; border-radius:16px 16px 0 0; background:#0D1320; }
@@ -1847,7 +1844,7 @@ if (!state.incConv) { const B = DATA.chars.find(c => c.id === "cx-incursions"), 
 boxDoneInit();
 
 /* ---------- saving: on this device ---------- */
-const endgameHas = () => Object.keys(state.checks).filter(k => state.checks[k] && k.endsWith("::Avengers: Endgame")).length;
+const endgameHas = () => Object.keys(state.checks).filter(k => state.checks[k] && /::Avengers: Endgame( Encore)?$/.test(k)).length;
 let endgameN = endgameHas(), saveWarned = false;   // how many lists have Avengers: Endgame checked, counted as the app opens; a new check plays On your left
 let dotsT = 0;
 function persist() {
@@ -1969,7 +1966,7 @@ function blTile() {
 function blPage() {
   const b = bl, e = b.e, pq = panel.querySelector(".pquote"), ms = Math.max(1600, b.end - Date.now());
   const l = document.createElement("p"), cs = pq ? getComputedStyle(pq) : null; l.className = "blline"; l.setAttribute("aria-hidden", "true");
-  Object.assign(l.style, { top: Math.round(innerHeight * .36) + "px", fontFamily: quoteFont(e), fontStyle: cs ? cs.fontStyle : "normal", fontSize: (b.q.length > 42 ? 24 : 30) + "px", lineHeight: "1.25", color: cs ? cs.color : e.fg });
+  Object.assign(l.style, { top: "36%", fontFamily: quoteFont(e), fontStyle: cs ? cs.fontStyle : "normal", fontSize: (b.q.length > 42 ? 24 : 30) + "px", lineHeight: "1.25", color: cs ? cs.color : e.fg });
   l.textContent = b.q; document.body.appendChild(l); b.els.push(l);
   if (!REDUCED) l.animate([{ opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)", offset: 600 / ms }, { opacity: 1, offset: 1 - 450 / ms }, { opacity: 0 }], { duration: ms, easing: "ease-in-out", fill: "forwards" });
   b.tm.push(setTimeout(() => {   // gone from the middle, and straight away in its place under the name
@@ -3091,7 +3088,8 @@ function hexCast(x, y) {
   wisps(x, y, true);
   Object.assign(ring.style, { left: x - R + "px", top: y - R + "px", width: 2 * R + "px", height: 2 * R + "px" });
   const opt = { duration: 2200, delay: 1100, easing: "cubic-bezier(.45,0,.3,1)", fill: "both" };
-  view.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], opt).onfinish = () => { view.style.clipPath = ""; document.body.dataset.hexEra = "0"; hexBusy = false; toast(HEX_ERAS[0].n, null, false, null, 1500, { hd: "" }); };
+  const grow = view.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], opt); grow.onfinish = () => { grow.cancel(); view.style.clipPath = "";   // out past every edge now: it covers the screen whichever way it's turned
+    document.body.dataset.hexEra = "0"; hexBusy = false; toast(HEX_ERAS[0].n, null, false, null, 1500, { hd: "" }); };
   ring.animate([{ transform: "scale(0)", opacity: 1 }, { transform: "scale(.85)", opacity: 1, offset: .85 }, { transform: "scale(1)", opacity: 0 }], opt);
 }
 function hexNext(x, y) {
@@ -3139,7 +3137,7 @@ panel.addEventListener("pointerdown", ev => {
   else if (h && bid && TITLE_EGGS[bid]) act = () => TITLE_EGGS[bid](h, x, y);
   else if (bid === "cx-werewolf-by-night" && !row && wmHit(x, y)) act = () => wolfEgg();
   else if (row && bid && BOX_ROW_EGGS[bid]) act = () => BOX_ROW_EGGS[bid](x, y, row);
-  else if (row && ROW_EGGS[row.dataset.t]) { const fn = ROW_EGGS[row.dataset.t]; act = () => fn(x, y, row); }
+  else if (row && rowEgg(row.dataset.t)) { const fn = rowEgg(row.dataset.t); act = () => fn(x, y, row); }
   const ANY = { "cx-hawkeye": [1000, 0, arrow], "cx-pruned-characters": [650, 0, () => alioth()], "ch-pruned-timelines": [650, 0, () => alioth()], "cx-the-sony-spider-men": [650, 0, () => sinister()], "cx-eternals": [650, 0, eternals], "cx-black-panther-wakanda": [650, 0, chargeStart], "cx-captain-america": [650, 0, shieldThrow],
     "cx-the-watcher": [650, 0, shatter], "ch-beyond-the-mcu": [650, 0, shatter] };
   if (!act && ANY[bid]) { const [a, b, fn] = ANY[bid]; pnlStart = [x, y]; pnlTimer = setTimeout(() => { pnlFired = true; fn(x, y); }, a + Math.random() * b); return; }
@@ -3290,7 +3288,7 @@ function openDossier(id, go) {
       const slg = ev.target.closest("[data-slgo]"); if (slg) { haptic(10); const cid = slg.dataset.slgo; closeDossier(true); if (openEntry) closePanel();
         openDossier("saga", { open: cid }); try { history.replaceState({ mcu: "log" }, ""); } catch (e) {} dockSync(); return; }
       if (el._skip && !ev.target.closest("button, a") && el._skip()) { haptic(6); return; }
-      const sd = ev.target.closest(".dl:not(.off)"), sf = sd && !sideOn && SIDE[dossierOpen + "|" + ((sd.querySelector("b") || {}).textContent || "")]; if (sf) { if (REDUCED) found({ sideGoose: "goose", sideMinutes: "minutes", sideLucky: "lucky", sideHerbie: "herbie" }[sf.name]); else sf(sd); return; }
+      const sd = ev.target.closest(".dl:not(.off)"), sf = sd && !sideOn && SIDE[dossierOpen + "|" + ((sd.querySelector("b") || {}).textContent || "")]; if (sf) { if (REDUCED) found({ sideGoose: "goose", sideMinutes: "minutes", sideLucky: "lucky", sideHerbie: "herbie" }[sf.name]); else _again(sf)(sd); return; }
       if (ev.target.closest(".dnone, .dwait, .dl.off")) { haptic(8); toast("No data on file.", null, false, null, 1500); }
     });
     // if you start scrolling yourself, the log stops steering
@@ -4241,7 +4239,7 @@ function atlZoomAt(map, f, sx, sy, ms) {
 const atlQueue = () => { if (!atlRaf) atlRaf = requestAnimationFrame(atlDraw); };
 function atlDraw() {
   atlRaf = 0; const map = document.getElementById("atlMap"); if (!map || !atlT) return;
-  const cv = map.querySelector("canvas"), W = map.clientWidth, H = map.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), T = atlT;
+  const cv = map.querySelector("canvas"), W = map.clientWidth, H = map.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), T = atlT; map._at = [T.x + W / 2 / T.k, T.y + H / 2 / T.k, T.k / atlKs(map).fit];   // what's in the middle and how close, for a turn of the phone
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   g.setTransform(dpr * T.k, 0, 0, dpr * T.k, -T.x * T.k * dpr, -T.y * T.k * dpr); const px = 1 / T.k;
@@ -5817,13 +5815,13 @@ function vormir(h, lifted) {
   if (REDUCED) { awardStone("soul", x, y); return; }
   // the fall into the dark; the orange glow; as it fades, the stone is left behind, and its line follows once it has risen;
   // the line fades and the dark holds a beat; only then does the box come back
-  const sc = fxScope(), T = 9700, at = ms => ms / T, W = innerWidth, H = innerHeight;
+  const sc = fxScope(), T = 9700, at = ms => ms / T;
   sc.animate([{ transform: lifted ? "translateY(12px)" : "none", transformOrigin: "50% 0" }, { transform: "rotate(4deg) translateY(80px) scale(.92)", transformOrigin: "50% 0", offset: at(1600) }, { transform: "rotate(4deg) translateY(80px) scale(.92)", transformOrigin: "50% 0", offset: at(8700) }, { transform: "none", transformOrigin: "50% 0", offset: at(9300) }, { transform: "none", transformOrigin: "50% 0" }], { duration: T, easing: "ease-in-out" });
   // both veils sit just under the pop-ups, so the stone's line shows over the dark
   veil("fxl", "z-index:89;background:#000", [{ opacity: 0 }, { opacity: 1, offset: at(1600) }, { opacity: 1, offset: at(8700) }, { opacity: 0 }], T);
   veil("fxl", "z-index:89;background:radial-gradient(ellipse 115% 90% at 50% 50%, rgba(255,226,160,1) 0%, rgba(255,170,70,.95) 22%, rgba(255,138,31,.55) 50%, rgba(255,120,20,.15) 75%, rgba(255,120,20,0) 95%)", [{ opacity: 0 }, { opacity: 0, offset: at(2560) }, { opacity: 1, offset: at(3350) }, { opacity: 1, offset: at(3850) }, { opacity: 0, offset: at(4700) }, { opacity: 0 }], T);
-  setTimeout(() => { burst(W / 2, H * .5, 50, ORANGE_C, 180, 30); haptic([40, 50, 140]); }, 3350);   // the buzz lands as the glow peaks
-  setTimeout(() => { awardStone("soul", W / 2, H * .5, true); }, 4750);
+  setTimeout(() => { burst(innerWidth / 2, innerHeight * .5, 50, ORANGE_C, 180, 30); haptic([40, 50, 140]); }, 3350);   // the buzz lands as the glow peaks
+  setTimeout(() => { awardStone("soul", innerWidth / 2, innerHeight * .5, true); }, 4750);
 }
 
 const ONLEFT_MS = 10260;   // until the screen is back; the Assemble pill waits for it
@@ -5919,14 +5917,14 @@ function winterSoldier() {
   const WORDS = ["Longing.", "Rusted.", "Seventeen.", "Daybreak.", "Furnace.", "Nine.", "Benign.", "Homecoming.", "One.", "Freight car."];
   if (REDUCED) return;
   wsOn = true;
-  const W = innerWidth, H = innerHeight, red = document.createElement("div"); red.className = "fx-soviet"; red.innerHTML = `<div class="hx-grain"></div>`; document.body.appendChild(red);
+  const red = document.createElement("div"); red.className = "fx-soviet"; red.innerHTML = `<div class="hx-grain"></div>`; document.body.appendChild(red);
   red.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, fill: "both" });
   // each word gets its own patch of the screen, so they surface in different places and never pile up
   const cells = WORDS.map((_, k) => k).sort(() => Math.random() - .5);
   WORDS.forEach((txt, k) => setTimeout(() => {
     const c = cells[k], col = c % 2, row = Math.floor(c / 2), w = document.createElement("div"); w.className = "fx-word"; w.textContent = txt; document.body.appendChild(w);
-    const x = W * (.08 + col * .48 + Math.random() * .14), y = H * (.12 + row * .16 + Math.random() * .05), rot = (Math.random() - .5) * 5;
-    w.style.left = Math.min(x, W - w.offsetWidth - 12) + "px"; w.style.top = y + "px";
+    const W = innerWidth, x = W * (.08 + col * .48 + Math.random() * .14), rot = (Math.random() - .5) * 5;
+    w.style.left = Math.min(x, W - w.offsetWidth - 12) / W * 100 + "%"; w.style.top = (.12 + row * .16 + Math.random() * .05) * 100 + "%";   // a share of the screen, so they stay apart if it's turned
     w.animate([{ opacity: 0, filter: "blur(6px)", transform: `rotate(${rot}deg) translateY(4px)` }, { opacity: .85, filter: "blur(0)", transform: `rotate(${rot}deg)`, offset: .3 },
       { opacity: .5, offset: .45 }, { opacity: .8, offset: .55 }, { opacity: 0, filter: "blur(4px)", transform: `rotate(${rot}deg) translateY(-6px)` }], { duration: 3200, easing: "ease-in-out", fill: "both" }).onfinish = () => w.remove();
     haptic(10);
@@ -5971,7 +5969,7 @@ window.addEventListener("click", ev => { if (Date.now() < doomBlockUntil) { ev.s
 /* ---------- the Agent File: every achievement, read from your progress; secret ones stay ??? until found.
    Tap a locked one 10 times for a hint, 20 times for exactly what to do. ---------- */
 function found(id, ms) {
-  state.eggs = state.eggs || {}; if (state.eggs[id]) return;
+  state.eggs = state.eggs || {}; if (state.eggs[id] || fxTurning) return;   // cut short to start again the other way round: it's filed when that one has played
   const mark = () => { if (state.eggs[id]) return; state.eggs[id] = 1; persist(); };
   if (ms) setTimeout(mark, ms); else mark();
 }
@@ -6569,10 +6567,9 @@ function caseFile(film) {
   const fp = document.getElementById("filePanel"); let pk = fp.querySelector(".hf-pick"); if (pk) pk.remove();
   const R = CASES[film]; pk = document.createElement("div"); pk.className = "hf-pick"; pk.setAttribute("role", "dialog"); pk.setAttribute("aria-label", "Case file");
   pk.innerHTML = `<div class="hf-pickin hf-case"><div class="hf-pickh"><span>Case file · ${esc(MISSION_NAMES[film] || film.replace("Avengers: ", ""))}</span><button type="button" data-ava-x aria-label="Close">&times;</button></div>
-    ${R ? `<dl class="hf-cf">${film === "Avengers: Endgame" && state.onLeftSeen && !REDUCED ? `<div class="hf-rpf"><dt>Footage</dt><dd><button type="button" class="hf-rp" data-replay><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Play the recording</button></dd></div>` : ""}${(state.codename ? [...R.slice(0, 5), ["Assigned", asAgent(state.codename)], ...R.slice(5)] : R).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${k === "Status" ? ` class="st-${v.toLowerCase()}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="hf-cfw">No data.</p>`}</div>`;
+    ${R ? `<dl class="hf-cf">${(state.codename ? [...R.slice(0, 5), ["Assigned", asAgent(state.codename)], ...R.slice(5)] : R).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${k === "Status" ? ` class="st-${v.toLowerCase()}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="hf-cfw">No data.</p>`}</div>`;
   fp.appendChild(pk); haptic(8); hfPickNav();
-  pk.addEventListener("click", ev => { if (ev.target === pk || ev.target.closest("[data-ava-x]")) hfPickClose();
-    else if (ev.target.closest("[data-replay]")) { haptic(12); hfPickClose(); setTimeout(endgameCharge, 250); } });   // the Endgame charge, once you've seen it, plays again from its case file
+  pk.addEventListener("click", ev => { if (ev.target === pk || ev.target.closest("[data-ava-x]")) hfPickClose(); });
 }
 // a report or the picture picker gets its own step back, added by the tap that opens it; closing it by hand takes that step back too
 const hfPickNav = () => { if (!navAt("hfpick")) try { history.pushState({ mcu: "hfpick" }, ""); } catch (e) {} };
@@ -6681,7 +6678,12 @@ function fxCanvas(z) {
   const g = cv.getContext("2d"); g.scale(dpr, dpr); return { cv, g, W, H };
 }
 // T is the longest it can run; a frame that returns true has finished early, and done follows straight away
-function fxRun(T, frame, done) { const t0 = performance.now(); let last = t0; const f = now => { const t = Math.max(0, now - t0), dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; const over = frame(t, dt) === true; if (t < T && !over) requestAnimationFrame(f); else if (done) done(); }; requestAnimationFrame(f); }
+function fxRun(T, frame, done) { const t0 = performance.now(), run = { T, t: 0, again: fxAgain && (!fxAgain.at || t0 - fxAgain.at < 1500) ? fxAgain : null }; let last = t0, on = true; fxAgain = null; fxLive.add(run);
+  const end = () => { if (!on) return; on = false; fxLive.delete(run); if (done) done(); }; run.end = end;   // ended early by a turn of the phone, it tidies up the way it always does
+  const f = now => { if (!on) return; const t = run.t = Math.max(0, now - t0), dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; const over = frame(t, dt) === true; if (t < T && !over) requestAnimationFrame(f); else end(); }; requestAnimationFrame(f); }
+// a scene that keeps its own time joins in the same way: how long it is, and how it's ended early. What comes back is called when it's over by itself
+function fxTrack(T, stop) { const t0 = performance.now(), run = { T, get t() { return performance.now() - t0; }, again: fxAgain && (!fxAgain.at || t0 - fxAgain.at < 1500) ? fxAgain : null, end: () => { if (fxLive.delete(run)) stop(); } }; fxAgain = null; fxLive.add(run); return () => fxLive.delete(run); }
+const fxLive = new Set(); let fxAgain = null, fxTurning = false;   // what's playing now, how the next one to start would start again, and whether the phone has just been turned under it
 // a soft round puff, drawn once and stamped many times (much lighter than a gradient per particle)
 const PUFFS = {};
 function puffSprite(rgb) {
@@ -6804,6 +6806,9 @@ const ROW_EGGS = {
   "Guardians of the Galaxy Vol. 2": (x, y) => yondu(x, y),
   "Secret Invasion": (x, y, el) => skrull(x, y, el)
 };
+// On your left plays by itself the first time Avengers: Endgame is checked off; from then on a hold on the title plays it again (owner, 28 December 2026: "Maybe its checl it off and it plays then after that its holding the title?"). Captain America's box has the film as its Encore
+["Avengers: Endgame", "Avengers: Endgame Encore"].forEach(t => { ROW_EGGS[t] = () => { if (!REDUCED) endgameCharge(); }; });
+const rowEgg = t => /^Avengers: Endgame( Encore)?$/.test(t) && !state.onLeftSeen && !endgameHas() ? null : ROW_EGGS[t];
 // any title held in these boxes
 const BOX_ROW_EGGS = {};
 const QUOTE_EGGS = {};
@@ -6817,8 +6822,8 @@ let laneTimer = null, laneFired = false, laneStart = null;
 document.getElementById("view").addEventListener("pointerdown", ev => {
   laneFired = false; clearTimeout(laneTimer); laneStart = null;
   const row = ev.target.closest(".tl-row"); if (!row || state.mode !== "timeline") return;
-  if (ROW_EGGS[row.dataset.tl] && ev.target.closest(".tl-node, .tl-text")) {
-    laneStart = [ev.clientX, ev.clientY]; const x = ev.clientX, y = ev.clientY, li = row.closest("li"), fn = ROW_EGGS[row.dataset.tl];
+  if (rowEgg(row.dataset.tl) && ev.target.closest(".tl-node, .tl-text")) {
+    laneStart = [ev.clientX, ev.clientY]; const x = ev.clientX, y = ev.clientY, li = row.closest("li"), fn = rowEgg(row.dataset.tl);
     laneTimer = setTimeout(() => { laneFired = true; fn(x, y, li); }, 650);
     return;
   }
@@ -8430,7 +8435,7 @@ function netSync() { const w = document.getElementById("netFrame").contentWindow
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
-if (NET_SRC) addEventListener("load", () => setTimeout(netLoad, 1000));   /* while the boot screen still plays */
+if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
@@ -8956,7 +8961,7 @@ function snapSheetBits(p) { const L = snapLSNames(p.id);
 
 /* ---------- Character Map: drag to pan, pinch or scroll to zoom, tap a stop or a line ---------- */
 let mapOpen = false, mapBuilt = false, mapFocusI = null;
-const MV = { s: 1, tx: 0, ty: 0 };
+const MV = { s: 1, tx: 0, ty: 0, w: 0, h: 0 };
 // a line in Paths keeps its character's name back until you've met them, the same as their box, their insignia and their Agent File card
 // a name on the map is hidden until it's known, the same test as everywhere else: a multiverse box you haven't opened still shows its name once
 // you've earned its insignia (on the Sacred Timeline you never open the box)
@@ -9000,7 +9005,7 @@ function mapApplyNow() {
   g.style.setProperty("--nf", Math.max(13, Math.min(MAP.dy * .74, MAP_NF / MV.s)).toFixed(2) + "px");
 }
 function mapFit() {
-  const v = document.getElementById("mapView"), M = MAP;
+  const v = document.getElementById("mapView"), M = MAP; MV.w = v.clientWidth; MV.h = v.clientHeight;
   MV.s = Math.max(.5, Math.min(1, (v.clientHeight - 10) / M.h)); MV.ty = 6;
   // the view opens on Iron Man, where most of the lines start, instead of the older films only a few lines pass through
   const im = M.cols.findIndex(c => c.t === "Iron Man");
@@ -9223,17 +9228,36 @@ setInterval(() => {
 }
 /* ---------- the front door, the very first time only (and after Reset datapad): a S.H.I.E.L.D. terminal powers on and the eagle traces itself in.
    Tap to initialize: the terminal boots, clears away, and the home page itself initializes piece by piece ---------- */
-const GATE = { run: 0, t0: 0, tap: null, skip: 0, done: false, buzz: {} };
+const GATE = { run: 0, t: 0, at: 0, tap: null, done: false, buzz: {} };
 const gBuzz = (k, p) => { if (GATE.buzz[k]) return; GATE.buzz[k] = 1; haptic(p); };   // each beat of the boot buzzes once
 const GATE_LOGO = () => { const g = document.getElementById("gate"); return [g.clientWidth / 2, Math.round(g.clientHeight * .4)]; };
 function showGate() {
   const g = document.getElementById("gate"); g.hidden = false; g.style.opacity = ""; document.body.style.overflow = "hidden";
-  Object.assign(GATE, { run: GATE.run + 1, t0: performance.now(), tap: null, skip: 0, done: false, buzz: {}, boot: false });
+  Object.assign(GATE, { run: GATE.run + 1, t: 0, tap: null, done: false, buzz: {}, boot: false });
   if (REDUCED) { gateFrame(2600); return; }
-  const run = GATE.run, loop = () => { if (GATE.run !== run || g.hidden) return; gateFrame(performance.now() - GATE.t0 + GATE.skip); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  // it holds on the launch picture until its lettering is here and the app has finished waking up behind it (a second and a half at most), then plays
+  let ready = 0; const go = () => { ready = 1; }; setTimeout(go, 1500); try { document.fonts.load("11px 'Share Tech Mono'").then(() => setTimeout(go, 60), go); } catch (e) { go(); }
+  gateClock(gateFrame, () => ready);
+}
+// the opening's clock moves on only with frames that were really drawn: a phone still busy starting up makes it wait, it never makes it skip. Only while the emblem is being drawn on a first start: after that, and on every launch after it, it keeps real time, so a slow phone isn't kept waiting (owner, 28 December 2026: "The initial drawing of the shiled logo ... skips and spazzes")
+function gateClock(frame, ready) {
+  const g = document.getElementById("gate"), run = GATE.run; let last = 0, calm = 0; const loop = now => { if (GATE.run !== run || g.hidden) return; const d = last ? now - last : 0; last = now; if (d > 0 && d < 60) calm++; else calm = 0;
+    if (GATE.t > 0 || !ready || (ready() && (calm > 2 || now - GATE.at > 2500))) GATE.t += Math.max(1, ready && GATE.tap == null && GATE.t < 2600 ? Math.min(40, d) : d); frame(GATE.t); requestAnimationFrame(loop); }; GATE.at = performance.now(); requestAnimationFrame(loop);
 }
 // the eagle, from the app's own traced S.H.I.E.L.D. emblem, and the length of its outline so it can be drawn in
-const GATE_EP = new Path2D(EMBLEMS.eagle.l[1].d), GATE_EL = (() => { try { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", EMBLEMS.eagle.l[1].d); return p.getTotalLength(); } catch (e) { return 900; } })();
+const GATE_EP = new Path2D(EMBLEMS.eagle.l[1].d), GATE_LN = (() => {   // each of its outlines on its own, with its length and when it's drawn (from, to, out of 1): the ring first, then the eagle, then the feathers in pairs from the top down
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"), L = EMBLEMS.eagle.l[1].d.split(/(?=M)/).filter(d => d.trim()).map(d => { let n = 200, y = 32, h = 0; try { p.setAttribute("d", d); n = p.getTotalLength(); let y0 = 99, y1 = 0; for (let i = 0; i <= 24; i++) { const q = p.getPointAtLength(n * i / 24).y; y0 = Math.min(y0, q); y1 = Math.max(y1, q); } y = (y0 + y1) / 2; h = y1 - y0; } catch (e) {} return { p: new Path2D(d), n, y, h }; });
+  const big = L.filter(l => l.n > 140), bird = L.filter(l => l.n <= 140 && l.n > 60), fe = L.filter(l => l.n <= 60).sort((a, b) => a.y - b.y); big.forEach((l, i) => { l.a = i * .06; l.b = .62 + i * .06; }); bird.forEach((l, i) => { l.a = .24 + i * .08; l.b = .90 + i * .04; }); fe.forEach((l, i) => { l.a = .42 + (i >> 1) * .10; l.b = l.a + .38; }); return L; })();
+// the lit emblem and its glow, drawn once at the size it's needed and stamped after that: working the glow out again on every frame was too much for a phone. Two strengths of halo, so it can breathe between them
+let GATE_LIT = null;
+function gateLit(size, dpr) {
+  const px = Math.round(size * dpr); if (GATE_LIT && GATE_LIT.px === px) return GATE_LIT; const pad = Math.round(px * .22), mk = (glow, only) => { const c = document.createElement("canvas"); c.width = c.height = px + pad * 2; const x = c.getContext("2d"); x.translate(pad, pad); x.scale(px / 64, px / 64);
+    const gr = x.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9"); if (glow) { x.shadowColor = "rgba(150,200,255,.85)"; x.shadowBlur = glow; } x.fillStyle = only ? "#fff" : gr; x.fill(GATE_EP, "evenodd"); if (only) { x.shadowColor = "transparent"; x.globalCompositeOperation = "destination-out"; x.fill(GATE_EP, "evenodd"); } return c; };
+  return (GATE_LIT = { px, pad, k: (px + pad * 2) / px, on: mk(0), lo: mk(14 * dpr / 2, 1), hi: mk(28 * dpr / 2, 1) });
+}
+// the terminal's scanlines, one strip repeated
+let GATE_SCAN = null;
+function gateScan(c, W, H, t) { if (!GATE_SCAN) { const s = document.createElement("canvas"); s.width = 1; s.height = 3; const x = s.getContext("2d"); x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(0, 0, 1, 1); GATE_SCAN = c.createPattern(s, "repeat"); } const y = (t / 40) % 3; c.save(); c.imageSmoothingEnabled = false; c.translate(0, y); c.fillStyle = GATE_SCAN; c.fillRect(0, -3, W, H + 6); c.restore(); }
 const gType = (s, t0, t, cps) => s.slice(0, Math.max(0, Math.floor((t - t0) / 1000 * (cps || 40))));
 function gateLog() {
   const T = Object.keys(ATL_ORDER), seen = T.filter(atlSeenT).length, pct = T.length ? Math.round(seen / T.length * 100) : 0;
@@ -9267,12 +9291,11 @@ function gateFrame(t) {
   // the eagle: traced in, then lit; it waits, breathing, until tapped, then makes room for the log as the terminal boots. It keeps its size, and the two of them fill the screen (owner, 28 December 2026)
   const lift = easeIO(bt / 600), low = H < 470, NL = 6, fz = Math.min(13.5, (W - 56) / (low ? 45 : 23)), room = H - top - 46 - (low ? 62 : 170 + 92 + 46), rh = Math.max(20, Math.min(42, room / NL)), gp = low ? 0 : Math.max(0, Math.min(40, (room - rh * NL) * .3)), big = low ? Math.min(170, H - top - 110) : Math.min(170, 170 + room - rh * NL), all = big + 92 + gp + rh * NL + 46,
      ex = low ? lerp(cx, W * .21, lift) : cx, es = lerp(170, big, lift) / 64, ey = lerp(ly, low ? (top + H) / 2 - 18 : top + 26 + Math.max(0, H - top - 46 - all) * .42 + big / 2, lift),   // sideways it moves to the left, with the log beside it
-     draw = easeIO((t - 900) / 1200), fill = easeIO((t - 1900) / 600);
+     draw = clamp((t - 900) / 1250), fill = easeIO((t - 1900) / 600);
   const breathe = tp == null && t > 2500 ? .5 + .5 * Math.sin((t - 2500) / 520) : 0, scan = tp == null ? clamp((t - 2400) / 600) : clamp(bt / 500);
+  if (fill > 0) { const lit = gateLit(Math.max(170, big), dpr), w = 64 * es * lit.k, put = (im, a) => { if (a > .004) { c.globalAlpha = a; c.drawImage(im, ex - w / 2, ey - w / 2, w, w); } }; put(lit.lo, fill * (1 - breathe)); put(lit.hi, fill * breathe); put(lit.on, fill); c.globalAlpha = 1; }
   c.save(); c.translate(ex - 32 * es, ey - 32 * es); c.scale(es, es);
-  if (fill > 0) { const gr = c.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9");
-    c.globalAlpha = fill; c.shadowColor = "rgba(150,200,255,.85)"; c.shadowBlur = (14 + 14 * breathe) * fill; c.fillStyle = gr; c.fill(GATE_EP, "evenodd"); c.shadowBlur = 0; c.globalAlpha = 1; }
-  if (draw > 0) { c.setLineDash([GATE_EL * draw, GATE_EL]); c.strokeStyle = `rgba(${C},${1 - fill * .6})`; c.lineWidth = .5; c.shadowColor = `rgb(${C})`; c.shadowBlur = 8; c.stroke(GATE_EP); c.setLineDash([]); c.shadowBlur = 0; }
+  if (draw > 0) { c.lineCap = "round"; const al = 1 - fill * .6; GATE_LN.forEach(l => { const k = easeIO((draw - l.a) / (l.b - l.a)); if (k <= 0) return; c.setLineDash(k < 1 ? [l.n * k, l.n * 2] : []); [[2.6, .09], [1.4, .2], [.5, 1]].forEach(([wd, a]) => { c.lineWidth = wd; c.strokeStyle = `rgba(${C},${a * al})`; c.stroke(l.p); }); }); c.setLineDash([]); c.lineCap = "butt"; }
   if (scan > 0 && scan < 1) { c.save(); c.clip(GATE_EP, "evenodd"); const sy = scan * 70 - 3, sg = c.createLinearGradient(0, sy - 6, 0, sy + 2); sg.addColorStop(0, "rgba(143,224,255,0)"); sg.addColorStop(1, "rgba(220,245,255,.95)"); c.fillStyle = sg; c.fillRect(0, sy - 6, 64, 8); c.restore(); }
   c.restore();
   c.textAlign = "center"; c.font = "10px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = "rgba(200,215,235,.75)";   // the agency's name under its emblem
@@ -9288,15 +9311,14 @@ function gateFrame(t) {
     if (bt > 2050 && !GATE.done) gateOpen(); }
   c.restore();
   // a faint scanline texture over the whole screen
-  c.fillStyle = "rgba(0,0,0,.18)"; for (let y = (t / 40) % 3; y < H; y += 3) c.fillRect(0, y, W, 1);
+  gateScan(c, W, H, t);
 }
 // tap the eagle: the boot runs. A tap before it's finished drawing just skips to it
 function gateTap() {
   if (GATE.boot) { bootClose(); return; }
-  const t = performance.now() - GATE.t0 + GATE.skip;
   if (REDUCED) { gateOpen(); return; }
-  if (t < 2500) { GATE.skip += 2500 - t; return; }
-  if (GATE.tap != null) return; GATE.tap = t;   // (the press itself already buzzes, like every button)
+  if (GATE.t < 2500) { GATE.t = 2500; return; }
+  if (GATE.tap != null) return; GATE.tap = GATE.t;   // (the press itself already buzzes, like every button)
 }
 document.getElementById("gate").addEventListener("click", gateTap);
 // every launch after the first: the datapad switching back on. Its first frame is the picture the browser shows while the app loads (the lit
@@ -9304,17 +9326,17 @@ document.getElementById("gate").addEventListener("click", gateTap);
 // emblem with it, the emblem comes forward, the terminal knows you, and it clears to the page. A tap skips straight to the page
 const BOOT_S = 120;
 const BOOT_SPLASH = { dy: -17, size: 30 };   // where the phone's own launch screen puts the emblem, and how big (measured on a Galaxy, in page pixels from the middle of the screen)
-function bootEagle(c, cx, cy, size, glow) {   // the emblem fully lit; glow is its halo, in canvas pixels
-  const es = size / 64; c.save(); c.translate(cx - 32 * es, cy - 32 * es); c.scale(es, es);
-  const gr = c.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9");
-  c.shadowColor = "rgba(150,200,255,.85)"; c.shadowBlur = glow; c.fillStyle = gr; c.fill(GATE_EP, "evenodd"); c.restore();
+function bootEagle(c, cx, cy, size, glow) {   // the emblem fully lit; glow is its halo, in canvas pixels, for the size it's going to
+  const B = bootEagle.c = bootEagle.c || {}, dpr = Math.min(2, devicePixelRatio || 1), big = size > BOOT_SPLASH.size + .5, px = Math.round((big ? BOOT_S : size) * dpr), g = big ? BOOT_S * .07 * dpr : glow, key = px + "|" + g.toFixed(1), pad = Math.ceil(g * 2.4);
+  if (!B[key]) { const k = document.createElement("canvas"), x = k.getContext("2d"); k.width = k.height = px + pad * 2; x.translate(pad, pad); x.scale(px / 64, px / 64); const gr = x.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9"); x.shadowColor = "rgba(150,200,255,.85)"; x.shadowBlur = g; x.fillStyle = gr; x.fill(GATE_EP, "evenodd"); B[key] = k; }
+  const w = size * (px + pad * 2) / px; c.drawImage(B[key], cx - w / 2, cy - w / 2, w, w);
 }
 const bootSplash = (c, W, H, dpr) => bootEagle(c, W / 2, H / 2 + BOOT_SPLASH.dy, BOOT_SPLASH.size, BOOT_SPLASH.size * .13 * dpr);   // the browser's launch screen, redrawn
 function showBoot() {
   if (REDUCED) return;
   const g = document.getElementById("gate"); g.hidden = false; g.style.opacity = ""; document.body.style.overflow = "hidden"; g.querySelector(".gseal").setAttribute("aria-label", "Skip");
-  Object.assign(GATE, { run: GATE.run + 1, t0: performance.now(), tap: null, skip: 0, done: false, buzz: {}, boot: true });
-  const run = GATE.run, loop = () => { if (GATE.run !== run || g.hidden) return; bootFrame(performance.now() - GATE.t0); requestAnimationFrame(loop); }; bootFrame(0); requestAnimationFrame(loop);
+  Object.assign(GATE, { run: GATE.run + 1, t: 0, tap: null, done: false, buzz: {}, boot: true });
+  bootFrame(0); gateClock(bootFrame);
 }
 function bootFrame(t) {
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
@@ -9342,7 +9364,7 @@ function bootFrame(t) {
   const pb = clamp((t - 740) / 520), bw = Math.min(220, W - 56), bx = cx - bw / 2, by = sub + 44;
   if (t > 740) { c.strokeStyle = `rgba(${C},.35)`; c.strokeRect(bx + .5, by + .5, bw - 1, 6); c.fillStyle = `rgba(${C},.85)`; c.fillRect(bx + 2, by + 2, (bw - 4) * easeIO(pb), 3);
     c.font = "10px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = pb < 1 ? "rgba(200,215,235,.6)" : "rgba(110,235,160,.95)"; c.fillText(pb < 1 ? "RESUMING SESSION " + Math.round(easeIO(pb) * 100) + "%" : "ACCESS GRANTED", cx, by + 22); if (pb >= 1) gBuzz("granted", [12, 30, 18]); }
-  c.fillStyle = `rgba(0,0,0,${.18 * on})`; for (let y = (t / 40) % 3; y < H; y += 3) c.fillRect(0, y, W, 1);   // the terminal's scanlines
+  c.globalAlpha = on; gateScan(c, W, H, t); c.globalAlpha = 1;   // the terminal's scanlines
   if (t > 1450) bootClose();
 }
 function bootClose() {
@@ -10251,8 +10273,45 @@ function altBox(a) {
   if (m && b) { const c = document.createElement("div"); c.className = "lcol"; m.before(c); c.append(m, b); }
   const tk = document.getElementById("whih"), fit = () => document.documentElement.style.setProperty("--tkh", tk && !tk.hidden && tk.classList.contains("in") ? tk.offsetHeight + "px" : "0px");
   if (tk) new MutationObserver(fit).observe(tk, { attributes: true, attributeFilter: ["class", "hidden"] }); fit(); }
-// turning the phone redraws the Atlas for its new shape (map beside the list, or over it)
-{ const q = matchMedia("(orientation: landscape) and (max-height: 540px)"); if (q.addEventListener) q.addEventListener("change", () => { if (atlOpen) renderAtlas(); }); }
+/* ---------- turning the phone while something is open or playing (owner, 28 December 2026: "The pill is bigger than my phone screen", "things dont adapt if theyre midway theiugh animation and the orientation is
+   switched"). A pill, the Log's header, Paths and an open place in the Atlas fit the new way round at once, and a long list stays on the row you were reading. A scene is laid out for the screen it started on, so it
+   stops and starts again for the new one; one that's nearly over, or held by a finger, just ends ---------- */
+const turnFit = new Map();   // things in front of you that size themselves: how each lays itself out again
+const turnAt = new Map();   // for every list that's been scrolled: the row you were reading, and how far down the screen it was
+{ let hush = 0; const wait = new Map(), box = t => t === document ? document.scrollingElement : t;
+  const mark = sc => { wait.delete(sc); if (Date.now() < hush || !sc.isConnected || !sc.clientHeight) return; if (sc.scrollTop < 8) { turnAt.delete(sc); return; }
+    const root = sc === document.scrollingElement, b = root ? { top: 0, left: 0, width: innerWidth, height: innerHeight } : sc.getBoundingClientRect(); let e = null;
+    for (const [fx, fy] of [[.3, .34], [.3, .4], [.7, .34], [.5, .5], [.5, .25]]) { e = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).find(q => q !== sc && q !== document.body && sc.contains(q) && !q.closest(".dock, #logHead, .whih, .toast, .fx-lock") && (!root || !q.closest(".panel, .dossier, .filepanel, .mappanel, .netpanel")) && q.getBoundingClientRect().height < b.height * .5); if (e) break; }
+    if (!e) return; while (e.parentElement && e.parentElement !== sc && e.parentElement.getBoundingClientRect().height < b.height * .34) e = e.parentElement;
+    turnAt.set(sc, { e, y: (e.getBoundingClientRect().top - b.top) / b.height }); };
+  document.addEventListener("scroll", ev => { const sc = box(ev.target); if (!sc || !sc.getBoundingClientRect || Date.now() < hush) return; clearTimeout(wait.get(sc)); wait.set(sc, setTimeout(mark, 140, sc)); }, { capture: true, passive: true });
+  const keep = () => turnAt.forEach(({ e, y }, sc) => { if (!sc.isConnected || !e.isConnected) { turnAt.delete(sc); return; } const root = sc === document.scrollingElement, b = root ? { top: 0, height: innerHeight } : sc.getBoundingClientRect(), q = e.getBoundingClientRect(); if (!b.height || !q.height) return;
+    if (root && lockY !== null) { const y0 = parseFloat(document.body.style.top) || 0; lockY = Math.max(0, q.top - y0 + netSat() - y * b.height); document.body.style.top = (netSat() - lockY) + "px"; return; }   // the page waiting behind an open one comes back on the same row too
+    const d = q.top - b.top - y * b.height; if (Math.abs(d) > 1) sc.scrollTo({ top: sc.scrollTop + d, behavior: "instant" }); });
+  // a pill already up: as wide as this screen lets it be, and as tall as its words then need. One still opening opens at once
+  const pill = () => { const el = document.getElementById("toast"), inn = el.querySelector(".hin"); if (!inn || !el.classList.contains("hud") || !el.classList.contains("show")) return; if (el._closing) { hudRun++; hudGone(el); return; }
+    el.getAnimations({ subtree: true }).forEach(a => a.finish()); let W = Math.min(innerWidth - 48, 460); if (el._quick) { inn.style.width = "max-content"; W = Math.min(W, Math.ceil(inn.getBoundingClientRect().width)); }
+    inn.style.width = W + "px"; const b = inn.querySelector("b"), said = b.textContent; if (el._opening) b.textContent = el._text; const H = inn.offsetHeight; b.textContent = said; el.style.width = W + "px"; el.style.height = H + "px"; };
+  // Paths keeps what was in the middle in the middle
+  const paths = () => { if (!mapOpen || !MV.w) return; const v = document.getElementById("mapView"), W = v.clientWidth, H = v.clientHeight, ft = h => Math.max(.5, Math.min(1, (h - 10) / MAP.h)), s0 = MV.s, x = (MV.w / 2 - MV.tx) / s0, y = (MV.h / 2 - MV.ty) / s0; document.getElementById("mapPop").hidden = true;
+    if (Math.abs(s0 - ft(MV.h)) < .01) MV.s = ft(H); MV.tx = Math.min(4, Math.max(W - MAP.w * MV.s, W / 2 - x * MV.s)); MV.ty = Math.min(6, Math.max(Math.min(6, H - 10 - MAP.h * MV.s), H / 2 - y * MV.s)); MV.w = W; MV.h = H; mapApply(); };
+  // the Atlas is drawn again for its new shape (map beside the list, or over it): the same part of the map, the same place open
+  const atlas = () => { const m0 = document.getElementById("atlMap"), at = m0 && m0._at, sel = atlSel, l0 = document.querySelector("#atlView .atl-list"), k0 = l0 && turnAt.get(l0), rw = k0 && k0.e.closest(".atl-row"), sy = (document.querySelector(".atl-low .atl-sheet") || {}).scrollTop || 0; renderAtlas(); const map = document.getElementById("atlMap");
+    if (sel) { const p = atlPlaces().find(q => q.id === sel), sh = document.querySelector(".atl-low .atl-sheet"); if (p) { atlSel = sel; atlPrevT = { ...atlT }; sh.innerHTML = atlSheet(p, new Set()); sh.hidden = false; sh.scrollTop = sy; map.querySelectorAll(".atl-pin").forEach(b => b.classList.toggle("sel", b.dataset.p === sel)); } }
+    if (at) { const ks = atlKs(map), k = Math.max(ks.fit, Math.min(ks.max, ks.fit * at[2])), pin = atlSel && (map._pins || []).find(q => q.id === atlSel), c = pin ? [pin.x, pin.y] : at; if (at[2] > 1.02) atlTo(map, { k, x: c[0] - ks.W / 2 / k, y: c[1] - ks.H / 2 / k }, 0); else atlQueue(); }
+    const l1 = document.querySelector("#atlView .atl-list"); turnAt.delete(l0); if (rw && l1) { const n = l1.querySelector(`.atl-row[data-p="${CSS.escape(rw.dataset.p)}"]`); if (n) { turnAt.set(l1, { e: n, y: k0.y }); keep(); } } };
+  const where = () => [openEntry && openEntry.id, dossierOpen, atlOpen && atlView + atlCity + atlUni, collOpen && collMode + collRec, mapOpen, commsOpen, fileOpen, netOpen].join(); let W0 = innerWidth, H0 = innerHeight, side = innerWidth > innerHeight, redo = null;
+  window.addEventListener("resize", () => { const flip = innerWidth > innerHeight !== side, w = innerWidth !== W0; W0 = innerWidth; H0 = innerHeight; side = innerWidth > innerHeight; if (!w && !flip) return; hush = Date.now() + 900;
+    if (flip && hex) [".hx-view", ".hx-ring"].forEach(q => { const e = hex.el.querySelector(q) || hex.fx.querySelector(q); e.getAnimations().forEach(a => a.finish()); });
+    turnFit.forEach((f, e) => { if (e.isConnected && !e.hidden) f(); else turnFit.delete(e); });
+    if (flip) { if (cosmos) closeCosmos(); const go = []; [...fxLive].forEach(q => { const a = q.again && q.t < Math.min(q.T, 1e4) * .7 ? q.again : null; fxTurning = !!a; try { q.end(); } finally { fxTurning = false; } if (a) go.push(a); }); if (go.length) redo = go; }
+    pill(); if (!document.getElementById("logHead").hidden) logHeadSync(); paths(); if (flip && atlOpen) atlas(); keep(); requestAnimationFrame(keep);
+    clearTimeout(window._turnT); if (redo) window._turnT = setTimeout(() => { const L = redo; redo = null; L.forEach(a => { if (a.where === where()) a.go(); }); }, 320); });
+  // the scenes that start again: each remembers how it was started, with a spot on the glass moved to the same spot of the new screen, and a map swapped for the one drawn for it
+  const again = f => (...a) => { const w = innerWidth, h = innerHeight, mv = q => typeof q === "number" ? q : Array.isArray(q) && q.length === 2 && typeof q[0] === "number" ? [q[0] / w * innerWidth, q[1] / h * innerHeight] : q && q.id === "atlMap" ? document.getElementById("atlMap") : q;
+    const xy = a.findIndex((q, i) => typeof q === "number" && typeof a[i + 1] === "number"), go = () => { const b = a.map(mv); if (xy >= 0) { b[xy] = a[xy] / w * innerWidth; b[xy + 1] = a[xy + 1] / h * innerHeight; } again(f)(...b); }; const me = fxAgain = { at: 0, where: where(), go }, out = f(...a); if (fxAgain === me) me.at = performance.now(); return out; };   // it belongs to whatever starts straight away, or in the next moment and a half
+  window._again = again;
+}
 // the Network's own landscape layout (its bar on one row, a person's card as a panel on the right): network.html keeps it off on its own, the app turns it on
 document.getElementById("netFrame").addEventListener("load", () => { const w = document.getElementById("netFrame").contentWindow; if (w && w.netLandOn) w.netLandOn(); });
 { const w = document.getElementById("netFrame").contentWindow; try { if (w && w.netLandOn) w.netLandOn(); } catch (e) {} }
@@ -14277,7 +14336,7 @@ const PUNY_FRAG = `uniform vec4 Im[3]; uniform vec3 Vw; uniform vec2 Qa,Qb,Qc,Qd
 const PUNYP = `uniform float Br,Lk; uniform vec3 Bk; ${GLCRACK} void main(){ vec2 p=u*Sz/Ssz(); vec3 nm=normalize(nn), V=normalize(vec3(R*.5,900.)-w); bool bk=dot(nm,V)<0.; if(bk) nm=-nm; vec3 q=vec3(0.), q2=vec3(0.); float A=Br*smoothstep(1.25,.2,length((u-vec2(.5,.47))*vec2(1.15,1.5))+ (n(p*.02)-.5)*.3); vec2 uv=u; if(Br>.01){ q=ck(p,86.,A); q2=ck(p+200.,34.,A); uv+=q.xy*A*vec2(12.,9.)/(Sz/Ssz()); nm=normalize(nm+vec3(q.xy*.62*A+q2.xy*.24*A*A,0.)); }
   vec3 c=bk?Bk*(.8+.25*n(p*.05)):texture2D(P,clamp(uv,0.,1.)).rgb; vec3 L=normalize(vec3(-.42,-.60,.80)); float li=max(dot(nm,L),0.)/L.z, sp=pow(max(dot(reflect(-L,nm),V),0.),22.); c=mix(c,c*(.30+.70*li)+vec3(.055,.060,.070)*li+vec3(.30,.32,.36)*sp*.35,Lk); float ed=min(min(u.x,1.-u.x)*Sz.x,min(u.y,1.-u.y)*Sz.y); c+=vec3(.22,.24,.28)*smoothstep(2.4,.6,ed)*Lk; c=mix(c,vec3(.01),max(q.z*min(1.,A*2.),q2.z*smoothstep(.45,.9,A)*.8)*.95); gl_FragColor=vec4(c*Al,Al); }`.replaceAll("Ssz()", "Zm").replace("uniform float Br", "uniform float Zm,Br");
 function punyTap() {
-  const now = Date.now(); if (pageFx.on) return; if ((now - punyLast < 1500 ? punyN + 1 : 1) < 5) return punyJolt(); punyN = 0; punyLast = now; if (REDUCED) { found("puny"); return; } haptic([60, 40, 30]);
+  const now = Date.now(); if (pageFx.on) return; if ((now - punyLast < 1500 ? punyN + 1 : 1) < 5) return punyJolt(); punyN = 0; punyLast = now; if (REDUCED) { found("puny"); return; } haptic([60, 40, 30]); _again(() => {})(); fxAgain.at = 0; fxAgain.go = () => { punyN = 4; punyLast = Date.now(); punyTap(); };
   fxScope().getAnimations().forEach(a => a.cancel()); const HITS = [[640, -1], [1090, 1], [1510, -1], [1930, 1], [2560, 0]], UP = 3560, DOWN = 4560, T = 4760, bk = (getComputedStyle(panel).backgroundColor.match(/[\d.]+/g) || [10, 14, 22]).slice(0, 3).map(v => v / 255 * .55 + .02);
   pageFx("puny", T, PUNY_FRAG, ({ W, H, K, gl, set, g, E, seg }) => {
     const Z1 = Math.min(.42, .40 * W / H * 2.16), F = H * 1.1, SH = sheetMesh(K, 14, 26, PUNYP); if (!SH) return () => "end"; const az = Math.min(.74, Math.atan2(W * .5 / Z1, H * .95)), AZ = HITS.map(h => h[1] * az + (h[1] ? (h[1] > 0 ? .05 : -.02) : .085)), dust = [puffSprite("150,145,136"), puffSprite("104,101,96")], puffs = [], rocks = [], R = (a, b) => a + Math.random() * (b - a); let n = 0, sh = 0;
@@ -15250,21 +15309,24 @@ function keycard() {
   const A = achList(), lv = xpLevel(xpOf(A), A), code = state.codename ? asAgent(state.codename) : "Agent (no codename)", no = agentNo(), id = `<div class="hf-head hf-id kc-id"><span class="hf-ava">${state.avatar && EMBLEMS[state.avatar] ? embHTML(state.avatar) : `<b aria-hidden="true">+</b>`}</span><div class="hf-tag hf-idtag"><span>Agent ID</span><span class="hf-lvl">${lv > 10 ? "" : "Level " + lv + " · "}${esc(CLEARANCE[lv - 1])}</span></div><div class="hf-name hf-code">${state.codename ? esc(state.codename) : `<span>No codename</span>`}</div><dl class="hf-rows"><div><dt>Recruited</dt><dd>${esc(recruitDate())}</dd></div><div><dt>Files</dt><dd>${achCount()}</dd></div></dl><div class="hf-bar"><span style="width:${Math.round(A.filter(a => earned(a.id)).length / A.length * 100)}%"></span></div><div class="hf-strip"><i></i><span>${esc(no)}</span></div></div>`;
   // what the reader makes of you: your emblem and your codename, whichever of the two you've picked. Neither, and all it has is the card
   const em = state.avatar && EMBLEMS[state.avatar] ? embHTML(state.avatar) : "", cn = state.codename ? `<b style="font-size:${Math.min(30, 400 / Math.max(1, code.length)).toFixed(1)}px">${esc(code)}</b>` : "", who = em || cn ? `<div class="l7-who${em && cn ? "" : em ? " e" : " n"}">${em ? `<span>${em}</span>` : ""}${cn}</div>` : `<div class="l7-cd">${id}</div>`;
-  const W = innerWidth, H = innerHeight, k = Math.min(2.5, window.devicePixelRatio || 1), wide = W > H, fit = Math.min(1, (H - 28) / 560), R = Math.min(W * .40, H * .34, 190), cy = wide ? H / 2 : Math.min(H - R * 1.12, H * .70);
+  const k = Math.min(2.5, window.devicePixelRatio || 1); let W, H, fit, R, cy; const size = () => { W = innerWidth; H = innerHeight; fit = Math.min(1, (H - 28) / 560); R = Math.min(W * .40, H * .34, 190); cy = W > H ? H / 2 : Math.min(H - R * 1.12, H * .70); }; size();
   el.className = "l7"; el.style.cssText = ""; el.innerHTML = `<div class="l7-w l"></div><div class="l7-w r"></div><i class="l7-seam"></i><div class="l7-g" style="transform:scale(${fit})"><div class="l7-r" id="kr"><div class="l7-top"><span>S.H.I.E.L.D.</span><i class="kr-led" id="krLed"></i></div><div class="l7-scr" id="krScr"><i class="l7-band"></i>${em || cn ? "" : `<i class="l7-ph"></i>`}<b class="l7-t">Identification</b><div class="l7-c">${who}</div><span class="l7-n">Swipe your card</span></div><i class="l7-lip"></i></div><div class="kcard l7-k" id="kcard">${id}<i class="l7-sh"></i></div></div>`; el.hidden = false; el.onclick = null; haptic(12);
-  const $ = s => el.querySelector(s), kr = $("#kr"), card = $("#kcard"), led = $("#krLed"), scr = $("#krScr"), T = $(".l7-t"), N = $(".l7-n"), scan = $(".l7-c"), sh = $(".l7-sh"), halves = [...el.querySelectorAll(".l7-w")], wall = l7Wall(W, H, cy, R, k); halves.forEach((h, i) => { let c = wall; if (i) { c = document.createElement("canvas"); c.width = wall.width; c.height = wall.height; c.getContext("2d").drawImage(wall, 0, 0); } const r = l7Ring(R, k); r.className = "l7-ring"; r.style.cssText = `left:${W / 2 - R * 1.05}px;top:${cy - R * 1.05}px;width:${R * 2.1}px;height:${R * 2.1}px`; h.append(c, r); });
+  const $ = s => el.querySelector(s), kr = $("#kr"), card = $("#kcard"), led = $("#krLed"), scr = $("#krScr"), T = $(".l7-t"), N = $(".l7-n"), scan = $(".l7-c"), sh = $(".l7-sh"), halves = [...el.querySelectorAll(".l7-w")], door = () => { const wall = l7Wall(W, H, cy, R, k); halves.forEach((h, i) => { let c = wall; if (i) { c = document.createElement("canvas"); c.width = wall.width; c.height = wall.height; c.getContext("2d").drawImage(wall, 0, 0); } const r = l7Ring(R, k); r.className = "l7-ring"; r.style.cssText = `left:${W / 2 - R * 1.05}px;top:${cy - R * 1.05}px;width:${R * 2.1}px;height:${R * 2.1}px`; h.replaceChildren(c, r); }); }; door();
   const anim = (n, f, o) => REDUCED ? { finished: Promise.resolve(), onfinish: null } : n.animate(f, { fill: "both", ...o }), later = (f, ms) => setTimeout(() => { if (!el.hidden) f(); }, REDUCED ? 0 : ms); anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); anim(kr, [{ transform: "translateY(-160%)" }, { transform: "none" }], { duration: 560, delay: 120, easing: "cubic-bezier(.2,.85,.25,1)" }); anim(card, [{ transform: "translateY(170%) rotate(5deg)" }, { transform: "none" }], { duration: 560, delay: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+  // turned in front of the door: the door, its ring and the reader are fitted to it again. Turned once it's opening, it's over
+  let open7 = false; turnFit.set(el, () => { if (open7) { shut(); return; } size(); $(".l7-g").style.transform = `scale(${fit})`; door(); if (place) { place.free(); place = null; hangar(); } });
   let won = false, drag = null, done = false, place = null; const shut = () => { el.hidden = true; if (place) { place.free(); place = null; } el.innerHTML = ""; if (won) found("level7"); }, put = (p, dir) => { scan.style.clipPath = dir > 0 ? `inset(0 ${(1 - p) * 100}% 0 0)` : `inset(0 0 0 ${(1 - p) * 100}%)`; }, NEED = () => Math.min(card.offsetWidth * .55, 170); put(0, 1);
   card.addEventListener("pointerdown", ev => { if (done) return; drag = { x: ev.clientX, dx: 0 }; card.setPointerCapture(ev.pointerId); card.style.transition = "transform .12s ease-out"; card.style.transform = "translate(0,-17px)"; haptic(8); setTimeout(() => { if (drag) card.style.transition = "none"; }, 130); });
   card.addEventListener("pointermove", ev => { if (!drag) return; drag.dx = (ev.clientX - drag.x) / fit; const p = clamp01(Math.abs(drag.dx) / NEED()), dir = Math.sign(drag.dx) || 1; card.style.transform = `translate(${drag.dx}px,-17px) rotate(${drag.dx * .006}deg)`; sh.style.backgroundPosition = `${50 - drag.dx * .28}% 0`; if (p > .06) { led.className = "kr-led amber"; scr.classList.add("rd"); T.textContent = "Reading"; } put(p * .92, dir); });
   const up = () => { if (!drag) return; const d = drag; drag = null; if (Math.abs(d.dx) < NEED()) { card.style.transition = "transform .32s cubic-bezier(.3,.9,.4,1)"; card.style.transform = ""; led.className = "kr-led"; scr.classList.remove("rd"); put(0, Math.sign(d.dx) || 1); T.textContent = "Identification"; N.textContent = Math.abs(d.dx) > 8 ? "All the way through" : "Swipe your card"; return; } done = true; read(Math.sign(d.dx)); }; card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up); el.onclick = ev => { if (!drag && !done && !ev.target.closest(".l7-r,.kcard")) shut(); };
-  function read(dir) { card.style.transition = REDUCED ? "none" : "transform .30s cubic-bezier(.4,0,.9,.6)"; card.style.transform = `translate(${dir * W / fit * 1.1}px,-17px) rotate(${dir * 4}deg)`; put(1, dir); haptic(14); T.textContent = "Reading"; N.textContent = no; scr.classList.add("rd", "vf"); later(verdict, 950); if (lv >= 7) setTimeout(() => { if (!el.hidden) try { place = l7Hangar(W, H, Math.min(1.75, window.devicePixelRatio || 1)); if (place && !REDUCED) place.draw(0); } catch (e) { console.warn(e); } }, REDUCED ? 0 : 330); }
+  function read(dir) { card.style.transition = REDUCED ? "none" : "transform .30s cubic-bezier(.4,0,.9,.6)"; card.style.transform = `translate(${dir * W / fit * 1.1}px,-17px) rotate(${dir * 4}deg)`; put(1, dir); haptic(14); T.textContent = "Reading"; N.textContent = no; scr.classList.add("rd", "vf"); later(verdict, 950); if (lv >= 7) setTimeout(() => { if (!el.hidden) hangar(); }, REDUCED ? 0 : 330); }
+  function hangar() { try { place = l7Hangar(W, H, Math.min(1.75, window.devicePixelRatio || 1)); if (place && !REDUCED) place.draw(0); } catch (e) { console.warn(e); } }
   function verdict() { const ok = lv >= 7; scr.classList.remove("vf"); T.textContent = ok ? "Access granted" : "Access denied"; N.innerHTML = `${esc(no)}<br>Level ${lv}`;
     if (!ok) { led.className = "kr-led red"; scr.classList.add("no"); haptic([40, 40, 40]); anim(kr, [{ transform: "translateX(0)" }, { transform: "translateX(-10px)" }, { transform: "translateX(9px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(0)" }], { duration: 420 }); N.innerHTML = `Level 7 and up only<br>You are Level ${lv}`; later(() => { card.style.transition = "none"; card.style.transform = ""; anim(card, [{ transform: "translateY(170%)" }, { transform: "none" }], { duration: 420, easing: "ease-out", fill: "backwards" }); }, 500); el.onclick = ev => { if (!ev.target.closest(".l7-r,.kcard")) shut(); }; return; }
     led.className = "kr-led green"; scr.classList.add("ok"); haptic(HAPTIC && HAPTIC.success || 20); won = true; later(open, 900); }
   // the doors part on a place, it does its one thing, and they shut on it. Nothing to read and nothing to close; a tap leaves early
   function open() {
-    const G = $(".l7-g"), seam = $(".l7-seam"), rings = el.querySelectorAll(".l7-ring"), sc = document.createElement("div"), s = place; sc.className = "l7-room"; el.insertBefore(sc, el.firstChild); if (s) sc.appendChild(s.cv); let gone = false; const leave = ms => { if (gone) return; gone = true; const a = anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-in" }), z = () => { if (a.cancel) a.cancel(); shut(); }; if (REDUCED) z(); else a.onfinish = z; }; el.onclick = () => leave(220);
+    open7 = true; const G = $(".l7-g"), seam = $(".l7-seam"), rings = el.querySelectorAll(".l7-ring"), sc = document.createElement("div"), s = place; sc.className = "l7-room"; el.insertBefore(sc, el.firstChild); if (s) sc.appendChild(s.cv); let gone = false; const leave = ms => { if (gone) return; gone = true; const a = anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-in" }), z = () => { if (a.cancel) a.cancel(); shut(); }; if (REDUCED) z(); else a.onfinish = z; }; el.onclick = () => leave(220);
     if (REDUCED) { G.remove(); seam.remove(); halves.forEach(h => h.remove()); if (s) s.draw(s.still); return; }
     anim(G, [{ transform: `scale(${fit})` }, { transform: `translateY(-${H * .9}px) scale(${fit})` }], { duration: 380, easing: "cubic-bezier(.6,0,.9,.5)" }).onfinish = () => G.remove(); rings.forEach(r => anim(r, [{ transform: "rotate(0deg)", easing: "cubic-bezier(.5,0,.2,1.25)" }, { transform: "rotate(32deg)", offset: .42 }, { transform: "rotate(32deg)", offset: .54, easing: "cubic-bezier(.5,0,.2,1.2)" }, { transform: "rotate(90deg)" }], { duration: 780, delay: 260 })); setTimeout(() => haptic([30, 260, 60]), 480);
     anim(seam, [{ opacity: 0, transform: "scaleY(0)" }, { opacity: 1, transform: "scaleY(1)" }], { duration: 260, delay: 980, easing: "ease-out" }); const D = 900, at = 1260, live = f => () => { if (!gone && !el.hidden && sc.isConnected) f(); }, to = (i, q) => `translateX(${i ? "" : "-"}${W * q}px)`; setTimeout(live(() => haptic([50, 30, 20, 30, 20, 30, 20])), at); halves.forEach((h, i) => anim(h, [{ transform: "translateX(0)" }, { transform: to(i, .012), offset: .16, easing: "cubic-bezier(.7,0,.25,1)" }, { transform: to(i, .53) }], { duration: D, delay: at }));
@@ -15282,7 +15344,7 @@ const postPlay = pc => {
   if (REDUCED || pageFx.on || document.querySelector("#panel:not([hidden])") || (typeof collOpen !== "undefined" && collOpen)) { pc.classList.add("show"); found("postcredits"); return; } haptic(12); pageFx.on = true;
   const o = document.createElement("div"), l = document.createElement("p"), P = pc.querySelector("p"), T = 8600; o.className = "end-card fx-lock"; o.setAttribute("aria-hidden", "true"); { const s = P.textContent.trim(), i = s.search(/\s+will\b/i); l.innerHTML = (i > 0 ? [s.slice(0, i), s.slice(i + 1).trim()] : [s]).map(x => `<span>${esc(x)}</span>`).join(""); } o.appendChild(l); document.body.appendChild(o);
   // two lines, both as wide as each other: read once, left to right
-  { const w = Math.min(innerWidth * .80, innerHeight * 1.15, 760); l.querySelectorAll("span").forEach(s => { s.style.fontSize = "40px"; const b = document.createRange(); b.selectNodeContents(s); s.style.fontSize = 40 * w / b.getBoundingClientRect().width + "px"; }); }
+  const wide2 = () => { const w = Math.min(innerWidth * .80, innerHeight * 1.15, 760); l.querySelectorAll("span").forEach(s => { s.style.fontSize = "40px"; const b = document.createRange(); b.selectNodeContents(s); s.style.fontSize = 40 * w / b.getBoundingClientRect().width + "px"; }); }; wide2(); turnFit.set(o, wide2);
   l.animate([{ opacity: 0 }, { opacity: 0, offset: 2300 / T, easing: "cubic-bezier(.4,0,.5,1)" }, { opacity: 1, offset: 3700 / T }, { opacity: 1, offset: 6300 / T, easing: "ease-in" }, { opacity: 0, offset: 7100 / T }, { opacity: 0 }], { duration: T, fill: "both" });
   setTimeout(() => { P.style.transition = "none"; pc.classList.add("show"); haptic([14, 40, 10]); }, 2300);
   o.animate([{ opacity: 0, easing: "ease-in-out" }, { opacity: 1, offset: 1100 / T }, { opacity: 1, offset: 7500 / T, easing: "ease-in-out" }, { opacity: 0 }], { duration: T, fill: "both" }).onfinish = () => { o.remove(); P.style.transition = ""; pageFx.on = false; found("postcredits"); };
@@ -15524,7 +15586,7 @@ function tboltsEgg(h0) {
   if (REDUCED) { found("tbolts"); return; } if (tbOn) return; tbOn = true; TB2.notes = TB_NOTES; const W = innerWidth, H = innerHeight, k = Math.min(2.5, window.devicePixelRatio || 1), fw = Math.min(W * .86, 372, H * .90 / (TB2.RATIO * .955 + .05)), w = fw * .925, h = w * TB2.RATIO, fh = h + fw * .055, N = TB_FILES.length, R = (a, b) => a + Math.random() * (b - a);
   // the sheets come down from the top, straight into the folder (owner, 27 December 2026: "Files clip through the folder coking from left. They should slide from the top")
   // one steady pace from the first to the last: down, long enough to see who it is, and then the marker (owner, 27 December 2026: "it still speeds up"; and no bar across anybody's face)
-  const GAP = [1240, 1240, 1240, 1240, 1240], BEAT = 82, AT = GAP.reduce((a, d) => [...a, a[a.length - 1] + d], [560]), BOB = AT[N - 1], SHUT = BOB + 1780, STAMP = SHUT + 980, OUT = STAMP + 1250, T = OUT + 860, all = [], later = (f, t) => setTimeout(f, t);
+  const GAP = [1240, 1240, 1240, 1240, 1240], BEAT = 82, AT = GAP.reduce((a, d) => [...a, a[a.length - 1] + d], [560]), BOB = AT[N - 1], SHUT = BOB + 1780, STAMP = SHUT + 980, OUT = STAMP + 1250, T = OUT + 860, all = [], due = [], later = (f, t) => due.push(setTimeout(f, t)), over = () => { due.forEach(clearTimeout); box.remove(); dim.remove(); tbOn = false; found("tbolts"); }, off = fxTrack(T, over);
   const dim = veil("fxl", "z-index:97;background:rgba(8,8,10,.74)", [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .985 }, { opacity: 0 }], T), box = document.createElement("div"); box.className = "tb2"; box.setAttribute("aria-hidden", "true"); box.style.cssText = `left:${(W - fw * 1.05) / 2}px;top:${(H - fh) / 2}px;width:${fw}px;height:${fh}px;perspective:${fw * 5}px;perspective-origin:50% 45%`; document.body.appendChild(box);
   // the folder: its back, what's in it, and its front swung open to the left
   const set = document.createElement("div"); set.className = "tb2-set"; const back = tb2Card(fw, fh, k, "back"); back.classList.add("tb2-back"); set.appendChild(back); const pile = document.createElement("div"); pile.className = "tb2-pile"; pile.style.cssText = `left:${fw * .048}px;top:${(fh - h) / 2}px;width:${w}px;height:${h}px`; set.appendChild(pile); const sh = document.createElement("div"); sh.className = "tb2-sh"; set.appendChild(sh); const cov = document.createElement("div"); cov.className = "tb2-cov"; const ci = tb2Card(fw, fh, k, "in"), co = tb2Card(fw, fh, k, "out"); ci.style.transform = "rotateY(180deg)"; cov.appendChild(ci); cov.appendChild(co); cov.style.transform = "rotateY(-172deg)"; const sp = document.createElement("div"); sp.className = "tb2-sp"; set.appendChild(sp); set.appendChild(cov); box.appendChild(set);
@@ -15538,7 +15600,7 @@ function tboltsEgg(h0) {
   later(() => { const D = 660; cov.animate([{ transform: "rotateY(-172deg)", easing: "cubic-bezier(.5,0,.75,.55)" }, { transform: "rotateY(-1.2deg)", offset: .86, easing: "cubic-bezier(.2,.6,.4,1)" }, { transform: "rotateY(-3.4deg)", offset: .93 }, { transform: "rotateY(-.6deg)" }], { duration: D, fill: "forwards" }); sh.animate([{ opacity: 0, transform: "scaleX(.1)" }, { opacity: .5, transform: "scaleX(.62)", offset: .45 }, { opacity: .8, transform: "scaleX(1)", offset: .84 }, { opacity: .8, transform: "scaleX(1)" }], { duration: D, fill: "forwards" }); set.animate([{ transform: `translate(${OPEN}px,0)` }, { transform: "translate(0,0)", offset: .86 }, { transform: "translate(0,2px) scale(.997)", offset: .92 }, { transform: "none" }], { duration: D, easing: "ease-in-out", fill: "forwards" }); later(() => haptic([26]), D * .86); }, SHUT);
   later(() => { const sw = fw * .88, [c, s1] = tb2Stamp(sw, k); c.className = "tb2-st"; c.style.cssText = `width:${sw}px;height:${s1}px;left:${(fw - sw) / 2 + fw * .02}px;top:${fh * .47 - s1 / 2}px`; box.appendChild(c); c.animate([{ transform: "rotate(-13deg) scale(1.9)", opacity: 0 }, { transform: "rotate(-13deg) scale(1.35)", opacity: .55, offset: .55 }, { transform: "rotate(-13deg) scale(.985)", opacity: 1, offset: .86 }, { transform: "rotate(-13deg) scale(1)", opacity: .92 }], { duration: 230, easing: "cubic-bezier(.5,0,.9,.6)", fill: "both" }); later(() => { haptic([120, 30, 40]); box.animate([{ transform: "none" }, { transform: "translate(3px,6px) scale(.985)" }, { transform: "translate(-1px,-1px) scale(1.002)" }, { transform: "none" }], { duration: 260, easing: "ease-out" }); }, 190); }, STAMP);
   later(() => { haptic(10); box.animate([{ transform: "none" }, { transform: "translateY(-10px) scale(1.025)", offset: .28, easing: "cubic-bezier(.6,0,.9,.5)" }, { transform: `translateY(${H * .5 + fh}px) rotate(5deg) scale(1.02)` }], { duration: 760, easing: "ease-out", fill: "forwards" }).onfinish = () => box.remove(); }, OUT);
-  later(() => { box.remove(); dim.remove(); tbOn = false; found("tbolts"); }, T);
+  later(() => { off(); over(); }, T);
 }
 /* ---------- The glitch, the owner's own (26 December 2026: "i prefer the original but it still could be improved"): the page can't hold together. It's torn into slices that jump and soak up colour, printed three times over in pink, cyan and yellow,
    with blocks of flat colour flickering through it and dots over everything. What's new: a slice isn't only another colour, it's this page the way another universe draws it: the ink of an old comic, newsprint dots, a noir, a drawing in chalk on blue, blocks of a game ---------- */
@@ -15739,9 +15801,9 @@ function studioIntro(dim) {
   const no = ev => { if (ev.cancelable) ev.preventDefault(); }, EV = ["touchmove", "wheel"]; EV.forEach(n => document.addEventListener(n, no, { passive: false, capture: true }));
   const end = () => { EV.forEach(n => document.removeEventListener(n, no, { capture: true })); o.remove(); if (B.gl) B.free(); studioOn = false; found("studio"); if (dim) dim.animate([{ opacity: getComputedStyle(dim).opacity }, { opacity: 0 }], { duration: 700, easing: "ease-out", fill: "forwards" }).onfinish = () => dim.remove(); };
   if (!B.gl) { end(); return; } while (!B.ttl) B.work(30); o.appendChild(B.cv);
-  const S = cmcShow(B); let t0 = 0, last = 0, slow = 0, fr = 0;
+  const S = cmcShow(B), off = fxTrack(S.T, end); let t0 = 0, last = 0, slow = 0, fr = 0;
   if (dim) dim.animate([{ opacity: 1 }], { duration: 400, easing: "ease-out", fill: "forwards" }); o.style.opacity = ""; o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dim ? 420 : 300, easing: "ease-out", fill: "both" }); setTimeout(() => haptic([30, 50, 60]), S.WH);
-  const frame = now => { if (!t0) { t0 = last = now; } const t = now - t0, dt = now - last; last = now; if (t >= S.T || !o.isConnected) { end(); return; }
+  const frame = now => { if (!t0) { t0 = last = now; } const t = now - t0, dt = now - last; last = now; if (!o.isConnected) return; if (t >= S.T) { off(); end(); return; }
     S.at(t);
     o.style.opacity = t > S.OUT ? (1 - easeIO(clamp01((t - S.OUT) / (S.T - 20 - S.OUT)))).toFixed(3) : ""; if (t < S.WH) B.work(dt > 14 ? 3 : 5); if (fr++ > 2) { slow = dt > 27 ? slow + Math.min(4, dt / 27) : Math.max(0, slow - 1); if (slow > 8) { slow = 0; B.size(.7); } }
     requestAnimationFrame(frame); }; requestAnimationFrame(frame);
@@ -15776,10 +15838,12 @@ const accPage = (k, seen, who) => { const c = document.createElement("canvas"), 
   g.strokeStyle = ACC_B; g.lineWidth = 2; g.beginPath(); g.moveTo(96, ACC_Y); g.lineTo(ACC_W - 96, ACC_Y); g.stroke(); g.fillStyle = ACC_B; g.font = "700 18px 'Cormorant Garamond','Times New Roman',serif"; g.textAlign = "center"; g.fillText(who, ACC_W / 2, ACC_Y + 20); g.font = "700 26px 'Cormorant Garamond','Times New Roman',serif"; g.textAlign = "left"; g.fillText("×", 100, ACC_Y - 8); return c; };
 const accCover = k => { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = ACC_W * k; c.height = ACC_H * k; g.scale(k, k); const q = g.createLinearGradient(0, 0, ACC_W, ACC_H); q.addColorStop(0, "#1F5CAF"); q.addColorStop(.5, "#174A91"); q.addColorStop(1, "#0E3168"); g.fillStyle = q; g.fillRect(0, 0, ACC_W, ACC_H); const R = accRnd(5); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() < .5 ? "0,10,40" : "160,200,255"},${R() * .06})`; g.fillRect(R() * ACC_W, R() * ACC_H, 1 + R() * 2, 1); } g.strokeStyle = "rgba(230,240,255,.75)"; g.lineWidth = 3; g.strokeRect(34, 34, ACC_W - 68, ACC_H - 68); g.lineWidth = 1; g.strokeRect(42, 42, ACC_W - 84, ACC_H - 84); accSeal(g, ACC_W / 2, 330, 150, "#EAF2FD", 2.4); g.fillStyle = "#EEF4FD"; g.textAlign = "center"; g.font = "500 30px 'Cormorant Garamond','Times New Roman',serif"; g.fillText("The", ACC_W / 2, 580); g.font = "700 56px 'Cormorant Garamond','Times New Roman',serif"; g.fillText("SOKOVIA ACCORDS", ACC_W / 2, 634, ACC_W - 110); g.font = "700 21px 'Cormorant Garamond','Times New Roman',serif"; g.letterSpacing = "3px"; g.fillText("UNITED NATIONS · VIENNA", ACC_W / 2, 684); return c; };
 function cxAccords() {
-  if (document.querySelector(".acc-ov")) return; const A = state.accords, seen = atlSeenT("Captain America: Civil War"), ov = document.createElement("div"), k = Math.min(3, (window.devicePixelRatio || 1)), s = Math.min((innerWidth - 28) / ACC_W, (innerHeight - 96) / ACC_H, 1.05), who = state.codename || "You"; ov.className = "acc-ov ac3"; const w = ACC_W * s, h = ACC_H * s;
+  if (document.querySelector(".acc-ov")) return; const A = state.accords, seen = atlSeenT("Captain America: Civil War"), ov = document.createElement("div"), k = Math.min(3, (window.devicePixelRatio || 1)), size = () => Math.min((innerWidth - 28) / ACC_W, (innerHeight - 96) / ACC_H, 1.05), who = state.codename || "You"; let s = size(); ov.className = "acc-ov ac3"; const w = ACC_W * s, h = ACC_H * s;
   ov.innerHTML = `<div class="ac-stage"><div class="acc-doc acd" role="dialog" aria-label="The Sokovia Accords. Ratified by 117 countries. Enhanced individuals will operate under the supervision of a United Nations panel." style="width:${w}px;height:${h}px"><div class="acc-sig" style="left:${96 * s}px;width:${(ACC_W - 192) * s}px;top:${(ACC_Y - 76) * s}px;height:${92 * s}px"><canvas></canvas></div><i class="ac-seal" style="width:${118 * s}px;height:${118 * s}px"></i>${A && A.v !== "signed" ? `<b class="ac-no" style="top:${(ACC_Y - 34) * s}px;font-size:${24 * s}px">Refused</b>` : ""}<div class="ac-cover"></div></div></div>
     <div class="acc-btns">${A ? `<button type="button" data-acc="x">Close</button>` : `<button type="button" class="ref" data-acc="no">Refuse</button><button type="button" data-acc="x">Not now</button>`}</div>`; document.body.appendChild(ov);
   const doc = ov.querySelector(".acd"), cv = ov.querySelector(".acc-sig canvas"), cover = ov.querySelector(".ac-cover"), seal = ov.querySelector(".ac-seal"), btns = ov.querySelector(".acc-btns"), paint = () => { doc.querySelectorAll(":scope > canvas").forEach(e => e.remove()); cover.replaceChildren(accCover(Math.max(1, s * k))); doc.prepend(accPage(Math.max(1, s * k), seen, who)); }; paint();
+  // turned while it's in front of you: the paper takes the size this way round has room for, whatever's been written on it so far with it
+  turnFit.set(ov, () => { s = size(); const px = (e, o) => { if (e) for (const n in o) e.style[n] = o[n] * s + "px"; }; px(doc, { width: ACC_W, height: ACC_H }); px(ov.querySelector(".acc-sig"), { left: 96, width: ACC_W - 192, top: ACC_Y - 76, height: 92 }); px(seal, { width: 118, height: 118 }); px(ov.querySelector(".ac-no"), { top: ACC_Y - 34, fontSize: 24 }); paint(); });
   { const c = document.createElement("canvas"), g = c.getContext("2d"), z = 128 * s * k; c.width = c.height = z; g.scale(z / 128, z / 128); [[1.6, 1.8, "rgba(8,24,60,.55)"], [-1.2, -1.3, "rgba(255,255,255,.95)"], [0, 0, "#2A62B4"]].forEach(([a, b, q]) => { g.save(); g.translate(a, b); g.strokeStyle = q; g.lineWidth = 2.6; for (let i = 0; i < 48; i++) { const t = i / 48 * 6.283; g.beginPath(); g.moveTo(64 + Math.cos(t) * 54, 64 + Math.sin(t) * 54); g.lineTo(64 + Math.cos(t) * 60, 64 + Math.sin(t) * 60); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); accSeal(g, 64, 66, 46, q, 1.5); g.restore(); }); seal.append(c); }
   const dpr = Math.min(3, window.devicePixelRatio || 1), cw = cv.clientWidth || (ACC_W - 192) * s, ch = cv.clientHeight || 92 * s; cv.width = cw * dpr; cv.height = ch * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = g.lineJoin = "round"; if (A && A.sig) { const im = new Image(); im.onload = () => { const q = Math.min(cw / im.width, ch / im.height); g.drawImage(im, (cw - im.width * q) / 2, (ch - im.height * q) / 2, im.width * q, im.height * q); }; im.src = A.sig; } seal.style.opacity = A && A.v === "signed" ? 1 : 0;
   const an = (e, f, o) => REDUCED ? { finished: Promise.resolve() } : e.animate(f, { fill: "both", ...o }); let shut = 0, live = REDUCED ? 1 : 0;
@@ -16770,7 +16834,7 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     if (!on && eat > 1e14) eat = 0;
     if (ev.button > 0 || on || !collOpen || collRec || !PLAY[collMode] || !ev.target.closest || !ev.target.closest("#collPanel") || ev.target.closest("input, #collBack")) return;
     const m = collMode, pid = ev.pointerId; let x = ev.clientX, y = ev.clientY, t = null; const x0 = x, y0 = y, y1 = cp.scrollTop;
-    t = setTimeout(() => { t = null; if (!collOpen || collRec || collMode !== m || !v.firstElementChild || Math.abs(cp.scrollTop - y1) > 4) return; eat = 1e15; const [id, play] = PLAY[m]; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); REDUCED ? found(id) : play(x, y, pid); }, 480);
+    t = setTimeout(() => { t = null; if (!collOpen || collRec || collMode !== m || !v.firstElementChild || Math.abs(cp.scrollTop - y1) > 4) return; eat = 1e15; const [id, play] = PLAY[m]; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); REDUCED ? found(id) : (m === "cp" ? play : _again(play))(x, y, pid); }, 480);
     cxTrack(ev, e => { x = e.clientX; y = e.clientY; if (t && Math.hypot(x - x0, y - y0) > 10) { clearTimeout(t); t = null; } }, () => { if (t) { clearTimeout(t); t = null; } else if (eat > 1e14) eat = performance.now() + 700; });
   }, true);
   cp.addEventListener("touchmove", ev => { if (on && ev.cancelable) ev.preventDefault(); }, { passive: false });   // while one plays, the finger that started it doesn't scroll the list
@@ -16895,6 +16959,12 @@ document.getElementById("collView").addEventListener("click", ev => { if (collMo
   // the next report takes this one's place: back still leads to the list
   if (e = on("[data-msgo]")) return eat(() => { const T = collRec = repGo = e.dataset.msgo; (state.repNew = state.repNew || {})[T] = 1; persist(); try { history.replaceState({ ...history.state, cr: T, y: 0 }, ""); } catch (x) {} renderColl(); document.getElementById("collPanel").scrollTop = 0; });
   if (on("[data-msrate]")) return eat(() => { const T = collRec; rateSheet(T); const s = document.getElementById("rateSheet"); if (s) s._close = () => { if (collMode === "rep" && collRec === T) { const p = document.getElementById("collPanel"), y = p.scrollTop; renderColl(); p.scrollTop = y; } }; }); }, true);
+/* ---------- the scenes that start again when the phone is turned under them (see "turning the phone"). The rest are held or steered by a finger, or have no picture of their own to lay out again ---------- */
+[shieldThrow, arrow, carolUp, wolfEgg, doom, avengersRing, worthy, ironHud, sideGoose, sideMinutes, sideLucky, sideHerbie, studioIntro, tboltsEgg, sprayPaint, moonKnight, hydra, glitch, jameson, tenRings, alioth, radar, strangeRunes, defenders, quantum, mapVariant,
+  claws, cerebro, storm, cyclops, jean, nightcrawler, iceman, pyro, colossus, jubilee, ffStretch, ffInvisible, ffTorch, ffThing, villainOck, villainGoblin, villainLizard, villainSandman, villainElectro,
+  atlSokovia, atlTiamut, atlBifrost, atlMoon, atlDormammu, atlWitches, atlDuat, atlJump, atlBattle, atlExpo, helaCeiling].forEach(f => { window[f.name] = _again(f); });
+{ const g0 = groot, s0 = shatter, e0 = endgameCharge; groot = (q, ready) => ready || REDUCED ? _again(g0)(q, 1) : g0(q, ready); shatter = (x, y, ready) => ready ? _again(s0)(x, y, 1) : s0(x, y, ready);
+   endgameCharge = () => { try { if (!REDUCED) achHold = Math.max(achHold, Date.now() + ONLEFT_MS); } catch (e) {} _again(e0)(); }; }
 </script>
 </body>
 </html>
