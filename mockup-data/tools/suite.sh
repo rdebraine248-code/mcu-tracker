@@ -36,6 +36,9 @@ ct82 mind power soul
 ct82 chars compound
 ct82 raft
 ct82 network calm
+ct83 hydra nothing sling
+ct83 expo mandarin
+ct83 ceiling worlds
 LIST
 for x in smoke feat ct32 ct36 ct37b $(seq -f 'ct%g' 38 78 | grep -vE 'ct(69|74|76)$') ct35 content swtest check; do echo $x; done; } | tr '\n' '\0' | xargs -0 -P 3 -I{} bash -c 't {}'
 echo "DONE, $(grep -c 's FAILED |' "$L/ALL") failed of $(wc -l < "$L/ALL")" >> "$L/ALL"; grep -E "FAILED|DONE" "$L/ALL"
