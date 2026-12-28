@@ -9249,10 +9249,10 @@ function showGate() {
   let ready = 0; const go = () => { ready = 1; }; setTimeout(go, 1500); try { document.fonts.load("11px 'Share Tech Mono'").then(() => setTimeout(go, 60), go); } catch (e) { go(); }
   gateClock(gateFrame, () => ready);
 }
-// the opening's clock moves on only with frames that were really drawn: a phone still busy starting up makes it wait, it never makes it skip (owner, 28 December 2026: "The initial drawing of the shiled logo ... skips and spazzes")
+// the opening's clock moves on only with frames that were really drawn: a phone still busy starting up makes it wait, it never makes it skip. Only while the emblem is being drawn on a first start: after that, and on every launch after it, it keeps real time, so a slow phone isn't kept waiting (owner, 28 December 2026: "The initial drawing of the shiled logo ... skips and spazzes")
 function gateClock(frame, ready) {
   const g = document.getElementById("gate"), run = GATE.run; let last = 0, calm = 0; const loop = now => { if (GATE.run !== run || g.hidden) return; const d = last ? now - last : 0; last = now; if (d > 0 && d < 60) calm++; else calm = 0;
-    if (GATE.t > 0 || !ready || (ready() && (calm > 2 || now - GATE.at > 2500))) GATE.t += Math.max(1, Math.min(34, d)); frame(GATE.t); requestAnimationFrame(loop); }; GATE.at = performance.now(); requestAnimationFrame(loop);
+    if (GATE.t > 0 || !ready || (ready() && (calm > 2 || now - GATE.at > 2500))) GATE.t += Math.max(1, ready && GATE.tap == null && GATE.t < 2600 ? Math.min(40, d) : d); frame(GATE.t); requestAnimationFrame(loop); }; GATE.at = performance.now(); requestAnimationFrame(loop);
 }
 // the eagle, from the app's own traced S.H.I.E.L.D. emblem, and the length of its outline so it can be drawn in
 const GATE_EP = new Path2D(EMBLEMS.eagle.l[1].d), GATE_LN = (() => {   // each of its outlines on its own, with its length and when it's drawn (from, to, out of 1): the ring first, then the eagle, then the feathers in pairs from the top down
