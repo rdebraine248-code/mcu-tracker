@@ -7,7 +7,9 @@ const CORE = ["./", "./manifest.webmanifest", "./icon-192.png", "./network.html"
 
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
+  // the page's own data file too, by the name the saved page asks for: without it, someone who had opened the app once and then lost the
+  // signal got a screen that never started (it was only saved on the second visit)
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => c.match("./")).then(r => r && r.text()).then(t => { const m = /data\.[0-9a-f]{12}\.js/.exec(t || ""); return m && c.add("./" + m[0]); })).catch(() => {}));
 });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 // only a good answer is saved, so one bad response can't replace the copy that works offline
