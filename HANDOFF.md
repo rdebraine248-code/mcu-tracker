@@ -5,8 +5,8 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Starting a new chat
 
-1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/relaxed-galileo-ka70k8`, not on main:** main holds only the built app. Start your session's own branch from it:
-   `git fetch origin claude/relaxed-galileo-ka70k8 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
+1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/confident-keller-mmbnw8`, not on main:** main holds only the built app. Start your session's own branch from it:
+   `git fetch origin claude/confident-keller-mmbnw8 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
 2. If the owner uploads a copy of this file and it differs from the branch's, the branch's is newer. There is only this one handoff; don't make another.
 3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
 4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
@@ -26,9 +26,18 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
   over it with green lasers, put every piece back, weld the cracks, and file a report on you with the register's next case number. About 11 seconds. In `index.html`: `breakIt` (the scene), `rubble` (the falling
   bodies) and `DRONE_FRAG` (the drone), just above `const PLAY`. Test: ct80 part `damage`. Not tried on a real phone; the drones are its heaviest part and draw smaller by themselves if frames run slow.
 - **The launch page is 3.63 MB.** `mainsplit.py` moves the big tables into `data.<hash>.js`; add another to its `MOVE` if the page passes 3.7.
-- **No mockups are pending.** The only `MOCKUP` block left in `index.html` is `snapstones`: it hands the test build all six Infinity Stones, and main never gets it.
+- **One draft is waiting for the owner's word: New York** (see "What's next"). It is not in the app. The only `MOCKUP` block left in `index.html` is `snapstones`: it hands the test build all six Infinity Stones, and main never gets it.
 
 ## What's next
+
+**The owner's list of 28 December 2026.** Not all at once: the new idea first, the big ones overnight, each on their go.
+
+- **A. The next big thing: New York** (their words: "New page? New interactive element? New content or feature ... maybe they could work like the play room or idk ... something that is unique and not in the app yet so not like a save feature or time
+  machine or make your own watching list"). A playable draft was made and shown: Midtown from the city's real building data, where Spider-Man swings with one finger and Doctor Strange folds the city overhead. The pick, because every page in the
+  app is for reading and nothing in it lets you use a power. Source and notes: `mockup-data/newyork/` (README.md there). Private page to play it: https://claude.ai/artifact/Ur1iDjqtNrbbFGz4k8L7LF. If they say yes, it would open from New York in the Atlas. Never tried on a real phone.
+- **B. Landscape:** "fully functional and tweaked for optimized use (respaced headers, boxes, etc), content moved etc". See 1 below. Not started.
+- **C. A design pass over the whole app:** main pages, themes, assets, the opening animation, the code behind it; say what should improve and what should stay. Show pictures before changing anything. Not started.
+- **D. An audit of content accuracy.** Not started.
 
 1. **Landscape** (the owner: "landscape gets revisited once the eggs are done"). They haven't said yes to a way of starting. The offer they were left with: take a picture of every screen sideways, show them, and fix
    what they pick. Known already:
@@ -37,7 +46,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
    - still to look at sideways: the indexes and their files, the dialogs, the pills, the eggs.
    Follow "Design rules" below. The full story of what was built is in the Reference under "Landscape (on main since cba03a9". Their phone sideways is about 832 x 384.
 2. **Only if the owner asks:** another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and the seven-chapter split of the Multiverse Saga (12 November 2026, undecided).
-3. Then the app is done. The owner is tired and wants it finished and fun again: **don't propose new features, new eggs or new rounds of review.**
+3. Then the app is done. The owner is tired and wants it finished and fun again: **don't propose new features, new eggs or new rounds of review** beyond the list above, which they asked for themselves.
 
 ## Done and closed (don't reopen, don't offer again)
 

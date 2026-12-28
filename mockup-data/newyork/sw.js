@@ -1,0 +1,6 @@
+// is the camera ever inside a building while it flies from one hero to the other?
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:432,height:900}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,500)));await p.addInitScript(()=>{window.__hold=1});await p.goto('file://'+__dirname+'/ny.html');for(let i=0;i<300&&!await p.evaluate(()=>window.__ready||window.__err);i++)await p.waitForTimeout(100);
+console.log(await p.evaluate(()=>{const g=document.getElementById('c').getContext('webgl2'),z=()=>{};g.drawArrays=z;g.drawArraysInstanced=z;const seen=[],u=g.clear.bind(g);let on=0,bad=0,n=0,worst=0;g.clear=m=>{if(on){n++;const c=__cam.p,d=__H(c[0],c[2])-c[1];if(d>0){bad++;worst=Math.max(worst,d)}}u(m)};
+const out=[];for(let r=0;r<16;r++){for(let k=0;k<40+r*25;k++)__t(1/30);const t0=[n,bad];on=1;__pick('d');for(let k=0;k<62;k++)__t(1/30);on=0;const t1=[n,bad];for(let k=0;k<(r*37)%400;k++)__t(1/30);on=1;__pick('s');for(let k=0;k<62;k++)__t(1/30);on=0;out.push([t1[1]-t0[1],bad-t1[1]])}
+return JSON.stringify({frames:n,inside:bad,worst,out})}));await b.close()})();
