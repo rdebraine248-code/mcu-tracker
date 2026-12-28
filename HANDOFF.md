@@ -31,7 +31,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
    - the "Generations" heading runs into Close at 360 px;
    - Civil War's title sits over the fighters on small and sideways screens;
    - still to look at sideways: the indexes and their files, the dialogs, the pills, the eggs.
-   What was built and what the owner turned down is in the Reference under "Landscape (on main since cba03a9". Their phone sideways is about 832 x 384.
+   Follow "Design rules" below. The full story of what was built is in the Reference under "Landscape (on main since cba03a9". Their phone sideways is about 832 x 384.
 2. **Only if the owner asks:** another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and the seven-chapter split of the Multiverse Saga (12 November 2026, undecided).
 3. Then the app is done. The owner is tired and wants it finished and fun again: **don't propose new features, new eggs or new rounds of review.**
 
@@ -56,6 +56,36 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 - Don't put model names in commits or files; commits end with the attribution lines the session gives you. No pull request unless asked. Use "they" for the owner.
 
 The full list with the reasons is in the Reference: "Standing rules from the owner", "What the owner cares about", "Mistakes not to repeat".
+
+## Design rules (the app's look; read before changing any screen, landscape included)
+
+Gathered 28 December 2026 from the owner's rules in the Reference; the sizes and colours were measured in the live build.
+
+**What a design has to be**
+- **It has a reason.** Every shape and gap is there for something ("proportion, intentionality, character"). No arbitrary bars, bands or filler art.
+- **Built around what the page is used for.** What people came for gets the room, labels give way ("Think a little bit about actual usability before doing some changes"). What you only read scrolls; what you use stays.
+- **It lives in the datapad's own world.** Things look like S.H.I.E.L.D.'s device. Text names what's there and never says how to use it: no "tap", "hold" or "swipe to" (only a found egg's own how-to in the Agent File does). Empty states are only their status ("No data", "No signal."), with no "yet".
+- **The same everywhere.** A fix for one page goes to every page like it, and to all three Story views ("No standard. I've said time and time again at consistency").
+- **Shown before it's approved:** a picture or clip from the app, never a written plan.
+
+**Set values**
+- **Page titles:** Anton, 28px, capitals, 20px from the left, 6px under the status bar, with the soft blue glow. The same on every page, upright and sideways. Story's own title fits its width when upright.
+- **Type:** Anton for titles, Share Tech Mono for labels, status and data, IBM Plex Sans Condensed for reading.
+- **Each index has its colour** (`--ix`, `--ixt`): Compound blue #5E9BEF, Raft red #D45A4F, Damage Control green #5FAF7E, Collection gold #D9AE52. Never neon or slime green. Blue is also the colour of anything new.
+- **One screen texture** (`--padimg`) behind every page, not flat dark. The dock is solid.
+- **Chapter and character boxes are the exception:** each has its own type, colours and mark, with a reason from its story. Never a recolour of another one. As simple as the real ones: one mark, the title, the quote, a rule, the rows; no art along the bottom.
+
+**How things behave**
+- A box closes with one thin **Close** pill at the title's right; a character log has **Back** there. Pop-ups have no Back button: back, or a tap off it, closes the top thing only. A pop-up opens the way it closes.
+- A page held still never jumps. Nothing sits under the news ticker. No tap flash, and no text can be selected.
+- The Compound's and the Raft's files share one layout in two styles.
+- The Network stands tight, with no wasted floor, and never opens on a reshuffle, a flash or a blank page.
+- Motion needs life, a reason and the right timing; a picture sliding across isn't an animation. What's new is revealed on every page.
+
+**Sideways** (`(orientation: landscape) and (max-height: 540px)`)
+- **Approved, leave alone:** the dock as a rail on the right; Story in two columns with its side panel on the left; the Atlas with its map left and its list right; an open box in one column, its small head scrolling away; the Network's one bar, with a person's card as a panel on the right.
+- **Turned down:** an open box split into a head column and a list; Story in one column; the Network's bar as pills with a search field ("looks cheap"); any hard edge or line cutting a page in two.
+- Height is what's short, so the titles get it. Check at 832 x 384 with the news ticker running too.
 
 ## If an egg is ever touched again
 
