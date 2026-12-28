@@ -143,5 +143,34 @@ for x_,a in((26.9,.16),(37.1,-.16)):
     al=[(x_-2.5,0),(x_-.9,-.95),(x_+.9,-.95),(x_+2.5,0),(x_+.9,.95),(x_-.9,.95)]; ep+=poly(*[(x_+(x-x_)*math.cos(a)-y*math.sin(a),ye+(x-x_)*math.sin(a)+y*math.cos(a)) for x,y in curve([(x-0,y) for x,y in al],closed=True,n=8)]); hl.append(f'radial-gradient(ellipse 5.2px 3.6px at {x_}px {ye}px,rgba(120,205,255,.6) 0%,rgba(90,180,255,.22) 50%,rgba(80,170,255,0) 100%)')
 streak=poly((17.5,ye),(32,ye-.3),(46.5,ye),(32,ye+.3))
 add('watcher','In the stars, a glimmer',W['g'],L[:4]+[('M19 28L45 28L45 39L19 39Z',','.join(hl)),(streak,'linear-gradient(90deg,rgba(190,235,255,0) 27%,rgba(190,235,255,.5) 42%,rgba(190,235,255,.12) 50%,rgba(190,235,255,.5) 58%,rgba(190,235,255,0) 73%)'),(ep,'#F2FBFF')],'uatu4,uatu',"Two eyes again, small and apart, with a soft glow round each. The beams are gone.")
+# ---------- Fury, after the vote: "Original one but spruce it up a bit with a bit more texture". Everything in it stays where it is; the patch turns to stitched leather, the strap gets a weave, the scars an edge, the ring a brushed grain
+def furytex():
+    F=[(x['d'],x['b']) for x in E['fury']['l']]; PO=[(28.17,23.21),(34.95,19.82),(47.15,18.69),(52.8,21.86),(55.06,30.67),(50.77,41.29),(40.6,44.23),(32.46,42.87),(27.49,33.61)]
+    bz=lambda a,b,c,d:[tuple((1-t)**3*a[i]+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i] for i in(0,1)) for t in np.linspace(0,1,40)]
+    inn=bz((29.6,24.2),(35.6,21.2),(46.4,20.2),(51.4,23))+bz((51.4,23),(53.4,30.8),(49.6,40.2),(40.6,42.8))[1:]+bz((40.6,42.8),(33.4,41.6),(29,33.4),(29.6,24.2))[1:]; pc=C().poly(inn); cx,cy=40.7,31.6
+    sh=[(cx+(x-cx)*.86,cy+(y-cy)*.86) for x,y in inn]; L_=np.r_[0,np.cumsum([math.dist(sh[i],sh[i+1]) for i in range(len(sh)-1)])]; at=lambda q:(np.interp(q,L_,[p[0] for p in sh]),np.interp(q,L_,[p[1] for p in sh])); st=C(); n=int(L_[-1]/1.75); u=L_[-1]/n
+    for i in range(n): st.line([at(i*u),at(i*u+u*.58)],.34)
+    r=np.random.RandomState(5); core=C().poly([(cx+(x-cx)*.80,cy+(y-cy)*.80) for x,y in inn])
+    # leather: uneven little cells with a crease between them, a touch longer one way
+    sd=cv2.Subdiv2D((0,0,1280,1280)); g=1.75
+    for a in np.arange(26,56,g):
+        for b_ in np.arange(17,46,g*.86): sd.insert((float((a+r.uniform(-.75,.75))*20),float((b_+r.uniform(-.62,.62))*20)))
+    cells=''; pk=C().poly([(cx+(x-cx)*.93,cy+(y-cy)*.93) for x,y in inn])
+    for q in sd.getVoronoiFacetList([])[0]:
+        o=q/20; m_=o.mean(0); X,Y=int(m_[0]*20),int(m_[1]*20)
+        if 0<=X<1280 and 0<=Y<1280 and pk.m[Y,X]: cells+=poly(*[(round(float(v[0]),1),round(float(v[1]),1)) for v in m_+(o-m_)*.80])
+    cr=C()
+    for P_ in ([(31.6,30.5),(34.6,31.8),(38.2,31.4)],[(49.8,28.6),(46.4,30.4),(43.2,30.2)],[(38.4,40.6),(39.4,37.2),(41.6,35.0)]): cr.line(curve(P_),.34)
+    inside(cr,core); wv=C(); k=np.array([54.18-6.46,18.06-26.18]); k=k/np.linalg.norm(k); 
+    for i in np.arange(0,50,.95): x,y=6.2+k[0]*i,28.15+k[1]*i; wv.line([(x-.75,y-1.9),(x+.75,y+1.9)],.2)
+    inside(wv,mask2([(6.46,26.18),(54.18,18.06),(56.05,21.6),(5.87,30.13)])); wv.m[C().poly(PO).m>0]=0; ed=C(); ed.line([(6.4,26.9),(54.4,18.75)],.22); ed.line([(5.9,29.4),(55.9,20.9)],.22); inside(ed,mask2([(6.46,26.18),(54.18,18.06),(56.05,21.6),(5.87,30.13)])); ed.m[C().poly(PO).m>0]=0
+    br=C(); 
+    for _ in range(46): a=r.uniform(0,360); q=r.uniform(24.9,27.4); br.line([pol(a+t,q) for t in np.linspace(0,r.uniform(6,20),7)],.1)
+    sc_=C(); 
+    for x0,x1,y0,y1 in ((36.6,34.6,13.4,19.6),(41.8,39.8,13.2,18.6),(47.0,45.4,13.2,18.2),(31.3,31.1,37.6,50.6),(36.4,36.2,44.6,50.8),(41.9,41.7,45.0,50.6)): sc_.line(curve([(x0,y0),((x0+x1)/2-.15,(y0+y1)/2),(x1,y1)]),.24)
+    base,scar,strap,rim,edge,lea,shine,gl=F
+    return [base,scar,(sc_.d(turd=2,opt=1),'rgba(240,246,255,.6)'),strap,(wv.d(turd=1,opt=1),'rgba(40,50,66,.34)'),(ed.d(turd=1),'rgba(40,50,66,.5)'),rim,(br.d(turd=1,opt=2),'rgba(50,62,80,.24)'),edge,(lea[0],'radial-gradient(ellipse at 36% 26%,#444B56 0%,#171A20 48%,#050607 100%)'),(cells,'linear-gradient(150deg,rgba(214,222,234,.2) 0%,rgba(190,200,214,.1) 45%,rgba(170,180,196,.05) 100%)'),(cr.d(turd=1),'rgba(0,0,0,.6)'),(st.d(turd=2),'#93A0B2'),(shine[0],'linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,0))'),gl]
+def mask2(P): return C().poly(P)
+I['fury'].append(dict(n='Yours, in leather',g=E['fury']['g'],l=[dict(d=d,b=b) for d,b in furytex()],ref='furyposter',why='The one you have. The patch is stitched leather now, the strap is woven, and the scars and the ring have a little grain.')); print('fury tex',sum(len(x['d']) for x in I['fury'][-1]['l']))
 O=['mjolnir','fury','incursion','hawkeye','mind','watcher']; I['hawkeye']=I['hawkeye'][1:]; I={k:I[k] for k in O}
 json.dump(I,open(K+'/signs.json','w'),separators=(',',':'))
