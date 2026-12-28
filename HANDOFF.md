@@ -6,18 +6,18 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 ## Starting a new chat
 
 1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/relaxed-galileo-ka70k8`, not on main:** main holds only the built app. Start your session's own branch from it:
-   `git fetch origin claude/relaxed-galileo-ka70k8 && git checkout -B <your session's branch> FETCH_HEAD`, and push your own branch from then on. Every other branch on GitHub is older.
+   `git fetch origin claude/relaxed-galileo-ka70k8 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
 2. If the owner uploads a copy of this file and it differs from the branch's, the branch's is newer. There is only this one handoff; don't make another.
 3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
 4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
 
 ## Where things stand (27 December 2026)
 
-- **main is at `@@MAIN@@`** (the owner's "Good, push it", 27 December 2026) and the live site was checked against the build, file for file. **Nothing is waiting on "push".**
-  Full suite on that exact build: @@SUITE@@
+- **main is at `138b7fc`: every egg but Damage Control's.** That one is approved and the owner said to push it ("Good, push it", 27 December 2026). It goes to main as soon as the full suite has passed on its
+  build; this line changes when it has. Nothing else is waiting.
 - **The eggs are finished.** 74 eggs in six Agent File tiles: Archives 4, Story 41, Atlas 16, Character logs 4, Network & Comms 6, Elsewhere 3. The owner approved every one of them, new or old, on the review page
   or in the chat. The four index pages have one egg each, held from anywhere on the page: the Raft (Prisoner transfer), the Collection (Whatever I want), the Compound (Everybody's home), Damage Control (You break it).
-- **`@@MAIN@@`: Damage Control's egg, "You break it"** (id `cleanup`; the owner: "It does need an egg though forgot about that age you did too when I asked", then "Good, push it"). Hold anywhere on the page: it
+- **Damage Control's egg, "You break it"** (id `cleanup`; the owner: "It does need an egg though forgot about that age you did too when I asked", then "Good, push it"). Hold anywhere on the page: it
   cracks under the finger, everything on it comes loose and lands in a heap, the title's last letter hangs on and then drops. Three white Stark drones (Far From Home's, which Damage Control flies in Ms. Marvel) go
   over it with green lasers, put every piece back, weld the cracks, and file a report on you with the register's next case number. About 11 seconds. In `index.html`: `breakIt` (the scene), `rubble` (the falling
   bodies) and `DRONE_FRAG` (the drone), just above `const PLAY`. Test: ct80 part `damage`. Not tried on a real phone; the drones are its heaviest part and draw smaller by themselves if frames run slow.
