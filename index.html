@@ -3495,7 +3495,7 @@ function slSec(c) {
    shield ricochets in, smashes into the card, and S.H.I.E.L.D. is back ---------- */
 let hydraOn = false, hydraT = null, hydraAt = null;
 document.addEventListener("pointerdown", ev => { const b = ev.target.closest("#fileView .hf-strip"); clearTimeout(hydraT); hydraAt = null;
-  if (!b || hydraOn || !atlSeenT("Captain America: The Winter Soldier")) return;
+  if (!b || hydraOn) return;
   hydraAt = [ev.clientX, ev.clientY, b]; b.classList.remove("scan"); void b.offsetWidth; b.classList.add("scan");
   hydraT = setTimeout(() => { hydraAt = null; hydra(b); }, 900); }, true);
 document.addEventListener("pointermove", ev => { if (hydraAt && Math.hypot(ev.clientX - hydraAt[0], ev.clientY - hydraAt[1]) > 10) { clearTimeout(hydraT); hydraAt[2].classList.remove("scan"); hydraAt = null; } });
@@ -4475,7 +4475,7 @@ function renderAtlas() {
     const own = atlView + ":" + pin.dataset.p, r0 = map.getBoundingClientRect(), by = ATL_HOLD[own] || ATL_MORE[own] ? null : (map._pins || []).filter(q => !q.off && (ATL_MORE[atlView + ":" + q.id] || ATL_HOLD[atlView + ":" + q.id]) && Math.hypot(q.sx + r0.left - ev.clientX, q.sy + r0.top - ev.clientY) < 15)[0];   // where the dots crowd, a finger right on a place's dot counts for it, whichever button is on top
     const at = by ? atlView + ":" + by.id : own, fn = ATL_HOLD[at] || ATL_MORE[at];
     if (fn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); fn(map, ev); } }, 650);
-    else if (atlView === "multi" && !atlFxOn && atlSeenT("Doctor Strange in the Multiverse of Madness")) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { const p = atlPinAt(map, pin.dataset.p); if (!p) return; battleHeld = true; haptic(20); grab = { p, x0: p.sx, y0: p.sy }; p.el.classList.add("grab"); } }, 550);
+    else if (atlView === "multi" && !atlFxOn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { const p = atlPinAt(map, pin.dataset.p); if (!p) return; battleHeld = true; haptic(20); grab = { p, x0: p.sx, y0: p.sy }; p.el.classList.add("grab"); } }, 550);
   }, true);
   map.addEventListener("pointermove", ev => { if (!grab) return; ev.stopImmediatePropagation(); const r = map.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; grab.x = x; grab.y = y; grab.p.el.style.transform = `translate(${x}px,${y}px)`; }, true);
   const drop = ev => { if (ev.type === "pointerleave" && ev.target !== map) return;   // a mouse leaving a dot is not a drop, only leaving the map is
@@ -5917,7 +5917,7 @@ const EGGS = [
   ["collector", "The Collector", "Someone on Knowhere keeps things.", "In the Atlas Cosmos, tap Knowhere and visit the Collector.", 1],
   ["darkhold", "The Darkhold", "The Book of the Damned waits in the Multiverse of Madness. Hold on to it.", "Hold Doctor Strange in the Multiverse of Madness in any list until the spell is cast.", 2],
   ["accords", "The Sokovia Accords", "Civil War starts with a signature. Yours, or your refusal.", "Hold Captain America: Civil War in any list, then sign or refuse the Accords.", 1],
-  ["sling", "Sling ring", "A sorcerer can open a door to anywhere, even another world. Keep circling.", "After Doctor Strange, draw three circles in one stroke anywhere in the app.", 1],
+  ["sling", "Sling ring", "A sorcerer can open a door to anywhere, even another world. Keep circling.", "Draw three circles in one stroke anywhere in the app.", 1],
   ["compound", "The Avengers Compound", "Upstate, the team keeps a file on everyone.", "In the Atlas, tap the Avengers Compound and open its personnel files.", 1],
   ["raft", "The Raft", "A prison at sea for the ones who broke the Accords.", "In the Atlas, tap the Raft and open its threat registry.", 1],
   ["damagecontrol", "Damage Control", "Someone in Midtown cleans up after the heroes.", "In the Atlas, open New York, tap Midtown and open the incident reports.", 1],
@@ -5925,7 +5925,7 @@ const EGGS = [
   ["goose", "Not a cat", "Fury's favorite is in Carol's character log. It isn't a cat.", "Once Captain Marvel is checked off in her box, tap Goose in her character log. Nick Fury's works too.", 1],
   ["decrypt", "Decrypted", "The Kree left something out of an intercept.", "After Captain Marvel, in Comms, hold the blacked-out words in the Kree intercept.", 1],
   ["tiamut", "Emergence", "Something is waking in the Indian Ocean.", "After Eternals, in the Atlas, hold Celestial Island.", 2],
-  ["battleworld", "Battleworld", "The last incursion takes everything with it.", "After Multiverse of Madness, in the Atlas Multiverse, hold any world until it lifts, then drop it on another.", 2],
+  ["battleworld", "Battleworld", "The last incursion takes everything with it.", "In the Atlas Multiverse, hold any world until it lifts, then drop it on another.", 2],
   ["minutes", "Miss Minutes", "The TVA's mascot is in Loki's character log.", "Once Loki S1 is checked off in the Loki & The TVA box, tap Miss Minutes in Loki's character log.", 2],
   ["lucky", "Pizza dog", "A one-eyed dog is in Hawkeye's character log.", "Once Hawkeye (the series) is checked off in his box, tap Lucky in Hawkeye's character log.", 2],
   ["herbie", "H.E.R.B.I.E.", "The family's robot is in their character log.", "Once The Fantastic Four: First Steps is checked off in their box, tap H.E.R.B.I.E. in The Fantastic Four's character log.", 2],
@@ -5933,7 +5933,7 @@ const EGGS = [
   ["fury", "They were in his jacket", "Fury rallies the team with Coulson's cards.", "Swipe down with two fingers in the Nick Fury box (on a computer, hold the name).", 1],
   ["page", "One last page", "Before the Snap took him, Fury got one message out.", "Swipe up with two fingers in the Nick Fury box (on a computer, drag his name up).", 1],
   ["level7", "Level 7", "S.H.I.E.L.D. keeps something behind the stripes. Swipe your clearance.", "Swipe across the hazard stripes at the top of S.H.I.E.L.D.'s file, then swipe your Agent ID through the reader. It lets you in once your ID says Level 7, Top Secret, or higher. A tap leaves early.", 1],
-  ["hydra", "Hail Hydra", "Look closely at the barcode on your Agent ID.", "After The Winter Soldier, in the Agent File, hold the barcode on your Agent ID.", 1],
+  ["hydra", "Hail Hydra", "Look closely at the barcode on your Agent ID.", "In the Agent File, hold the barcode on your Agent ID.", 1],
   ["wsoldier", "Ready to comply", "Wake the soldier with the red star at the top of his box.", "In the Falcon & Winter Soldier box, tap the red star at the top three times.", 1],
   ["onyourleft", "On your left.", "On the morning run, someone keeps passing on the left.", "In the Falcon & Winter Soldier box, tap the left edge of the screen above the titles, three laps in a row.", 1],
   ["groot", "Awesome Mix", "Peter's mom made him a tape. Press play on the Guardians.", "Hold the name in the Guardians of the Galaxy box.", 1],
@@ -5970,12 +5970,12 @@ const EGGS = [
   ["doom", "Doom", "Hold on to Doomsday.", "Hold any Avengers: Doomsday title.", 2],
   ["postcredits", "Post-credits", "Stay until the very end.", "When the Chapters, Sacred Timeline or Characters page reads Multiverse Completed, scroll to the very end of it and wait.", 2],
   ["civilwar", "Civil War", "Two of them split, and everyone takes a side.", "After Captain America: Civil War, in the Network, open how Steve and Tony are connected, hold their names, then tap the room.", 1],
-  ["hela", "The ceiling", "Odin had Asgard's past painted over. Hela knows what's under it.", "After Thor: Ragnarok, in the Atlas Cosmos, hold Asgard.", 1],
+  ["hela", "The ceiling", "Odin had Asgard's past painted over. Hela knows what's under it.", "In the Atlas Cosmos, hold Asgard.", 1],
   ["breach", "Prisoner transfer", "The Raft only comes up when there's somebody to take back down.", "Hold anywhere on the Raft's page.", 1],
   ["cleanup", "You break it", "They'll send a crew. They'll also open a case.", "Hold anywhere on Damage Control's page.", 1],
   ["home", "Everybody's home", "Nobody on file here has to sleep somewhere else.", "Hold anywhere on the Avengers Compound's page. The lights stay on until you let go.", 1],
-  ["expo", "The Expo model", "Howard left Tony something in a model of the Expo. The fairground is still on the map.", "After Iron Man 2, in the Atlas, open New York and hold Flushing Meadows.", 1],
-  ["mandarin", "I'm the Mandarin", "The Mandarin's broadcast isn't what it seems.", "After Iron Man 3, in Comms, hold anywhere on the News page.", 1],
+  ["expo", "The Expo model", "Howard left Tony something in a model of the Expo. The fairground is still on the map.", "In the Atlas, open New York and hold Flushing Meadows.", 1],
+  ["mandarin", "I'm the Mandarin", "The Mandarin's broadcast isn't what it seems.", "In Comms, hold anywhere on the News page.", 1],
   ["lastdance", "The dance", "Someone still owes someone a dance.", "After Avengers: Endgame, in the Network, open how Steve and Peggy are connected and hold their names.", 1],
   ["killmonger", "Is this your king?", "Two cousins, one throne, and a long way down.", "After Black Panther, in the Network, open how T'Challa and Killmonger are connected and hold their names.", 1],
   ["knowhere", "Whatever I want", "Not everything you see on Knowhere is really there.", "Hold anywhere on the Collection's page.", 1]
@@ -10043,7 +10043,7 @@ Object.assign(ROW_EGGS, {
     cxDark({ scope, obj: o.firstChild, top: y, release: fn => heldTrack(() => {}, fn), end: heldGone(o) }); },
   "Captain America: Civil War": () => cxAccords()
 });
-/* the sling ring, anywhere: after Doctor Strange, draw circles in one stroke on any page or in any box. The sparks catch once you've gone
+/* the sling ring, anywhere: draw circles in one stroke on any page or in any box. The sparks catch once you've gone
    round once; at the third the portal opens where you drew, holds with its sparks riding the ring and the place it opens onto showing
    inside, then rushes in and lands you there: somewhere in the Atlas. Nothing else moves you anywhere (the Watcher only shows you another
    reality, and brings you back), so the two never overlap */
@@ -10075,7 +10075,7 @@ function slingLand(d) {
   // doesn't scroll the page away (a phone won't stop a scroll already under way, so it's put back instead, every move)
   const scroller = t => { for (let e = t; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight) return e; } return null; };
   const pin = () => { if (!hold) return; window.scrollTo(hold.wx, hold.wy); if (hold.el) hold.el.scrollTop = hold.top; };
-  const begin = (x, y, t) => { if (busy || !atlSeenT("Doctor Strange") || skip(t)) { pts = null; return; } pts = [[x, y, performance.now()]]; fired = false; pinned = false; drew = false;
+  const begin = (x, y, t) => { if (busy || skip(t)) { pts = null; return; } pts = [[x, y, performance.now()]]; fired = false; pinned = false; drew = false;
     const el = scroller(t); hold = { wx: window.scrollX, wy: window.scrollY, el, top: el ? el.scrollTop : 0 }; };
   const wound = () => { const n = pts.length; if (n < 16) return { turns: 0 }; const cx = pts.reduce((s, p) => s + p[0], 0) / n, cy = pts.reduce((s, p) => s + p[1], 0) / n, ds = pts.map(p => Math.hypot(p[0] - cx, p[1] - cy)), R = ds.reduce((s, d) => s + d, 0) / n;
     const sd = Math.sqrt(ds.reduce((s, d) => s + (d - R) ** 2, 0) / n) / (R || 1); let sw = 0;
@@ -10689,7 +10689,7 @@ function helaCeiling(map) {
     for (let i = dust.length; i--;) { const c = dust[i], u = (t - c.t) / c.l; if (u >= 1) { dust.splice(i, 1); continue; } const s = c.r * (1 + 2.4 * u); g.globalAlpha = .15 * (1 - u) * Math.min(1, u * 9); g.drawImage(puff, c.x + c.vx * u - s, c.y + c.vy * u - s, s * 2, s * 2); } g.globalAlpha = 1; g.restore();
   }, () => { [cv, lock].forEach(o => o.remove()); K.free(); ceilOn = atlFxOn = false; found("hela"); });
 }
-Object.assign(ATL_MORE, { "cosmos:asgard": map => atlSeenT("Thor: Ragnarok") && helaCeiling(map) });
+Object.assign(ATL_MORE, { "cosmos:asgard": map => helaCeiling(map) });
 /* ---------- the Watcher is watching (owner, 25 December 2026: "use actually the cosmic silhouette"). Leave the app untouched for 90 to 120 seconds: the
    page behind the boxes turns into deep space, and then he's standing out there in it, behind everything on the page ("in the background, not drawn
    over"), in the shape What If...? draws him in (measured from the show): light runs down his edge, and his eyes open. Touch the screen and he's gone
@@ -16354,12 +16354,12 @@ function atlExpo(map) {
         for (let i = 0; i < 7; i++) { const a = Math.random() * Math.PI * 2, r = R * rag[(a / (Math.PI * 2) * 64 | 0) % 64]; embers.push({ x: ax + Math.cos(a) * r, y: ay + Math.sin(a) * r, vx: (Math.random() - .5) * 1.4, vy: -1 - Math.random() * 2, l: 44 }); } }
       embers.forEach(e => { e.x += e.vx; e.y += e.vy; e.l--; g.fillStyle = `rgba(255,${150 + (e.l * 2) % 100},60,${Math.max(0, e.l / 44)})`; g.fillRect(e.x, e.y, 2.4, 2.4); }); for (let i = embers.length - 1; i >= 0; i--) if (embers[i].l <= 0) embers.splice(i, 1);
     }, () => { cv.remove(); lock.remove(); busy = false; found("mandarin"); }); }
-  // anywhere on the News page once you've seen it; the tabs, the outlets' buttons and the ticker keep doing what they do
-  document.addEventListener("pointerdown", ev => { if (ev.button > 0 || busy || !commsOpen || commsTab !== "news" || !atlSeenT("Iron Man 3")) return; const e = ev.target; if (!e.closest || !e.closest("#commsPanel") || e.closest("button, input, a, b.bugle")) return;
+  // anywhere on the News page; the tabs, the outlets' buttons and the ticker keep doing what they do
+  document.addEventListener("pointerdown", ev => { if (ev.button > 0 || busy || !commsOpen || commsTab !== "news") return; const e = ev.target; if (!e.closest || !e.closest("#commsPanel") || e.closest("button, input, a, b.bugle")) return;
     const pn = document.getElementById("commsPanel"), v = document.getElementById("commsView"), y0 = pn.scrollTop + v.scrollTop, x = ev.clientX, y = ev.clientY; cxHold(ev, 520, () => { if (!commsOpen || commsTab !== "news" || Math.abs(pn.scrollTop + v.scrollTop - y0) > 4) return; REDUCED ? found("mandarin") : hijack(x, y); }); }, true);
   document.addEventListener("contextmenu", ev => { if (busy) ev.preventDefault(); }, true);
 })();
-Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "ny" && atlSeenT("Iron Man 2") && atlExpo(map) });
+Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "ny" && atlExpo(map) });
 
 /* ---------- one egg for each index page, started from the whole page (owner, 24 December 2026: "1 per index page is the only thing that would
    work especially if ... started from the entire page or something like that like the character pages"; an egg in one file is "6 in 1000"): hold
