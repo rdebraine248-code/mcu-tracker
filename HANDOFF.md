@@ -13,7 +13,8 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (28 December 2026)
 
-- **main is at `266f432`** (28 December 2026; the owner: "Yes push all four once the tests pass"): the four things under "The latest push" below. **The full suite passed on exactly that build: 88 of 88.** The live files were compared with it and are the same. Not tried on a real phone by me. **Nothing is waiting for a push.**
+- **main is at `266f432`** (28 December 2026; the owner: "Yes push all four once the tests pass"): the four things under "The latest push" below. **The full suite passed on exactly that build: 88 of 88.** The live files were compared with it and are the same. Not tried on a real phone by me.
+- **Waiting for the owner's look:** the first start's lines after the tap (`gateLog`). "Titles and tva access denied ... doesnt feel diagetic and a quick glimpse kf access denied is weird no?" Now it loads the datapad's own pages: Mission archive, World atlas, Comms channel, Agent file (New recruit); no title count, no progress, nothing denied or red. The everyday opening's words are untouched.
 - **The push before that, `69b2b23`** (28 December 2026; the owner: "Yes push it"): the old Paths page back, its names a step larger, and nothing else. Checked with the tests that cover it (smoke, feat, content, ct80 `variant`), not the full suite.
 - **The latest push, `266f432`** (built 28 December 2026 from the owner's notes):
   - **Turning the phone** ("When i am in landscape and a pill pops up then I switch the veritcla the pill is bigger than my phone screen ... things dont adapt if theyre midway theiugh animation and the orientation is switched"). One block in `index.html`,
