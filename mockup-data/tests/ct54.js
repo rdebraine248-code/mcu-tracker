@@ -31,12 +31,13 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(JSON.stringify(parts) === JSON.stringify([['Part 1', ['Daredevil S1', 'Jessica Jones S1', 'Daredevil S2', 'Luke Cage S1', 'Iron Fist S1', 'The Defenders']], ['Part 2', ['The Punisher S1', 'Jessica Jones S2', 'Luke Cage S2', 'Iron Fist S2', 'Daredevil S3', 'The Punisher S2', 'Jessica Jones S3']]]), 'Defenders Parts ' + JSON.stringify(parts));
   await p.evaluate(() => document.getElementById('btnBack').click()); await sleep(1200);
   // 3. a pill takes a tap only while its panel is open
-  const hit = () => p.evaluate(() => { const t = document.getElementById('toast'), r = t.getBoundingClientRect(); if (!t.classList.contains('show') || !r.width) return 'none'; const el = document.elementFromPoint(r.left + r.width * .85, r.top + r.height / 2); return t.contains(el) ? 'pill' : 'page'; });
+  const hit = () => p.evaluate(() => { const t = document.getElementById('toast'), r = t.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width * .85, r.top + r.height / 2); if (!t.classList.contains('show') || !r.width) return r.width && t.contains(el) ? 'ghost' : 'none'; return t.contains(el) ? 'pill' : 'page'; });
   for (let i = 0; i < 120 && await p.evaluate(() => document.getElementById('toast').classList.contains('show') || sayBusy); i++) await sleep(150);   // whatever pill is up first plays out
   await p.evaluate(() => say('A headline long enough to read for a while', null, undefined, 2500, false, 'Daily Bugle', undefined, true));
-  const seq = []; for (let i = 0; i < 45; i++) { seq.push(await hit()); await sleep(120); }
+  const seq = []; for (let i = 0; i < 75; i++) { seq.push(await hit()); await sleep(120); }
   const s = seq.join(' ');
   ok(/^(page )+(pill )+(page )+/.test(s + ' '), 'pill: page while it opens, pill while open, page while it folds away ' + s);
+  ok(!seq.includes('ghost') && seq.includes('none'), 'a pill that has gone still lies over the page ' + s);
   // 4. the Atlas reaches the pole: the Arctic has map above it, and the map can be framed there
   await p.evaluate(() => openAtlas()); await sleep(1200);
   ok(await p.evaluate(() => { const [, y0] = atlBounds(), a = ATLAS.earth.find(q => q.id === 'arctic'); return y0 <= 0 && 90 - a.at[0] - y0 >= 10; }), 'the Arctic sits clear of the top edge');

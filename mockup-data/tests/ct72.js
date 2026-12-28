@@ -37,6 +37,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   ok(await p.evaluate(() => [...document.querySelectorAll('.afp .cd.lk')].every(e => e.textContent.trim() === '[ Classified ]')), 'a locked egg shows something besides [ Classified ]');
   for (let i = 0; i < 10; i++) { await p.tap('.afp .cd.lk >> nth=0'); await sleep(40); }
   ok(await p.evaluate(() => { const e = document.querySelector('.afp .cd.lk small'), a = achList().find(x => x.id === document.querySelector('.afp .cd.lk').dataset.ach); return e && a && e.textContent === a.h; }), 'ten taps gave no hint');
+  await p.waitForFunction(() => !document.querySelector('.toast.show'), null, { timeout: 25000 });   // a pill may pass over it: that's what pills do
   ok(await p.evaluate(() => { const r = document.querySelector('.afp').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.bottom - 8); return !!e.closest('.afp'); }), 'something sits over the pop-up');
   await p.evaluate(() => closeFile()); await sleep(900); ok(await p.evaluate(() => !fileOpen && !document.querySelector('.afp, .afp-bd')), 'closing the Agent File left the pop-up');
   await p.evaluate(() => fileAt(['Whatever I want'])); await sleep(1200);

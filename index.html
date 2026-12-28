@@ -132,8 +132,9 @@ body[data-mode="timeline"] .mast h1::before{ color:rgba(255,150,40,.6); }
 /* a pill takes a touch exactly where it's drawn, at every moment: the box itself takes none, only .hit does, and that grows and shrinks with the
    two corners (the closed frame, 8px of room round it, up to the open panel). Everything beside it is the page's, to tap or to scroll */
 .toast.hud, .toast.hud.show{ pointer-events:none; touch-action:auto; }
-.toast.hud .hit{ position:absolute; inset:0; z-index:3; pointer-events:auto; touch-action:none; }
-.toast.hud.pass .hit{ pointer-events:none; }
+.toast.hud .hit{ position:absolute; inset:0; z-index:3; pointer-events:none; touch-action:none; }
+.toast.hud.show .hit{ pointer-events:auto; }   /* gone, it takes none: what's left of it must not lie over the page */
+.toast.hud.pass .hit, .toast.hud.show.pass .hit{ pointer-events:none; }
 /* a touch that began on the page stays the page's, even if the pill slides under the finger before it lifts */
 .under, .under *{ pointer-events:none !important; }
 .saga h3{ margin:0 0 14px; font-family:'Anton','Impact',sans-serif; font-weight:400; font-size:28px; letter-spacing:1px; text-transform:uppercase; }
@@ -1621,7 +1622,13 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   .hf-arch{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
   /* a message's particulars two to a line */
   .cm-msg dl{ grid-template-columns:auto minmax(0, 1fr) auto minmax(0, 1fr); } .cm-chips{ margin-bottom:8px; padding-top:4px; }
+  /* pick your path: the three side by side, none below the fold */
+  .ordpick{ align-items:center; } .op-in{ max-width:760px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0 10px; padding:18px; } .op-in > small, .op-in > h3, .op-in > p{ grid-column:1 / -1; } .op-in > p{ margin-bottom:14px; }
+  .op-c{ flex-direction:column; align-items:flex-start; gap:10px; margin:0; } .op-c em{ display:none; }
   .upnext .uc{ display:none; }   /* the side panel's jump has room for one name: the title it goes to */
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 800px){   /* the smallest phones sideways: the page's name keeps its row, with just the count beside it */
+  .collpanel .co-top small{ display:none; } #app .tile h2{ zoom:.76; }
 }
 </style>
 </head>
@@ -9274,24 +9281,25 @@ function gateFrame(t) {
     c.fillStyle = Math.floor(t / 600) % 2 ? "rgba(90,230,140,.95)" : "rgba(90,230,140,.35)"; c.beginPath(); c.arc(W - 28 - c.measureText(s).width - 9, top, 3, 0, 6.29); c.fill(); }
   c.strokeStyle = `rgba(${C},.25)`; c.lineWidth = 1; c.beginPath(); c.moveTo(28, top + 16); c.lineTo(28 + (W - 56) * out((t - 700) / 700), top + 16); c.stroke();
   // the eagle: traced in, then lit; it waits, breathing, until tapped, then lifts to the top as the terminal boots
-  const lift = easeIO(bt / 600), es = (170 - 70 * lift) / 64, ey = lerp(ly, top + 80, lift), draw = easeIO((t - 900) / 1200), fill = easeIO((t - 1900) / 600);
+  const lift = easeIO(bt / 600), low = H < 470, ex = low ? lerp(cx, W * .2, lift) : cx, es = (170 - (low ? 40 : 70) * lift) / 64, ey = lerp(ly, low ? (top + H) / 2 - 18 : top + 80, lift),   // sideways it moves to the left, with the log beside it
+     draw = easeIO((t - 900) / 1200), fill = easeIO((t - 1900) / 600);
   const breathe = tp == null && t > 2500 ? .5 + .5 * Math.sin((t - 2500) / 520) : 0, scan = tp == null ? clamp((t - 2400) / 600) : clamp(bt / 500);
-  c.save(); c.translate(cx - 32 * es, ey - 32 * es); c.scale(es, es);
+  c.save(); c.translate(ex - 32 * es, ey - 32 * es); c.scale(es, es);
   if (fill > 0) { const gr = c.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9");
     c.globalAlpha = fill; c.shadowColor = "rgba(150,200,255,.85)"; c.shadowBlur = (14 + 14 * breathe) * fill; c.fillStyle = gr; c.fill(GATE_EP, "evenodd"); c.shadowBlur = 0; c.globalAlpha = 1; }
   if (draw > 0) { c.setLineDash([GATE_EL * draw, GATE_EL]); c.strokeStyle = `rgba(${C},${1 - fill * .6})`; c.lineWidth = .5; c.shadowColor = `rgb(${C})`; c.shadowBlur = 8; c.stroke(GATE_EP); c.setLineDash([]); c.shadowBlur = 0; }
   if (scan > 0 && scan < 1) { c.save(); c.clip(GATE_EP, "evenodd"); const sy = scan * 70 - 3, sg = c.createLinearGradient(0, sy - 6, 0, sy + 2); sg.addColorStop(0, "rgba(143,224,255,0)"); sg.addColorStop(1, "rgba(220,245,255,.95)"); c.fillStyle = sg; c.fillRect(0, sy - 6, 64, 8); c.restore(); }
   c.restore();
   c.textAlign = "center"; c.font = "10px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = "rgba(200,215,235,.75)";   // the agency's name under its emblem
-  const sub = ey + 32 * es + 22; c.fillText(gType("STRATEGIC HOMELAND INTERVENTION,", 2300, t, 60), cx, sub); c.fillText(gType("ENFORCEMENT AND LOGISTICS DIVISION", 2800, t, 60), cx, sub + 16);
+  const sub = ey + 32 * es + 22; c.fillText(gType("STRATEGIC HOMELAND INTERVENTION,", 2300, t, 60), ex, sub); c.fillText(gType("ENFORCEMENT AND LOGISTICS DIVISION", 2800, t, 60), ex, sub + 16);
   if (tp == null && t > 3300) { c.font = "12px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = `rgba(${C},${(.45 + .5 * breathe) * clamp01((t - 3300) / 400)})`; c.fillText("AWAITING AUTHORIZATION", cx, sub + 58); }
   // the boot log, once it's been tapped
-  if (tp != null) { const L0 = gateLog(), y0 = sub + 50; c.textAlign = "left"; c.font = "11.5px 'Share Tech Mono','Courier New',monospace";
-    L0.forEach(([a, b], i) => { const t0 = 450 + i * 190; if (bt < t0) return; const y = y0 + i * 21, w0 = c.measureText("> " + a).width; c.fillStyle = "rgba(200,215,235,.85)"; c.fillText("> " + gType(a, t0, bt, 110), 28, y);
-      if (bt > t0 + 160) { gBuzz("log" + i, b === "ACCESS DENIED" ? [10, 30, 10] : 6); let dots = ""; while (c.measureText("> " + a + " " + dots + " " + b).width < W - 56) dots += "."; c.fillStyle = "rgba(120,140,170,.5)"; c.fillText(" " + dots.slice(0, -1), 28 + w0, y);
+  if (tp != null) { const L0 = gateLog(), lx = low ? Math.round(W * .4) : 28, y0 = low ? (top + H) / 2 - L0.length * 10.5 - 6 : sub + 50; c.textAlign = "left"; c.font = "11.5px 'Share Tech Mono','Courier New',monospace";
+    L0.forEach(([a, b], i) => { const t0 = 450 + i * 190; if (bt < t0) return; const y = y0 + i * 21, w0 = c.measureText("> " + a).width; c.fillStyle = "rgba(200,215,235,.85)"; c.fillText("> " + gType(a, t0, bt, 110), lx, y);
+      if (bt > t0 + 160) { gBuzz("log" + i, b === "ACCESS DENIED" ? [10, 30, 10] : 6); let dots = ""; while (c.measureText("> " + a + " " + dots + " " + b).width < W - 28 - lx) dots += "."; c.fillStyle = "rgba(120,140,170,.5)"; c.fillText(" " + dots.slice(0, -1), lx + w0, y);
         c.textAlign = "right"; c.fillStyle = b === "ACCESS DENIED" ? "rgba(255,90,90,.95)" : "rgba(110,235,160,.95)"; c.fillText(b, W - 28, y); c.textAlign = "left"; } });
-    const pb = clamp((bt - 450) / 1400), py = y0 + L0.length * 21 + 8; if (bt > 450) { c.strokeStyle = `rgba(${C},.35)`; c.strokeRect(28.5, py + .5, W - 57, 6); c.fillStyle = `rgba(${C},.85)`; c.fillRect(30, py + 2, (W - 60) * easeIO(pb), 3);
-    c.font = "10px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = pb < 1 ? "rgba(200,215,235,.6)" : "rgba(110,235,160,.95)"; c.fillText(pb < 1 ? "INITIALIZING " + Math.round(easeIO(pb) * 100) + "%" : "ACCESS GRANTED", 28, py + 22); if (pb >= 1) gBuzz("granted", [18, 40, 26]); }
+    const pb = clamp((bt - 450) / 1400), py = y0 + L0.length * 21 + 8; if (bt > 450) { c.strokeStyle = `rgba(${C},.35)`; c.strokeRect(lx + .5, py + .5, W - 29 - lx, 6); c.fillStyle = `rgba(${C},.85)`; c.fillRect(lx + 2, py + 2, (W - 32 - lx) * easeIO(pb), 3);
+    c.font = "10px 'Share Tech Mono','Courier New',monospace"; c.fillStyle = pb < 1 ? "rgba(200,215,235,.6)" : "rgba(110,235,160,.95)"; c.fillText(pb < 1 ? "INITIALIZING " + Math.round(easeIO(pb) * 100) + "%" : "ACCESS GRANTED", lx, py + 22); if (pb >= 1) gBuzz("granted", [18, 40, 26]); }
     if (bt > 2050 && !GATE.done) gateOpen(); }
   c.restore();
   // a faint scanline texture over the whole screen

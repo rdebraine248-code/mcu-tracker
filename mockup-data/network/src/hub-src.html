@@ -1229,7 +1229,7 @@ function civilWar() {
       sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => sh.remove(); } catch (e) {}
     home(); N.forEach(p => { p.tx = p.wx; p.ty = p.wy; p.go = 0; }); }
   const room = N.filter(p => p.vis && p.u === 'mcu' && !SNAPS.has(p.id));
-  const cx = cam.x, cy = cam.y - 40, col = new Map(), place = [], side = new Map();   // the stage is where you're already looking: the camera never moves (owner: it "jumps the bubbles down")
+  const low = H < 480, z1 = low ? Math.max(.6, Math.min(1, (H - 124) / 270)) : Math.max(.72, Math.min(1, W / 560)), cx = cam.x, cy = cam.y + (low ? 34 / z1 : -40), col = new Map(), place = [], side = new Map();   // the stage is where you're already looking: the camera never moves (owner: it "jumps the bubbles down"); sideways it stands lower and a little smaller, clear of the sides' names
   const capT = CW_CAP.map(byId).filter(Boolean), ironT = CW_IRON.map(byId).filter(Boolean), zemo = byId('helmut-zemo');
   place.push([steve, cx - 50, cy, -1, 0], [tony, cx + 50, cy, 1, 0]);
   // each team in a half circle behind its leader
@@ -1244,7 +1244,7 @@ function civilWar() {
   rest.forEach((p, k) => { const sd = k % 2 ? 1 : -1, c = sd < 0 ? L[li++] : R[ri++]; place.push([p, c[0], c[1], sd, 14 + c[2] / 60]); });
   place.forEach(([p, x, y, sd, d]) => { cwMove(p, x, y, t + 1350 + d * 40 + Math.random() * 160, true); cwRound(p, cx, cy, 190); if (sd) { col.set(p.i, CW_C[sd < 0 ? 0 : 1]); side.set(p.i, sd); } });
   if (zemo) col.set(zemo.i, '#3B4152');
-  setTimeout(() => { if (CW && CW.t0 === t) { const z1 = Math.max(.72, Math.min(1, W / 560)); CW.home = [cam.x, cam.y, z1]; glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1, ms: 3000 }; } }, 1350);   // a slow pull back, once they're walking
+  setTimeout(() => { if (CW && CW.t0 === t) { CW.home = [cam.x, cam.y, z1]; glide = { t0: performance.now(), x0: cam.x, y0: cam.y, x1: cam.x, y1: cam.y, z0: zoom, z1, ms: 3000 }; } }, 1350);   // a slow pull back, once they're walking
   const fx = document.createElement('canvas'); fx.id = 'cwFx'; document.body.appendChild(fx);
   const tag = document.createElement('div'); tag.id = 'cwTags'; tag.innerHTML = '<b style="color:#8DB2FF">Team Cap</b><span>vs</span><b style="color:#FF7A6B">Team Iron Man</b>'; document.body.appendChild(tag);   // the title as the film's own campaign put it: Team Cap vs Team Iron Man
   tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 2700, fill: 'both' });
