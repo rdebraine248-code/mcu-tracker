@@ -28,7 +28,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
   over it with green lasers, put every piece back, weld the cracks, and file a report on you with the register's next case number. About 11 seconds. In `index.html`: `breakIt` (the scene), `rubble` (the falling
   bodies) and `DRONE_FRAG` (the drone), just above `const PLAY`. Test: ct80 part `damage`. Not tried on a real phone; the drones are its heaviest part and draw smaller by themselves if frames run slow.
 - **The launch page is 3.63 MB.** `mainsplit.py` moves the big tables into `data.<hash>.js`; add another to its `MOVE` if the page passes 3.7.
-- **Built on the session branch and waiting for the owner's "push":** the sideways pass, the pill fix, the Network's rest at idle and eleven accuracy fixes (all under "What's next"). They asked "Which changes" and were told the first three, with pictures of the sideways pass; no answer yet. The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
+- **Built on the session branch and waiting for the owner's "push":** the sideways pass, the pill fix, the Network's rest at idle and the accuracy fixes, eleven then and six since (all under "What's next"). They asked "Which changes" and were told the first three, with pictures of the sideways pass; no answer yet. The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
   **A push takes only what the owner named.** To send some and not the rest: build from a copy of `index.html` with the others taken out, run the suite on that build, then put the branch's own back.
 
 ## What's next
