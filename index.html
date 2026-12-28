@@ -821,14 +821,13 @@ button.rc{ cursor:pointer; touch-action:manipulation; } .rc.on{ border-color:#C9
 .mapview.drag{ cursor:grabbing; }
 .mapview svg{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
 .mapview .yrl{ font-family:'Share Tech Mono','Courier New',monospace; font-size:13px; fill:#7F8AA0; }
-.mapview .yrkey{ font-family:'Share Tech Mono','Courier New',monospace; font-size:calc(var(--nf,13.5px) * .74); letter-spacing:.08em; text-transform:uppercase; fill:#7F8AA0; pointer-events:none; }
-.mapview .rname{ font:600 var(--nf,13.5px) 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; cursor:pointer; }
-.mapview svg[data-focus] .dim{ opacity:.1; }
-#mapPlate{ pointer-events:none; } .mapview svg[data-focus] .rname.dim{ opacity:.32; }
-.mapview .rname.anon{ fill:#7D8BA6; }
+.mapview .yrkey{ font-family:'Share Tech Mono','Courier New',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; fill:#7F8AA0; stroke:#0B1019; stroke-width:5px; stroke-linejoin:round; paint-order:stroke fill; pointer-events:none; }
+.mapview .rname{ font:500 var(--nf,13px) 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; cursor:pointer; stroke:#0B1019; stroke-width:4px; stroke-linejoin:round; paint-order:stroke fill; }
+.mapview .rname.anon{ font:calc(var(--nf,13px) * .85) 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; fill:#7D8BA6; }
 .mapview .ttl{ font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif; font-size:10.5px; fill:#C9D1DC; }
 .mapview .nd{ cursor:pointer; }
 .mapview .ttl{ cursor:pointer; stroke:rgba(0,0,0,0); stroke-width:12px; paint-order:stroke; }
+.mapview svg[data-focus] .dim{ opacity:.1; }
 .mappop{ position:absolute; z-index:3; max-width:min(320px, 86vw); background:#151C2C; border:1px solid #33405C; border-radius:12px; padding:12px 14px; box-shadow:0 14px 34px rgba(0,0,0,.45); }
 .mappop[hidden]{ display:none; }
 .mappop h4{ margin:0 0 2px; font-size:16px; line-height:1.25; }
@@ -3533,7 +3532,7 @@ function pathGo(title) {
   else if (overAny()) { const st = jkey(history.state), tok = jstamp(); try { history.pushState({ mcu: "jump" }, ""); } catch (e) {} openMap(); jumpUp(document.getElementById("mapPanel"), () => closeMap(true), st, tok); }
   else openMap();
   dockSync();
-  const ri = MAP.rows.findIndex(r => r.n === title); if (ri >= 0) { if (mapFocusI !== ri) mapFocus(ri); const v = document.getElementById("mapView"), r = MAP.rows[ri], x0 = MAP.cols[r.nodes[0]] ? MAP.cols[r.nodes[0]].x : 230; MV.ty = Math.min(6, v.clientHeight * .45 - r.y * MV.s); MV.tx = Math.min(mapTx0(), mapEdge - (x0 - 60) * MV.s); mapApply(); } }
+  const ri = MAP.rows.findIndex(r => r.n === title); if (ri >= 0) { if (mapFocusI !== ri) mapFocus(ri); const v = document.getElementById("mapView"), r = MAP.rows[ri], x0 = MAP.cols[r.nodes[0]] ? MAP.cols[r.nodes[0]].x : 230; MV.ty = Math.min(6, v.clientHeight * .45 - r.y * MV.s); MV.tx = Math.min(4, 40 - (x0 - 60) * MV.s); mapApply(); } }
 function profGo(id) { if (dossierOpen === id) { downTo("dossier"); return; }   // it's already open underneath: back down to it
   const st = jkey(history.state), over = collOpen || netOpen || mapOpen, tok = over ? jstamp() : 0; openDossier(id); if (over) jumpUp(document.getElementById("dossier"), () => closeDossier(true), st, tok); dockSync(); }
 function fileGo(tg, id) { const o = ixFile(tg, id); if (!o) return; if (collOpen && collRec === id) { downTo("collPanel"); return; }   // already open underneath
@@ -8990,32 +8989,32 @@ function buildMap() {
     return `<g class="nd" data-c="${ci}"><circle cx="${c.x}" cy="${r.y}" r="14" fill="transparent"/><circle cx="${c.x}" cy="${r.y}" r="5" fill="#0B1019" stroke="${r.c}" stroke-width="2.4"/></g>`;
   }).join("");
   // the years along the top are release years: the titles run in the order they came out, so in-universe time can jump around
-  const key = M.cols.length ? `<text class="yrkey" x="14" y="27">Release year</text>` : "";   // only once there's a year to label
+  const key = M.cols.length ? `<text class="yrkey" x="14" y="11">Release year</text>` : "";   // only once there's a year to label
   // nothing watched yet: one dotted lane waiting at its next stop, the same open dot the map uses for what's still to come
   const empty = M.cols.length ? "" : `<div class="map-empty" aria-hidden="true"><svg viewBox="0 0 200 20"><path d="M50,10 L128,10" stroke="#7FA6D8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 6"/><circle cx="140" cy="10" r="7" fill="#0B1019" stroke="#7FA6D8" stroke-width="2.5" stroke-dasharray="4 3"/></svg><b>No data</b></div>`;
-  v.innerHTML = `<svg aria-label="Character Map"><defs><linearGradient id="mapFade"><stop offset="0" stop-color="#0A101C"/><stop offset=".87" stop-color="#0A101C"/><stop offset="1" stop-color="#0A101C" stop-opacity="0"/></linearGradient></defs><g id="mapG">${bands}${heads}${lanes}${stops}${M.cols.length ? '<rect id="mapPlate" fill="url(#mapFade)"/>' : ""}${names}${key}</g></svg>${empty}`;
+  v.innerHTML = `<svg aria-label="Character Map"><g id="mapG">${bands}${heads}${lanes}${stops}${names}${key}</g></svg>${empty}`;
   mapBuilt = true;
   mapNames = [...v.querySelectorAll(".rname, .yrkey")]; mapNameX = "";
-  { const c = document.createElement("canvas").getContext("2d"); c.font = `600 ${MAP_NF}px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif`; mapEdge = M.cols.length ? Math.ceil(14 + Math.max(0, ...M.rows.map(r => c.measureText(mapAnon(r.n) ? "[ CLASSIFIED ]" : mapName(r.n)).width)) + 24) : 0; }
 }
-const MAP_NF = 13.5; let mapEdge = 0;   // the names' size on the glass, and how far in from the left they reach
 let mapRaf = 0, mapNames = null, mapNameX = "";
 function mapApply() { if (mapRaf) return; mapRaf = requestAnimationFrame(() => { mapRaf = 0; mapApplyNow(); }); }
+const MAP_NF = 9.8;
 function mapApplyNow() {
   const g = document.getElementById("mapG"); if (!g) return;
   g.setAttribute("transform", `translate(${MV.tx},${MV.ty}) scale(${MV.s})`);
-  // the names keep to the left edge at one size on the glass, whatever the zoom (smaller only when the lanes are closer together than that), and the lines go under them
-  const s = MV.s, nx = ((14 - MV.tx) / s).toFixed(2), nf = (Math.min(MAP_NF, Math.max(6, MAP.dy * s * .74)) / s).toFixed(2) + "px", k = nx + nf + MV.ty; if (k === mapNameX) return; mapNameX = k;
-  (mapNames || []).forEach(n => n.setAttribute("x", nx)); g.style.setProperty("--nf", nf);
-  const b = document.getElementById("mapPlate"), v = document.getElementById("mapView"); if (b) { const w = 14 + (mapEdge - 38) * parseFloat(nf) * s / MAP_NF + 24; b.setAttribute("x", (-MV.tx / s).toFixed(2)); b.setAttribute("y", (-MV.ty / s).toFixed(2)); b.setAttribute("width", (w / s).toFixed(2)); b.setAttribute("height", (v.clientHeight / s).toFixed(2)); }
+  // character names stay pinned to the left edge, riding just above their lane
+  // every character name keeps its size and row, and slides along so it stays at the left edge as you pan
+  const nx = Math.max(14, (10 - MV.tx) / MV.s).toFixed(1);
+  if (nx !== mapNameX) { mapNameX = nx; (mapNames || []).forEach(n => n.setAttribute("x", nx)); }
+  // zoomed out they stop shrinking at 9.8 on the glass, where they used to go on to 6.5 (owner, 28 December 2026: "Bring back the old one just up the for size a little bit"); a panel of 13.5 names took the lines' room
+  g.style.setProperty("--nf", Math.max(13, Math.min(MAP.dy * .74, MAP_NF / MV.s)).toFixed(2) + "px");
 }
-const mapTx0 = () => mapEdge ? mapEdge - 194 * MV.s : 4;   // the first line of all starts at the names' edge
 function mapFit() {
   const v = document.getElementById("mapView"), M = MAP;
   MV.s = Math.max(.5, Math.min(1, (v.clientHeight - 10) / M.h)); MV.ty = 6;
   // the view opens on Iron Man, where most of the lines start, instead of the older films only a few lines pass through
   const im = M.cols.findIndex(c => c.t === "Iron Man");
-  MV.tx = im > 0 ? Math.min(mapTx0(), Math.max(v.clientWidth - M.w * MV.s, mapEdge - (M.cols[im].x - 24) * MV.s)) : mapTx0(); mapApply();
+  MV.tx = im > 0 ? Math.min(4, Math.max(v.clientWidth - M.w * MV.s, 4 - (M.cols[im - 1].x + 20) * MV.s)) : 4; mapApply();
 }
 function mapZoomAt(f, cx, cy) {
   const ns = Math.max(.25, Math.min(4, MV.s * f)), k = ns / MV.s;
@@ -9103,7 +9102,7 @@ function mapGrow() {
   const im = MAP.cols.findIndex(c => c.t === "Iron Man"), isNew = ci => !was[MAP.cols[ci].t], firstNew = MAP.cols.findIndex((c, ci) => isNew(ci) && ci >= im);
   if (firstNew >= 0 && !REDUCED) {
     const v = document.getElementById("mapView"), W = v.clientWidth, x = firstNew ? MAP.cols[firstNew - 1].x : MAP.cols[0].x - 36;
-    const to = Math.min(mapTx0(), Math.max(W - MAP.w * MV.s, Math.max(mapEdge + 14, W * .3) - x * MV.s)), from = MV.tx, dur = Math.min(900, 450 + Math.abs(to - from) * .2);
+    const to = Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - x * MV.s)), from = MV.tx, dur = Math.min(900, 450 + Math.abs(to - from) * .2);
     // the clock starts on the first frame actually drawn: a big batch makes building the map one long frame, and starting earlier skipped the pan ahead
     let t0 = null;
     if (Math.abs(to - from) > 4) { const step = now => { if (t0 === null) t0 = now; const k = Math.min(1, (now - t0) / dur); MV.tx = from + (to - from) * easeIO(k); mapApply(); if (k < 1 && mapOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
