@@ -623,6 +623,8 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .hf-arch b{ display:block; margin-top:3px; font:400 20px/1.05 'Anton','Impact',sans-serif; letter-spacing:.5px; text-transform:uppercase; }
 .hf-arch em{ display:block; margin-top:4px; font:10.5px/1.3 'Share Tech Mono','Courier New',monospace; font-style:normal; letter-spacing:1.5px; text-transform:uppercase; color:#9AA6BA; }
 .hf-arch i{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-style:normal; font-size:22px; color:var(--ak); }
+.ar-rep{ --ac:#46536B; --ab:linear-gradient(135deg,rgba(190,208,232,.13),rgba(14,19,28,.6)); --ak:#C3D0E4; }
+.hf-arch button.nw::before{ content:""; position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:#5FD0FF; box-shadow:0 0 0 2px #0D1320, 0 0 7px #5FD0FF; }
 .ar-cp{ --ac:#2F4F80; --ab:linear-gradient(135deg,rgba(79,163,255,.14),rgba(11,20,36,.6)); --ak:#8FC1FF; }
 .ar-raft{ --ac:#5A3A36; --ab:linear-gradient(135deg,rgba(224,74,58,.13),rgba(10,15,22,.6)); --ak:#E9897E; }
 /* the Snap's report on your Agent ID while it holds (owner, 7 November 2026: "don't make it an index, make it on the agent card") */
@@ -1493,8 +1495,16 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
 .collpanel .rf-row{ border-bottom-color:color-mix(in srgb, var(--ix) 14%, #141C2B); }
 .collpanel .cx-case{ border-color:color-mix(in srgb, var(--ix) 30%, #1E2638); }
 .collpanel.raft .co-chain li::before{ border-color:var(--ix); } .collpanel.raft .co-chain li:last-child::before{ background:var(--ix); box-shadow:0 0 8px var(--ix); }
-/* MOCKUP BEGIN miss-css */
 /* Field report: a watched title's own file. The owner's pick is the first look (9b3405f): change only what they name */
+/* Field reports: a shelf for each chapter */
+#repPanel:not([hidden]){ display:block; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; z-index:61; } #repPanel .fileview{ overflow:visible; padding:10px 0 56px; }
+.rp-s{ margin:0 0 22px; } .rp-s h3{ display:flex; align-items:baseline; gap:10px; margin:0; padding:0 20px 10px; } .rp-s h3 small, .rp-s h3 > span{ flex:none; font:11px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:1.5px; text-transform:uppercase; color:#7FA6D8; } .rp-s h3 b{ min-width:0; font:400 20px/1.1 'Anton','Impact',sans-serif; letter-spacing:.5px; text-transform:uppercase; color:#EEF1F6; } .rp-s h3 > span{ margin-left:auto; }
+.rp-r{ display:flex; gap:10px; padding:4px 20px 12px; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity; scroll-padding:0 20px;} .rp-s::after{ content:""; display:block; height:2px; margin-left:20px; background:var(--cc); } .rp-r::-webkit-scrollbar{ display:none; }
+.rp-w{ position:relative; flex:0 0 122px; min-width:0; height:168px; scroll-snap-align:start; } .rp-w.nw::after{ content:""; position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:#5FD0FF; box-shadow:0 0 0 2px #0D1320, 0 0 7px #5FD0FF; }
+.rp-c{ position:relative !important; isolation:isolate; display:flex !important; flex-direction:column; justify-content:flex-end; box-sizing:border-box; width:100%; height:100%; margin:0 !important; padding:0 9px 10px !important; overflow:hidden !important; text-align:left; font:inherit; cursor:pointer; touch-action:manipulation; transition:transform .18s ease; box-shadow:0 8px 14px -6px rgba(0,0,0,.7); } button.rp-c:active{ transform:scale(.97); }
+.rp-c > b{ position:relative; z-index:1; display:block; margin:0 !important; font-size:var(--z,18px) !important; line-height:1.08 !important; letter-spacing:.4px !important; text-align:left !important; word-break:keep-all; overflow-wrap:normal; } .rp-c > b small{ font-size:.7em; }
+.rp-d{ position:absolute; inset:0; z-index:-1; display:flex; flex-direction:column; padding:14px 16px; overflow:hidden; pointer-events:none; } .rp-d > span{ white-space:nowrap; } .rp-m{ position:absolute; left:50%; top:52px; width:64px; height:64px; margin:-32px 0 0 -32px; pointer-events:none; display:grid; place-items:center; transform:scale(1.42); }
+.rp-c.lk{ cursor:default; border:1px solid #1E2638; background:#0A0F18; box-shadow:none; } .rp-c.lk > b{ font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif; font-weight:500; --z:15px; line-height:1.2 !important; letter-spacing:0 !important; color:#66748F; }
 #missPanel:not([hidden]){ display:block; overflow-y:auto; overscroll-behavior:contain; z-index:62; } #missPanel .uf, #missPanel{ --acc:#FFB347; --acc2:#FFC978; }
 #missPanel .fileview{ overflow:visible; padding:2px 18px 56px; }
 #missPanel .maptop{ display:flex; align-items:flex-start; justify-content:space-between; } #missPanel .maptop #missClose{ display:block; margin-top:0; font-size:14px; padding:7px 13px; }
@@ -1516,10 +1526,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
 #missPanel .uf-list button span{ min-width:0; } #missPanel .uf-list small{ display:block; font-size:13px; color:#8E9DB8; } #missPanel .uf-list button{ align-items:center; } #missPanel .uf-list em{ font:20px/1 'IBM Plex Sans Condensed',sans-serif; } .ms-chips .ms-more{ border-style:dashed; background:none; color:#A9B7D0; }
 #missPanel .uf-ends button{ display:block; width:100%; padding:0; border:0; background:none; color:#E3EAF5; font:inherit; text-align:inherit; cursor:pointer; }
 .st-g{ --sc:#6FB3FF; } .st-act{ --sc:#5FA8FF; } .st-ok{ --sc:#4FCB8A; } .st-off{ --sc:#A98BE8; } .st-fug{ --sc:#E9A13A; } .st-imp{ --sc:#E8604F; } .st-mis{ --sc:#C8B6F2; } .st-dec{ --sc:#8592A6; } .st-lar{ --sc:#F0705F; }
-/* a watched title's name opens its file; its box or its circle is still what checks it off */
-.tl-row[aria-pressed="true"] .tt::after, .row[data-t][aria-pressed="true"] .t::after{ content:"\203A"; display:inline-block; width:7px; margin:0 -12px 0 5px; text-decoration:none; color:var(--lc, currentColor); font-weight:700; }
 @media (orientation: landscape) and (max-height: 540px){ #missPanel .uf{ max-width:none; } }
-/* MOCKUP END */
 .lcol{ display:contents; }   /* Story's header and buttons, held together for landscape; in portrait it isn't there */
 /* landscape (owner, November 2026: "I want to be able to use this app fully in landscape"): on a phone turned sideways the dock becomes a
    rail down the right (owner, 13 November 2026), so the pages get the whole height; every page moves over to make room for it */
@@ -1607,6 +1614,9 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   #logHead{ display:flex; align-items:flex-start; gap:26px; }
   .logtabs{ flex:none; gap:26px; margin-top:0; border-bottom:0; } .logtabs button{ flex:none; padding:10px 0 11px; } .logtabs .lt-bar{ bottom:2px; }
   .sl-pg:first-of-type, .loghead-sp + .sl-pg{ margin-top:6px; }
+  /* and its chapters two to a row; the one that's open takes the row to itself */
+  .dview:has(> .sl-pg){ max-width:none; margin-left:0; margin-right:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 12px; align-content:start; } .dview:has(> .sl-pg) > *{ grid-column:1 / -1; margin-bottom:0; } .dview > .sl-ch{ margin:0; min-width:0; } .dview:has(> .sl-pg) > .sl-ch:not(:has(> .sl-body)){ grid-column:auto; } .dview > .sl-pg{ margin-top:10px; } .dview > .loghead-sp + .sl-pg{ margin-top:-4px; }
+  .sl-h{ gap:7px; height:100%; padding:12px 12px 12px 16px; } .sl-body{ height:auto; } .sl-ch:has(> .sl-body) .sl-h{ height:auto; } .sl-h .n{ min-width:40px; letter-spacing:1px; } .sl-h small{ letter-spacing:0; }
   /* a character log's head is its box's: small, and the rest of the line does the work */
   .dossier.plog .pin{ max-width:860px; }
   .dossier.plog .pin h2.big{ font-size:clamp(24px, 3.2vw, 36px) !important; }
@@ -1632,6 +1642,10 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   /* pick your path: the three side by side, none below the fold */
   .ordpick{ align-items:center; } .op-in{ max-width:760px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0 10px; padding:18px; } .op-in > small, .op-in > h3, .op-in > p{ grid-column:1 / -1; } .op-in > p{ margin-bottom:14px; }
   .op-c{ flex-direction:column; align-items:flex-start; gap:10px; margin:0; } .op-c em{ display:none; }
+  /* the Timeline: its lines stand as close as they do upright, and the names get the rest */
+  .tl-row, .tl-next, .tl-fold{ grid-template-columns:minmax(0, 1fr) 160px minmax(0, 1fr); }
+  /* the news two titles to a row */
+  .cm-sec:has(> .cm-grp){ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:30px; } .cm-sec > .cm-head{ grid-column:1 / -1; margin-bottom:10px; } .cm-sec > .cm-grp:last-child:nth-child(even){ grid-column:1 / -1; }
   .upnext .uc{ display:none; }   /* the side panel's jump has room for one name: the title it goes to */
 }
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 800px){   /* the smallest phones sideways: the page's name keeps its row, with just the count beside it */
@@ -2897,7 +2911,6 @@ document.getElementById("view").addEventListener("click", ev => {
   const r = ev.target.closest(".tl-row");
   if (r && laneFired) { laneFired = false; return; }
   if (r && hex && r.dataset.tl === "WandaVision" && ev.target.closest(".tl-text")) { hexNext(ev.clientX, ev.clientY); return; }
-  if (MOCK && r && msTap(ev)) return;
   if (r && ev.detail !== 0 && !ev.target.closest(".tl-node") && !ev.target.closest(".tl-text")) {
     const lanes = ev.target.closest(".tl-lanes");
     if (lanes) { // touching the line itself: focus the timeline nearest to the touch
@@ -3534,7 +3547,7 @@ function unwind(n) { if (n <= 0) return; const L = JUMPS.splice(JUMPS.length - n
 const downTo = id => { const i = JUMPS.findIndex(j => j.el.id === id); unwind(i >= 0 ? JUMPS.length - 1 - i : JUMPS.length); };   // the page under the rest, open again
 function jumpSweep() { for (let i = JUMPS.length - 1; i >= 0; i--) if (JUMPS[i].el.hidden) { JUMPS[i].el.style.zIndex = ""; JUMPS.splice(i, 1); } jumpCls(); }
 function jumpBack() { const j = JUMPS[JUMPS.length - 1]; if (!j || jkey(history.state) !== j.st) return false; JUMPS.pop(); j.close(); j.el.style.zIndex = ""; jumpSweep(); dockSync(); return true; }
-const overAny = () => !!((MOCK && msOpen) || dossierOpen || collOpen || netOpen || openEntry || fileOpen || atlOpen || commsOpen);
+const overAny = () => !!(dossierOpen || collOpen || netOpen || openEntry || fileOpen || atlOpen || commsOpen);
 function pathGo(title) {
   if (mapOpen) downTo("mapPanel");   // Paths is already open underneath: back down to it
   else if (overAny()) { const st = jkey(history.state), tok = jstamp(); try { history.pushState({ mcu: "jump" }, ""); } catch (e) {} openMap(); jumpUp(document.getElementById("mapPanel"), () => closeMap(true), st, tok); }
@@ -4212,18 +4225,18 @@ function atlStars(v) {
 }
 function atlKs(map) {
   const W = map.clientWidth, H = map.clientHeight, [x0, y0, x1, y1] = atlBounds();
-  const fit = atlView === "incursions" ? W / (x1 - x0) : Math.min(W / (x1 - x0), H / (y1 - y0)); return { W, H, fit, max: fit * (atlGeo()[0] === "earth" ? 90 : atlGeo()[0] === "city" ? 16 : atlView === "multi" ? 5 : 3.5) };
+  const fit = atlView === "incursions" ? (W - (W > H ? 58 : 0)) / (x1 - x0) : Math.min(W / (x1 - x0), H / (y1 - y0)); return { W, H, fit, max: fit * (atlGeo()[0] === "earth" ? 90 : atlGeo()[0] === "city" ? 16 : atlView === "multi" ? 5 : 3.5) };
 }
 function atlClamp(map, T) {
   const { W, H, fit, max } = atlKs(map), [x0, y0, x1, y1] = atlBounds(), pad = atlGeo()[0] === "earth" ? 0 : 40;
   T.k = Math.max(fit, Math.min(max, T.k)); const vw = W / T.k, vh = H / T.k;
-  T.x = vw >= x1 - x0 ? (x0 + x1) / 2 - vw / 2 : Math.max(x0 - pad, Math.min(x1 + pad - vw, T.x));
+  T.x = vw >= x1 - x0 ? (atlView === "incursions" ? x0 - 34 : (x0 + x1) / 2 - vw / 2) : Math.max(x0 - pad, Math.min(x1 + pad - vw, T.x));
   T.y = vh >= y1 - y0 ? (y0 + y1) / 2 - vh / 2 : Math.max(y0 - pad, Math.min(y1 + pad - vh, T.y));
   return T;
 }
 function atlHome(map) {
   const { W, H, fit } = atlKs(map);
-  return atlClamp(map, { k: fit, x: 0, y: 0 });   // always the whole map, so every newly charted place is in view
+  return atlClamp(map, { k: fit, x: 0, y: atlView === "incursions" ? -24 : 0 });   // always the whole map, so every newly charted place is in view
 }
 function atlTo(map, to, ms) {   // ease the view to a new position
   const from = { ...atlT }, t0 = performance.now(), run = map._anim = (map._anim || 0) + 1; atlClamp(map, to);
@@ -5325,7 +5338,7 @@ function bodyLock() {
   Object.assign(document.body.style, { position: "fixed", top: (netSat() - lockY) + "px", left: "0", right: "0" });   // the page keeps its status bar room: held in place, it never jumps up (owner, November 2026)
 }
 function bodyFree() {
-  if ((!panel.hidden && openEntry) || dossierOpen || fileOpen || atlOpen || mapOpen || commsOpen || collOpen || (MOCK && msOpen)) return;
+  if ((!panel.hidden && openEntry) || dossierOpen || fileOpen || atlOpen || mapOpen || commsOpen || collOpen) return;
   document.body.style.overflow = ""; if (lockY === null) return; const y = lockY; lockY = null;
   Object.assign(document.body.style, { position: "", top: "", left: "", right: "" }); window.scrollTo(0, y);
 }
@@ -6444,12 +6457,12 @@ const xpLevel = (x, A) => A.every(a => earned(a.id)) ? 11 : XP_AT.filter(v => x 
    Knowhere, Damage Control in Midtown); once it is, it's listed here under your Agent ID, and nothing shows before the first one is found */
 function archSec() {
   const ex = state.eggs || {};
-  const L = [["cp", "compound", "The Avengers Compound", "Personnel files", () => ALLIES.filter(o => cpSteps(o).length).length, "on file"],
+  const L = [["rep", "", "Field reports", "Mission records", () => repSeen().length, "on file"], ["cp", "compound", "The Avengers Compound", "Personnel files", () => ALLIES.filter(o => cpSteps(o).length).length, "on file"],
     ["raft", "raft", "The Raft", "Threat registry", () => THREATS.filter(o => rfSteps(o).length).length, "on file"],
     ["dc", "damagecontrol", "Damage Control", "Incident reports", () => DC.filter(dcSeen).length, "on file"],
-    ["coll", "collector", "The Collection", "Taneleer Tivan's archive", () => COLLX.filter(o => cxSteps(o).length).length, "catalogued"]].filter(a => ex[a[1]]);
+    ["coll", "collector", "The Collection", "Taneleer Tivan's archive", () => COLLX.filter(o => cxSteps(o).length).length, "catalogued"]].filter(a => a[1] ? ex[a[1]] : repSeen().length);
   if (!L.length) return "";
-  return `<section class="hf-sec"><h3><span>Archives</span></h3><div class="hf-arch">${L.map(([m, , t, k, n, w]) => `<button type="button" class="ar-${m}" data-arch="${m}"><small>${esc(k)}</small><b>${esc(t)}</b><em>${n()} ${w}</em><i aria-hidden="true">&#8250;</i></button>`).join("")}</div></section>`;
+  return `<section class="hf-sec"><h3><span>Archives</span></h3><div class="hf-arch">${L.map(([m, , t, k, n, w]) => `<button type="button" class="ar-${m}${m === "rep" && state.repNew && repSeen().some(t => !state.repNew[t]) ? " nw" : ""}" data-arch="${m}"><small>${esc(k)}</small><b>${esc(t)}</b><em>${n()} ${w}</em><i aria-hidden="true">&#8250;</i></button>`).join("")}</div></section>`;
 }
 function renderFile(fresh) {
   const A = achList(), done = A.filter(a => earned(a.id)).length, pct = Math.round(done / A.length * 100), level = xpLevel(xpOf(A), A);
@@ -6606,7 +6619,7 @@ function openFile() { fileTab = "file"; state.hfSeen = achList().filter(a => ear
 function closeFile(fromHistory) {
   if (afPop) { afShut(true); if (!fromHistory && navAt("afsec")) { navBusy = true; history.go(-2); setTimeout(() => { navBusy = false; }, 800); return; } }
   if (!fromHistory && navAt("file")) { navBack(); return; }
-  document.getElementById("filePanel").hidden = true; fileOpen = false; bodyFree(); embAck(); persist();   // anything that came in while you were here has been seen too
+  if (msOpen) msClose(true); document.getElementById("filePanel").hidden = true; fileOpen = false; if (repOpen) repClose(true); bodyFree(); embAck(); persist();   // anything that came in while you were here has been seen too
   // the Agent File always opens at the top, on its first page, with nothing left open
   const pk = document.querySelector("#filePanel .hf-pick"); if (pk) pk.remove(); hfPage = 1; rPg = 0; rOpen = null; document.getElementById("fileView").scrollTop = 0; document.getElementById("filePanel").scrollTop = 0;
   const b = document.getElementById("btnFile"); if (b) b.focus({ preventScroll: true });
@@ -6614,6 +6627,7 @@ function closeFile(fromHistory) {
 document.getElementById("fileBack").addEventListener("click", () => { if (document.querySelector("#filePanel .hf-pick")) hfPickClose(); else closeFile(); });
 document.getElementById("fileView").addEventListener("click", ev => { const ar = ev.target.closest("[data-arch]"); if (!ar) return; haptic(12);
   if (ar.dataset.arch === "snap") { const m = COMMS.find(x => x.snap); if (m) { (state.msgs = state.msgs || {})[msgId(m)] = 1; persist(); } openComms("msg"); return; }   // the report, delivered if the ticker hadn't brought it yet
+  if (ar.dataset.arch === "rep") { openRep(); return; }
   openColl(ar.dataset.arch === "coll" ? undefined : ar.dataset.arch); });
 document.getElementById("fileView").addEventListener("click", ev => {
   const go = ev.target.closest("[data-hfgo]"); if (go) { const sec = document.querySelector(`#fileView [data-hfsec="${go.dataset.hfgo}"]`); if (sec) { haptic(8); sec.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); } return; }
@@ -6980,7 +6994,6 @@ panel.addEventListener("click", ev => {
   if (hex && hr && hr.dataset.t === "WandaVision" && !ev.target.closest(".box")) { hexNext(ev.clientX, ev.clientY); return; }
   const row = ev.target.closest(".row");
   if (!row) return;
-  if (MOCK && msTap(ev)) return;
   const t = row.dataset.t;
   const k = ck(openEntry, t);
   const wasOpen = multiverseOpen(), wasInc = incOpen(), wasSeen = atlSeenT(t), nm0 = openKind === "char" && PART_NAME[openEntry.id] ? boxName(openEntry) : null;
@@ -6996,7 +7009,7 @@ panel.addEventListener("click", ev => {
   if (navigator.vibrate) { try { navigator.vibrate(state.checks[k] ? 20 : 12); } catch (e) {} }
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && openEntry && document.getElementById("ask").hidden) uiClose(); });
-function navStep() { navBusy = false; { const rs = document.getElementById("rateSheet"); if (rs && !navAt("rate")) { rs.remove(); if (rs._close) rs._close(); return; } } if (MOCK && msOpen && !navAt("miss")) { msClose(true); if (navAt("panel") || !history.state || !history.state.mcu) return; } if (collOpen) { if (collRestore()) return; if (collRec && !navAt("collrec")) { collGrid(true); if (navAt("coll")) return; } if (!navAt("coll") && !navAt("collrec")) closeColl(true); if (atlOpen && /^atl/.test((history.state || {}).mcu || "")) return; } if (dossierOpen === "saga") { if (!navAt("log")) { closeDossier(true); dockSync(); if (navAt("panel") && !openEntry) navBack(); } return; } if (dossierOpen && !navAt("dossier")) { closeDossier(true); return; } if (commsOpen && !navAt("comms")) closeComms(true); else if (fileOpen && document.querySelector("#filePanel .hf-pick") && !navAt("hfpick")) document.querySelector("#filePanel .hf-pick").remove(); else if (fileOpen && !navAt("file")) closeFile(true); else if (atlOpen && atlOnBack()) return; else if (atlOpen && !navAt("atlas")) closeAtlas(true); else if (mapOpen && !navAt("map")) closeMap(true); else if (netOpen && !collOpen && !navAt("net") && !navAt("netcard")) closeNet(true); else if (openEntry && !navAt("panel")) closePanel();
+function navStep() { navBusy = false; { const rs = document.getElementById("rateSheet"); if (rs && !navAt("rate")) { rs.remove(); if (rs._close) rs._close(); return; } } const at = (history.state || {}).mcu || ""; if (msOpen && /^(rep|file)?$/.test(at)) { msClose(true); if (at === "rep") return; } if (collOpen) { if (collRestore()) return; if (collRec && !navAt("collrec")) { collGrid(true); if (navAt("coll")) return; } if (!navAt("coll") && !navAt("collrec")) closeColl(true); if (atlOpen && /^atl/.test((history.state || {}).mcu || "")) return; } if (repOpen) { if (at === "rep" || at === "miss") return; repClose(true); if (at === "file") return; } if (dossierOpen === "saga") { if (!navAt("log")) { closeDossier(true); dockSync(); if (navAt("panel") && !openEntry) navBack(); } return; } if (dossierOpen && !navAt("dossier")) { closeDossier(true); return; } if (commsOpen && !navAt("comms")) closeComms(true); else if (fileOpen && document.querySelector("#filePanel .hf-pick") && !navAt("hfpick")) document.querySelector("#filePanel .hf-pick").remove(); else if (fileOpen && !navAt("file")) closeFile(true); else if (atlOpen && atlOnBack()) return; else if (atlOpen && !navAt("atlas")) closeAtlas(true); else if (mapOpen && !navAt("map")) closeMap(true); else if (netOpen && !collOpen && !navAt("net") && !navAt("netcard")) closeNet(true); else if (openEntry && !navAt("panel")) closePanel();
   // a step back left over from a box that's already closed (the Agent File or another page took its place) is skipped, so one swipe is enough and the next doesn't leave the app
   if (!openEntry && !dossierOpen && !fileOpen && !atlOpen && !mapOpen && !commsOpen && !collOpen && (navAt("panel") || navAt("dossier"))) navBack(); }
 // going back never moves the page by itself: the app decides where you are (after a jump to a new box, that's where it lives)
@@ -7014,7 +7027,7 @@ function onNavBack() {
   const ab = document.getElementById("ask"); if (!ab.hidden && ab._back) { navBusy = false; ab._back(); return; }
   if (afPop) { navBusy = false; afShut(); return; }   // a Classified sector's pop-up: back closes it, the Agent File stays
   navStep();
-  if (!openEntry && !dossierOpen && !fileOpen && !atlOpen && !mapOpen && !netOpen && !commsOpen && !collOpen && !(MOCK && msOpen) && !document.getElementById("rateSheet") && history.state && history.state.mcu) navBack();
+  if (!openEntry && !dossierOpen && !fileOpen && !atlOpen && !mapOpen && !netOpen && !commsOpen && !collOpen && !document.getElementById("rateSheet") && history.state && history.state.mcu) navBack();
 }
 window.addEventListener("popstate", onNavBack);
 /* ---------- the dock: Story (the watch list), Log, Atlas, Map and File, always one tap away ---------- */
@@ -7079,7 +7092,7 @@ function readAll(t) {
   }
   else if (t === "map") { const was = state.pathT = state.pathT || {}; DATA.map.cols.forEach(c => { if (atlSeenT(c.t)) was[c.t] = 1; }); mapSig = null; }
   else if (t === "comms") { newsStop(true); newsMark(msgPending()); newsMark(newsPending()); cmReadInit(); cmHeardM().forEach(m => { state.cmRead[cmMK(m)] = 1; }); cmHeardN().forEach(k => { state.cmRead[k] = 1; }); }
-  else if (t === "file") { state.hfSeen = achList().filter(a => earned(a.id)).length; embKeep(); embNew().forEach(k => { state.embSeen[k] = 1; }); }
+  else if (t === "file") { if (state.repNew) repSeen().forEach(k => { state.repNew[k] = 1; }); state.hfSeen = achList().filter(a => earned(a.id)).length; embKeep(); embNew().forEach(k => { state.embSeen[k] = 1; }); }
   persist();
   // the page you're on catches up too
   if (t === "story" && !dossierOpen && !atlOpen && !mapOpen && !commsOpen && !fileOpen) renderView();
@@ -7108,7 +7121,7 @@ document.getElementById("dock").addEventListener("click", ev => {
   // a file, and Agent File again goes to the Agent File), every page the same; on its main page already, it goes back to the top
   if (t === c) { netFrom = null; if (t === "story") { if (dossierOpen && dossierOpen !== "saga") closeDossier(true); if (openEntry) closePanel(); window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); } }
   if (t !== "story") { if (dossierOpen && dossierOpen !== "saga") closeDossier(true); if (openEntry) closePanel(); }   // a page from the dock replaces a box that was open, it doesn't stack on it
-  if (collOpen) closeColl(true); if (dossierOpen === "saga") closeDossier(true); if (fileOpen) closeFile(true); if (atlOpen) closeAtlas(true); if (mapOpen) closeMap(true); if (netOpen) closeNet(true); if (commsOpen) closeComms(true); if (MOCK && msOpen) msClose(true);
+  if (collOpen) closeColl(true); if (dossierOpen === "saga") closeDossier(true); if (fileOpen) closeFile(true); if (atlOpen) closeAtlas(true); if (mapOpen) closeMap(true); if (netOpen) closeNet(true); if (commsOpen) closeComms(true); 
   if (t === "story") { if (history.state && history.state.mcu) navBack(); }
   else if (t === "log") { openDossier("saga"); pushNav("log"); }
   else if (t === "file") openFile();
@@ -8509,7 +8522,7 @@ function netGoTo(id) { const f = document.getElementById("netFrame"), go = () =>
 window.netOpenFile = (id, k) => { const A = ixFile("A", id), T = ixFile("T", id); if (!A && !T) return; haptic(10);
   if (JUMPS.length) { fileGo(A ? "A" : "T", id); return; }   // the Network is itself over a profile or Paths: the file opens on top, back takes it away
   if (A) { cpUni = rfUniOf(A); collJump("cp", id); } else { rfUni = rfUniOf(T); collJump("raft", id); } };
-function closeAllOver() { if (MOCK && msOpen) msClose(true); if (collOpen) closeColl(true); if (dossierOpen) closeDossier(true); if (openEntry) closePanel(); if (commsOpen) closeComms(true); if (atlOpen) closeAtlas(true); if (mapOpen) closeMap(true); if (netOpen) closeNet(true); if (fileOpen) closeFile(true); if (history.state && history.state.mcu) navBack(); }
+function closeAllOver() { if (collOpen) closeColl(true); if (dossierOpen) closeDossier(true); if (openEntry) closePanel(); if (commsOpen) closeComms(true); if (atlOpen) closeAtlas(true); if (mapOpen) closeMap(true); if (netOpen) closeNet(true); if (fileOpen) closeFile(true); if (history.state && history.state.mcu) navBack(); }
 // the boxes it opened on the Story page (Chapters or Characters): scrolled smoothly into view, and each gives the little shake "Jump to" gives.
 // Nothing is opened for you
 function boxesAt(mode, ids) {
@@ -15493,7 +15506,7 @@ function hydra(strip) {
   // the whole file, the way they keep it (owner, 27 December 2026: "The text needs to change more to really show hydra. Have fun."): the people in the Compound are who Insight is pointed at, the people in the Raft are theirs, waiting to be broken out, and what's in the Collection, they want
   const theirs = () => { ttl.textContent = "Hydra"; tag.textContent = "Asset ID"; code.textContent = "The Asset"; lvl.textContent = "Hail Hydra"; say2("Compromised"); [...card.querySelectorAll(".hf-rows dt")].forEach(d => { const v = d.nextElementSibling; if (d.textContent === "Recruited") say(d, "Turned"); if (d.textContent === "Files") { say(d, "Heads"); say(v, s => { const n = parseInt(s, 10) || 1; return `${n} cut off, ${n * 2} back`; }); } });
     [["chapters", "History rewritten"], ["missions", "Missions sabotaged"], ["artifacts", "Artifacts seized"], ["classified", "Secrets leaked"]].forEach(([k, s]) => say(card.querySelector(`[data-hfgo="${k}"] small`), s));
-    [["cp", "Project Insight", "Our enemies", "targets"], ["raft", "Friends on the inside", "The prison break", "to break out"], ["coll", "Baron Strucker's wish list", "The armory", "to steal"], ["dc", "Cover stories", "The cover-up", "to bury"]].forEach(([k, a, b, c]) => { const e = fp.querySelector(`.hf-arch [data-arch="${k}"]`); if (!e || !a) return; say(e.querySelector("small"), a); say(e.querySelector("b"), b); say(e.querySelector("em"), s => (parseInt(s, 10) || "") + " " + c); });
+    [["rep", "Mission records", "Our successes", "for Hydra"], ["cp", "Project Insight", "Our enemies", "targets"], ["raft", "Friends on the inside", "The prison break", "to break out"], ["coll", "Baron Strucker's wish list", "The armory", "to steal"], ["dc", "Cover stories", "The cover-up", "to bury"]].forEach(([k, a, b, c]) => { const e = fp.querySelector(`.hf-arch [data-arch="${k}"]`); if (!e || !a) return; say(e.querySelector("small"), a); say(e.querySelector("b"), b); say(e.querySelector("em"), s => (parseInt(s, 10) || "") + " " + c); });
     [...fp.querySelectorAll(".hf-sec > h3 > span:first-child")].forEach(e => { const s = { Archives: "The new world order", Chapters: "Sleeper cells", Characters: "Double agents", Missions: "Sabotage", Artifacts: "Weapons", Classified: "Known to Hydra", Final: "Head of Hydra" }[e.textContent]; if (s) say(e, s); }); [...fp.querySelectorAll(".ach.done small")].forEach(e => { if (e.textContent === "Complete") say(e, "Infiltrated"); });
     [...document.querySelectorAll("#dock button")].forEach(b => { const s = { story: "Cover", log: "Orders", atlas: "Targets", net: "Moles", comms: "Wiretap", file: "Asset" }[b.dataset.dock]; if (s) say(b, s); }); };
   say2("Access\ngranted"); haptic([10, 30, 10]);
@@ -16841,7 +16854,6 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
   cp.addEventListener("contextmenu", ev => { if (on || eat > performance.now()) ev.preventDefault(); });
   document.addEventListener("click", ev => { if (performance.now() < eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);   // a hold is not a tap
 })();
-/* MOCKUP BEGIN miss */
 /* ---------- Field reports: every title you've watched has a file of its own, in the layout people, threats and objects have. Nothing in it is written for it:
    it's what the other files, Damage Control, the Atlas and Comms already say about that title, put in one place ---------- */
 var msOpen = null, msAft = true, msTm = 0;
@@ -16868,7 +16880,7 @@ const msTwo1 = (p, t, T, rT) => { const A = msOne(p, T, rT), R = msOne(t, T, rT)
 function msPeople(T) { const rT = DATA.timelineRelease.findIndex(e => e.t === T), out = [], two = new Set(), has = o => !o.grp && o.st.some(s => msIn(s, T) && atlSeenStep(s));
   ALLIES.forEach(o => { const t = o.rf && THREATS.find(r => r.id === o.rf); if (t && !o.grp) { two.add(t); if (has(o) || has(t)) out.push(...msTwo(o, t, T, rT)); } else if (has(o)) out.push({ tg: "A", o, n: msName(o, T), ...msOne(o, T, rT) }); });
   THREATS.forEach(o => { if (!two.has(o) && has(o)) out.push({ tg: "T", o, n: msName(o, T), ...msOne(o, T, rT) }); });
-  out.forEach(p => { const w = (MS_WAS[T] || {})[p.o.id]; if (w) p.b = w; if (p.b === p.a && p.mid) p.b = p.mid; }); const got = new Set(); return out.filter(p => !got.has(p.tg + p.o.id) && got.add(p.tg + p.o.id)); }   // the PRIDE parents each have a file of their own that points back at PRIDE's
+  out.forEach(p => { const w = (MS_WAS[T] || {})[p.o.id]; if (w && p.b) p.b = w; if (p.b === p.a && p.mid) p.b = p.mid; }); const got = new Set(); return out.filter(p => !got.has(p.tg + p.o.id) && got.add(p.tg + p.o.id)); }   // the PRIDE parents each have a file of their own that points back at PRIDE's
 // a file calls people and things what they were called at the time (Agent 13 in The Winter Soldier, Sharon Carter by Civil War)
 const msName = (o, T) => { const at = TL_ORDER[T]; return stageAt(o.n, t => atlSeenT(t) && (cmWhen(t) < 0 || cmWhen(t) < at + 1))[0] || stageAt(o.n, atlSeenT)[0]; };
 // a variant is told apart by its Earth, as in the indexes: anyone from outside the title's own Earth whose name another file has too
@@ -16876,9 +16888,10 @@ let msSame = null;
 const msEarths = P => { if (!msSame) { msSame = {}; ALLIES.concat(THREATS).forEach(o => { if (o.grp) return; const n = stageAt(o.n, () => true)[0]; (msSame[n] = msSame[n] || new Set()).add(earthOfFile(o)); }); } const c = {}, n = {}; P.forEach(p => { p.w = earthOfFile(p.o); c[p.w] = (c[p.w] || 0) + 1; (n[p.n] = n[p.n] || new Set()).add(p.w); }); const home = c["Earth-199999"] ? "Earth-199999" : Object.keys(c).sort((a, b) => c[b] - c[a])[0];
   P.forEach(p => { if (!p.w || p.w === home || !((msSame[p.n] || new Set()).size > 1 && home === "Earth-199999" || n[p.n].size > 1)) p.w = ""; }); return P; };
 const msNo = T => String(DATA.timelineRelease.findIndex(e => e.t === T) + 1).padStart(4, "0");
-const msList = () => state.mode === "timeline" ? TLX().map(e => e.t) : DATA.chapters.filter(c => c.num).flatMap(c => c.items.map(i => i.t));
-const MS_EM = [[/Avengers/, "avengers"], [/S\.H\.I\.E\.L\.D\./, "eagle"], [/Guardians/, "starlord"], [/X-Men|^X2|Phoenix/, "xmen"], [/Defenders/, "defenders"], [/Spider-/, "spider"], [/^Loki/, "loki"], [/^Eternals/, "eternals"], [/^What If/, "watcher"]];
-function msMark(T) { const w = MS_EM.find(([r, k]) => r.test(T) && EMBLEMS[k]); if (w) return embOpen(w[1]) ? `<span class="cp-ph em" aria-hidden="true">${embHTML(w[1])}</span>` : ""; const L = ALLIES.filter(o => o.em && EMBLEMS[o.em] && embOpen(o.em) && o.st.some(s => msIn(s, T) && atlSeenStep(s))), hit = L.find(o => { const b = DATA.chars.find(c => c.id === boxOfFile(o)); return b && T.includes(b.title.replace(/^The /, "")); }) || L.find(o => T.includes(cpName(o).replace(/^The /, ""))) || L.find(o => !o.grp) || L[0]; return hit ? cpBadge(hit) : ""; }
+const msList = () => REP().flatMap(([, L]) => L);
+const MS_EM = [[/Avengers/, "avengers"], [/S\.H\.I\.E\.L\.D\./, "eagle"], [/Guardians/, "starlord"], [/X-Men|^X2|Phoenix/, "xmen"], [/Defenders/, "defenders"], [/Spider-/, "spider"], [/^Loki/, "loki"], [/^Eternals/, "eternals"], [/^What If/, "watcher"], [/^The Consultant|^Item 47|^A Funny Thing/, "eagle"], [/^Iron Fist|^Jessica|^Luke Cage/, "defenders"], [/^Fantastic Four/, "four"], [/^Daredevil/, "dd"], [/^The Punisher/, "skull"]];
+// a title wears its own hero's mark or none: the insignia of the box it belongs to, or of whoever it's named after, never just someone who turns up in it
+function msMark(T) { const w = MS_EM.find(([r, k]) => r.test(T) && EMBLEMS[k]), B = msBoxOf(T), own = w ? w[1] : /^(Agatha|Venom|Morbius|Madame|Kraven)/.test(T) ? "" : /^cx-|fox-men/.test(B.id) ? charEmb(B) : (ALLIES.find(o => !o.grp && o.em && EMBLEMS[o.em] && T.includes(cpName(o).replace(/^The /, "")) && o.st.some(s => msIn(s, T) && atlSeenStep(s))) || {}).em; return own && EMBLEMS[own] && embOpen(own) ? `<span class="cp-ph em" aria-hidden="true">${embHTML(own)}</span>` : ""; }
 const msCast = T => msEarths(msPeople(T)).map(p => { if (!MS_CL[p.a]) p.a = "Active"; if (p.b && !MS_CL[p.b]) p.b = "Active"; return p; });
 const msGroups = (P, aft) => MS_ST.map(([st, c]) => [st, c, P.filter(p => (aft ? p.a : p.b) === st)]).filter(g => g[2].length);
 function msBoard(P, aft) { return msGroups(P, aft).map(([st, c, L]) => `<div class="ms-g st-${c}"><b>${st}</b><div>${L.sort((x, y) => (y.a !== y.b) - (x.a !== x.b)).map(p => `<button type="button" class="ms-p${aft && p.a !== p.b ? " mv" : ""}" data-msp="${p.tg}:${esc(p.o.id)}">${esc(p.n)}${p.w ? `<small>${esc(p.w.replace("Earth-", "E-"))}</small>` : ""}</button>`).join("")}</div></div>`).join(""); }
@@ -16902,14 +16915,25 @@ function msFlip(aft) { const B = document.querySelector("#missView .ms-board"), 
   B.querySelectorAll(".ms-g > b").forEach(b => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: "backwards" }));
   B.querySelectorAll(".ms-p").forEach(b => { const r = b.getBoundingClientRect(), w = was[b.dataset.msp], p = P.find(q => q.tg + ":" + q.o.id === b.dataset.msp), mv = p.a !== p.b; if (!w) { b.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 620 + n++ * 25, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }); return; }
     const dx = w[0] - (r.left - o0.left), dy = w[1] - (r.top - o0.top); if (Math.abs(dx) + Math.abs(dy) < 1) return; if (mv) { b.style.position = "relative"; b.style.zIndex = 2; } b.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: mv ? 620 : 380, delay: mv ? 60 + n++ * 35 : 0, easing: "cubic-bezier(.45,.05,.15,1)", fill: "backwards" }); }); }
-function msShow(T, swap) { msOpen = T; const pn = document.getElementById("missPanel"), mv = msPeople(T).some(p => p.a !== p.b && p.b); msAft = !mv || REDUCED; haptic(8); pn.hidden = false; msRender(); pn.scrollTop = 0; if (!swap) { bodyLock(); try { history.pushState({ mcu: "miss" }, ""); } catch (e) {} } clearTimeout(msTm); if (!msAft) msTm = setTimeout(() => msFlip(true), 950); }
+/* the shelves they stand on, in the Agent File's archives (owner, 28 December 2026: "It would have to be in agent file somewhere so that i can't click on future movies").
+   A cover wears its hero's own box and mark; a title you haven't seen is an empty case */
+var repOpen = false;
+const MS_BOX = Object.fromEntries(Object.entries({"cx-wanda-vision": ["WandaVision", "Agatha All Along", "VisionQuest"], "cx-falcon-winter-soldier": ["The Falcon and the Winter Soldier", "Captain America: Brave New World"], "cx-loki-the-tva": ["Loki S1", "Loki S2"], "cx-ant-man-the-wasp": ["Ant-Man", "Ant-Man and the Wasp", "Ant-Man and the Wasp: Quantumania"], "cx-black-panther-wakanda": ["Black Panther", "Black Panther: Wakanda Forever", "Eyes of Wakanda"], "cx-doctor-strange-wong": ["Doctor Strange", "Doctor Strange in the Multiverse of Madness"], "cx-shang-chi-the-ten-rings": ["Shang-Chi and the Legend of the Ten Rings"], "cx-captain-marvel": ["The Marvels"], "cx-nick-fury": ["Secret Invasion"], "cx-spider-man": ["Peter's To-Do List", "The Daily Bugle"], "cx-guardians-of-the-galaxy": ["I Am Groot S1", "I Am Groot S2"], "cx-the-watcher": ["What If...? S1", "What If...? S2", "What If...? S3"], "ch-the-fox-men": ["X-Men '97 S1", "X-Men '97 S2", "Deadpool & Wolverine"], "cx-the-sony-spider-men": ["Venom", "Venom: Let There Be Carnage", "Venom: The Last Dance", "Morbius", "Madame Web", "Kraven the Hunter"]}).flatMap(([k, L]) => L.map(t => [t, k]))), msBoxOf = T => { const all = DATA.chars.concat(DATA.chapters), own = MS_BOX[T] && all.find(c => c.id === MS_BOX[T]); if (own) return own; const has = DATA.chars.filter(c => c.items.some(i => i.t === T)), bare = c => c.title.replace(/^The /, ""); return has.find(c => T.includes(bare(c))) || DATA.chapters.find(c => c.items.some(i => i.t === T)) || has[0] || DATA.chapters[0]; };
+const REP = () => REP.L || (REP.L = (() => { const has = new Set(ALLIES.concat(THREATS).flatMap(o => o.grp ? [] : o.st.map(s => (DATA.timelineRelease[msRel(s)] || {}).t))), all = DATA.timelineRelease.map(e => e.t), un = [...DATA.chapters].map(c => [c, c.items.flatMap(i => all.includes(i.t) ? [i.t] : all.filter(t => t.startsWith(i.t + " S") && /^\d+$/.test(t.slice(i.t.length + 2)))).filter(t => has.has(t))]); return un.filter(x => x[1].length); })());
+const repSeen = () => msList().filter(atlSeenT);
+function repRender() { const N = state.repNew || {}, v = document.getElementById("repView");
+  v.innerHTML = REP().filter(([c, L]) => slShown(c) && (slNamed(c) || L.some(atlSeenT))).map(([c, L]) => `<section class="rp-s" style="--cc:${SL_STRIPE[c.id] || "#3A78C9"}"><h3>${c.num ? `<small>Ch. ${c.num}</small>` : ""}<b>${slNamed(c) ? esc(c.title) : '<span class="sl-cl">[ Classified ]</span>'}</b><span>${L.filter(atlSeenT).length} of ${L.length}</span></h3><div class="rp-r">${L.map(T => { if (!atlSeenT(T)) return `<div class="rp-w"><div class="rp-c lk">${slNamed(c) ? `<b>${tnh(T)}</b>` : ""}</div></div>`;
+    const B = msBoxOf(T); return `<div class="rp-w${N[T] ? "" : " nw"}"><button type="button" class="rp-c ${esc(B.cls || "")}" data-rep="${esc(T)}" style="${esc(B.style)}"><span class="rp-d" aria-hidden="true">${scoped(B.decor)}</span><span class="rp-m" aria-hidden="true">${msMark(T)}</span><b style="${esc(B.h2)}">${tnh(T)}</b></button></div>`; }).join("")}</div></section>`).join(""); repFit(); }
+// a cover's lettering as large as it fits: no word broken, clear of the mark. Every cover is read, then every cover is set, so it's a few layouts and not hundreds
+function repFit() { let L = [...document.querySelectorAll("#repView button.rp-c > b")], z = 19; L.forEach(b => b.style.setProperty("--z", z + "px")); while (L.length && z > 10) { L = L.filter(b => b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > (b.previousElementSibling.firstChild ? 70 : 104)); z--; L.forEach(b => b.style.setProperty("--z", z + "px")); } }
+function openRep() { if (!state.repNew) { state.repNew = {}; repSeen().forEach(t => { state.repNew[t] = 1; }); persist(); } repOpen = true; document.getElementById("repPanel").hidden = false; repRender(); document.getElementById("repPanel").scrollTop = 0; bodyLock(); try { history.pushState({ mcu: "rep" }, ""); } catch (e) {} if (document.fonts) document.fonts.ready.then(() => repOpen && repFit()); }
+function repClose(fromHistory) { if (!repOpen) return; if (!fromHistory && navAt("rep")) { navBack(); return; } repOpen = false; document.getElementById("repPanel").hidden = true; document.getElementById("repView").replaceChildren(); bodyFree(); if (fileOpen) renderFile(); }
+function msShow(T, swap) { if (state.repNew && !state.repNew[T]) { state.repNew[T] = 1; persist(); document.querySelectorAll("#repView .rp-w.nw").forEach(e => { if (e.firstChild.dataset.rep === T) e.classList.remove("nw"); }); }  msOpen = T; const pn = document.getElementById("missPanel"), mv = msPeople(T).some(p => p.a !== p.b && p.b); msAft = !mv || REDUCED; haptic(8); pn.hidden = false; msRender(); pn.scrollTop = 0; if (!swap) { bodyLock(); try { history.pushState({ mcu: "miss" }, ""); } catch (e) {} } clearTimeout(msTm); if (!msAft) msTm = setTimeout(() => msFlip(true), 950); }
 function msClose(fromHistory) { if (!msOpen) return; if (!fromHistory && navAt("miss")) { navBack(); return; } clearTimeout(msTm); msOpen = null; document.getElementById("missPanel").hidden = true; document.getElementById("missView").replaceChildren(); bodyFree(); }
-document.getElementById("collPanel").insertAdjacentHTML("beforebegin", `<div class="filepanel dockpg" id="missPanel" hidden role="dialog" aria-modal="true" aria-label="Field report"><div class="maptop"><h2 data-glow="Field report">Field report</h2><button type="button" class="back pclose" id="missClose">Close</button></div><div class="fileview" id="missView"></div></div>`);
+document.getElementById("collPanel").insertAdjacentHTML("beforebegin", `<div class="filepanel dockpg" id="repPanel" hidden role="dialog" aria-modal="true" aria-label="Field reports"><div class="maptop"><h2 data-glow="Field reports">Field reports</h2></div><div class="fileview" id="repView"></div></div><div class="filepanel dockpg" id="missPanel" hidden role="dialog" aria-modal="true" aria-label="Field report"><div class="maptop"><h2 data-glow="Field report">Field report</h2><button type="button" class="back pclose" id="missClose">Close</button></div><div class="fileview" id="missView"></div></div>`);
 document.getElementById("missClose").addEventListener("click", () => msClose());
+document.getElementById("repView").addEventListener("click", ev => { const c = ev.target.closest("[data-rep]"); if (c && msPeople(c.dataset.rep).length) msShow(c.dataset.rep); });
 document.getElementById("missView").addEventListener("click", ev => { const p = ev.target.closest("[data-msp]"), w = ev.target.closest("[data-msw]"), g = ev.target.closest("[data-msgo]"), r = ev.target.closest("[data-msrate]"); const m = ev.target.closest(".ms-more"); if (m) { m.parentNode.querySelectorAll("[hidden]").forEach(e => { e.hidden = false; }); m.remove(); haptic(8); return; } if (w) { clearTimeout(msTm); haptic(8); msFlip(!!+w.dataset.msw); } else if (p) { const [k, id] = [p.dataset.msp[0], p.dataset.msp.slice(2)]; if (ixFile(k, id)) { haptic(8); fileGo(k, id); } } else if (g) msShow(g.dataset.msgo, true); else if (r) { rateSheet(msOpen); const s = document.getElementById("rateSheet"); if (s) s._close = () => { if (msOpen) { const y = document.getElementById("missPanel").scrollTop, a = msAft; msRender(); msAft = a; document.getElementById("missPanel").scrollTop = y; } }; } });
-// called by the timeline's and the boxes' own taps, once they've ruled out a hold: a watched title's name opens its report, anything else checks off as ever
-function msTap(ev) { const n = ev.target.closest(".tl-row[aria-pressed='true'] .tt, .row[aria-pressed='true'] .t"); if (!n) return false; const r = n.closest(".tl-row"), T = r ? r.dataset.tl : n.closest(".row").dataset.t; if (!T || !atlSeenT(T) || !DATA.timelineRelease.some(e => e.t === T) || !msPeople(T).length) return false; msShow(T); return true; }
-/* MOCKUP END */
 </script>
 </body>
 </html>
