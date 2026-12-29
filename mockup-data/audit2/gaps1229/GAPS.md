@@ -39,7 +39,7 @@ Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and
 ### Debatable, listed (owner: "some things may be up for debate or unclear but then that should be listed")
 **Sources disagree; the app picks one:**
 - The Kingpin's nightclub in Spider-Man (1967): Times Square or Greenwich Village. S.H.I.E.L.D.'s Tesseract base in The Avengers: New Mexico or Nevada. The Temple of Eternal Night in Blade (1998): Los Angeles or New York.
-- Avengers: Doomsday: how Cyclops gets out of the chasm, who gets Magneto aboard and who saves Nightcrawler, where Gambit is stabbed, Loki's crown, Congressman Gary's line. One source each.
+- ~~Avengers: Doomsday: how Cyclops gets out of the chasm, who gets whom aboard the jet~~ **Settled** by a scene-by-scene summary (filmcolossus.com): Cyclops blasts himself out, and Nightcrawler teleports aboard by himself. Where on his body Gambit is stabbed: neck or shoulder, so the app only says he is knifed. Loki's crown and Congressman Gary's line rest on one source each.
 - Whether Ego sends the young Peter Quill to Earth (What If...?). Whether Shaman joins the break-in. Whether Stoner arrests Coulson and May before or after the launch fails.
 - Sam's captured suit comes from the MCU wiki alone. The scene with C-Synth may be a false memory. Logan's dog tags left behind in 2029: seen in the film, but no source says he leaves them.
 - Blade: The Series' two-part pilot: no source says which part each thing is in.
@@ -50,7 +50,7 @@ Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and
 - The thinnest files: Lorraine, Rusty, Schneider, Hutter, Amalia Chavez.
 - The Tony Stark of Earth-1438 has a bubble with no connections: all his file has is his escape and the crash on Battleworld.
 - Left out: the Atomic Steed and Knull's sword.
-- Invented, not from a film: the line "On the TVA's monitors, Earth-X is marked terminated" that closes 52 Incursions log entries. Left as it was.
+- Not debatable, only the app's own frame for the Incursions box, there on purpose since October 2026: "On the TVA's monitors, Earth-X is marked terminated", which closes its 52 worlds. No film shows it for those worlds.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
 - ~~Captain Marvel, mid-credits; Black Widow, post-credits; Spider-Man: Brand New Day, credits scene~~ **Wrong: these were never missing.** The entries were there all along; the test profile ("everything watched") didn't tick the credits-scene rows, so it hid them. Fixed in `tour/tour.js`

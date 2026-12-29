@@ -4,6 +4,7 @@
 import json, glob, os, re
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; RV = json.load(open(H + 'review.json')) if os.path.exists(H + 'review.json') else {}
 T = []; REC = []; bad = []; used = set()
+MOVED = {'A:sv-alfred-morris-noir': ('T:sv-alfred-morris-noir', {'Active': 'At large'})}   # files that changed index after they were read, and what their statuses became
 for f in sorted(glob.glob(H + 'OUT_*.json')):
     k = os.path.basename(f)[4:-5]
     if k in ('logs', 'net', 'records', 'reports', 'map'): continue   # the first sample files: their fixes are in text2.json and fixes.json
@@ -32,7 +33,7 @@ for f in sorted(glob.glob(H + 'OUT_*.json')):
                 T.append({**b, 'old': c, 'new': c.replace(old, now), 'sub': (old, now)})
             elif x['kind'] in ('log', 'log row'): T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'sub': (old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'log', fld, old, now))
             elif x['kind'] == 'map': T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'sub': (old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'map', fld, old, now))
-            else: REC.append({'key': key, 'file': x['file'], 'title': x['title'], 'text': x['text'], 'status': x['status'], 'holder': x['holder'], 'field': fld, 'old': old, 'now': now, 'why': why})
+            else: mv = MOVED.get(x['file'], (x['file'], {})); REC.append({'key': key, 'file': mv[0], 'title': x['title'], 'text': x['text'], 'status': mv[1].get(x['status'], x['status']), 'holder': x['holder'], 'field': fld, 'old': old, 'now': now, 'why': why})
 # several lines on one text are one correction
 ONE = {}; T2 = []
 for t in T:
