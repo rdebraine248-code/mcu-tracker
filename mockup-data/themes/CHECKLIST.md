@@ -7,6 +7,11 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **A place or a thing from the films**, not a colour. Look up references first, then show it from the real app.
 - **Not too busy.** Nothing vanishes: everything leaves the way it came.
 
+- **One object, said in one sentence, before anything is drawn** ("It doesnt know what it is. It feels very retro fitted"). Mystic Arts is a spell book: so Story is its contents page, the Log its written pages, the Atlas maps folded into it, the Network a diagram in ink, Comms letters left between pages, the Agent File the page inside the cover, the dock its ribbons. **Every page, and every tab of a page, has to be a part of that object.** If a page can't be, the idea isn't good enough.
+- **Finish one page, show it, then do the rest.** Not every page half done.
+- **As good as the normal app or it's cut** ("Unless ... we can delivery as good an experience with this theme as the normal one then we shoukd cut it"). Time both, same machine, 4x slowdown, worst frame, before showing.
+- **Real ornament.** Public-domain engravings, scans and type from the right period; drawn-from-scratch flourishes look like clip art.
+
 ## Every theme has
 1. **Its own opening.** "this goes for all future themes, the app opening animation needs to also be mystic." The very first start (the S.H.I.E.L.D. clearance) stays S.H.I.E.L.D.
 2. **Its own dock**: icons, names, material. The page keeps its place.
@@ -29,6 +34,21 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **The news strip** covers the foot of the page (`--tkh`): a card or a list has to clear it in the theme too.
 - **Text on a picture**: 4.5:1 against the darkest and lightest part behind it.
 - Sideways. Reduced motion. Three flashes a second, never more (`tools/flash.py`).
+
+- **Switching is live, with no waiting screen** ("the long loading between themed with that waiting screen in the middle it buggs and spazzes anyways"). Pictures as blob addresses, the big maps painted beforehand and kept unpacked (`createImageBitmap` in `switch.js`).
+- **Starting over comes back new**: the theme's own opening, an empty book, no stones or awards announced.
+- **A new place is a soft spark round the dot**, never a bolt.
+- **Eggs keep their own light.** An ink filter turns lightning black and a beam green. `window.fxInk` and `data-light` keep light out of it, `window.fxBadge` dresses the badges an egg draws itself, and in the Network anything on `#prFx` is left alone.
+- **Thin lines.** An emblem is one fine line, finer the more detail it has (`lineOf`), and dark enough on gold ("the lines are too thick, so it looks messy").
+- **Text fits its box at 360 wide**: buttons on the map, every notification, three tabs in a row, names in the Network's circles (another type is wider or narrower than the one they were measured for).
+- **Nothing left of the datapad**: the rubber stamp, rounded pills, capitals written into the data (`titleHtml`).
+
+## Keeping it quick
+- Animate only small things of their own (a registered custom property that isn't inherited); no CSS filters on every heading; no canvas `blur`.
+- Something drawn with long strokes: one stroke a frame, out of sight, then faded in; a tick draws only what it adds.
+- Work the words out once and remember them; look once per tap, not per change.
+- Measure nothing on the phone that can be written into the file.
+- Dress a page before its size is measured, or it's laid out twice.
 
 ## Before showing it
 `themes/wear.js OUT group,...` for pictures of every page, `themes/film.js` for the opening and the switch; no page errors; the opening, a notification, Snap and Sokovia on film.
