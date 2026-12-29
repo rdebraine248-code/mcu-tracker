@@ -1,7 +1,7 @@
 // Themes: the mark of the one you're wearing sits at the right of the Agent File's title; it opens the list, each theme shown as its own dock
 // (owner, 29 December 2026: "in agent file on the same row as the page title on the right side of the screen some button or emblem or something in the current theme which opens a list of long rectangle previews of the dock of the different theme with their names")
 const THEMES = (() => {
-  const L = [["shield", "S.H.I.E.L.D."], ["mystic", "Mystic"]], now = () => state.theme || "mystic", IMG = window.THDOCK || {};
+  const L = [["shield", "S.H.I.E.L.D."], ["mystic", "Mystic Arts"]], now = () => state.theme || "mystic", IMG = window.THDOCK || {};
   const mark = { shield: () => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">${EMBLEMS.eagle.l.map(l => `<path d="${l.d}"/>`).join("")}</svg>`, mystic: () => `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13.4"/><circle class="t" cx="16" cy="16" r="11.2"/><path d="M4.8 16C10 7.4 22 7.4 27.2 16M4.8 16C10 24.6 22 24.6 27.2 16M9.4 6.8L22.6 25.2M22.6 6.8L9.4 25.2"/></svg>` };
   // the mark on its own, drawn for the middle of the screen while one theme gives way to the other
   const big = k => "data:image/svg+xml," + encodeURIComponent(mark[k]().replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" stroke="${k === "mystic" ? "#5A3216" : "#8FC4FF"}" stroke-width="${k === "mystic" ? .8 : 1}" stroke-linejoin="round" stroke-linecap="round" `));
