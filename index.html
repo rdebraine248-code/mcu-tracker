@@ -438,7 +438,7 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .cm-red.dec{ width:auto; background:none; color:#E9C46A; font-family:'Share Tech Mono','Courier New',monospace; letter-spacing:.5px; }
 @keyframes fxscan{ from{ top:10%; } to{ top:90%; } } @keyframes fxspin{ to{ transform:rotate(360deg); } }
 .atl-pin.grab{ z-index:7; filter:drop-shadow(0 0 10px #FF6A5A); transition:none; }
-.atl-pin.inc{ z-index:7; } .atl-pin.inc span{ display:none; }
+.atl-pin.inc{ z-index:7; transition:filter .4s ease; }
 .atl-holo{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
 .fx-canvas{ position:fixed; top:0; left:0; z-index:97; pointer-events:none; }
 .hf-sec h3{ align-items:center; }
@@ -4040,6 +4040,7 @@ function atlOrbInset(map) {   // the orbit's inset, bottom left of an Earth map:
 }
 const ATL_MORE = {};   // more places with an egg on a hold, added where their eggs are: "view:place" to (map, the press)
 function renderAtlas() {
+  if (atlView === "multi") bwSoon();
   const fv = document.getElementById("atlView"), city = atlView === "city", uni = atlView === "uni", geo = atlGeo();
   atlTabs();
   fv.innerHTML = `<div class="atl">
@@ -4149,7 +4150,7 @@ function openAtlas() {
 }
 function closeAtlas(fromHistory) {
   if (!fromHistory && navAt("atlas")) { navBack(); return; }
-  document.getElementById("atlasPanel").hidden = true; atlOpen = false; bodyFree(); atlCatchUp();
+  document.getElementById("atlasPanel").hidden = true; atlOpen = false; bodyFree(); atlCatchUp(); bwLet();
   const b = document.getElementById("btnAtlas"); if (b) b.focus({ preventScroll: true });
 }
 document.getElementById("atlBack").addEventListener("click", () => { if (atlHist.length) navBack(); else closeAtlas(); });
@@ -6349,7 +6350,7 @@ const TIA_GEST = ["wave", "peace", "rock", "thumb", "snap"]; let tiaLast = -1;
    any world and drop it on any other. The two lock together and grind where they met while every other world falls around them, a pair at a time in
    waves of one, two, three and more, from the edges in. When they're the last two left, they go, and Battleworld is built from the pieces, each of a
    few worlds its own sector. Then the map comes back. (The first incursion egg, just the two worlds breaking, is gone.) */
-document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; }</style>");
+document.head.insertAdjacentHTML("beforeend", "<style>.atl-pin.bwgone{ visibility:hidden !important; } .atl-pin.bwfade{ opacity:0; transition:opacity .5s ease; }</style>");
 // the rest of the map: the other worlds pair up with their nearest neighbours and fall into each other one pair at a time, at a steady beat that
 // quickens: several before the main one goes, then the rest after it. Each pair takes longer the further apart they start, so they all move at one speed
 const BW_TINT = ["255,213,138", "150,195,255", "120,205,190", "226,120,96", "190,170,235", "236,226,200", "140,190,120", "255,160,190", "214,170,100"];
@@ -6359,7 +6360,7 @@ function bwBurst(S, x, y, n, rad, tintI, sp0, sp1, vx, vy, rnd, src) {
     S.pieces.push({ x: sx, y: sy, vx: (sx - x) / l * sp - vx * sp * .5, vy: (sy - y) / l * sp - vy * sp * .5, a: rnd(0, 6), va: rnd(-8, 8), sz: rnd(2, 5) * Math.max(.6, rad / 20), col, src: id, home: [x, y], born: null,
       pts: [0, 1, 2].map(j => { const aa = j * 2.1 + rnd(-.5, .5); return [Math.cos(aa) * rnd(.6, 1.4), Math.sin(aa) * rnd(.6, 1.4)]; }) }); }
 }
-function bwEnd(S, map) { if (S.bw) S.bw.el.classList.remove("bwgone"); S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
+function bwEnd(S, map) { if (S.bw) S.bw.el.classList.remove("bwgone", "bwfade"); S.pairs.forEach(pr => [pr.p, pr.q].forEach(o => { if (!o) return; o.ox = o.oy = 0; o.el.classList.remove("bwgone"); o.el.style.opacity = ""; })); }
 /* ---------- which held row, quote or name does what ---------- */
 const ROW_EGGS = {
   "Avengers: Age of Ultron": (x, y) => mindStone(x, y),
@@ -11561,7 +11562,7 @@ function webAt(x, y) {
 const BW_BOOM = 4600;
 function bwSetup(map, a, b, W, H, rnd) {
   const BOOM = BW_BOOM, bw = (map._pins || []).find(q => q.id === "battleworld"), left = (map._pins || []).filter(q => q !== a && q !== b && q !== bw && !q.off && q.el), all = [];
-  if (bw && bw !== a && bw !== b) bw.el.classList.add("bwgone");   // Battleworld itself can be one of the last two: then it goes with the other, and a new one is built where it stood
+  if (bw && bw !== a && bw !== b) bw.el.classList.add("bwfade");   // Battleworld itself can be one of the last two: then it goes with the other, and a new one is built where it stood
   for (let x = 0; x < left.length; x++) for (let y = x + 1; y < left.length; y++) all.push([Math.hypot(left[x].sx - left[y].sx, left[x].sy - left[y].sy), x, y]);
   all.sort((u, v) => u[0] - v[0]); const used = new Set(), pairs = [];
   all.forEach(([d, x, y]) => { if (d > 110 || used.has(x) || used.has(y)) return; used.add(x); used.add(y); pairs.push({ p: left[x], q: left[y], dist: d }); });
@@ -11613,7 +11614,7 @@ function bwAlarm(S, t) {
 function bwFront(S, g, t, dt, map) {
   const m = map.getBoundingClientRect(); if (S.gone) return; const end = t >= BW_BOOM; if (end) { S.gone = 1; g.clearRect(0, 0, S.W, S.H); g.fillStyle = "rgba(150,10,20,.3)"; g.fillRect(0, 0, S.W, S.H); }
   else S.hit = [m.left + (S.a.sx + (S.a.ox || 0) + S.b.sx) / 2, m.top + (S.a.sy + (S.a.oy || 0) + S.b.sy) / 2];
-  if (t > 2700 && !end && !S.mk && bwP && bwP.wedD) { S.mk = 1; bwMk = bwMaking(bwP, blank(), innerWidth, innerHeight, ...S.hit); }
+  if (t > 1800 && !end && !S.mk && bwP && bwP.wedD && !bwJob) { S.mk = 1; if (bwMk) { bwMk.free(); bwMk = null; } bwSlow(bwMkG(...S.hit)); }
   S.pieces.forEach(p => { if (p.born == null) p.born = t; const cool = clamp01((t - p.born) / 1400), dr = Math.pow(.12, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= dr; p.vy *= dr; p.a += p.va * dt * .4;
     const c = Math.cos(p.a) * p.sz, s = Math.sin(p.a) * p.sz; g.globalAlpha = p.src.startsWith("pair") ? .55 : 1; g.fillStyle = cool < .7 ? `rgba(255,${235 - 50 * cool | 0},${210 - 80 * cool | 0},.95)` : `rgba(${p.col},.95)`; g.beginPath(); p.pts.forEach(([x, y], j) => g[j ? "lineTo" : "moveTo"](p.x + x * c - y * s, p.y + x * s + y * c)); g.closePath(); g.fill(); });
   g.globalAlpha = 1; if (end) reignRise(S.hit || [m.left + S.W / 2, m.top + S.H / 2]);
@@ -11634,9 +11635,9 @@ function atlBattleworld(map, a, b, w) {
     return segs; };
   const worlds = [{ q: a, el: a.el, i: a.el.querySelector("i"), segs: grow() }, { q: b, el: b.el, i: b.el.querySelector("i"), segs: grow() }];
   let shards = null, embers = null, home = null; const S = bwSetup(map, a, b, W, H, rnd), T = S.T;
-  a.el.classList.add("inc"); b.el.classList.add("inc"); worlds.forEach(o => { o.i.style.opacity = "0"; });
+  a.el.classList.add("inc"); b.el.classList.add("inc"); 
   haptic([20, 30, 40, 30, 60]);
-  fxRun(T, (t, dt) => {
+  bwPlay(T, (t, dt) => {
     at(); bwBack(S, g, t, dt, map);
     const k = atlT.k, pull = easeIO(clamp01(t / 1400)), sw = easeIO(clamp01((t - 300) / 1300)), r = r0 * (1 + (SC - 1) * sw), boom = t >= BOOM;
     // where the dragged Earth is: eased from where you let go until it rests against the other
@@ -11649,7 +11650,8 @@ function atlBattleworld(map, a, b, w) {
     const red = clamp01(t / 900) * (1 - clamp01((t - BOOM - 400) / 1500)); g.fillStyle = `rgba(150,10,20,${.3 * red})`; g.fillRect(0, 0, W, H);
     const heat = clamp01((t - 1300) / 1400), cr = easeIO(clamp01((t - 1700) / (BOOM - 1900)));
     if (!boom) {
-      worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u;
+      const dot = (1 - easeIO(clamp01(t / 520))).toFixed(3); g.globalAlpha = easeIO(clamp01(t / 420));
+      worlds.forEach(o => { const [x, y] = o.c, [vx, vy] = o.u; o.i.style.opacity = dot;
         // the world itself: a gold hologram globe, like its dot, that heats to orange as the other one grinds against it
         const hg = g.createRadialGradient(x - vx * r * .3, y - vy * r * .3, r * .1, x, y, r);
         hg.addColorStop(0, `rgba(${60 + 40 * heat | 0},${42 - 14 * heat | 0},${16 - 6 * heat | 0},.85)`); hg.addColorStop(.8, `rgba(${120 + 60 * heat | 0},${86 - 30 * heat | 0},${40 - 15 * heat | 0},.75)`);
@@ -11666,6 +11668,7 @@ function atlBattleworld(map, a, b, w) {
             g.lineWidth = lw * (dep ? .6 : 1) * Math.max(.45, 1 - d1 / 2.4) * (r / 20); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }); });
         g.restore();
         g.strokeStyle = `rgba(255,${213 - 93 * heat | 0},${138 - 78 * heat | 0},.9)`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
+      g.globalAlpha = 1;
       // the seam where they meet burns
       if (heat > 0) { const s = 8 + 16 * heat + Math.sin(t / 40) * 2, sg = g.createRadialGradient(cx, cy, 0, cx, cy, s); sg.addColorStop(0, `rgba(255,250,235,${heat})`); sg.addColorStop(.4, `rgba(255,140,60,${.8 * heat})`); sg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = sg; g.fillRect(cx - s, cy - s, 2 * s, 2 * s); }
     } else {
@@ -16624,30 +16627,38 @@ const BW_BALLFS = `precision highp float; varying vec2 u; uniform vec2 R; unifor
     col=1.-exp(-col*2.05); col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.22); col=max(col,0.); col*=1.-dim; col=mix(col,oc,oa*smoothstep(.02,.30,sqrt(max(0.,1.-r2)))); vec3 c=col*cov+(air+ht)*(1.-cov); float al=max(cov,min(1.,max(am,ht.r))); gl_FragColor=vec4(c,al)*Al; }`;
 function bwGL(cv) {
   const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!gl) return null;
-  const prog = (fs, vs, at) => { const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error("bw " + gl.getShaderInfoLog(x)); return x; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || "attribute vec2 a; varying vec2 u; void main(){ u=a*.5+.5; gl_Position=vec4(a,0.,1.); }")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); (at || ["a"]).forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const L = {}; return { p, u: n => n in L ? L[n] : (L[n] = gl.getUniformLocation(p, n)) }; };
+  const prog = (fs, vs, at) => { const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || "attribute vec2 a; varying vec2 u; void main(){ u=a*.5+.5; gl_Position=vec4(a,0.,1.); }")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); (at || ["a"]).forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); let L = null; return { p, u: n => { if (!L) { L = {}; if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) console.error("bw " + gl.getProgramInfoLog(p)); } return n in L ? L[n] : (L[n] = gl.getUniformLocation(p, n)); } }; };
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tex = (w, h, src) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); src ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, src || w === 2048 && (w & w - 1) === 0 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return t; };
   return { gl, prog, tex, buf, free: () => { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } };
 }
+/* heavy work, a slice a frame, so nothing on the screen ever waits for it (owner: "a slight spazz when the incursion animation first begins": the planet was being built in one go, half a second in). Each builder is written once,
+   with a yield wherever it can stop: a number is how long to leave it (ms, for the graphics chip to finish), 1 is the next frame. bwAll runs one straight through; bwFin finishes what's under way, for when it's needed now */
+let bwJob = null;
+const bwAll = g => { let q; while (!(q = g.next()).done); return q.value; }, bwFin = () => { const g = bwJob; if (g) { bwJob = null; bwAll(g); } };
+function bwSlow(g) { if (bwJob) return; bwJob = g; let at = 0; const f = () => { if (bwJob !== g) return; const t0 = performance.now(); if (t0 >= at) { let q; try { do q = g.next(); while (!q.done && !q.value && performance.now() - t0 < 5); } catch (e) { bwJob = null; throw e; } if (q.done) { bwJob = null; return; } at = q.value > 1 ? performance.now() + q.value : 0; } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 // one planet for the whole app, drawn wherever it's wanted
-function bwPlanet(W, H, k) {
-  const cv = document.createElement("canvas"); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const K = bwGL(cv); if (!K) return null; const { gl } = K;
-  const ec = document.createElement("canvas"); ec.width = 1024; ec.height = 512; const g = ec.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 1024, 512); g.filter = "blur(2.2px)"; g.scale(1024 / 360, 512 / 180); g.fillStyle = "#fff"; g.fill(atlLand());
-  const E = K.tex(0, 0, ec), bake = K.prog(BW_BAKE), fb = gl.createFramebuffer(), near = (w, h, d) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return t; };
+const bwPlanet = (...a) => bwAll(bwPlanetG(...a));
+function* bwPlanetG(W, H, k) {
+  const cv = document.createElement("canvas"); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const K = bwGL(cv); if (!K) return null; const { gl } = K; let made = 0; try {
+  gl.getExtension("OES_standard_derivatives"); const par = gl.getExtension("KHR_parallel_shader_compile"), bake = K.prog(BW_BAKE), ball = K.prog(BW_BALLFS), cpr = K.prog(BW_CFS, BW_CVS, ["p", "b", "d", "t", "s"]), ppr = K.prog(BW_PFS, BW_PVS, ["p", "c"]); gl.flush(); yield 1;
+  const ec = document.createElement("canvas"); ec.width = 1024; ec.height = 512; const g = ec.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 1024, 512); g.filter = "blur(2.2px)"; g.scale(1024 / 360, 512 / 180); const land = atlLand(); yield 1; g.fillStyle = "#fff"; g.fill(land); yield 1;
+  const E = K.tex(0, 0, ec), fb = gl.createFramebuffer(), near = (w, h, d) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return t; };
   const Pt = near(BWN, 3, new Uint8Array([...BW_LAND.flatMap(l => [...hx3(l[11]), l[13] * 255]), ...BW_LAND.flatMap(l => [...hx3(l[12]), l[14] * 255]), ...BW_LAND.flatMap(l => [l[15] * 20, l[16] ? 255 : 0, 0, 255])]));
+  if (par) for (let i = 0; i < 200 && ![bake, ball, cpr, ppr].every(q => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)); i++) yield 30; else yield 700;
   gl.useProgram(bake.p); [[E, "E"], [Pt, "Pt"]].forEach(([t, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(bake.u(n), i); });
-  const set = c => BW_SLABS.forEach((s, i) => { gl.uniform4f(bake.u(`C[${i}]`), ...s.c, s.st); gl.uniform4f(bake.u(`X[${i}]`), ...s.ax, s.b); gl.uniformMatrix3fv(bake.u(`Er[${i}]`), false, bwHomeM(s, c ? c[i].c : s.c)); gl.uniform3f(bake.u(`Ce[${i}]`), ...(c ? c[i].c : s.c)); }), to = (t, w, h, m) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, w, h); gl.uniform1f(bake.u("M"), m); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const set = c => BW_SLABS.forEach((s, i) => { gl.uniform4f(bake.u(`C[${i}]`), ...s.c, s.st); gl.uniform4f(bake.u(`X[${i}]`), ...s.ax, s.b); gl.uniformMatrix3fv(bake.u(`Er[${i}]`), false, bwHomeM(s, c ? c[i].c : s.c)); gl.uniform3f(bake.u(`Ce[${i}]`), ...(c ? c[i].c : s.c)); }), to = (t, w, h, m, y = 0, n = h) => { gl.useProgram(bake.p); held(); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y, w, n); gl.uniform1f(bake.u("M"), m); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); };
   // a small copy first, read back: that's how the app knows the regions' outlines, and what's under a finger
-  const sw = 512, sh = 256, Sm = K.tex(sw, sh), sm = new Uint8Array(sw * sh * 4), held = () => { [E, Pt].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); }; held(); set(); to(Sm, sw, sh, 2); gl.readPixels(0, 0, sw, sh, gl.RGBA, gl.UNSIGNED_BYTE, sm); gl.deleteTexture(Sm); const edge = bwEdges(sm, sw, sh);
-  const A = K.tex(2048, 1024), B = K.tex(2048, 1024); held(); set(edge); to(A, 2048, 1024, 0); to(B, 2048, 1024, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const sw = 512, sh = 256, Sm = K.tex(sw, sh), sm = new Uint8Array(sw * sh * 4), held = () => { [E, Pt].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); }; set(); to(Sm, sw, sh, 2); gl.flush(); yield par ? 120 : 1200; gl.readPixels(0, 0, sw, sh, gl.RGBA, gl.UNSIGNED_BYTE, sm); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(Sm); yield 1; const edge = yield* bwEdgesG(sm, sw, sh);
+  const A = K.tex(2048, 1024), B = K.tex(2048, 1024); gl.useProgram(bake.p); set(edge); for (let i = 0; i < 16; i++) { to(i < 8 ? A : B, 2048, 1024, i < 8 ? 0 : 1, i % 8 * 128, 128); gl.bindFramebuffer(gl.FRAMEBUFFER, null); yield 1; }
   const D = near(BWN, 3, null), enc = x => Math.round((x * .5 + .5) * 255), mark = L => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, D); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, BWN, 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([...L.flatMap(([c, p]) => [...hx3(c), Math.round(p * 255)]), ...edge.flatMap(e => [...e.c.map(enc), 255]), ...edge.flatMap(e => [...e.v.map(enc), 255])])); };
-  let ball = null;
   // o: at [x, y, radius], turn, lean, heat, green, air, lights, alpha. over: drawn on top of what's there already
-  const draw = o => { const p = ball || (ball = K.prog(BW_BALLFS)), w = o.W || W, h = o.H || H, f = (n, ...x) => gl["uniform" + x.length + "f"](p.u(n), ...x); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); if (o.over) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const draw = o => { const p = ball, w = o.W || W, h = o.H || H, f = (n, ...x) => gl["uniform" + x.length + "f"](p.u(n), ...x); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); if (o.over) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, D); [["A", 0], ["B", 1], ["D", 2]].forEach(([n, i]) => gl.uniform1i(p.u(n), i));
     f("R", w, h); f("C", ...o.at); f("L", ...(o.sun || BW_SUN)); f("Ol", o.lines || 0); f("Lw", (o.lw || 1) / o.at[2]); f("Sl", o.sel ?? -1); f("Sk", o.selK || 0); f("Zm", o.zoom || 0); f("T", o.t || 0); f("Heat", o.heat || 0); f("Grn", o.green ?? 1); f("Atm", o.air ?? 1); f("Lo", o.lights ?? 1); f("Al", o.alpha ?? 1); f("Dk", 1);
     gl.uniformMatrix3fv(p.u("Vw"), false, bwView(o.turn || 0, o.lean ?? .30)); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); };
-  return { cv, draw, mark, free: K.free, W, H, k, K, A, B, fb, edge };
+  if (gl.isContextLost()) return null; made = 1; const P = { cv, draw, mark, free: K.free, W, H, k, K, A, B, fb, edge, cpr, ppr };
+  cv.addEventListener("webglcontextlost", () => { if (bwP !== P) return; bwP = bwMk = null; if (bwG.stage) setTimeout(() => { if (bwShown()) { bwEnsure(); bwPut(); bwRun(); } }, 300); }); return P; } finally { if (!made) K.free(); }
 }
 /* ---------- the world in solid pieces (owner, 29 December 2026: "it should be chunks coming together, not flat sheets being laid out on top"). Each piece is a real block, all the way round: on one side the page,
    underneath it rock, hot where it was torn. Turned over it's a wedge of the planet itself, land on top and running down almost to the middle, and the planet is only those wedges, locked together ---------- */
@@ -16661,23 +16672,23 @@ function bwShards(W, H, hx, hy) { const r = bwRnd(911 + (hx | 0)), nx = 4, ny = 
   return S.map((s, i) => { let P = [[-8, -8], [W + 8, -8], [W + 8, H + 8], [-8, H + 8]]; S.forEach((o, k) => { if (k === i) return; const mx = (s[0] + o[0]) / 2, my = (s[1] + o[1]) / 2, dx = o[0] - s[0], dy = o[1] - s[1], sd = p => (p[0] - mx) * dx + (p[1] - my) * dy, N = []; P.forEach((p, a) => { const q = P[(a + 1) % P.length], u = sd(p), v = sd(q); if (u <= 0) N.push(p); if (u < 0 && v > 0 || u > 0 && v < 0) { const f = u / (u - v); N.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f].map(z => Math.round(z * 100) / 100)); } }); P = N; });
     const J = []; P.forEach((p, a) => { const q = P[(a + 1) % P.length], L = Math.min(p[0], q[0]) < -6 && Math.abs(p[0] - q[0]) < 1 || Math.max(p[0], q[0]) > W + 6 && Math.abs(p[0] - q[0]) < 1 || Math.abs(p[1] - q[1]) < 1 && (p[1] < -6 || p[1] > H + 6) ? Array.from({ length: 13 }, (_, k) => [lerp(p[0], q[0], k / 12), lerp(p[1], q[1], k / 12)]) : jag(p, q); J.push(...L.slice(0, -1)); }); return { s, P: J, d: Math.hypot(s[0] - hx, s[1] - hy) }; }); }
 // each slab's true outline, read back off the planet's own pictures
-function bwEdges(b, w, h) {
+function* bwEdgesG(b, w, h) {
   const ix = d => (Math.min(h - 1, Math.max(0, (Math.asin(Math.max(-1, Math.min(1, d[1]))) / Math.PI + .5) * h | 0)) * w + ((Math.atan2(d[0], d[2]) / 6.2831853 + .5) * w | 0) % w) * 4, who = k => b[k + 2] > 66 ? Math.min(BWN - 1, Math.floor(b[k] / 255 * BWN)) : -1, dir = (x, y) => { const la = ((y + .5) / h - .5) * Math.PI, lo = ((x + .5) / w - .5) * 6.2831853, c = Math.cos(la); return [c * Math.sin(lo), Math.sin(la), c * Math.cos(lo), c]; };
-  const sum = BW_SLABS.map(() => [0, 0, 0]), best = BW_SLABS.map(() => [-9, null]); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = who((y * w + x) * 4); if (i < 0) continue; const p = dir(x, y), z = sum[i]; z[0] += p[0] * p[3]; z[1] += p[1] * p[3]; z[2] += p[2] * p[3]; }
-  const mid = sum.map((z, i) => v3.n(z[0] || z[1] ? z : BW_SLABS[i].c)); for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const k = (y * w + x) * 4, i = who(k); if (i < 0) continue; const p = dir(x, y), s = Math.min(.17, b[k + 2] / 765) - .55 * Math.acos(Math.min(1, v3.d(p, mid[i]))); if (s > best[i][0]) best[i] = [s, p.slice(0, 3)]; }   // its middle, but never off its own ground
-  return BW_SLABS.map((s, i) => { const c = best[i][1] || mid[i], u = v3.n(v3.x(Math.abs(c[1]) > .97 ? [1, 0, 0] : [0, 1, 0], c)), v = v3.x(c, u), at = (p, q) => { const r = Math.hypot(p, q) || 1e-6, n = Math.sin(r) / r, m = Math.cos(r); return c.map((x, k) => x * m + (u[k] * p + v[k] * q) * n); }, R = [];
+  const sum = BW_SLABS.map(() => [0, 0, 0]), best = BW_SLABS.map(() => [-9, null]); for (let y = 0; y < h; y++) { if (!(y % 16)) yield; for (let x = 0; x < w; x++) { const i = who((y * w + x) * 4); if (i < 0) continue; const p = dir(x, y), z = sum[i]; z[0] += p[0] * p[3]; z[1] += p[1] * p[3]; z[2] += p[2] * p[3]; } }
+  const mid = sum.map((z, i) => v3.n(z[0] || z[1] ? z : BW_SLABS[i].c)); for (let y = 0; y < h; y += 2) { if (!(y % 32)) yield; for (let x = 0; x < w; x += 2) { const k = (y * w + x) * 4, i = who(k); if (i < 0) continue; const p = dir(x, y), s = Math.min(.17, b[k + 2] / 765) - .55 * Math.acos(Math.min(1, v3.d(p, mid[i]))); if (s > best[i][0]) best[i] = [s, p.slice(0, 3)]; } }   // its middle, but never off its own ground
+  const one = i => { const c = best[i][1] || mid[i], u = v3.n(v3.x(Math.abs(c[1]) > .97 ? [1, 0, 0] : [0, 1, 0], c)), v = v3.x(c, u), at = (p, q) => { const r = Math.hypot(p, q) || 1e-6, n = Math.sin(r) / r, m = Math.cos(r); return c.map((x, k) => x * m + (u[k] * p + v[k] * q) * n); }, R = [];
     for (let k = 0; k < 220; k++) { const t = k / 220 * 6.2831853, x = Math.cos(t), y = Math.sin(t); let last = .05, miss = 0; for (let r = .02; r < 1.1 && miss < 6; r += .014) if (who(ix(at(x * r, y * r))) === i) { last = r; miss = 0; } else miss++; R.push(last); } const raw = R.map((x, k) => (R[(k + 219) % 220] + x * 2 + R[(k + 1) % 220]) / 4); for (let z = 0; z < 3; z++) { const o = R.slice(); for (let k = 0; k < 220; k++) { let a = 0; for (let j = -6; j <= 6; j++) a += o[(k + j + 220) % 220]; R[k] = a / 13; } }
-    return { c, u, v, at, R, raw, hgt: d => b[ix(d) + 1] / 255, id: d => who(ix(d)) }; });
+    return { c, u, v, at, R, raw, hgt: d => b[ix(d) + 1] / 255, id: d => who(ix(d)) }; }, out = []; for (let i = 0; i < BWN; i++) { out.push(one(i)); yield; } return out;
 }
 // the wedges: the planet's own slabs, cut from a fine ball along their true edges, with rock walls running in towards the middle
 const BW_DEEP = .49, BW_MID = .77;
-function bwWedges(E) {
+function* bwWedgesG(E) {
   const h3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }, n3 = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = x - i, g = y - j, h = z - k, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), w = h * h * (3 - 2 * h), q = (a, b, c) => h3(i + a, j + b, k + c); return lerp(lerp(lerp(q(0, 0, 0), q(1, 0, 0), u), lerp(q(0, 1, 0), q(1, 1, 0), u), v), lerp(lerp(q(0, 0, 1), q(1, 0, 1), u), lerp(q(0, 1, 1), q(1, 1, 1), u), v), w) - .5; };
   const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(v3.n); let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
-  for (let l = 0; l < 5; l++) { const M = new Map(), mid = (a, b) => { const k = a < b ? a * 65536 + b : b * 65536 + a; let i = M.get(k); if (i == null) { i = V.push(v3.n(V[a].map((x, j) => x + V[b][j]))) - 1; M.set(k, i); } return i; }, G = []; F.forEach(([a, b, c]) => { const x = mid(a, b), y = mid(b, c), z = mid(c, a); G.push([a, x, z], [b, y, x], [c, z, y], [x, y, z]); }); F = G; }
-  const S = BW_SLABS.map(() => []); F.forEach(f => { const i = E[0].id(v3.n([0, 1, 2].map(k => V[f[0]][k] + V[f[1]][k] + V[f[2]][k]))); if (i >= 0) S[i].push(f); });
+  for (let l = 0; l < 5; l++) { const M = new Map(), mid = (a, b) => { const k = a < b ? a * 65536 + b : b * 65536 + a; let i = M.get(k); if (i == null) { i = V.push(v3.n(V[a].map((x, j) => x + V[b][j]))) - 1; M.set(k, i); } return i; }, G = []; for (let q = 0; q < F.length; q++) { if (!(q & 511)) yield; const [a, b, c] = F[q], x = mid(a, b), y = mid(b, c), z = mid(c, a); G.push([a, x, z], [b, y, x], [c, z, y], [x, y, z]); } F = G; }
+  const S = BW_SLABS.map(() => []); for (let q = 0; q < F.length; q++) { if (!(q & 1023)) yield; const f = F[q], i = E[0].id(v3.n([0, 1, 2].map(k => V[f[0]][k] + V[f[1]][k] + V[f[2]][k]))); if (i >= 0) S[i].push(f); }
   const deps = [0, .05, .13, .23, .35, .48, .62, .80, 1];
-  return S.map((L, i) => { const e = E[i], ix = new Map(), P = [], T = []; L.forEach(f => T.push(f.map(a => { let k = ix.get(a); if (k == null) { k = P.push(V[a].slice()) - 1; ix.set(a, k); } return k; })));
+  const one = (L, i) => { const e = E[i], ix = new Map(), P = [], T = []; L.forEach(f => T.push(f.map(a => { let k = ix.get(a); if (k == null) { k = P.push(V[a].slice()) - 1; ix.set(a, k); } return k; })));
     const dir = new Set(); T.forEach(([a, b, c]) => [[a, b], [b, c], [c, a]].forEach(([x, y]) => dir.add(x * 65536 + y))); const nx = new Map(); T.forEach(([a, b, c]) => [[a, b], [b, c], [c, a]].forEach(([x, y]) => { if (!dir.has(y * 65536 + x)) nx.set(x, y); }));
     const loops = [], seen = new Set(); nx.forEach((_, a) => { if (seen.has(a)) return; const O = []; let k = a; while (k != null && !seen.has(k)) { seen.add(k); O.push(k); k = nx.get(k); } if (O.length > 3) loops.push(O); });
     loops.forEach(O => { for (let z = 0; z < 2; z++) { const o = O.map(k => P[k]), n = O.length; O.forEach((k, j) => { const a = o[(j + n - 1) % n], b = o[(j + 1) % n]; P[k] = v3.n(o[j].map((x, q) => x * .5 + (a[q] + b[q]) * .25)); }); } });
@@ -16687,7 +16698,7 @@ function bwWedges(E) {
       deps.forEach((dp, y) => O.forEach((k, j) => { const d = P[k], g = y ? Math.min(1, dp * 7) : 0, R0 = 1 - BW_DEEP * dp, X = d.map(x => x * R0), m = -.03 * dp + g * (n3(X[0] * 5 + i, X[1] * 5 + dp * 4, X[2] * 5) * .17 + n3(X[0] * 13 + i, X[1] * 13 + dp * 9, X[2] * 13) * .085), q = v3.n(d.map((x, z) => x + lat[j][z] * m)); if (y === deps.length - 1) inn.set(k, q); put(q, y ? R0 + n3(d[0] * 7, d[1] * 7 + i, d[2] * 7 + dp * 6) * .10 * dp : top(d), Math.min(A[j], arc - A[j]) * 160, dp, 1, 1); }));
       for (let y = 0; y < deps.length - 1; y++) for (let j = 0; j < n; j++) { const a = at + y * n + j, b = at + y * n + (j + 1) % n; I.push(a, a + n, b, b, a + n, b + n); } });
     const b0 = D.length / 15; P.forEach((d, k) => { const q = inn.get(k) || d; put(q, 1 - BW_DEEP + n3(d[0] * 7, d[1] * 7 + i, d[2] * 7 + 6) * .10 - (inn.has(k) ? 0 : .02 + n3(d[0] * 9, d[1] * 9, d[2] * 9) * .13), d[0] * 160, 1 + n3(d[0] * 9, d[1] * 9, d[2] * 9) * .3, 1, 1); }); T.forEach(([a, b, c]) => I.push(b0 + a, b0 + c, b0 + b));
-    return { D: new Float32Array(D), I: new Uint16Array(I) }; }); }
+    return { D: new Float32Array(D), I: new Uint16Array(I) }; }, out = []; for (let i = 0; i < S.length; i++) { yield; out.push(one(S[i], i)); } return out; }
 const BW_CVS = `attribute vec3 p,b,d; attribute vec2 t; attribute vec4 s; varying vec3 vW,vD; varying vec2 vT; varying vec4 vS; uniform mat3 M; uniform vec3 O; uniform vec4 Z; uniform float Mo,Rp;
   void main(){ vec3 v=M*mix(p,b*Rp,Mo)+O; vW=v; vD=d; vT=t; vS=s; float w=(Z.z-v.z)/Z.z; float n=Z.z*.12, f=Z.z+Z.w; float e=Z.z-v.z; float z=(f+n)/(f-n)-2.*f*n/((f-n)*e); gl_Position=vec4(v.x/(Z.x*.5),v.y/(Z.y*.5),z*w,w); }`;
 const BW_CFS = `#extension GL_OES_standard_derivatives : enable
@@ -16705,11 +16716,12 @@ const BW_CFS = `#extension GL_OES_standard_derivatives : enable
     c*=exp(min(0.,vW.z)*.00042); gl_FragColor=vec4(c*Al,Al); }`;
 const BW_PVS = `attribute vec4 p; attribute vec4 c; varying vec4 vC; uniform vec4 Z; uniform float K; void main(){ float w=(Z.z-p.z)/Z.z; float n=Z.z*.12, f=Z.z+Z.w, e=Z.z-p.z; float z=(f+n)/(f-n)-2.*f*n/((f-n)*e); gl_Position=vec4(p.x/(Z.x*.5),p.y/(Z.y*.5),z*w,w); gl_PointSize=p.w*K/w; vC=c; }`, BW_PFS = `precision mediump float; varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(0.,1.-r); gl_FragColor=vec4(vC.rgb*a*a*vC.a,0.); }`;
 /* the blocks themselves. pic: the page they're cut from. SH: its pieces, each given a slab (q.i) */
-function bwChunks(P, pic, SH, W, H) {
-  const { gl } = P.K; gl.getExtension("OES_standard_derivatives"); const E = P.edge, pr = P.cpr || (P.cpr = P.K.prog(BW_CFS, BW_CVS, ["p", "b", "d", "t", "s"])), pp = P.ppr || (P.ppr = P.K.prog(BW_PFS, BW_PVS, ["p", "c"]));
+function* bwChunksG(P, pic, SH, W, H) {
+  const { gl } = P.K, E = P.edge, pr = P.cpr, pp = P.ppr;
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-  const DEEP = BW_DEEP, MID = BW_MID, W3 = P.wed || (P.wed = (P.wedD || bwWedges(E)).map(w => { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, w.D, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, w.I, gl.STATIC_DRAW); return { vb, ib, n: w.I.length }; })), TH = Math.min(W, H) * .24, hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, vn = (x, y, z, m) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash((a % m + m) % m, b, z); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
-  const C = SH.map(q => {
+  if (!P.wedD) P.wedD = yield* bwWedgesG(E); if (!P.wed) { const L = []; for (const w of P.wedD) { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, w.D, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, w.I, gl.STATIC_DRAW); L.push({ vb, ib, n: w.I.length }); yield; } P.wed = L; }
+  const DEEP = BW_DEEP, MID = BW_MID, W3 = P.wed, TH = Math.min(W, H) * .24, hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }, vn = (x, y, z, m) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash((a % m + m) % m, b, z); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
+  const block = q => {
     const e = E[q.i]; let L = q.P.map(p => [p[0] - q.s[0], q.s[1] - p[1]]); let ar = 0; L.forEach((p, k) => { const o = L[(k + 1) % L.length]; ar += p[0] * o[1] - o[0] * p[1]; }); if (ar < 0) L.reverse(); const N = L.length, cum = [0]; L.forEach((p, k) => { const o = L[(k + 1) % N]; cum.push(cum[k] + Math.hypot(o[0] - p[0], o[1] - p[1])); }); const PL = cum[N];
     const t0 = Math.atan2(L[0][1], L[0][0]), BL = Array.from({ length: 221 }, (_, k) => { const t = t0 + k / 220 * 6.2831853, f = ((t / 6.2831853) % 1 + 1) % 1 * 220, i = Math.floor(f) % 220, r = lerp(e.R[i], e.R[(i + 1) % 220], f - Math.floor(f)); return [Math.cos(t) * r, Math.sin(t) * r]; }), bc = [0]; for (let k = 0; k < 220; k++) bc.push(bc[k] + Math.hypot(BL[k + 1][0] - BL[k][0], BL[k + 1][1] - BL[k][1])); let bi = 0; const BB = L.map((_, k) => { const f = cum[k] / PL * bc[220]; while (bi < 219 && bc[bi + 1] < f) bi++; const u = (f - bc[bi]) / Math.max(1e-6, bc[bi + 1] - bc[bi]); return [lerp(BL[bi][0], BL[bi + 1][0], u), lerp(BL[bi][1], BL[bi + 1][1], u)]; });
     const tops = [0, .34, .64, .85, .95, 1], deps = [0, .05, .14, .27, .42, .58, .76, 1], V = [], loc = (d, r) => { const x = d.map((z, k) => z * r - e.c[k] * MID); return [v3.d(x, e.u), v3.d(x, e.v), v3.d(x, e.c)]; }, M = Math.max(6, Math.round(PL / 26));
@@ -16719,7 +16731,7 @@ function bwChunks(P, pic, SH, W, H) {
     [.55, 0].forEach((s, j) => L.forEach((p, k) => { const n = vn(cum[k] / PL * M, 30 + j, q.i, M) - .5, d = e.at(BB[k][0] * s * .9, BB[k][1] * s * .9); put([p[0] * s * .84, p[1] * s * .84], -TH * (1.10 + (j ? .10 : n * .4)), d, 1 - DEEP * (1.05 + (j ? .05 : n * .25)), 1, 1.05, k, 1); }));
     const I = [], ring = (a, b) => { for (let k = 0; k < N; k++) { const n = (k + 1) % N; I.push(a * N + k, b * N + k, a * N + n, a * N + n, b * N + k, b * N + n); } }, T = tops.length; for (let a = 0; a < T - 1; a++) ring(a, a + 1); for (let a = T; a < T + deps.length + 1; a++) ring(a, a + 1);
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
-    return { q, e, vb, ib, n: I.length, F: [...e.u, ...e.v, ...e.c], c: e.c.map(x => x * MID), r: BW_SLABS[q.i].r }; });
+    return { q, e, vb, ib, n: I.length, F: [...e.u, ...e.v, ...e.c], c: e.c.map(x => x * MID), r: BW_SLABS[q.i].r }; }, C = []; for (const q of SH) { yield; C.push(block(q)); } yield;
   // loose rock: small rough blocks, moved by hand each frame
   const RN = 150, rr = bwRnd(7331), cube = (() => { const v = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]); return { v, f: [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5] }; })(), rocks = Array.from({ length: RN }, () => ({ v: cube.v.map(p => p.map(x => x * (.45 + rr() * .75))), s: 1.6 + Math.pow(rr(), 3) * 9, r: [rr(), rr(), rr(), rr(), rr(), rr()] })), ra = new Float32Array(RN * 36 * 15), rb = gl.createBuffer(), pa = new Float32Array(420 * 8), pb = gl.createBuffer();
   const ST = 60, bind = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36], [4, 4, 44]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, ST, o); }); };
@@ -16734,15 +16746,17 @@ function bwChunks(P, pic, SH, W, H) {
     [2, 3, 4].forEach(i => gl.disableVertexAttribArray(i));
     if (f.sparks && f.sparks.length) { let k = 0; const S = f.sparks; for (let i = 0; i < S.length && i < 420; i++) for (let j = 0; j < 8; j++) pa[k++] = S[i][j]; gl.useProgram(pp.p); gl.uniform4f(pp.u("Z"), W, H, f.D, 3200); gl.uniform1f(pp.u("K"), cv.width / W); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, pa.subarray(0, k), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, k / 8); gl.depthMask(true); gl.disable(gl.BLEND); }
     gl.disableVertexAttribArray(1); gl.disable(gl.DEPTH_TEST); };
-  return { C, draw, TH, pic: c => { gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }, free: () => { C.forEach(c => { gl.deleteBuffer(c.vb); gl.deleteBuffer(c.ib); }); gl.deleteBuffer(rb); gl.deleteBuffer(pb); gl.deleteTexture(tx); } };
+  let tw = 0, th = 0; const room = (w, h) => { tw = w; th = h; gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); };
+  return { C, draw, TH, room, pic: c => { gl.bindTexture(gl.TEXTURE_2D, tx); if (c.width === tw && c.height === th) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, c); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }, free: () => { C.forEach(c => { gl.deleteBuffer(c.vb); gl.deleteBuffer(c.ib); }); gl.deleteBuffer(rb); gl.deleteBuffer(pb); gl.deleteTexture(tx); } };
 }
 
 /* ---------- how it's made: the page takes the blow, breaks right through its depth and tips back as it comes apart; then the pieces turn over in the air and slam together, the far side of the world first and the near side last ---------- */
-function bwMaking(P, pic, W, H, hx, hy) {
+const bwMaking = (...a) => bwAll(bwMakingG(...a));
+function* bwMakingG(P, pic, W, H, hx, hy) {
   const SH = bwShards(W, H, hx, hy), C0 = [W / 2, H * .455], R = Math.min(W * .40, H * .25), LEAN = .30, LAST = 5150, FL = 1500, spin = t => -1.17 + t * .00016, V = t => bwView(spin(t), LEAN), r = bwRnd(5501);
   // which piece becomes which wedge: far ones leave first; each takes the free place nearest its own side of the page
   const E = P.edge, v0 = V(4200), wd = BW_SLABS.map((_, i) => ({ i, p: m3.ap(v0, E[i].c) })), free = wd.slice(); SH.slice().sort((a, b) => Math.hypot(b.s[0] - W / 2, b.s[1] - H / 2) - Math.hypot(a.s[0] - W / 2, a.s[1] - H / 2)).forEach(q => { const x = (q.s[0] - W / 2) / W * 2, y = (H / 2 - q.s[1]) / H * 2; let b = 0, bd = -9; free.forEach((f, k) => { const s = f.p[0] * x + f.p[1] * y - Math.abs(f.p[2]) * .25; if (s > bd) { bd = s; b = k; } }); q.i = free.splice(b, 1)[0].i; });
-  const ch = bwChunks(P, pic, SH, W, H), N = ch.C.length, ord = ch.C.slice().sort((a, b) => m3.ap(v0, a.c)[2] - m3.ap(v0, b.c)[2] + (a.r[0] - b.r[0]) * .30);
+  yield; const ch = yield* bwChunksG(P, pic, SH, W, H), N = ch.C.length, ord = ch.C.slice().sort((a, b) => m3.ap(v0, a.c)[2] - m3.ap(v0, b.c)[2] + (a.r[0] - b.r[0]) * .30);
   ord.forEach((c, k) => { c.k = k; c.t1 = lerp(3150, LAST, Math.pow(k / (N - 1), .92)); c.t0 = c.t1 - FL; c.ax = v3.n([r() - .5, (r() - .5) * 1.4, (r() - .5) * .5]); c.sp = (r() < .5 ? -1 : 1) * 6.2831853; c.tl = [(r() - .5) * .5, (r() - .5) * .5, (r() - .5) * .25]; c.h = (r() - .5) * 2; c.tc = 40 + c.q.d * .62; c.Q = q4.of(c.F); c.dir = [(c.q.s[0] - hx) / (c.q.d || 1), -(c.q.s[1] - hy) / (c.q.d || 1)]; });
   const smo = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, near = ch.C.map(a => ch.C.filter(b => b !== a && v3.d(a.c, b.c) > .30));
   const wx = hx - W / 2, wy = H / 2 - hy, cam = t => ({ tilt: -.98 * smo(350, 2300, t), back: 300 * smo(200, 2200, t) });
@@ -16758,7 +16772,7 @@ function bwMaking(P, pic, W, H, hx, hy) {
     const sparks = []; ch.C.forEach(c => { const u = t - c.t1; if (u > 0 && u < 950) { const w = c.dirV; for (let j = 0; j < 13; j++) { const h = (n => { const s = Math.sin((c.k * 13.7 + j * 7.31 + n) * 91.17) * 43758.5; return s - Math.floor(s); }), a = h(1) * 6.283, x = v3.n(v3.x(w, [.3, .8, .5])), y = v3.x(w, x), rr = .36, d = 1 - Math.exp(-u / 330), sp = Rn * (.25 + h(2) * .75) * d, px = x.map((q, z) => (q * Math.cos(a) + y[z] * Math.sin(a))), f = Math.pow(1 - u / 950, 1.6); sparks.push([cx + w[0] * Rn * 1.01 + px[0] * (Rn * rr + sp * .8) + w[0] * sp * .7, cy + w[1] * Rn * 1.01 + px[1] * (Rn * rr + sp * .8) + w[1] * sp * .7, w[2] * Rn * 1.01 + px[2] * (Rn * rr + sp * .8) + w[2] * sp * .7, 3 + h(3) * 6, 1, .45 + .35 * f, .12 + .3 * f * f, f * .9]); } } });
     if (t < 1500) ch.C.forEach(c => { const u = t - c.tc; if (u > 0 && u < 900 && c.p) for (let j = 0; j < 5; j++) { const h = n => { const s = Math.sin((c.k * 17.1 + j * 5.3 + n) * 77.7) * 43758.5; return s - Math.floor(s); }, f = Math.pow(1 - u / 900, 1.4), o = m3.ap(G, [(h(1) - .5) * 130, (h(2) - .5) * 130, u * .22 * (.4 + h(3))]); sparks.push([c.p.O[0] + o[0], c.p.O[1] + o[1], c.p.O[2] + o[2], 3 + h(4) * 5, 1, .5, .16, f * .8]); } });
     ch.draw({ D: lerp(Math.max(W, H) * 1.25, Math.max(W, H) * 9, more.flat || 0), R: Rn, at, glow: more.glow ?? .9 * smo(200, 900, t) * (1 - .4 * smo(LAST - 300, LAST + 900, t)), air: more.air || 0, green: more.green || 0, sun: more.sun, pose, rock: t < LAST + 2000 ? rock : null, rhot: .5, sparks }); };
-  return { ch, frame, C0, R, LEAN, LAST, spin, hits: ord.map(c => c.t1), free: ch.free }; }
+  return { W, H, ch, frame, C0, R, LEAN, LAST, spin, hits: ord.map(c => c.t1), free: ch.free }; }
 </script>
 <script>
 /* made by regions.py: which title lives in which region, by its place in the chapters */
@@ -16856,8 +16870,8 @@ function bwAt(z = bwG.z) { const W = innerWidth, H = innerHeight, s = bwSide(), 
 // its name. k 1: the title card, big, over the world as it comes together. k 0: a small line at the foot of the screen, which is where it stays (owner: "not in your face but still reads as where we are")
 function bwCap(el, k, y1) { const W = innerWidth, H = innerHeight, s = bwSide(), big = Math.min(W * .163, H * .17, 132), sm = s || W < 700 ? 17 : 20, f = lerp(sm, big, k) / big, ls = lerp(.34, .035, k), x = s ? lerp(118, W / 2, k) : W / 2, y = lerp(H - (s ? 26 : 40), y1 ?? H * .2, k); el.style.cssText = `font-size:${big.toFixed(1)}px;letter-spacing:${ls.toFixed(3)}em;padding-left:${ls.toFixed(3)}em;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${f.toFixed(4)})`; }
 const bwCount = r => { const [n, t] = count(r); return t ? n / t : 0; };
-function bwEnsure() { if (bwP) return bwP; bwP = bwPlanet(innerWidth, innerHeight, bwKd()); if (bwP) bwP.cv.addEventListener("webglcontextlost", () => { const s = bwG.stage; bwP = bwMk = null; if (s) setTimeout(() => { if (bwShown()) { bwEnsure(); bwPut(); } }, 300); }); return bwP; }
-function bwPut() { if (!bwP || !bwG.stage) return; const cv = bwP.cv, k = bwKd() * bwG.res; cv.className = "bwsky"; cv.style.cssText = ""; if (cv.parentNode !== bwG.stage) bwG.stage.prepend(cv); const w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } bwP.mark(BW_REG.map((r, i) => [r.glow.slice(1), bwG.p[i] ?? bwCount(r)])); bwG.dirty = 1; }
+function bwEnsure() { if (bwP) return bwP; bwP = bwPlanet(innerWidth, innerHeight, bwKd()); return bwP; }
+function bwPut() { if (!bwP || !bwG.stage) return; const cv = bwP.cv, k = bwKd() * bwG.res; cv.className = "bwsky"; cv.style.cssText = ""; if (cv.parentNode !== bwG.stage) bwG.stage.prepend(cv); const w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } bwP.mark(BW_REG.map((r, i) => [r.glow.slice(1), bwG.p[i] ?? bwCount(r)])); bwG.dirty = 1; bwSoon(); }
 function bwStage() { document.fonts && document.fonts.addEventListener && !bwG.ft && (bwG.ft = 1, document.fonts.addEventListener("loadingdone", () => { bwG.L.forEach(b => b._w = 0); bwG.dirty = 1; }));
   if (bwG.stage) return bwG.stage; const s = document.createElement("div"); s.className = "bwstage"; s.innerHTML = `<div class="bwnames">${BW_REG.map((r, i) => `<button type="button" class="bwl" data-i="${i}" style="--f:${esc(r.font)};--a:${r.glow}"><b>${r.name2}</b>${r.baron ? `<i>${esc(r.baron)}</i>` : ""}</button>`).join("")}</div><h1 class="bwname">Battleworld</h1>`;
   bwG.stage = s; bwG.L = [...s.querySelectorAll(".bwl")]; bwG.L.forEach((b, i) => { b.addEventListener("focus", () => { if (b.matches(":focus-visible")) bwTo(i, Math.max(bwG.z, 1.6), 420); }); b.addEventListener("click", ev => { ev.stopPropagation(); if (ev.detail === 0) bwOpen(i, true); }); }); bwHands(s); return s; }
@@ -16925,7 +16939,7 @@ function bwSkin() { const on = reignOn(); if (on) bwFonts(); document.body.class
 addEventListener("resize", () => { if (bwShown()) { bwCap(bwG.stage.querySelector(".bwname"), 0); bwPut(); bwRun(); } });
 
 /* ---------- ending it: hold a region until it gives, and pull. It holds, it shakes, light comes up round it, and then it's out, and nothing else can hold either ---------- */
-function bwReady() { if (!bwMk && bwP && reignOn()) bwMk = bwMaking(bwP, blank(), innerWidth, innerHeight, innerWidth / 2, innerHeight * .3); return bwMk; }
+function bwReady() { bwFit(); bwFin(); if (!bwMk && bwP && reignOn()) bwMk = bwMaking(bwP, blank(), innerWidth, innerHeight, innerWidth / 2, innerHeight * .3); return bwMk; }
 function bwLift(p) { const i = bwHit(p.x, p.y); if (i < 0 || !bwP || !bwReady()) return; haptic([22, 30, 50]); bwG.held = { i, c: bwMk.ch.C.find(c => c.q.i === i).c, x: 0, y: 0, z: 0, k: 0, t0: performance.now(), a: 0 }; bwG.an = null; bwRun(); }
 function bwPull(dx, dy) { const h = bwG.held; if (!h || h.off || bwG.over) return; const k = Math.min(1, Math.hypot(dx, dy) / 118); h.x = dx * (.30 + .12 * k); h.y = -dy * (.30 + .12 * k); h.k = k; if (performance.now() - (h.h || 0) > 120 - 75 * k) { h.h = performance.now(); haptic(4 + 12 * k | 0); } if (k >= 1) { h.x = dx; h.y = -dy; bwG.over = true; reignEnd(h); } }
 function bwDrop() { const h = bwG.held; if (h && !h.off) h.off = performance.now(); }
@@ -16935,15 +16949,15 @@ function bwHoldDraw(now, a) { const h = bwG.held, W = innerWidth, H = innerHeigh
    The page it leaves is the planet itself (globe.js), until you take hold of a region and pull it out. Every tick still counts. No face on it, no mask (owner: "don't like the doom design or mask or that it's there") ---------- */
 /* ---------- everything it was made of goes back where it came from: the making, run the other way ---------- */
 // a scene's own time: if the phone stops to think, the scene waits for it instead of jumping ahead to catch up
-const bwPlay = (END, f, done) => { let c = 0; fxRun(END + 4000, (t, dt) => { c = Math.min(END, c + dt * 1000); f(c, dt); return c >= END; }, done); };
+const bwPlay = (END, f, done) => { let c = 0; fxRun(END * 3 + 4000, (t, dt) => { c = Math.min(END, c + dt * 1000); f(c, dt); return c >= END; }, done); };
 // the page as it stands, painted down to its maps, its search box and the lines that are cut short
 const bwPage = () => { sheetOf = document.body; sheetAll = true; try { return pageSheet(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1), false); } finally { sheetOf = null; sheetAll = false; } };
 function reignEnd(pull) {
   const swap = () => { delete state.reign; persist(); renderAll(); scrollTo(0, 0); }; if (REDUCED || !pull) { if (bwP) { bwP.free(); bwP = bwMk = null; } bwG.held = null; bwG.over = false; swap(); return; }
-  const mk = bwMk, P = bwP, W = innerWidth, H = innerHeight, at0 = bwAt(), turn = bwG.turn, lean0 = bwG.lean, lock = document.createElement("div"), sc = document.createElement("div"); lock.className = "fx-lock"; sc.className = "bwscene"; sc.innerHTML = '<div class="night"></div>'; const night = sc.firstChild; P.cv.className = ""; sc.appendChild(P.cv); document.body.append(sc, lock); let swapped = 0, thud = 0, pg = null; haptic([90, 30, 160]);
+  const mk = bwMk, P = bwP, W = innerWidth, H = innerHeight, at0 = bwAt(), turn = bwG.turn, lean0 = bwG.lean, lock = document.createElement("div"), sc = document.createElement("div"); lock.className = "fx-lock"; sc.className = "bwscene"; sc.innerHTML = '<div class="night" style="opacity:1"></div><div class="night"></div>'; const was = sc.lastChild, nm = bwG.stage.querySelector(".bwname").cloneNode(true); was.style.background = getComputedStyle(document.body, "::before").background; P.cv.className = ""; sc.append(P.cv, nm); document.body.append(sc, lock); let swapped = 0, thud = 0, pg = null, t0 = 0;   // the page changes behind it at once, so it's dark from the first frame; the sky and the name that were there go by degrees haptic([90, 30, 160]);
   const T0 = mk.LAST + 420, D = 3000, HOLD = 300; bwP = bwMk = null; bwG.held = null;
-  bwPlay(HOLD + D + 40, t => { const u = clamp01((t - HOLD) / D), e = u < .5 ? 1.55 * u - .55 * u * u * 1.0 : 1 - (1 - u) * (1 - u) * 1.55 - 0, m = clamp01(e), T = T0 * (1 - (m * m * (3 - 2 * m) * .45 + m * .55)), g = easeIO(clamp01((t - 80) / 900)), at = [lerp(at0[0], mk.C0[0], g), lerp(at0[1], mk.C0[1], g)], R = lerp(at0[2], mk.R, g); night.style.opacity = clamp01(t / 240);
-    const burst = t < HOLD ? Math.pow(t / HOLD, .6) : 1; pull.k = 1 + burst * 1.6 * (1 - u); pull.z = 34 + burst * 260; const go = 1 + burst * .7;
+  bwPlay(HOLD + D + 240, t => { if (swapped < 3) t0 = t; t -= t0; const u = clamp01((t - HOLD) / D), e = u < .5 ? 1.55 * u - .55 * u * u * 1.0 : 1 - (1 - u) * (1 - u) * 1.55 - 0, m = clamp01(e), T = T0 * (1 - (m * m * (3 - 2 * m) * .45 + m * .55)), g = easeIO(clamp01((t - 80) / 900)), at = [lerp(at0[0], mk.C0[0], g), lerp(at0[1], mk.C0[1], g)], R = lerp(at0[2], mk.R, g); was.style.opacity = .25 * (1 - clamp01(t / 300)); nm.style.opacity = 1 - clamp01(t / 300);
+    const burst = t < HOLD ? Math.pow(t / HOLD, .6) : 1; pull.k = 1 + burst * 1.6 * (1 - u); pull.z = 34 + burst * 260; const go = lerp(.42, 1, 1 - Math.pow(1 - clamp01(t / 150), 2)) + burst * .7;   // from where it was straining (bwPull) to out, in a few frames
     mk.frame(t < HOLD ? T0 + 1400 : T, at, R, { turn: turn - (1 - T / T0) * .5, lean: lerp(lean0, mk.LEAN, g), sun: v3.n(BW_DAY.map((x, j) => lerp(x, BW_SUN[j], g))), flat: .9 * (1 - g), back: 1, pull: { ...pull, x: pull.x * go, y: pull.y * go }, green: 1.9 * (1 - clamp01((t - 200) / 1000)), jn: .8 });
     if (swapped < 3) { swapped++; if (swapped === 1) swap(); else if (swapped === 2) { sc.style.display = lock.style.display = "none"; try { pg = bwPage(); } finally { sc.style.display = lock.style.display = ""; } } else { mk.ch.pic(pg); pg = null; } }   // while it still strains, a step a frame
     const heal = clamp01((HOLD + D - t) / 520); sc.style.opacity = heal * heal * (3 - 2 * heal);   // the last cracks close, and it's the page itself
@@ -16952,12 +16966,20 @@ function reignEnd(pull) {
 
 /* ---------- the taking: from the blast on ---------- */
 // got ready, a step at a time, while the count runs down
-function bwWarm() { setTimeout(() => { if (!bwP) bwP = bwPlanet(innerWidth, innerHeight, Math.min(1.25, devicePixelRatio || 1)); }, 500); [P => P.edge, P => P.wedD || (P.wedD = bwWedges(P.edge))].forEach((f, i) => setTimeout(() => { const P = bwP; if (P && !P.gone) f(P); }, 900 + i * 600)); }
+// got ready ahead: the planet while the Multiverse is on the map, the pieces while the count runs down, and, once it's the app, the pieces again for whoever pulls one out
+function* bwWarmG() { if (!bwP) { const P = yield* bwPlanetG(innerWidth, innerHeight, Math.min(1.25, devicePixelRatio || 1)); if (bwP) { if (P) P.free(); } else bwP = P; } const P = bwP; if (P && !P.wedD) P.wedD = yield* bwWedgesG(P.edge); }
+function* bwMkG(hx, hy) { const P = bwP; if (!P) return; const m = yield* bwMakingG(P, blank(), innerWidth, innerHeight, hx, hy); if (bwP !== P || bwMk) { m.free(); return; }
+  // each kind of drawing done once, into a single point in the corner: the first time is always the slow one, and it shouldn't be at the blast. Room for the page's picture is made now too
+  const { gl } = P.K, k = Math.min(2, devicePixelRatio || 1); m.ch.room(Math.round(innerWidth * k), Math.round(innerHeight * k)); yield 1; gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1); m.frame(240, m.C0, m.R); m.frame(m.LAST - 200, m.C0, m.R); P.draw({ at: [0, 0, 1], over: 1 }); gl.disable(gl.SCISSOR_TEST); gl.flush(); bwG.dirty = 1; bwMk = m; }
+let bwT = 0; const bwWarm = () => { if (!bwP || !bwP.wedD) bwSlow(bwWarmG()); };
+const bwSoon = () => { clearTimeout(bwT); bwT = setTimeout(() => { if (REDUCED) return; if (bwShown()) { if (!bwG.over && !bwG.held && !document.querySelector(".fx-lock")) { bwFit(); if (!bwMk) bwSlow(bwMkG(innerWidth / 2, innerHeight * .3)); } } else if (atlOpen && atlView === "multi" && !atlFxOn && !reignOn()) bwWarm(); }, 900); };
+// a turned phone needs them cut again; leaving the Atlas without an incursion lets it all go
+const bwFit = () => { if (bwMk && !bwG.held && (bwMk.W !== innerWidth || bwMk.H !== innerHeight)) { bwMk.free(); bwMk = null; } }, bwLet = () => { if (reignOn() || atlFxOn) return; const g = bwJob, P = bwP; bwJob = bwP = bwMk = null; if (g) g.return(); if (P) P.free(); };
 function atlasShut() { try { closeAllOver(); } catch (e) {} try { if (atlOpen) closeAtlas(true); } catch (e) {} dockSync(); }
 let bwLand = 1e9;
 function reignRise([hx, hy]) {
   bwLand = 1e9;
-  const W = innerWidth, H = innerHeight, dp = Math.min(2, devicePixelRatio || 1), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); const pic = bwPage();
+  const W = innerWidth, H = innerHeight, dp = Math.min(2, devicePixelRatio || 1), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); const pic = bwPage(); bwFin();
   const P = bwP || bwPlanet(W, H, dp); if (!P) { lock.remove(); return; } bwP = P; P.cv.className = ""; P.cv.style.cssText = ""; P.cv.width = Math.round(W * dp); P.cv.height = Math.round(H * dp);
   const sc = document.createElement("div"); sc.className = "bwscene"; sc.innerHTML = '<div class="night" style="opacity:1"></div><div class="blow"></div>'; const night = sc.firstChild, blow = sc.lastChild, mk = bwMk || bwMaking(P, pic, W, H, hx, hy), CARD = mk.LAST - 60, SET = mk.LAST + 2250, END = SET + 1300, card = document.createElement("div"), E = easeIO; let HA = [...mk.C0, mk.R], page = 0, slow = 0, seen = 0, hit = 0;
   card.className = "bwname under"; card.textContent = "Battleworld"; card.style.opacity = 0; const capY = Math.max(H * .11, (mk.C0[1] - mk.R) * .56);
@@ -16971,7 +16993,7 @@ function reignRise([hx, hy]) {
     while (hit < mk.hits.length && t > mk.hits[hit]) { haptic(12 + 30 * Math.pow(hit / mk.hits.length, 2) | 0); hit++; if (hit === mk.hits.length) haptic([90, 40, 180]); }
     if (t > SET - 260 && !page) { page = 1; state.reign = 1; atlasShut(); state.mode = "chapters"; persist(); bwG.over = true; bwG.z = 1; bwG.lean = BW_LEAN; bwG.p = []; bwG.born = 1e15; const put = bwPut; bwPut = () => {}; renderAll(); bwPut = put; scrollTo(0, 0); HA = bwAt(1); bwG.stage.style.visibility = "hidden"; }
     if (t > SET + 60 && page === 1) { page = 2; bwLand = t; reignLand(night); }
-  }, () => { mk.free(); if (page < 1) { state.reign = 1; persist(); renderAll(); } bwP = P; bwG.over = false; bwG.stage.style.visibility = ""; bwG.drift = 1; bwPut(); bwRun(); bwG.stage.querySelector(".bwname").style.visibility = ""; sc.remove(); lock.remove(); });
+  }, () => { mk.free(); if (page < 1) { state.reign = 1; persist(); renderAll(); } bwP = P; if (P.K.gl.isContextLost()) { bwP = null; bwEnsure(); } bwG.over = false; bwG.stage.style.visibility = ""; bwG.drift = 1; bwPut(); bwRun(); bwG.stage.querySelector(".bwname").style.visibility = ""; sc.remove(); lock.remove(); });
 }
 // the last step: the scene lets go of the page, the outlines run round every region, and the names come up from the middle out
 function reignLand(night) {
