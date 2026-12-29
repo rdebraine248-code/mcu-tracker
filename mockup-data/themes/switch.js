@@ -30,7 +30,7 @@ const THEMES = (() => {
       requestAnimationFrame(f); }; requestAnimationFrame(f); }
   // what it's written and painted with, there before it's asked for
   const FACES = ["700 20px Almendra", "20px Almendra", "italic 20px 'IM Fell DW Pica'", "20px 'IM Fell DW Pica'", "20px 'IM Fell English SC'", "20px Vishanti"]; let R0 = null;
-  const ready = () => R0 = R0 || Promise.all([...FACES.map(f => document.fonts.load(f).catch(() => {})), ...Object.values(MYART).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })]).then(() => MYS.make());
+  const ready = () => R0 = R0 || Promise.all([...FACES.map(f => document.fonts.load(f).catch(() => {})), ...Object.entries(MYART).map(([k, u]) => { const i = new Image(); i.src = u; return i.decode().then(() => { (MYS.pics = MYS.pics || {})[k] = i; }).catch(() => {}); })]).then(() => MYS.make());
   function start() { const m = document.querySelector("#filePanel .maptop, #fileBack"), t = m && (m.closest(".maptop") || m); if (!t) return; const b = document.createElement("button"); b.type = "button"; b.id = "thBtn"; b.setAttribute("aria-label", "Themes"); b.innerHTML = mark[now()](); t.appendChild(b); b.addEventListener("click", () => { from = b; open(); setTimeout(ready, 60); }); }
   return { now, open, close, start, ready, L };
 })();
