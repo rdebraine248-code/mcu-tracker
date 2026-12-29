@@ -7,7 +7,8 @@ const html = process.argv[2] || process.env.ROOT + '/index.html', want = process
   const boot = async () => { const ctx = await b.newContext({ viewport: { width: 432, height: 892 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
     await ctx.route('http://t/**', r => { const f = path.join(path.dirname(html), new URL(r.request().url()).pathname.slice(1) || path.basename(html)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); });
     await ctx.addInitScript(s => localStorage.setItem('mcu-watch-tracker-v1', s), JSON.stringify({ entered: 1, booted: 1, orderPicked: 1, checks: {} }));
-    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('http://t/'); await sleep(1800);
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('http://t/'); await sleep(1800); await p.waitForFunction(() => document.getElementById('gate').hidden); await sleep(300);   // the start screen first: on a busy machine it is still up at 1.8 s, and its button lies over the pill
+    
     await p.evaluate(() => { document.getElementById('whih').style.display = 'none'; const t = document.getElementById('toast'); window.opened = 0; fileAt = () => { opened++; }; window.pageGot = [];
       // what the page itself gets: a click is counted and goes no further, so nothing opens under the test
       document.getElementById('app').addEventListener('click', e => { pageGot.push('click'); e.stopPropagation(); e.preventDefault(); }, true);
