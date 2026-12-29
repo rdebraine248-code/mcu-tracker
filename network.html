@@ -53,7 +53,6 @@ h1{ pointer-events:auto; display:inline-block; -webkit-user-select:none; user-se
 #lBody .wrow{ display:block; width:100%; flex:none; margin:0; padding:8px 0 8px 10px !important; border:0 !important; border-left:2px solid var(--kc) !important; border-radius:0 !important; background:none !important; text-align:left; text-transform:none !important; letter-spacing:0 !important; cursor:pointer; }
 #lBody .wrow + .wrow{ margin-top:4px; } #lBody .wrow b{ display:block; color:#fff; font:600 15px/1.25 var(--body); }
 #lBody .wrow span{ display:block; margin-top:3px; color:#AEBBD0; font:14px/1.35 var(--body); } #lBody .wrow span em{ font:10.5px/1 var(--mono); font-style:normal; letter-spacing:1.5px; text-transform:uppercase; margin-right:6px; }
-#lBody .mnone{ margin:0; color:var(--mute); font-size:14px; }
 #cMore h4{ margin:16px 0 7px; font:400 10px/1.3 var(--mono); letter-spacing:2px; text-transform:uppercase; color:var(--mute); }
 #cMore .aka{ margin:2px 0 0; color:#C9D3E2; font-size:14.5px; } #cMore .aka b{ color:#fff; font-weight:600; }
 #cMore .crews{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; color:#C9D3E2; font-size:14px; } #cMore .crews i{ color:var(--mute); font-style:normal; }
@@ -96,6 +95,7 @@ h1{ pointer-events:auto; display:inline-block; -webkit-user-select:none; user-se
 header #hSearch{ display:flex; align-items:center; gap:10px; width:100%; margin:12px 0 0; padding:11px 14px; border:1px solid #2A3140; border-radius:12px; background:#121826; color:#7C8AA5; font:15px/1.2 var(--body); text-align:left; cursor:text; pointer-events:auto; }
 header #hSearch svg{ flex:none; color:#8EA2C2; } header #hSearch:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
 .unis{ display:flex; gap:8px; overflow-x:auto; margin:12px -20px 2px; padding:0 20px 2px; scrollbar-width:none; pointer-events:auto; } .unis::-webkit-scrollbar{ display:none; }
+.unis{ transition:opacity .25s ease; } .unis.under{ opacity:0; pointer-events:none; }
 .unis button{ flex:0 0 auto; border:1px solid #2A3140; border-radius:999px; padding:8px 14px; background:#1A2030; color:#EEF1F6; font:500 14.5px var(--body); cursor:pointer; touch-action:manipulation; }
 .unis button[aria-selected="true"]{ background:#EEF1F6; color:#0B1019; border-color:#EEF1F6; }
 /* a universe with someone you haven't seen there yet wears the app's new dot, as Story's mode buttons do */
@@ -254,7 +254,7 @@ header #hSix svg{ flex:none; } header #hSix:focus-visible{ outline:2px solid var
 <button type="button" id="mBack" hidden>‹ Their web</button>
 <div id="mWho" hidden><i></i><span id="mWhoN"></span><button type="button" id="mWhoX" aria-label="Hide this path">×</button></div>
 <div id="mTip"><small id="mS"></small><h3 id="mT"></h3><ul id="mL"></ul><button type="button" id="mIn" hidden>Back</button></div>
-<div id="ssheet" hidden role="dialog" aria-label="Search"><div class="tstop"><div><small>Everyone you've met</small><h2>Search</h2></div><button type="button" id="sClose">Close</button></div>
+<div id="ssheet" hidden role="dialog" aria-label="Search"><div class="tstop"><div><small>Everyone on record</small><h2>Search</h2></div><button type="button" id="sClose">Close</button></div>
   <div class="sfield"><label for="sQ" hidden>A name, or what they go by</label><input id="sQ" type="search" placeholder="A name, or what they go by" autocomplete="off" enterkeyhint="search"></div><div id="sList"></div></div>
 <div id="dsheet" hidden role="dialog" aria-label="Six Degrees"><div class="tstop"><div><h2>Six Degrees</h2><small id="dDay"></small></div><button type="button" id="dClose">Close</button></div><div id="dBody"></div></div>
 <div id="toast"></div>
@@ -377,6 +377,9 @@ const relOf = (a, b) => a.R.find(r => r.j === b.i);
 // only written, checked connections are drawn (owner: "each network connection needs to be explicit and have meaning"); a fight on file
 // shows inside a written connection's card, never as a connection of its own (the fight lists had a made-up one, Yelena and Metzger)
 const conn = p => [...new Set(p.R.map(r => r.j))];
+// someone visiting from another universe has no ties worked out in this room (p.R is only for whoever lives in it), so theirs are read here:
+// without it Logan and Wade had no one in common, nor had any other pair from two universes (owner, 29 December 2026)
+const tiesNow = p => p.vis ? p.R : p.R0.map(cutTie).filter(r => r && (N[r.j].vis || N[r.j].A0.some(seen)));
 const kindOf = (a, b) => { const r = relOf(a, b); return r ? r.k : 'enemy'; };   // a fight on file with no other tie is an enemy
 const crews = {}; N.forEach(p => (crews[p.g] = crews[p.g] || []).push(p));
 // The Avengers take the middle of the room and everyone packs around them (owner, November 2026), then those on their own, then the biggest crews
@@ -502,7 +505,7 @@ function frame(t) {
     const thread = (b, c, dash, w, al) => { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = al; g.setLineDash(dash); g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 30, b.x, b.y); g.stroke(); };
     gathered.forEach(j => { const k = kindOf(sel, N[j]); j !== (link && link.i) && thread(pos[j], KC[k], k === 'enemy' || k === 'rival' ? [4, 4] : [], 1.2, (link ? (MUT && MUT.has(j) ? .75 : .12) : .6) * (groupOf(N[j]) ? e : 1)); });
     if (e < 1) G.forEach(z => thread(gv.get(z), KC[z.rel], z.rel === 'enemy' || z.rel === 'rival' ? [6, 5] : [], 1.2 + Math.sqrt(z.L.length) * 1.1, (link ? .15 : .7) * (1 - e)));
-    if (link && MUT) { const b = pos[link.i]; MUT.forEach(j => { const k = kindOf(link, N[j]), q = pos[j]; g.strokeStyle = KC[k]; g.lineWidth = 1.4; g.globalAlpha = .75 * (groupOf(N[j]) ? e : 1); g.setLineDash(k === 'enemy' || k === 'rival' ? [4, 4] : []); g.beginPath(); g.moveTo(b.x, b.y); g.quadraticCurveTo((b.x + q.x) / 2, (b.y + q.y) / 2 - 30, q.x, q.y); g.stroke(); }); }   // a mutual connection's thread to the other one too
+    if (link && MUT) { const b = pos[link.i]; MUT.forEach((k, j) => { const q = pos[j]; if (!q) return; g.strokeStyle = KC[k]; g.lineWidth = 1.4; g.globalAlpha = .75 * (groupOf(N[j]) ? e : 1); g.setLineDash(k === 'enemy' || k === 'rival' ? [4, 4] : []); g.beginPath(); g.moveTo(b.x, b.y); g.quadraticCurveTo((b.x + q.x) / 2, (b.y + q.y) / 2 - 30, q.x, q.y); g.stroke(); }); }   // a mutual connection's thread to the other one too
     if (link) thread(pos[link.i], '#E9C46A', [], 3.4, 1);
     g.setLineDash([]); g.globalAlpha = 1; }
   // zoomed out: the groups, each one bubble with its name and head count; its ring in the crew's colour (in a web, in the colour of what they are to them)
@@ -760,6 +763,8 @@ self.cardReady = true;   // home() runs while the page starts, before the card's
 const settle = top => { card.style.transition = '';
   if (top > card._ct - 48) { if (!cardBig) return; card.style.top = card._ct + 'px'; const k = card._k = (card._k || 0) + 1; setTimeout(() => { if (card._k === k && !cd) setBig(false); }, 330); }
   else setBig(true, top < TOPMIN + 48 ? TOPMIN : top); };
+// raised over the universes' tabs, the card hides them: the row runs to the screen's edge, so the last one stuck out from behind it (owner's picture, 29 December 2026)
+new MutationObserver(() => { const u = document.querySelector('.unis'); u.classList.toggle('under', card.classList.contains('big') && card.classList.contains('on') && !landOn() && (parseFloat(card.style.top) || TOPMIN) < u.getBoundingClientRect().bottom); }).observe(card, { attributes: true, attributeFilter: ['class', 'style'] });
 const dragStart = y => { moreFill(); card._k = (card._k || 0) + 1; if (!cardBig) card._ct = cardTop(); cd = { y, t: cardTop(), on: false }; };
 const dragMove = y => { if (!cd) return false; const dy = y - cd.y; if (!cd.on && Math.abs(dy) < 6) return false; if (!cd.on) { cd.on = true; card.style.transition = 'none'; }
   const top = Math.max(TOPMIN, cd.t + dy);
@@ -1115,7 +1120,7 @@ function mapTap(x, y) { const M = MAP, ms = mscale();
   // a title (its stop, or its name up top): its whole cast; tap anyone to draw their path
   const ci = M.cols.findIndex(c => Math.abs(MX(c.x) - x) < Math.max(10, 12 * ms) && ((y > MY(c.my - c.h / 2) - 14 && y < MY(c.my + c.h / 2) + 14) || (y > 190 && y < 285)));
   if (ci >= 0) { const c = M.cols[ci]; mfocus = { ci }; const cast = N.filter(o => c.tt.some(j => o.A0.includes(j))).sort((a, b) => b.d - a.d);
-    if (!c.seen) { $('mS').textContent = 'A title you haven\'t seen'; $('mT').textContent = '[ Classified ]'; $('mL').innerHTML = `<li>${c.m.length} ${c.m.length > 1 ? 'stories meet' : 'story'} here${cast.length ? ', ' + cast.length + ' people' : ''}</li>`; $('mTip').classList.add('on'); return; }
+    if (!c.seen) { $('mS').textContent = 'Sealed'; $('mT').textContent = '[ Classified ]'; $('mL').innerHTML = `<li>${c.m.length} ${c.m.length > 1 ? 'stories meet' : 'story'} here${cast.length ? ', ' + cast.length + ' people' : ''}</li>`; $('mTip').classList.add('on'); return; }
     $('mS').textContent = c.yr + (cast.length ? ' · ' + cast.length + ' on file' : ''); $('mT').textContent = c.t;
     $('mL').innerHTML = cast.length ? cast.map(o => `<li><button type="button" data-mo="${o.i}" class="${o === over ? 'me' : ''}">${o.n}</button></li>`).join('')
       : c.m.map(ri => `<li><button type="button" class="out" disabled>${M.rows[ri].named ? M.rows[ri].n : '[ Classified ]'}</button></li>`).join('');
@@ -1139,7 +1144,7 @@ function searchRun() { const q = fold1($('sQ').value); if (!q) { $('sList').inne
     if (how !== null) hits.push([p, how, fold1(p.n).startsWith(q) || (how && fold1(how).startsWith(q)) ? 0 : 1]); });
   hits.sort((a, b) => a[2] - b[2] || b[0].d - a[0].d);
   $('sList').innerHTML = hits.length ? hits.slice(0, 60).map(([p, how]) => `<button type="button" data-sp="${p.i}"><div>${p.n}${how ? `<em>also known as ${how}</em>` : ''}</div><span>${esc(worldOf(p))}</span></button>`).join('')
-    : '<div class="snone">No one you\'ve met goes by that.</div>'; }
+    : '<div class="snone">No one on record by that name.</div>'; }
 $('hSearch').onclick = () => { $('ssheet').hidden = false; $('sQ').value = ''; searchRun(); setTimeout(() => $('sQ').focus(), 50); tell(); };
 $('sClose').onclick = () => { $('ssheet').hidden = true; tell(); };
 $('sQ').addEventListener('input', searchRun);
@@ -1174,20 +1179,20 @@ const sixPair = (S, live) => { const end = (w, j, lab) => live ? `<button type="
   return `<div class="dpair">${end('a', S.a, 'From')}<div class="par"><svg width="54" height="10" viewBox="0 0 54 10" aria-hidden="true"><circle cx="4" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="50" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 5h38" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/></svg><span>${S.par == null ? 'No chain' : 'Par ' + S.par}</span></div>${end('b', S.b, 'To')}</div>`; };
 // someone to put at one end: everyone in this room with a connection, the most seen first, or by name
 function sixPickList() { const q = fold1(($('dQ') || {}).value || ''), L = N.filter(p => p.vis && sixNb(p).length && (!q || fold1(p.n).includes(q))).sort((a, b) => (q ? !fold1(a.n).startsWith(q) - !fold1(b.n).startsWith(q) : 0) || b.A.length - a.A.length || a.n.localeCompare(b.n)).slice(0, 40);
-  return L.length ? L.map(p => `<li><button type="button" data-dset="${p.i}">${esc(p.n)}<span>${sixNb(p).length} connections</span></button></li>`).join('') : '<li class="snone">No one you\'ve met goes by that.</li>'; }
+  return L.length ? L.map(p => `<li><button type="button" data-dset="${p.i}">${esc(p.n)}<span>${sixNb(p).length} connections</span></button></li>`).join('') : '<li class="snone">No one on record by that name.</li>'; }
 function sixDraw() { const S = sixCur(), body = $('dBody'); $('dDay').textContent = UL[UNI];
   if (S.none) { body.innerHTML = '<div class="dnone">Awaiting data.</div>'; return; }
   const A = N[S.a], B = N[S.b], cur = S.ch[S.ch.length - 1], moves = S.ch.length - 1;
   if (!S.on) {   // the pair to start from
     let h = sixPair(S, true);
     if (S.pick) h += `<div class="dpk"><label for="dQ" hidden>A name</label><input id="dQ" type="search" placeholder="${S.pick === 'a' ? 'From' : 'To'}: a name" autocomplete="off" enterkeyhint="search"><ul id="dPk">${sixPickList()}</ul></div>`;
-    else h += `<p class="dnote">${S.par == null ? 'No chain links them as far as you\'ve watched.' : 'Link ' + esc(short(A.n)) + ' to ' + esc(short(B.n)) + ' through the people they know, in as few links as you can.'}</p>`
+    else h += `<p class="dnote">${S.par == null ? 'No known chain between them.' : 'Trace ' + esc(short(A.n)) + ' to ' + esc(short(B.n)) + ' in the fewest links.'}</p>`
       + `<div class="drow"><button type="button" id="dNew">New pair</button><button type="button" class="go" id="dGo"${S.par == null ? ' disabled' : ''}>Start ›</button></div>`;
     body.innerHTML = h; return; }
   let h = sixPair(S, false);
   if (S.done) {
     const won = S.done === 1, over = moves - S.par;
-    h += `<div class="dres"><small>${won ? 'Linked' : 'Revealed'}</small><b>${won ? moves + (moves === 1 ? ' link' : ' links') : 'Par ' + S.par}</b><p>${won ? (over <= 0 ? 'On par: the shortest chain there is.' : over + ' over par. The shortest chain is ' + S.par + (S.par === 1 ? ' link.' : ' links.')) : 'The shortest chain between them, as far as you\'ve watched.'}</p></div>`;
+    h += `<div class="dres"><small>${won ? 'Linked' : 'Revealed'}</small><b>${won ? moves + (moves === 1 ? ' link' : ' links') : 'Par ' + S.par}</b><p>${won ? (over <= 0 ? 'On par: the shortest chain there is.' : over + ' over par. The shortest chain is ' + S.par + (S.par === 1 ? ' link.' : ' links.')) : 'The shortest chain between them.'}</p></div>`;
     h += `<div class="drow"><button type="button" class="go" id="dNew">New pair</button><button type="button" class="gold" data-dgo="${S.b}">Lock onto ${esc(short(B.n))} ›</button></div>`;
     h += sixChain(won ? S.ch : sixShortest());
     if (won && over > 0) h += `<div class="dnx"><h4>The shortest chain</h4></div>` + sixChain(sixShortest());
@@ -1533,11 +1538,11 @@ $('six6').addEventListener('click', e => { const b = e.target.closest('[data-g6]
 // mutual connections (owner, 5 November 2026: "when two people are selected in network, their mutual connections are shown"):
 // in How they're connected, everyone connected to both, with what they are to each, as far as you've watched; in the room they stay lit,
 // with a thread to each of the two. Tapping one shows how they and the one you're locked on are connected
-function mutFill(a, b) { const box = $('lMut');
-  const B = new Set(conn(b)), L = conn(a).filter(j => B.has(j) && j !== b.i && j !== a.i).map(j => [j, kindOf(a, N[j]), kindOf(b, N[j])])
+function mutFill(a, b) { const box = $('lMut'), ta = new Map(tiesNow(a).map(r => [r.j, r])), tb = new Map(tiesNow(b).map(r => [r.j, r]));
+  const L = [...ta.keys()].filter(j => tb.has(j) && j !== b.i && j !== a.i).map(j => [j, ta.get(j).k, tb.get(j).k])
     .sort((x, y) => KIND.indexOf(x[1]) - KIND.indexOf(y[1]) || N[y[0]].A.length - N[x[0]].A.length);
-  MUT = new Set(L.map(x => x[0]));
-  box.innerHTML = `<h4>Mutual connections · ${L.length}</h4>` + (L.length ? L.map(([j, ka, kb]) => { const q = N[j];
-    return `<button type="button" class="wrow" style="--kc:${KC[ka]}" data-i="${j}"><b>${esc(q.n)}</b><span><em style="color:${KC[ka]}">${KS[ka]} · ${esc(short(a.n))}</em>${esc(whoLine(a, q, relOf(a, q)))}</span><span><em style="color:${KC[kb]}">${KS[kb]} · ${esc(short(b.n))}</em>${esc(whoLine(b, q, relOf(b, q)))}</span></button>`; }).join('')
-    : '<p class="mnone">None as far as you\'ve watched.</p>'); }
+  MUT = new Map(L.map(x => [x[0], x[2]]));   // each with what they are to b, for the thread's color
+  // no one in common: nothing is said (owner, 29 December 2026: "none as far as you've watched" is "another 4th wall breaking nonsense")
+  box.innerHTML = L.length ? `<h4>Mutual connections · ${L.length}</h4>` + L.map(([j, ka, kb]) => { const q = N[j];
+    return `<button type="button" class="wrow" style="--kc:${KC[ka]}" data-i="${j}"><b>${esc(q.n)}</b><span><em style="color:${KC[ka]}">${KS[ka]} · ${esc(short(a.n))}</em>${esc(whoLine(a, q, ta.get(j)))}</span><span><em style="color:${KC[kb]}">${KS[kb]} · ${esc(short(b.n))}</em>${esc(whoLine(b, q, tb.get(j)))}</span></button>`; }).join('') : ''; }
 </script>
