@@ -36,7 +36,21 @@ Where that was bad, the whole kind was read, not a sample:
 Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and C" where only C is in episode 10. The rest of the live-action entries with an episode number (312) were read once more by hand: 3 wrong.
 **Not read in full: live-action connections that tell more than one thing (2,902).** A sample of 100 had 20 with the same habit and no false fact, so about 1 in 5 of the others will have it too (560 or so). To do it: `sample2/READ.md`, "The same question on connections"; about 100 to 250 a reader.
 
-Sources disagree, so the app picks one: where the Kingpin's nightclub stands in Spider-Man (1967) (Times Square or Greenwich Village) and S.H.I.E.L.D.'s Tesseract base in The Avengers (New Mexico or Nevada), both on the Atlas; where the Temple of Eternal Night stands in Blade (1998) (Los Angeles or New York); how Cyclops leaves the chasm and who saves Nightcrawler in Doomsday; `C:fox-spec-brood`'s status; whether Mary and Richard Parker (Spider-Man, 1994) count as dead from the start.
+### Debatable, listed (owner: "some things may be up for debate or unclear but then that should be listed")
+**Sources disagree; the app picks one:**
+- The Kingpin's nightclub in Spider-Man (1967): Times Square or Greenwich Village. S.H.I.E.L.D.'s Tesseract base in The Avengers: New Mexico or Nevada. The Temple of Eternal Night in Blade (1998): Los Angeles or New York.
+- Avengers: Doomsday: how Cyclops gets out of the chasm, who gets Magneto aboard and who saves Nightcrawler, where Gambit is stabbed, Loki's crown, Congressman Gary's line. One source each.
+- Whether Ego sends the young Peter Quill to Earth (What If...?). Whether Shaman joins the break-in. Whether Stoner arrests Coulson and May before or after the launch fails.
+- Sam's captured suit comes from the MCU wiki alone. The scene with C-Synth may be a false memory. Logan's dog tags left behind in 2029: seen in the film, but no source says he leaves them.
+- Blade: The Series' two-part pilot: no source says which part each thing is in.
+**A choice, not a fact:**
+- Compound or Raft for Mayor Morris, Ogden, Cain and Sands.
+- Ralph Bohner stands as Pietro in the Westview report, so as not to spoil him.
+- People never named on screen, filed under the name the credits or the wiki give: Nina da Costa, Grift, Lonnie's parents, Perry, Pudge.
+- The thinnest files: Lorraine, Rusty, Schneider, Hutter, Amalia Chavez.
+- The Tony Stark of Earth-1438 has a bubble with no connections: all his file has is his escape and the crash on Battleworld.
+- Left out: the Atomic Steed and Knull's sword.
+- Invented, not from a film: the line "On the TVA's monitors, Earth-X is marked terminated" that closes 52 Incursions log entries. Left as it was.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
 - ~~Captain Marvel, mid-credits; Black Widow, post-credits; Spider-Man: Brand New Day, credits scene~~ **Wrong: these were never missing.** The entries were there all along; the test profile ("everything watched") didn't tick the credits-scene rows, so it hid them. Fixed in `tour/tour.js`
