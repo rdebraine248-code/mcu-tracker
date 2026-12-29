@@ -3,7 +3,7 @@
 #   "field": "yr" with "at" sets a report's year.
 #   in "out": a person or object taken out of a report: "at": "dc-...", "old": the id.
 #   in "net": a connection's text or card line, for one pair: "pair": [a, b] by id, "title" as shown there (no "#N"), through network/rel/pair_text.json, read last by relbake.js;
-#   "kind", "ep" and "drop" change the kind of tie, the episode, or take the stage out.
+#   "kind", "ep" and "drop" change the kind of tie, the episode, or take the stage out; "side" (an id) names the person whose page the card line is on.
 # Order: merge.py, earths.py, cases.py (which writes the reports' people afresh), then text2.py: must print 0 problems, then rebuild.
 import json, re, os
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; ROOT = '/home/user/mcu-tracker/'; T = json.load(open(H + 'text2.json')) + (json.load(open(H + 'sample2/taken.json')) if os.path.exists(H + 'sample2/taken.json') else []); s = open(ROOT + 'index.html', encoding='utf8').read(); bad = []; n = 0; net = []
@@ -14,7 +14,7 @@ def ins(t):   # a whole paragraph corrected by one line may also hold a sentence
     for o, w in INS: t = t.replace(o, w)
     return t
 for x in T:
-    if x['in'] == 'net': net.append({k: x[k] for k in ('pair', 'title', 'old', 'new', 'kind', 'ep', 'drop') if k in x}); continue
+    if x['in'] == 'net': net.append({k: x[k] for k in ('pair', 'title', 'old', 'new', 'kind', 'ep', 'drop', 'side') if k in x}); continue
     a, b = (report(x['at']) or (0, 0)) if x.get('at') else (0, len(s)); part = s[a:b]
     if x.get('at') and not part: bad.append(('no such report', x['at'])); continue
     if x['in'] == 'out':
