@@ -622,7 +622,7 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .hf-arch b{ display:block; margin-top:3px; font:400 clamp(12px, 3.95vw, 20px)/1.14 'Anton','Impact',sans-serif; letter-spacing:.1px; text-transform:uppercase; white-space:nowrap; }
 .hf-arch em{ display:block; margin-top:4px; font:10.5px/1.3 'Share Tech Mono','Courier New',monospace; font-style:normal; letter-spacing:1.5px; text-transform:uppercase; color:#9AA6BA; }
 .ar-rep{ --ac:#2F6B4A; --ab:linear-gradient(135deg,rgba(109,187,138,.13),rgba(10,20,16,.6)); --ak:#86C9A0; }
-.hf-arch button.nw::before{ content:""; position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:#5FD0FF; box-shadow:0 0 0 2px #0D1320, 0 0 7px #5FD0FF; }
+.hf-arch button{ -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; } .hf-arch button.nw::before{ content:""; position:absolute; top:-3px; right:-3px; width:9px; height:9px; border-radius:50%; background:#5FD0FF; box-shadow:0 0 0 2px #0D1320, 0 0 7px #5FD0FF; }
 .ar-cp{ --ac:#2F4F80; --ab:linear-gradient(135deg,rgba(79,163,255,.14),rgba(11,20,36,.6)); --ak:#8FC1FF; }
 .ar-raft{ --ac:#5A3A36; --ab:linear-gradient(135deg,rgba(224,74,58,.13),rgba(10,15,22,.6)); --ak:#E9897E; }
 /* the Snap's report on your Agent ID while it holds (owner, 7 November 2026: "don't make it an index, make it on the agent card") */
@@ -1224,6 +1224,7 @@ button.uf-mid{ cursor:pointer; touch-action:manipulation; } .uf-mid em{ margin-l
 .rf-tabs{ display:flex; gap:8px; overflow-x:auto; margin:14px 0 14px; padding:0 0 2px; scrollbar-width:none; } .rf-tabs::-webkit-scrollbar{ display:none; }
 .rf-tabs button{ flex:0 0 auto; border:1px solid #2A3140; border-radius:999px; padding:9px 15px; background:#1A2030; color:#EEF1F6; font:500 15px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; cursor:pointer; touch-action:manipulation; }
 .rf-tabs button[aria-selected="true"]{ background:#EEF1F6; color:#0B1019; border-color:#EEF1F6; }
+.rf-tabs button.nw{ position:relative; } .rf-tabs button.nw::after{ content:""; position:absolute; top:4px; right:7px; width:7px; height:7px; border-radius:50%; background:#5FD0FF; box-shadow:0 0 6px #5FD0FF; }
 .rf-grp{ display:flex; align-items:center; gap:12px; margin:0 0 4px; }
 .rf-grp > span{ font:10.5px/1.2 'Share Tech Mono','Courier New',monospace; letter-spacing:2.5px; text-transform:uppercase; color:#8FA4BE; white-space:nowrap; }
 .rf-seg{ display:flex; flex-wrap:wrap; gap:6px; }
@@ -4171,11 +4172,32 @@ window.addEventListener("resize", () => { const map = document.getElementById("a
 
 /* ---------- the Collector: tap Knowhere in the Atlas Cosmos, then visit Taneleer Tivan's archive (the objects themselves are with the Raft's code below) */
 let collOpen = false, collRec = null, collY = 0, collMode = "coll", rfUni = "mcu";
-function renderColl() {
+// What's new in the Agent File's four indexes, by the same rule as every other page (the owner, 29 December 2026: "I should also be able to hold down the indexes on agent file to mark them all as read. Or whatever the rule is that
+// applies to the other things"): a dot leads from the dock to the index to the tab to a New list at its top; leave a tab you've looked at and everything in it is read, while the tabs you haven't opened keep their dots; and a hold
+// on the index, or on the Agent File in the dock, reads it all. Nothing's new in an index you've never been in: its first visit takes in everything on file, already read
+const IXS = { rep: { n: "Field reports", all: () => repSeen().map(T => [T, repU(T)]), seen: () => state.repNew, at: () => repUni },
+  cp: { n: "the Avengers Compound", all: () => ALLIES.filter(o => cpSteps(o).length).map(o => [o.id, rfUniOf(o)]), seen: () => state.cpIn && (state.cpSeen = state.cpSeen || {}), at: () => cpUni },
+  raft: { n: "the Raft", all: () => THREATS.filter(o => rfSteps(o).length).map(o => [o.id, rfUniOf(o)]), seen: () => state.raftIn && (state.raftSeen = state.raftSeen || {}), at: () => rfUni },
+  coll: { n: "the Collection", all: () => COLLX.filter(o => cxSteps(o).length).map(o => [o.id, rfUniOf(o)]), seen: () => state.collIn && (state.collSeen = state.collSeen || {}), at: () => cxUni } };
+let ixC = {}, ixK = "", ixOn = null;
+function ixNew(m, u) { const R = IXS[m].seen(); if (!R) return []; const k = JSON.stringify([state.checks, state.eps || 0]); if (k !== ixK) { ixK = k; ixC = {}; } return (ixC[m] ??= IXS[m].all()).filter(([id, v]) => !R[id] && (!u || v === u)).map(x => x[0]); }
+function ixRead(m, u) { const R = IXS[m].seen(), L = ixNew(m, u); if (!L.length) return; L.forEach(id => { R[id] = 1; }); persist(); newDots(); }
+// what's on file already when this first runs counts as read, as it did for every other dot
+function ixFirst() { if (state.ixDots) return; state.ixDots = 1; ["cp", "raft", "coll"].forEach(m => { const R = IXS[m].seen(); if (R) ixNew(m).forEach(id => { R[id] = 1; }); }); persist(); }
+// the tab in front of you, and how long its list has been: passed over on the way to one file, it hasn't been looked at
+function ixLook() { const m = collOpen ? collMode : null, u = m && IXS[m].at(), t = performance.now();
+  if (ixOn && (ixOn.m !== m || ixOn.u !== u)) { const o = ixOn; ixOn = null; if (o.ms + (o.t ? t - o.t : 0) > 400) ixRead(o.m, o.u); }
+  if (!m) return; ixOn = ixOn || { m, u, ms: 0, t: 0 }; if (!collRec) ixOn.t = ixOn.t || t; else if (ixOn.t) { ixOn.ms += t - ixOn.t; ixOn.t = 0; } }
+const ixTab = (m, u) => ixNew(m, u).length ? ' class="nw"' : "";
+// the new ones, taken off the list and shown first
+const ixTop = (m, L, id, f) => { const N = new Set(ixNew(m, IXS[m].at())), T = L.filter(o => N.has(id(o))); if (!T.length) return ""; for (let i = L.length; i--;) if (N.has(id(L[i]))) L.splice(i, 1); return `<section class="rf-sec"><div class="rf-sh rf-found"><span>New</span><em>${T.length}</em></div>${f(T)}</section>`; };
+function renderColl() { ixLook();
   const tb = document.querySelector("#collView .rf-tabs"), sx = tb ? tb.scrollLeft : 0;
   renderColl0(); netPrevFill();   // the Connections picture with the file, not a frame later: it pushed the page down after back had put it on the line you left
-  const nt = document.querySelector("#collView .rf-tabs"); if (!nt) return;
-  nt.scrollLeft = sx; const on = nt.querySelector('[aria-selected="true"]'); if (!on) return;
+  const nt = document.querySelector("#collView .rf-tabs"); if (nt) { nt.scrollLeft = sx; collTab(); }
+}
+function collTab() {   // the tab you're on, in view
+  const nt = document.querySelector("#collView .rf-tabs"), on = nt && nt.querySelector('[aria-selected="true"]'); if (!on) return;
   const r = nt.getBoundingClientRect(), b = on.getBoundingClientRect();
   if (b.left < r.left) nt.scrollLeft -= r.left - b.left + 8; else if (b.right > r.right) nt.scrollLeft += b.right - r.right + 8;
 }
@@ -4194,17 +4216,18 @@ function openColl(mode, keep, step) {   // step: going back to an index (or jump
   if (cpm && !state.cpIn) { const L = ALLIES.filter(o => cpSteps(o).length), R = state.cpSeen = state.cpSeen || {}; L.forEach(o => R[o.id] = 1); state.cpIn = 1; cpIntake = L.length; persist(); }
   // the first time you board the Raft, everything already on file comes over in one intake, read; from then on, a file that's new to you says so
   if (rpm && !state.repNew) { state.repNew = {}; repSeen().forEach(t => { state.repNew[t] = 1; }); persist(); }   // the reports already on file when you first open it are read; one that comes in later says NEW
+  if (!keep && !ixNew(collMode, "mcu").length) { const x = RF_UNI.find(x => ixNew(collMode, x[0]).length); if (x) { if (rpm) repUni = x[0]; else if (raft) rfUni = x[0]; else if (cpm) cpUni = x[0]; else cxUni = x[0]; } }   // it opens on a tab with something new
   if (!raft && !cpm && !rpm && !state.collIn) { const L = COLLX.filter(o => cxSteps(o).length), R = state.collSeen = state.collSeen || {}; L.forEach(o => R[o.id] = 1); state.collIn = 1; cxIntake = L.length; persist(); }
   if (raft && !state.raftIn) { const L = THREATS.filter(o => rfSteps(o).length), R = state.raftSeen = state.raftSeen || {}; L.forEach(o => R[o.id] = 1); state.raftIn = 1; rfIntake = L.length; persist(); }
   collRec = null; cpTeamF = ""; cxHoldF = ""; collY = 0; renderColl();
-  cp.hidden = false; collOpen = true; bodyLock(); cp.scrollTop = 0;   // once it's shown: a hidden panel ignores scrollTop and would keep the last index's place
+  cp.hidden = false; collOpen = true; bodyLock(); collTab(); ixLook(); cp.scrollTop = 0;   // once it's shown: a hidden panel ignores scrollTop and would keep the last index's place
   if (!step) try { history.pushState({ mcu: "coll", cm: collMode }, ""); } catch (e) {}   // stacked on the Atlas, so back returns to Knowhere
   if (!rpm) found(raft ? "raft" : cpm ? "compound" : "collector");
   document.getElementById("collBack").focus({ preventScroll: true });
 }
 function closeColl(fromHistory) {
   if (!fromHistory && (navAt("coll") || navAt("collrec"))) { history.go(navAt("collrec") && history.state.g ? -2 : -1); return; }   // a file with no list under it is one step
-  document.getElementById("collPanel").hidden = true; collOpen = false; collRec = null; dcOnlyF = null; rfIntake = 0; rfQ = ""; cpIntake = 0; cpQ = ""; cpTeamF = ""; rfOppF = ""; rfTeamF = ""; cxIntake = 0; cxQ = ""; cxHoldF = ""; bodyFree();
+  document.getElementById("collPanel").hidden = true; collOpen = false; collRec = null; dcOnlyF = null; rfIntake = 0; rfQ = ""; cpIntake = 0; cpQ = ""; cpTeamF = ""; rfOppF = ""; rfTeamF = ""; cxIntake = 0; cxQ = ""; cxHoldF = ""; bodyFree(); ixLook();
 }
 function collShow(id, y) {
   const v = document.getElementById("collPanel"); collY = y ?? v.scrollTop;   // back from the record returns to this spot in the cases
@@ -4378,7 +4401,7 @@ function renderCx() {
   const all = COLLX.filter(o => cxSteps(o).length).length;
   v.innerHTML = `<div class="co"><div class="co-top"><small>Taneleer Tivan's archive · Knowhere</small><p class="co-sub">${all} object${all === 1 ? "" : "s"} catalogued</p></div>
     ${cxIntake ? `<div class="rf-intake cx-intake"><i aria-hidden="true"></i>Intake complete · ${cxIntake} object${cxIntake === 1 ? "" : "s"} catalogued</div>` : ""}
-    <div class="rf-tabs" role="tablist">${rfUnis().map(x => `<button type="button" role="tab" aria-selected="${x[0] === cxUni}" data-cxu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
+    <div class="rf-tabs" role="tablist">${rfUnis().map(x => `<button type="button" role="tab" aria-selected="${x[0] === cxUni}" data-cxu="${x[0]}"${ixTab("coll", x[0])}>${rfUniName(x)}</button>`).join("")}</div>
     ${all ? pgQ("cxQ", "Search the archive", cxQ) : ""}<div class="cx-body">${cxBody()}</div></div>`;
 }
 function cxBody() {
@@ -4401,8 +4424,8 @@ function cxBody() {
     const L = COLLX.filter(o => rfUniOf(o) === cxUni && cxSteps(o).length && [cxName(o), cxKind(o)].some(t => qNorm(t).includes(q))).sort((a, b) => qNorm(cxName(b)).includes(q) - qNorm(cxName(a)).includes(q) || cxName(a).localeCompare(cxName(b)));
     return L.length ? `<div class="rf-sh rf-found"><span>Found</span><em>${L.length}</em></div><div class="cx-grid">${L.map(o => card(o, (o, S, st) => st)).join("")}</div>` : `<p class="sr-empty">No data.</p>`;
   }
-  const known = COLLX.filter(o => rfUniOf(o) === cxUni && cxSteps(o).length).sort(ixCmp(cxName, cxSteps));
-  if (ixMode() === "az" && known.length) return ixSortBar() + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="cx-grid">${known.map(o => card(o, (o, S, st) => cxSpec(o) ? st + " · Home: " + cxHolder(S) : "Held by " + cxHolder(S))).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
+  const known = COLLX.filter(o => rfUniOf(o) === cxUni && cxSteps(o).length).sort(ixCmp(cxName, cxSteps)), any = known.length, top = ixTop("coll", known, o => o.id, L => `<div class="cx-grid">${L.map(o => card(o, (o, S, st) => cxSpec(o) ? st + " · Home: " + cxHolder(S) : "Held by " + cxHolder(S))).join("")}</div>`);
+  if (ixMode() === "az" && known.length) return ixSortBar() + top + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="cx-grid">${known.map(o => card(o, (o, S, st) => cxSpec(o) ? st + " · Home: " + cxHolder(S) : "Held by " + cxHolder(S))).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
   // grouped by holder, it's an index of every hand an object has passed through, the same names as on its card
   const SPEC = "Living specimens";
   const keyz = o => cxGrp === "holder" ? (cxSpec(o) ? [SPEC] : [...new Set(cxSteps(o).map(x => x[3]).filter(Boolean))]) : [cxGrp === "status" ? cxStatus(cxSteps(o)) : o.c];
@@ -4410,9 +4433,9 @@ function cxBody() {
   const label = k => cxGrp === "type" ? cxTyName(k) : k;
   cxFold[cxGrp] = cxFold[cxGrp] || {};
   const secs = keys.map(k => [k, known.filter(o => keyz(o).includes(k))]).filter(x => x[1].length); if (cxGrp === "holder") ixGroups(secs, cxSteps, k => k === SPEC || k === "Nobody", (o, k) => cxSteps(o).filter(x => x[3] === k).map(x => x[1]));
-  return `${known.length ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${CX_GRP.map(([k, l]) => `<button type="button" data-cxg="${k}" aria-pressed="${k === cxGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}` : `<p class="sr-empty">No data.</p>`}
-    ${secs.map(([k, L]) => { const shut = cxShut(k), fresh = L.some(o => !seen[o.id]), cls = cxGrp === "status" ? " s-" + CX_ST[k] : "";
-      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-cxf="${esc(k)}" aria-expanded="${!shut}">${cxGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : cxGrp === "type" ? cxGlyph(k) : ""}<span>${esc(label(k))}</span>${shut && fresh ? '<b class="nw">NEW</b>' : ""}<em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  return `${any ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${CX_GRP.map(([k, l]) => `<button type="button" data-cxg="${k}" aria-pressed="${k === cxGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}${top}` : `<p class="sr-empty">No data.</p>`}
+    ${secs.map(([k, L]) => { const shut = cxShut(k), cls = cxGrp === "status" ? " s-" + CX_ST[k] : "";
+      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-cxf="${esc(k)}" aria-expanded="${!shut}">${cxGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : cxGrp === "type" ? cxGlyph(k) : ""}<span>${esc(label(k))}</span><em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         ${shut ? "" : `<div class="cx-grid">${L.map(o => card(o, (o, S, st) => cxSpec(o) ? (cxGrp === "status" ? "" : st + " · ") + "Home: " + cxHolder(S) : cxGrp !== "holder" ? "Held by " + cxHolder(S) : cxHolder(S) === k ? st : "Now held by " + cxHolder(S))).join("")}</div>`}</section>`; }).join("")}`;
 }
 
@@ -4688,7 +4711,7 @@ function renderRaft() {
   const U = rfUnis(), all = THREATS.filter(o => rfSteps(o).length).length;
   v.innerHTML = `<div class="co"><div class="co-top"><small>Threat registry · Damage Control</small><p class="co-sub"><span class="rf-n">${all}</span> threat${all === 1 ? "" : "s"} on file</p></div>
     ${rfIntake ? `<div class="rf-intake"><i aria-hidden="true"></i>Intake complete · ${rfIntake} file${rfIntake === 1 ? "" : "s"} transferred</div>` : ""}
-    <div class="rf-tabs" role="tablist">${U.map(x => `<button type="button" role="tab" aria-selected="${x[0] === rfUni}" data-rfu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
+    <div class="rf-tabs" role="tablist">${U.map(x => `<button type="button" role="tab" aria-selected="${x[0] === rfUni}" data-rfu="${x[0]}"${ixTab("raft", x[0])}>${rfUniName(x)}</button>`).join("")}</div>
     ${all ? pgQ("rfQ", "Search threats", rfQ) : ""}<div class="rf-body">${rfBody()}</div></div>`;
 }
 let rfQ = "";
@@ -4711,16 +4734,16 @@ function rfBody() {
       .sort((a, b) => qNorm(rfName(b)).includes(q) - qNorm(rfName(a)).includes(q) || rfName(a).localeCompare(rfName(b)));
     return L.length ? `<section class="rf-sec"><div class="rf-sh rf-found"><span>Found</span><em>${L.length}</em></div><div class="rf-list">${L.map(o => row(o, (o, st) => `<em>${esc(st)}</em>`)).join("")}</div></section>` : `<p class="sr-empty">No data.</p>`;
   }
-  const known = THREATS.filter(o => rfUniOf(o) === rfUni && rfSteps(o).length).sort(ixCmp(rfName, rfSteps));
-  if (ixMode() === "az" && known.length) return ixSortBar() + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="rf-list">${known.map(o => row(o, o => esc(rfClass(o) || ""))).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
+  const known = THREATS.filter(o => rfUniOf(o) === rfUni && rfSteps(o).length).sort(ixCmp(rfName, rfSteps)), any = known.length, top = ixTop("raft", known, o => o.id, L => `<div class="rf-list">${L.map(o => row(o, (o, st) => `<em>${esc(st)}</em>`)).join("")}</div>`);
+  if (ixMode() === "az" && known.length) return ixSortBar() + top + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="rf-list">${known.map(o => row(o, o => esc(rfClass(o) || ""))).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
   // grouped by who opposed them, it's an index of heroes and teams: a threat is under everyone who has stood against them, the same names as on its file
   const NONE = rfGrp === "tm" ? "Independent" : "No hero on file", keyz = o => rfGrp === "class" ? [rfClass(o) || "Unknown"] : rfGrp === "op" ? (L => L.length ? L : [NONE])(rfOpps(o)) : rfGrp === "tm" ? rfTeams(o) : [stOf(o)];
   const keys = rfGrp === "class" ? RF_CL.concat("Unknown") : rfGrp === "op" || rfGrp === "tm" ? [...new Set(known.flatMap(keyz))].sort((a, b) => (a === NONE) - (b === NONE) || a.replace(/^The /, "").localeCompare(b.replace(/^The /, ""))) : Object.keys(RF_ST);
   rfFold[rfGrp] = rfFold[rfGrp] || {};
   const secs = keys.map(k => [k, known.filter(o => keyz(o).includes(k))]).filter(x => x[1].length); if (rfGrp === "op" || rfGrp === "tm") ixGroups(secs, rfSteps, k => k === NONE, rfGrp === "op" ? (o, k) => Array.isArray(o.opp) ? o.opp.filter(x => (x[0].startsWith("team:") ? x[0].slice(5) : (a => a ? cpName(a) : "")(ALLIES.find(a => a.id === x[0]))) === k).map(x => x[1]) : Array.isArray(o.op) ? o.op.filter(t => t[0] === k).map(t => t[1]) : [] : (o, k) => (Array.isArray(o.tm) ? o.tm : []).filter(t => t[0] === k).map(t => t[1]));
-  return `${known.length ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${RF_GRP.map(([k, l]) => `<button type="button" data-rfg="${k}" aria-pressed="${k === rfGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}` : `<p class="sr-empty">No data.</p>`}
-    ${secs.map(([k, L]) => { const shut = rfShut(k), fresh = L.some(o => !seen[o.id]), cls = rfGrp === "status" ? " s-" + RF_ST[k] : "";
-      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-rff="${esc(k)}" aria-expanded="${!shut}">${rfGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : ""}<span>${esc(k)}</span>${shut && fresh ? '<b class="nw">NEW</b>' : ""}<em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  return `${any ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${RF_GRP.map(([k, l]) => `<button type="button" data-rfg="${k}" aria-pressed="${k === rfGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}${top}` : `<p class="sr-empty">No data.</p>`}
+    ${secs.map(([k, L]) => { const shut = rfShut(k), cls = rfGrp === "status" ? " s-" + RF_ST[k] : "";
+      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-rff="${esc(k)}" aria-expanded="${!shut}">${rfGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : ""}<span>${esc(k)}</span><em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         ${shut ? "" : `<div class="rf-list">${L.map(o => row(o, (o, st) => rfGrp === "status" ? esc(rfClass(o) || "") : `<em>${esc(st)}</em>`)).join("")}</div>`}</section>`; }).join("")}`;
 }
 
@@ -4817,7 +4840,7 @@ function renderCp() {
   const U = rfUnis(), all = ALLIES.filter(o => cpSteps(o).length).length, home = cpHome();
   v.innerHTML = `<div class="co"><div class="co-top"><small>${esc(home[1])}</small><p class="co-sub">${all} on file</p></div>
     ${cpIntake ? `<div class="rf-intake cp-intake"><i aria-hidden="true"></i>Intake complete · ${cpIntake} file${cpIntake === 1 ? "" : "s"} transferred</div>` : ""}
-    <div class="rf-tabs" role="tablist">${U.map(x => `<button type="button" role="tab" aria-selected="${x[0] === cpUni}" data-cpu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
+    <div class="rf-tabs" role="tablist">${U.map(x => `<button type="button" role="tab" aria-selected="${x[0] === cpUni}" data-cpu="${x[0]}"${ixTab("cp", x[0])}>${rfUniName(x)}</button>`).join("")}</div>
     ${all ? pgQ("cpQ", "Search personnel", cpQ) : ""}<div class="cp-body">${cpBody()}</div></div>`;
 }
 function cpBody() {
@@ -4834,16 +4857,16 @@ function cpBody() {
     const L = ALLIES.filter(o => rfUniOf(o) === cpUni && cpSteps(o).length && qHit(o, q, cpName, cpKind)).sort((a, b) => qNorm(cpName(b)).includes(q) - qNorm(cpName(a)).includes(q) || cpName(a).localeCompare(cpName(b)));
     return L.length ? `<div class="rf-sh rf-found"><span>Found</span><em>${L.length}</em></div><div class="cp-grid">${L.map(card).join("")}</div>` : `<p class="sr-empty">No data.</p>`;
   }
-  const known = ALLIES.filter(o => rfUniOf(o) === cpUni && cpSteps(o).length).sort(ixCmp(cpName, cpSteps));
-  if (ixMode() === "az" && known.length) return ixSortBar() + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="cp-grid">${known.map(o => card(o)).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
+  const known = ALLIES.filter(o => rfUniOf(o) === cpUni && cpSteps(o).length).sort(ixCmp(cpName, cpSteps)), any = known.length, top = ixTop("cp", known, o => o.id, L => `<div class="cp-grid">${L.map(card).join("")}</div>`);
+  if (ixMode() === "az" && known.length) return ixSortBar() + top + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${known.length}</em></div><div class="cp-grid">${known.map(o => card(o)).join("")}</div></section>`;   // A to Z is the whole tab in one list (owner, October 2026); the other orders keep the groups (owner, November 2026)
   // grouped by team, it's an index of every team: each person is under every team on their file, so the tags and the list always agree
   const keyz = o => cpGrp === "team" ? [...new Set(cpTeams(o))] : [cpStatusOf(o)];
   const keys = cpGrp === "team" ? [...new Set(known.flatMap(keyz))].sort((a, b) => (a === "Independent") - (b === "Independent") || a.replace(/^The /, "").localeCompare(b.replace(/^The /, ""))) : Object.keys(CP_ST);
   cpFold[cpGrp] = cpFold[cpGrp] || {};
   const secs = keys.map(k => [k, known.filter(o => keyz(o).includes(k))]).filter(x => x[1].length); if (cpGrp === "team") ixGroups(secs, cpSteps, k => k === "Independent", (o, k) => (Array.isArray(o.tm) ? o.tm : []).filter(t => t[0] === k).map(t => t[1]));
-  return `${known.length ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${CP_GRP.map(([k, l]) => `<button type="button" data-cpg="${k}" aria-pressed="${k === cpGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}` : `<p class="sr-empty">No data.</p>`}
-    ${secs.map(([k, L]) => { const shut = cpShut(k), fresh = L.some(o => !seen[o.id]), cls = cpGrp === "status" ? " s-" + CP_ST[k] : "";
-      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-cpf="${esc(k)}" aria-expanded="${!shut}">${cpGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : ""}<span>${esc(k)}</span>${shut && fresh ? '<b class="nw">NEW</b>' : ""}<em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  return `${any ? `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${CP_GRP.map(([k, l]) => `<button type="button" data-cpg="${k}" aria-pressed="${k === cpGrp}">${l}</button>`).join("")}</div></div>${ixSortBar()}${top}` : `<p class="sr-empty">No data.</p>`}
+    ${secs.map(([k, L]) => { const shut = cpShut(k), cls = cpGrp === "status" ? " s-" + CP_ST[k] : "";
+      return `<section class="rf-sec${shut ? " shut" : ""}${cls}"><button type="button" class="rf-sh" data-cpf="${esc(k)}" aria-expanded="${!shut}">${cpGrp === "status" ? '<i class="rf-lamp" aria-hidden="true"></i>' : ""}<span>${esc(k)}</span><em>${L.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         ${shut ? "" : `<div class="cp-grid">${L.map(card).join("")}</div>`}</section>`; }).join("")}`;
 }
 
@@ -5992,7 +6015,7 @@ function archSec() {
     ["raft", "raft", "The Raft", "Threat registry", () => THREATS.filter(o => rfSteps(o).length).length, "on file"],
     ["coll", "collector", "The Collection", "Taneleer Tivan's archive", () => COLLX.filter(o => cxSteps(o).length).length, "catalogued"]].filter(a => a[1] ? ex[a[1]] : repSeen().length);
   if (!L.length) return "";
-  return `<section class="hf-sec"><h3><span>Archives</span></h3><div class="hf-arch">${L.map(([m, , t, k, n, w]) => `<button type="button" class="ar-${m}${m === "rep" && state.repNew && repSeen().some(t => !state.repNew[t]) ? " nw" : ""}" data-arch="${m}"><small>${esc(k)}</small><b>${esc(t)}</b><em>${n()} ${w}</em></button>`).join("")}</div></section>`;
+  return `<section class="hf-sec"><h3><span>Archives</span></h3><div class="hf-arch">${L.map(([m, , t, k, n, w]) => `<button type="button" class="ar-${m}${ixNew(m).length ? " nw" : ""}" data-arch="${m}"><small>${esc(k)}</small><b>${esc(t)}</b><em>${n()} ${w}</em></button>`).join("")}</div></section>`;
 }
 function renderFile(fresh) {
   const A = achList(), done = A.filter(a => earned(a.id)).length, pct = Math.round(done / A.length * 100), level = xpLevel(xpOf(A), A);
@@ -6150,7 +6173,16 @@ function closeFile(fromHistory) {
   const b = document.getElementById("btnFile"); if (b) b.focus({ preventScroll: true });
 }
 document.getElementById("fileBack").addEventListener("click", () => { if (document.querySelector("#filePanel .hf-pick")) hfPickClose(); else closeFile(); });
-document.getElementById("fileView").addEventListener("click", ev => { const ar = ev.target.closest("[data-arch]"); if (!ar) return; haptic(12);
+// hold an index: the same prompt as holding a page in the dock, for just that one
+let archHeld = false;
+{ const fv = document.getElementById("fileView"); let tm = 0, at = null; const off = () => { clearTimeout(tm); at = null; };
+  fv.addEventListener("pointerdown", ev => { const b = ev.target.closest(".hf-arch [data-arch]"); off(); archHeld = false; if (!b || !ev.isPrimary) return; const m = b.dataset.arch, n = IXS[m].n; at = [ev.clientX, ev.clientY];
+    tm = setTimeout(() => { archHeld = true; at = null; haptic([12, 40, 12]); if (!ixNew(m).length) { toast("Nothing new in " + n + ".", null, false, null, 1500); return; }
+      ask("Mark everything in " + n + " as read?", "Mark as read").then(ok => { if (!ok) return; ixRead(m); haptic(12); toast("All caught up.", null, false, null, 1500); }); }, 650); });
+  fv.addEventListener("pointermove", ev => { if (at && Math.hypot(ev.clientX - at[0], ev.clientY - at[1]) > 12) off(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => fv.addEventListener(n, () => { off(); if (archHeld) setTimeout(() => { archHeld = false; }, 400); }));
+  fv.addEventListener("contextmenu", ev => { if (ev.target.closest(".hf-arch")) ev.preventDefault(); }); }
+document.getElementById("fileView").addEventListener("click", ev => { const ar = ev.target.closest("[data-arch]"); if (!ar) return; if (archHeld) { archHeld = false; return; } haptic(12);
   if (ar.dataset.arch === "snap") { const m = COMMS.find(x => x.snap); if (m) { (state.msgs = state.msgs || {})[msgId(m)] = 1; persist(); } openComms("msg"); return; }   // the report, delivered if the ticker hadn't brought it yet
   openColl(ar.dataset.arch === "coll" ? undefined : ar.dataset.arch); });
 document.getElementById("fileView").addEventListener("click", ev => {
@@ -6592,11 +6624,12 @@ function newDots() {
       map: DATA.map.cols.some(c => atlSeenT(c.t) && c.m.some(i => !hide.has(i)) && !(state.pathT || {})[c.t]),
       net: netFreshN > 0,   // someone new in the Network since you last looked
       comms: cmUnread("msg") || cmUnread("news"),
-      file: n > state.hfSeen || (embKeep(), embNew().some(k => !(state.embAck || {})[k])) };
+      file: (ixFirst(), Object.keys(IXS).some(m => ixNew(m).length)) || n > state.hfSeen || (embKeep(), embNew().some(k => !(state.embAck || {})[k])) };
     on.log = on.log || on.map;   // Paths lives in the Log now, so its new lines light the Log
     document.querySelectorAll("#dock [data-dock]").forEach(b => b.classList.toggle("nw", !!on[b.dataset.dock]));
     document.querySelectorAll('#logHead [data-logt="paths"]').forEach(b => b.classList.toggle("nw", !!on.map));
     const db = document.getElementById("btnDossier"); if (db && openEntry) db.classList.toggle("nw", (DOSSIERS[openEntry.id] || {}).kind === "char" && logUnread(openEntry.id));
+    document.querySelectorAll("#fileView .hf-arch [data-arch]").forEach(b => b.classList.toggle("nw", ixNew(b.dataset.arch).length > 0));   // the Agent File's still there behind an index: its dot goes out once everything new in it has been seen
   } catch (e) {}
 }
 const dockCur = () => collOpen && netOpen ? "net" : dossierOpen === "saga" || mapOpen ? "log" : netOpen ? "net" : atlOpen ? "atlas" : commsOpen ? "comms" : fileOpen ? "file" : "story";
@@ -6628,7 +6661,7 @@ function readAll(t) {
   }
   else if (t === "map") { const was = state.pathT = state.pathT || {}; DATA.map.cols.forEach(c => { if (atlSeenT(c.t)) was[c.t] = 1; }); mapSig = null; }
   else if (t === "comms") { newsStop(true); newsMark(msgPending()); newsMark(newsPending()); cmReadInit(); cmHeardM().forEach(m => { state.cmRead[cmMK(m)] = 1; }); cmHeardN().forEach(k => { state.cmRead[k] = 1; }); }
-  else if (t === "file") { if (state.repNew) repSeen().forEach(k => { state.repNew[k] = 1; }); state.hfSeen = achList().filter(a => earned(a.id)).length; embKeep(); embNew().forEach(k => { state.embSeen[k] = 1; }); }
+  else if (t === "file") { Object.keys(IXS).forEach(m => ixRead(m)); state.hfSeen = achList().filter(a => earned(a.id)).length; embKeep(); embNew().forEach(k => { state.embSeen[k] = 1; }); }
   persist();
   // the page you're on catches up too
   if (t === "story" && !dossierOpen && !atlOpen && !mapOpen && !commsOpen && !fileOpen) renderView();
@@ -8204,6 +8237,8 @@ function jumpToNexus() {
     state.mode = "timeline"; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     renderMeter(); renderView();
   }
+  // still folded away behind Reveal: the line's let down first (owner, 29 December 2026: "Why doesnt double tapping sacred timeline bring me down to loki s1 anymore?")
+  if (!document.querySelector('.tl-row[data-tl="Loki S1"]')) { state[TL_OPEN()] = true; persist(); renderView(); }
   requestAnimationFrame(() => {
     const r = document.querySelector('.tl-row[data-tl="Loki S1"]');
     if (!r) return;
@@ -10733,7 +10768,7 @@ function sealArt() {
 function strangeRunes() {
   if (REDUCED) { found("runes"); return; } if (runesOn) return;
   const W = innerWidth, H = innerHeight, k = Math.min(1.5, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, SEAL_FRAG); if (!K) { found("runes"); return; }
-  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 10650, OPEN = 3200, HOME = 8240, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), OPEN = 3200, HOME = 8240, BACK = HOME + 2410, T = BACK + 2600, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
   // his paper has fine circles on it, from the corner out
   const sheet = pageSheet(W, H, Math.min(2, window.devicePixelRatio || 1), false, q => { q.strokeStyle = "rgba(230,126,34,.12)"; q.lineWidth = 1; for (let r = 16.5; r < Math.hypot(W, H); r += 17) { q.beginPath(); q.arc(W - 2, 2, r, 0, 7); q.stroke(); } });
   m.use(); K.tex(0, sheet); K.tex(1, NOISE(), true); K.tex(2, sealArt()); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(m.u("P"), 0); gl.uniform1i(m.u("N"), 1); gl.uniform1i(m.u("S"), 2); gl.uniform2f(m.u("R"), W, H);
@@ -10741,18 +10776,22 @@ function strangeRunes() {
   const { cv, g } = fxCanvas(98), sparks = []; let locked = false, hit = 0; haptic([12, 40, 12, 40, 30]);
   // the rings: written on from the seal out, then each one all the way round, slowly up to speed and slowly to rest, the outer ones a little behind; the pulse runs out through them and takes the writing with it
   const six = [0, 1, 2, 3, 4, 5], TU = 2 * Math.PI, ang = (i, t) => (i % 2 ? -1 : 1) * TU * (.5 - .5 * Math.cos(Math.PI * seg(t, OPEN + 60 + i * 90, HOME - 520 + i * 90))), hump = (t, a, b, c, d) => E(seg(t, a, b)) * (1 - E(seg(t, c, d)));
+  const fly = dt => { g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1 || p.y - p.vy * .035 > H) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1; };
   const ease = glEase(K); fxRun(T, (t, dt) => {
     // drawn the way she draws it (the film, the owner's reference): a line pulled open, half a turn that leaves two rings behind, the line in two and apart into a square, the web, the second square out of the first.
     // Then the page goes with it, "elegant and controlled not messy and all over the place" (the owner): rings outside the seal and nothing under it ("The center gets hard to read with the other centered circles"). The seal faces
     // us through all of it and never stops turning, only swaying a little (the owner: "face forward with minor turns and tilts to give it life but not major side turns"). When the page is whole, one pulse, and it fizzles the way it does in the film: the lines break up from the foot, and what's left of them drops as embers
     const s2 = E(seg(t, OPEN + 100, OPEN + 900)), s3 = hump(t, 4300, 5300, 7000, HOME - 250), z = 1 - .14 * s3, turn = E(seg(t, 800, 1750)), er = 1.38 * seg(t, HOME + 190, HOME + 1750), len = E(seg(t, 400, 800)), split = E(seg(t, 1900, 2260)), dia = E(seg(t, 2720, 3180));
-    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 40, 420)), Q = Q1 * z, C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], spin = 1.15 * (t < 2900 ? 0 : t < 3900 ? (t - 2900) * (t - 2900) / 2e6 : (t - 3400) / 1000), sw = .24 * E(seg(t, 700, 1500)) * (1 - .7 * E(seg(t, HOME, HOME + 700))), fi = t / 700 + .6;
+    if (!panel.isConnected || panel.hidden) return true; g.clearRect(0, 0, W, H);
+    // the page is itself again: it's yours to use, and the last of the embers go on falling over it till each has burnt out or gone off the foot of the screen (the owner, 29 December 2026: "the final sparkles that fall just dissappear, can they either fade out as they fall or fall all the way off screen?")
+    if (t > BACK) { lock.remove(); if (!sparks.length) return true; fly(dt); return; }
+    ease(dt); const o = E(seg(t, 40, 420)), Q = Q1 * z, C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], spin = 1.15 * (t < 2900 ? 0 : t < 3900 ? (t - 2900) * (t - 2900) / 2e6 : (t - 3400) / 1000), sw = .24 * E(seg(t, 700, 1500)) * (1 - .7 * E(seg(t, HOME, HOME + 700))), fi = t / 700 + .6;
     const U = { uT: t / 1000, Q, On: t > OPEN - 300 && t < HOME + 1100 ? 1 : 0, Fl: Math.min(1, t / 160) * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))) * (1 - seg(t, HOME + 1700, HOME + 1800)), Er: er, Wb: E(seg(t, 2240, 2900)), Dm: E(seg(t, 100, 900)) * (1 - E(seg(t, HOME + 300, HOME + 1700))), Fr: Q1, Kl: 0 };
     for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform4f(m.u("Dw"), len, turn * Math.PI, split, dia); gl.uniform3f(m.u("St"), s2, s3, seg(t, 1500, 2100)); const Ti = [sw * Math.sin(fi), sw * Math.cos(fi)]; gl.uniform3f(m.u("Tu"), spin, -Math.max(0, t - 2300) / 2600, 1); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), ...Ti); gl.uniform1fv(m.u("A[0]"), six.map(i => ang(i, t))); gl.uniform1fv(m.u("Ve[0]"), six.map(i => (ang(i, t + 10) - ang(i, t - 10)) * 50)); gl.uniform1fv(m.u("Dr[0]"), six.map(i => E(seg(t, OPEN - 300 + i * 90, OPEN + 500 + i * 90)))); gl.uniform1fv(m.u("Lv[0]"), six.map(i => (1 + 1.3 * Math.exp(-Math.pow((t - HOME - 60 - i * 70) / 110, 2))) * (1 - E(seg(t, HOME + 60 + i * 70, HOME + 640 + i * 70)))));
-    gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = E(seg(t, 0, 160)) * (1 - E(seg(t, T - 260, T))); g.drawImage(K.cv, 0, 0, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); g.globalCompositeOperation = "source-over"; g.globalAlpha = E(seg(t, 0, 160)) * (1 - E(seg(t, BACK - 260, BACK))); g.drawImage(K.cv, 0, 0, W, H);
     // it spits: off the corners of the squares, off the line as it's drawn, off whatever is breaking up at the end, always from where the seal is by now
     const cy = Math.cos(Ti[1]), sy = Math.sin(Ti[1]), cx = Math.cos(Ti[0]), sx = Math.sin(Ti[0]), at = (x, y) => { const X = x * cy + y * sx * sy, Y = y * cx, Z = 4.6 + x * sy - y * sx * cy; return [C[0] + X * 4.6 / Z * Q, C[1] + Y * 4.6 / Z * Q]; };
-    const emit = (a, r, v, up = 110, life = 1) => { const x = Math.cos(a) * r, y = Math.sin(a) * r, p = at(x, y), q = at(x - Math.sin(a) * .05, y + Math.cos(a) * .05), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, s = v * (.4 + Math.random()); sparks.push({ x: p[0], y: p[1], vx: (q[0] - p[0]) / l * s + (Math.random() - .5) * 90, vy: (q[1] - p[1]) / l * s - Math.random() * up, l: 0, m: (.35 + Math.random() * .75) * life, w: .6 + Math.random() * 1.3 }); };
+    const emit = (a, r, v, up = 110, life = 1) => { const x = Math.cos(a) * r, y = Math.sin(a) * r, p = at(x, y), q = at(x - Math.sin(a) * .05, y + Math.cos(a) * .05), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, s = v * (.4 + Math.random()); sparks.push({ x: p[0], y: p[1], vx: (q[0] - p[0]) / l * s + (Math.random() - .5) * 90, vy: (q[1] - p[1]) / l * s - Math.random() * up, l: 0, m: life > 1 ? 1.5 + Math.random() * .9 : .35 + Math.random() * .75, w: .6 + Math.random() * 1.3 }); };
     const line = -Math.PI / 2 - turn * Math.PI - spin;
     const per = Math.min(3, dt * 60), many = (n, f) => { for (let i = 0, k = Math.floor(n * per + Math.random()); i < k; i++) f(i); };
     if (t < 420) many(4, () => emit(Math.random() * 6.28, .02, 120));
@@ -10762,10 +10801,10 @@ function strangeRunes() {
     if (t > OPEN && t < HOME) many(5, () => { emit(Math.floor(Math.random() * 8) * Math.PI / 4 - spin + (Math.random() - .5) * .16, 1, -150); emit(Math.random() * 6.28, .57 + Math.random() * .3, 70); });
     // the lines let go wherever they're breaking by now (the same foot-first burn as in the shader), and it falls
     if (er > .1 && er < 1.36) many(16, () => { for (let i = 0; i < 9; i++) { const j = Math.random(), b = Math.random() * 2 - 1, u = Math.floor(Math.random() * 4) * Math.PI / 2 + Math.atan(b) - spin - (j < .25 ? Math.PI / 4 : 0), r = .7071 * Math.hypot(1, b), e8 = Math.floor(Math.random() * 8) * Math.PI / 4 + .39 - spin, c = Math.random() * 6.28, [x, y] = j < .5 ? [Math.cos(u) * r, Math.sin(u) * r] : j < .75 ? [Math.cos(e8) * .7 + Math.cos(c) * .2, Math.sin(e8) * .7 + Math.sin(c) * .2] : [Math.cos(c) * .58 * b, Math.sin(c) * .58 * b];
-      if (Math.abs(.79 - .42 * (.5 + .5 * y) + (Math.random() - .5) * .42 + (j < .5 ? .14 : 0) - er) < .06) { emit(Math.atan2(y, x), Math.hypot(x, y), (Math.random() - .5) * 90, 30, 1.7); break; } } });
+      if (Math.abs(.79 - .42 * (.5 + .5 * y) + (Math.random() - .5) * .42 + (j < .5 ? .14 : 0) - er) < .06) { emit(Math.atan2(y, x), Math.hypot(x, y), (Math.random() - .5) * 90, 30, 2); break; } } });
     if (!hit && t > OPEN) { hit = 1; haptic([10, 60, 10]); }
     if (t > HOME && !locked) { locked = true; haptic([120, 30, 40]); for (let i = 0; i < 170; i++) emit(Math.random() * 6.28, .3 + Math.random() * .8, 330); }
-    g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1;
+    fly(dt);
   }, () => { cv.remove(); lock.remove(); K.free(); runesOn = false; found("runes"); });
 }
 /* ---------- The Quantum Realm: spread two fingers on the box, like zooming in, and it goes on zooming in. The letter you were on is a wall of ink, the ant beside it is
@@ -16475,9 +16514,12 @@ const msEarths = P => { if (!msSame) { msSame = {}; ALLIES.concat(THREATS).forEa
   P.forEach(p => { if (!p.w || p.w === home || !((msSame[p.n] || new Set()).size > 1 && home === "Earth-199999" || n[p.n].size > 1)) p.w = ""; }); return P; };
 const msNo = T => String(DATA.timelineRelease.findIndex(e => e.t === T) + 1).padStart(4, "0");
 const msList = () => REP().flatMap(([, L]) => L);
-const MS_EM = [[/Avengers/, "avengers"], [/S\.H\.I\.E\.L\.D\./, "eagle"], [/Guardians/, "starlord"], [/X-Men|^X2|Phoenix/, "xmen"], [/Defenders/, "defenders"], [/Spider-/, "spider"], [/^Loki/, "loki"], [/^Eternals/, "eternals"], [/^What If/, "watcher"], [/^The Consultant|^Item 47|^A Funny Thing/, "eagle"], [/^Iron Fist|^Jessica|^Luke Cage/, "defenders"], [/^Fantastic Four/, "four"], [/^Daredevil/, "dd"], [/^The Punisher/, "skull"]];
+const MS_EM = [[/Avengers/, "avengers"], [/S\.H\.I\.E\.L\.D\./, "eagle"], [/Guardians/, "starlord"], [/X-Men|^X2|Phoenix/, "xmen"], [/Defenders/, "defenders"], [/Spider-/, "spider"], [/^Loki/, "loki"], [/^Eternals/, "eternals"], [/^What If/, "watcher"], [/^The Consultant|^Item 47|^A Funny Thing/, "eagle"], [/^Iron Fist|^Jessica|^Luke Cage/, "defenders"], [/^Fantastic Four/, "four"], [/^Daredevil|^Echo|^Elektra/, "dd"], [/^The Punisher/, "skull"],
+  // the ones nobody's name is in: the box each belongs to (the owner, 29 December 2026: "ms marvel, Ironheart etc get the Champions emblem / Agatha all Along get the WandaVision emblem / Any missing ones?")
+  [/^Ms\. Marvel|^Ironheart/, "kamala"], [/^Agatha/, "mind"], [/^Agent Carter/, "eagle"], [/^All Hail|^Wonder Man/, "rings"], [/^WHIH.*1/, "antman"], [/^WHIH/, "shield"], [/^Marvel Zombies/, "watcher"], [/^(Venom|Morbius|Madame Web|Kraven)/, "spider"]];
 // a title wears its own hero's mark or none: the insignia of the box it belongs to, or of whoever it's named after, never just someone who turns up in it
-function msMark(T) { const w = MS_EM.find(([r, k]) => r.test(T) && EMBLEMS[k]), B = msBoxOf(T), own = w ? w[1] : /^(Agatha|Venom|Morbius|Madame|Kraven)/.test(T) ? "" : /^cx-|fox-men/.test(B.id) ? charEmb(B) : (ALLIES.find(o => !o.grp && o.em && EMBLEMS[o.em] && T.includes(cpName(o).replace(/^The /, "")) && o.st.some(s => msIn(s, T) && atlSeenStep(s))) || {}).em; return own && EMBLEMS[own] && embOpen(own) ? `<span class="cp-ph em" aria-hidden="true">${embHTML(own)}</span>` : ""; }
+// ("Everything in pruned timeline should get the Pruned or tva one", the same day: whoever's in it, that box is the TVA's)
+function msMark(T) { const w = repU(T) === "pr" ? ["", "tva"] : MS_EM.find(([r, k]) => r.test(T) && EMBLEMS[k]), B = msBoxOf(T), own = w ? w[1] : /^cx-|fox-men/.test(B.id) ? charEmb(B) : (ALLIES.find(o => !o.grp && o.em && EMBLEMS[o.em] && T.includes(cpName(o).replace(/^The /, "")) && o.st.some(s => msIn(s, T) && atlSeenStep(s))) || {}).em; return own && EMBLEMS[own] && embOpen(own) ? `<span class="cp-ph em" aria-hidden="true">${embHTML(own)}</span>` : ""; }
 const msCast = T => msEarths(msPeople(T)).map(p => { if (!MS_CL[p.a]) p.a = "Active"; if (p.b && !MS_CL[p.b]) p.b = "Active"; return p; });
 // a report is two windows, the way S.H.I.E.L.D.'s own screens in The Avengers are built: an angled tab standing on each, the open one lit. The Briefing is who and what was on file going in;
 // the Debrief is what became of them, with everything the mission left behind. You open one or the other: nothing changes by itself (owner, 28 December 2026: "it needs to be 2 different things")
@@ -16510,6 +16552,7 @@ const MS_BOX = Object.fromEntries(Object.entries({"cx-wanda-vision": ["WandaVisi
 const REP = () => REP.L || (REP.L = (() => { const has = new Set(ALLIES.concat(THREATS).flatMap(o => o.grp ? [] : o.st.map(s => (DATA.timelineRelease[msRel(s)] || {}).t))), all = DATA.timelineRelease.map(e => e.t), un = [...DATA.chapters].map(c => [c, c.items.flatMap(i => all.includes(i.t) ? [i.t] : all.filter(t => t.startsWith(i.t + " S") && /^\d+$/.test(t.slice(i.t.length + 2)))).filter(t => has.has(t))]); return un.filter(x => x[1].length); })());
 const repSeen = () => msList().filter(atlSeenT), repCh = T => REP().find(([, L]) => L.includes(T))[0], repU = T => (Object.entries(RF_CH).find(x => x[1] === repCh(T).id) || ["mcu"])[0];
 var repQ, repGrp, repUni, repFold, repGo = null, repP = {}; function repReset() { repQ = ""; repGrp = "ch"; repUni = "mcu"; repFold = {}; } repReset();
+
 const REP_GRP = [["ch", "Chapter"], ["yr", "Year"], ["who", "Involved"]], repShut = k => { const v = (repFold[repGrp] || {})[k]; return v == null ? repGrp === "who" : v; };
 // everyone on every report, as far as you've watched, read in one pass over the files. Someone with a file on both sides is one person
 function repPeople() { const N = {}, two = {};
@@ -16525,7 +16568,7 @@ const repYr = T => { const e = (DATA.timeline.find(x => x.t === T) || {}).era ||
 function renderRep() { const v = document.getElementById("collView"); if (collRec && DC.some(d => d.id === collRec)) { if (dcSeen(DC.find(d => d.id === collRec))) return renderDc(); collRec = null; } if (collRec) { if (repGo === collRec) msSide = 0; repGo = null; if (!atlSeenT(collRec)) { collRec = null; renderRep(); return; } v.innerHTML = msHTML(collRec); return; }
   repP = repPeople(); const n = repSeen().length, k = DC.filter(dcSeen).length;
   v.innerHTML = `<div class="co"><div class="co-top"><small>Mission records · Damage Control</small><p class="co-sub">${n} report${n === 1 ? "" : "s"}, ${k} incident${k === 1 ? "" : "s"} on file</p></div>
-    <div class="rf-tabs" role="tablist">${RF_UNI.map(x => `<button type="button" role="tab" aria-selected="${x[0] === repUni}" data-repu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
+    <div class="rf-tabs" role="tablist">${RF_UNI.map(x => `<button type="button" role="tab" aria-selected="${x[0] === repUni}"${ixTab("rep", x[0])} data-repu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
     ${n ? pgQ("repQ", "Search reports", repQ) : ""}<div class="rep-body">${repBody()}</div></div>`; }
 function repBody() { const q = qNorm(repQ.trim()), all = msList(), L = all.filter(T => atlSeenT(T) && repU(T) === repUni), N = state.repNew || {}, m = ixMode(), no = new Map(L.map(T => [T, REL_IX[T] ?? 1e6]));
   const row = T => { const e = DATA.timeline.find(x => x.t === T) || {}, c = repCh(T), k = msMark(T), n = repWho(T).length; return `<button type="button" class="cp-card" data-rep="${esc(T)}">${k || `<span class="cp-ph" aria-hidden="true">${esc(repInit(T))}</span>`}<span class="cp-tx"><b>${q.length > 1 ? qMark(T, q) : tnh(T)}${N[T] ? "" : '<i class="nw">NEW</i>'}</b><small>${[e.era, repGrp !== "ch" || q.length > 1 || m === "az" ? slNamed(c) && c.title : ""].filter(Boolean).map(esc).join(" · ") || "Undated"}</small><em>${m === "loss" ? `${repLoss(T)} lost` : `${n} personnel`}</em></span></button>`; };
@@ -16536,13 +16579,14 @@ function repBody() { const q = qNorm(repQ.trim()), all = msList(), L = all.filte
   if (!L.length) return '<p class="sr-empty">No data.</p>';
   if (q.length > 1) { const F = L.filter(T => repText(T).some(x => qNorm(x).includes(q))), I = DC.filter(d => dcU(d) === repUni && dcSeen(d) && [d.n, d.where, d.cls, dcYr(d.yr, d), ...dcNames(d), ...dcNames(d, 1), ...dcAka(d)].some(x => qNorm(x).includes(q)));
     return F.length + I.length ? (F.length ? `<section class="rf-sec"><div class="rf-sh rf-found"><span>Reports</span><em>${F.length}</em></div>${list(F)}</section>` : "") + inc(I, "Incidents") : '<p class="sr-empty">No data.</p>'; }
-  if (m === "az") return ixSortBar(1) + `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${L.length}</em></div>${list(L)}</section>`;
+  const top = ixTop("rep", L, T => T, list);
+  if (m === "az") return ixSortBar(1) + top + (L.length ? `<section class="rf-sec"><div class="rf-sh rf-found"><span>A–Z</span><em>${L.length}</em></div>${list(L)}</section>` : "");
   const keyz = T => repGrp === "ch" ? [repCh(T).id] : repGrp === "yr" ? [repYr(T)] : repWho(T), of = new Map(); L.forEach(T => keyz(T).forEach(k => { if (!of.has(k)) of.set(k, []); of.get(k).push(T); }));
   const val = A => m === "last" ? -Math.max(...A.map(T => no.get(T))) : m === "most" ? -A.length : m === "loss" ? -A.reduce((n, T) => n + repLoss(T), 0) : Math.min(...A.map(T => no.get(T)));
   const keys = [...of.keys()].sort((a, b) => repGrp === "ch" ? 0 : repGrp === "yr" ? !/^\d/.test(a) - !/^\d/.test(b) || (parseInt(a) || 0) - (parseInt(b) || 0) : val(of.get(a)) - val(of.get(b)) || ixName(a).localeCompare(ixName(b))); repFold[repGrp] = repFold[repGrp] || {};
   const nm = k => { if (repGrp !== "ch") return esc(k); const c = DATA.chapters.find(x => x.id === k); return (c.num ? "Ch. " + c.num + " " : "") + (slNamed(c) ? esc(c.title) : c.num ? "" : '<span class="sl-cl">[ Classified ]</span>'); };
-  return `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${REP_GRP.map(([k, l]) => `<button type="button" data-repg="${k}" aria-pressed="${k === repGrp}">${l}</button>`).join("")}</div></div>${ixSortBar(1)}
-    ${keys.map(k => { const A = of.get(k), shut = repShut(k); return `<section class="rf-sec${shut ? " shut" : ""}"><button type="button" class="rf-sh" data-repf="${esc(k)}" aria-expanded="${!shut}"><span>${nm(k)}</span>${shut && A.some(T => !N[T]) ? '<b class="nw">NEW</b>' : ""}<em>${A.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>${shut ? "" : list(A)}</section>`; }).join("")}`; }
+  return `<div class="rf-grp"><span>Group by</span><div class="rf-seg">${REP_GRP.map(([k, l]) => `<button type="button" data-repg="${k}" aria-pressed="${k === repGrp}">${l}</button>`).join("")}</div></div>${ixSortBar(1)}${top}
+    ${keys.map(k => { const A = of.get(k), shut = repShut(k); return `<section class="rf-sec${shut ? " shut" : ""}"><button type="button" class="rf-sh" data-repf="${esc(k)}" aria-expanded="${!shut}"><span>${nm(k)}</span><em>${A.length}</em><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>${shut ? "" : list(A)}</section>`; }).join("")}`; }
 document.getElementById("collView").addEventListener("input", ev => { if (ev.target.id !== "repQ") return; repQ = ev.target.value; const v = document.getElementById("collView"); v.querySelector(".pg-qx").hidden = !repQ; v.querySelector(".rep-body").innerHTML = repBody(); });
 document.getElementById("collView").addEventListener("keydown", ev => { if (ev.target.id === "repQ" && ev.key === "Enter") ev.target.blur(); });
 document.getElementById("collView").addEventListener("click", ev => { if (collMode !== "rep") return; const on = s => ev.target.closest(s), eat = f => { ev.stopImmediatePropagation(); haptic(8); f(); }; let e;
