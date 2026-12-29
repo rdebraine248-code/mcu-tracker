@@ -37,6 +37,8 @@ const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[
     Object.entries(AT_CASE).forEach(([key, e]) => { const [g, id, k] = key.split(':'), o = (g === 'A' ? ALLIES : g === 'C' ? COLLX : THREATS).find(x => x.id === id);   // a Collection object's steps are its own (C:)
       if (!o || !o.st[+k]) fail('At/Case on a missing step', key); (e.at || []).forEach(p => { if (!atPlace(p)) fail('At on a missing place', key + ' -> ' + p); });
       (e.cases || []).forEach(c => { if (!DC.find(d => d.id === c)) fail('Case on a missing report', key + ' -> ' + c); }); });
+    // the opening "In episode 7," is for the app alone and never shown, so a number further in would be the only one on screen
+    [['A', ALLIES], ['T', THREATS], ['C', COLLX]].forEach(([g, F]) => F.forEach(f => (f.st || []).forEach((x, k) => { if (/\b(?:episode|season) \d/i.test(stepTxt(x))) fail('an episode number inside a sentence', g + ':' + f.id + ':' + k + ': ' + x[0].slice(0, 140)); })));
     ALLIES.forEach(a => { if (a.rf && !THREATS.find(t => t.id === a.rf)) fail('Compound file hands over to a missing Raft file', a.id + ' -> ' + a.rf); });
     Object.keys(DOSSIERS).forEach(id => { if (!DATA.chars.find(c => c.id === id) && !DATA.chapters.find(c => c.id === id)) fail('character log for a missing box', id); });
     Object.entries(ATL_CITY).forEach(([c, C]) => { const host = ATLAS.earth.find(p => p.city === c); (host ? host.e : []).forEach(e => { const k = atlSpot(e[1]); if (k && !C.spots[k]) fail('city entry on a spot the map lacks', c + ': ' + e[1] + ' (' + e[0] + ')'); }); });

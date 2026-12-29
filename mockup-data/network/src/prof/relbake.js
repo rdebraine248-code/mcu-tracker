@@ -9,8 +9,14 @@ const H = JSON.parse(fs.readFileSync(__dirname + '/hub.json')), SL = JSON.parse(
 const BY_ID_ONLY = new Set(['white-vision', 'binary', 'wanda-maximoff-838', 'billy-maximoff-838', 'tommy-maximoff-838', 'christine-palmer-838', 'stephen-strange-838', 'maria-rambeau-838', 'reed-richards-838', 'karl-mordo-838',
   // the left-out characters (November 2026) who share a name with someone: their ties come by id (rel/uni/newfiles/extra_unfiled.json)
   'st-aisha-axton', 'st-kyle-assistant', 'st-kyle', 'st-philip-cabroni', 'st-philip', 'st-roy-bartender', 'st-roy-hardin', 'st-ruben-mackenzie', 'st-ruben',
-  'st-shirley', 'shirley-sagar-skrull', 'john-king', 'st-john-donnelly', 'jack-eternals', 'jack-hammer']);
+  'st-shirley', 'shirley-sagar-skrull', 'john-king', 'st-john-donnelly', 'jack-eternals', 'jack-hammer',
+  // Doomsday's two doubles: they had taken all of Iron Man's and Spider-Man's connections (found December 2026)
+  'tony-stark-1438', 'peter-parker-1127']);
 const ix = new Map(H.nodes.map((n, i) => [n[0], i]).filter(([, i]) => (H.nodes[i][10] || 'mcu') === 'mcu' && !BY_ID_ONLY.has(H.nodes[i][11])));   // relationships are Sacred Timeline ones, by name
+// two people of one name and neither on the list above: the later one would take the other's connections
+{ const by = new Map(); H.nodes.forEach(n => { if ((n[10] || 'mcu') === 'mcu' && !BY_ID_ONLY.has(n[11])) by.set(n[0], [...(by.get(n[0]) || []), n[11]]); });
+  const KNOWN = new Set(['Diego', 'Grace', 'Tomas', "O'Connor"]);   // looked at: each has their own (the by-name one is the later)
+  by.forEach((v, k) => { if (v.length > 1 && !KNOWN.has(k)) { console.error('SHARED NAME, connections would go to the last one: ' + k, v); process.exitCode = 1; } }); }
 const so = t => { { const m = /^(.*)#(\d+)$/.exec(t); if (m) { const b = so(m[1]); return b < 0 ? b : b + m[2] / 1000; } } let i = SL.indexOf(t); if (i < 0) i = SL.findIndex(x => x.startsWith(t + ' S') || x.startsWith(t + ':') || x.startsWith(t + ' (')); return i; };
 const KINDS = ['family', 'partner', 'friend', 'mentor', 'boss', 'ally', 'rival', 'enemy'];
 let ties = [], src = 'drafts';

@@ -56,3 +56,7 @@ reader would think something from another episode happens in N. Then:
 "Years later," or "later" inside one episode (a flashback, a jump in the same episode) is `ok`.
 `SAMPLE_epc.json` to `SAMPLE_epf.json` ask the same of every other live-action entry that tells more than one event. In the first 60 of `epb` 37 were wrong, so expect many. The commonest shape: "In episode 10, Reyes hides her part ..., but is shot dead" where only
 the last event is in 10. The pattern of a good `now`: "In episode 10, Reyes, who has hidden her part ..., admits it to Matt and is shot dead." Read the show's episodes in order and settle all entries of one show together.
+
+## The same question on connections (SAMPLE_netep.json)
+100 connections of live-action shows, drawn at random from the 2902 that tell more than one thing. A stage stands under its episode ("Daredevil S2#10" is the tenth of that season); `stage_before` and `stage_after` are the same pair's neighbours. For each part of the text: is it told or shown in that episode? **ok** if all is, or if the
+earlier part is plainly background ("Raina recruited him", "used to date"). **wrong** if an event of another episode is told as if it happened in this one, or a fact is wrong; then `field` "text" (or "title" if only the number is wrong), `old`, `now`. Season numbers count inside the season.
