@@ -13,7 +13,9 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (29 December 2026)
 
-- **main is at `87b7a42`, live** (29 December 2026; the owner: "If all the tests pass push it"). Nothing is waiting for "push". New in it, from the owner's "run that second thing to fix things", "Yes move him" and "Keep going":
+- **main is at `e1e6a3a`, live** (29 December 2026; the owner: "Push it"): `87b7a42` with Earth-1438's Atlas line reworded, nothing else. The 5 tests that cover it passed; a text change in one entry needs no full suite (owner). Nothing is waiting for "push".
+- **App text: short, trusting the reader** (owner, the same day, on a draft that explained the incursion and the distress call: "you don't have to be ... explicit, and every ... detail needs to be spelled out"). One or two plain sentences, the event and the payoff; name someone the title reveals.
+- **Before it, `87b7a42`** (29 December 2026; "If all the tests pass push it"). New in it, from the owner's "run that second thing to fix things", "Yes move him" and "Keep going":
   - Every live-action show connection that tells more than one event read against its episode: 2,803, of which 680 put right (with the sample before it, 2,903 and 700). The numbers and the kinds are in `mockup-data/audit2/gaps1229/GAPS.md`, "The second sample".
   - Mayor Morris in the Raft ("At large"). Earth-1438 and Earth-1127 on the Atlas's Multiverse map; the Incursions tab is the 52 worlds of its box only.
   - The Doomsday lines checked against a scene-by-scene summary; no stray capital after "In episode N,"; swapped connection cards on the right page.
@@ -37,6 +39,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 | main | what |
 |---|---|
+| `e1e6a3a` (29 December) | Earth-1438's Atlas line reworded |
 | `87b7a42` (29 December) | Every show connection read against its episode; Mayor Morris in the Raft; Doomsday's two lost Earths on the Multiverse map |
 | `b39872d` (29 December) | The gaps filled in every universe; the second accuracy pass; the two misplaced sets of connections |
 | `94a8715` (29 December) | The dock stands where the bottom of the phone is; Venom's bubble |
