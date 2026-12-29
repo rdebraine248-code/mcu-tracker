@@ -30,6 +30,7 @@ for f in sorted(glob.glob(H + 'OUT_*.json')):
                 c = {'text': x['text'], 'a_card': x['a_card_says_of_b'], 'b_card': x['b_card_says_of_a']}.get(fld)
                 if c is None or old not in c: bad.append((key, x['ids'], fld, 'old text not there', old[:70])); continue
                 T.append({**b, 'old': c, 'new': c.replace(old, now)})
+            elif x['kind'] in ('log', 'log row'): T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'log', fld, old, now))
             elif x['kind'] == 'map': T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'map', fld, old, now))
             else: REC.append({'key': key, 'file': x['file'], 'title': x['title'], 'text': x['text'], 'status': x['status'], 'holder': x['holder'], 'field': fld, 'old': old, 'now': now, 'why': why})
 # a text and its episode or kind of tie are one stage: the ones found by the old text go before the text itself is changed

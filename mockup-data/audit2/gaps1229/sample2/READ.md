@@ -38,3 +38,19 @@ Everything above on connections and on files holds. Each item's `kind` says whic
 earlier part reads as background; it is `wrong` when a reader would come away thinking something from another episode happens in N. Then give a `now` that tells what happens in N, with the earlier part as background
 ("who has ..."). An item can have several wrong lines: put each in `"lines": [{"field","old","now"}]`. Objects have no text of their own on when they are lost: judge status and holder only against what a source says.
 The wikis answer "too many requests" when asked too fast: one call at a time, a second or more between calls, and wait when told to. Save pages you fetch in your scratchpad so none is fetched twice.
+
+## The logs (`SAMPLE_logsa.json`, `SAMPLE_logsb.json`, `SAMPLE_logsc.json`): every paragraph of the story logs, the ones of one title together
+Each is what one title adds to a running story (`logs`: whose story it is told in; `title`: the film or show it retells). It reads as a short plot summary, so check it sentence by sentence against the title's own plot: who
+does it, in what order, what causes what, who is there, who dies and how, how it ends. The slips the sample found: the wrong person doing a thing (the Hulk filming what Rick Jones films), a name someone is given told as one
+he takes, a threat he never makes ("holds the world hostage"), a teacher too many. In `OUT`, for each wrong line give `"field": "text"`, `"old"` (only the words that change, exactly as they stand, enough of them to be found
+once) and `"now"`; several wrong lines go in `"lines"`. A paragraph that leaves things out is `ok`.
+Sources: MCU wiki film and episode pages (plot section), Wikipedia's plot, transcripts on disk (`/tmp/claude-0/s/012384828940/scratchpad/acc/tr/`), Marvel Database for the other universes.
+
+## One question on the live-action shows (`SAMPLE_epa.json`, `SAMPLE_epb.json`): does all of it happen in that episode?
+"In episode N," opens an entry with the latest episode it tells of. These are the entries that may join two episodes under that one number. For each, find which episode each part of the text happens in (`ep` is N; the count runs
+across the whole show where the title isn't split into seasons: `python3 ../kit/epno.py "EPISODE TITLE"` gives an episode's number in the app). `ok`: it all happens in N, or what is earlier already reads as background. `wrong`: a
+reader would think something from another episode happens in N. Then:
+- `"field": "text"`, `"old"`: the whole text, `"now"`: the same story, opening with N and what happens in N, the earlier part as background ("Jen, who joined the coven to unbind her magic, learns ..."), nothing of the story lost.
+- Where the earlier part is a story step of its own that `entry_before` doesn't tell, and there is no room for it as background, add `"earlier": {"ep": M, "text": "what happens in M", "status": "how it leaves them"}`: it becomes an entry of its own.
+- When the number is wrong altogether, the `now` carries the right one. If you notice a wrong fact on the way, correct it in the same `now` and say so in `problem`.
+"Years later," or "later" inside one episode (a flashback, a jump in the same episode) is `ok`.
