@@ -9,6 +9,7 @@ const BW_SLABS = (() => { let s = 20151; const r = () => (s = s * 16807 % 214748
   for (let i = 0; i < BWN; i++) { const y = 1 - (i + .5) / BWN * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996 + .5, c = v3.n([q * Math.cos(a) + (r() - .5) * .30, y + (r() - .5) * .30, q * Math.sin(a) + (r() - .5) * .30]), up = Math.abs(c[1]) > .9 ? [1, 0, 0] : [0, 1, 0], u = v3.n(v3.x(up, c)), w = v3.x(c, u), t = Math.PI / 2 + (r() - .5) * 1.5, ax = u.map((x, k) => x * Math.cos(t) + w[k] * Math.sin(t));
     const [la, lo] = BW_HOME[i].map(x => x * Math.PI / 180), h = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], cr = v3.x(c, h), sn = Math.hypot(...cr), to = sn < 1e-4 ? m3.ax([1, 0, 0], 0) : m3.ax(v3.n(cr), Math.atan2(sn, v3.d(c, h)));
     L.push({ c, ax, st: .22 + r() * .62, E: m3.mul(to, m3.ax(c, r() * 6.28)), r: [r(), r(), r(), r()] }); } return L; })();
+const BW_SUN = v3.n([-.74, .50, .34]), bwView = (turn, lean) => m3.mul(m3.ax([1, 0, 0], lean), m3.ax([0, 1, 0], turn));
 const BW_NOISE = `float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
   float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.)),f.x),f.y),f.z); }
   float f3(vec3 p){ float s=0.,a=.5; for(int i=0;i<6;i++){ s+=a*n3(p); p=p*2.03+17.1; a*=.5; } return s; }`;
@@ -34,7 +35,7 @@ const BW_BAKE = `precision highp float; varying vec2 u; uniform sampler2D E; uni
     // people: lights in clusters, near the coasts
     float ct=L*(1.-cd)*smoothstep(.56,.72,f3(q*6.+80.))*smoothstep(.62,.78,n3(q*120.)*.6+n3(q*61.)*.4); if(kd.x>2.5) ct=max(ct,smoothstep(.01,.05,ed)*smoothstep(.66,.84,n3(q*170.)*.60+f3(q*6.)*.50)); if(kd.x>2.5) tp=mix(vec3(.07,.08,.11),vec3(.34,.32,.34),pow(n3(q*150.),2.));
     c=c; gl_FragColor=M<.5?vec4(tp,clamp(ed*3.+.25,0.,1.)):vec4((id+.5)/${BWN}.,H,ct,f3(p*5.+90.)); }`;
-const BW_BALLFS = `precision highp float; varying vec2 u; uniform vec2 R; uniform vec3 C,L; uniform mat3 Vw; uniform float T,Heat,Grn,Atm,Lo,Al,Dk; uniform sampler2D A,B; uniform mat3 Sm[${BWN}]; uniform vec4 Sp[${BWN}]; uniform vec3 Sc[${BWN}]; const vec2 px=vec2(1./2048.,1./1024.);
+const BW_BALLFS = `precision highp float; varying vec2 u; uniform vec2 R; uniform vec3 C,L; uniform mat3 Vw; uniform float T,Heat,Grn,Atm,Lo,Al,Dk; uniform sampler2D A,B; const vec2 px=vec2(1./2048.,1./1024.);
   vec2 eq(vec3 d){ return vec2(atan(d.x,d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.1415927+.5); }
   float hit(vec3 o,vec3 d,float r,float far){ float b=dot(o,d),c=dot(o,o)-r*r,s=b*b-c; return s<0.?-1.:-b+far*sqrt(s); }
   float vein(vec3 n,float k){ float a=texture2D(B,eq(normalize(n.yzx+.0))).a, b=texture2D(B,eq(normalize(n.zxy))).a; return a*.6+b*.4; }
@@ -45,29 +46,20 @@ const BW_BALLFS = `precision highp float; varying vec2 u; uniform vec2 R; unifor
     else { float s1=texture2D(B,fract(e*vec2(7.,3.5))).g, s2=texture2D(B,fract(e*vec2(23.,11.))).g, s=smoothstep(.15,.75,s1*.45+s2*.55); vec3 rk=mix(vec3(.05,.04,.035),vec3(.46,.35,.29),s)*exp(-dp*.52); c=rk*(.012+1.0*day); c+=vec3(.08,.40,.06)*Grn*(dp/3.)*.12*smoothstep(.56,.68,vein(n,1.)); }
     float ee=max(0.,(a.a-.25)/3.), bn=dp>.5?hot*(.16+.60*b.g):max(exp(-ee*mix(70.,9.,hot))*hot*1.25,smoothstep(.80,1.,hot)*.75); c=mix(c*(1.-.35*hot),mix(vec3(.62,.09,.015),vec3(1.,.66,.26),smoothstep(.30,.95,bn*(.55+.75*b.g))),clamp(bn,0.,1.)); return c; }
   void main(){ vec2 q=vec2(u.x*R.x,(1.-u.y)*R.y)-C.xy; q.y=-q.y; q/=C.z; float r2=dot(q,q), rl=sqrt(r2); vec4 o=vec4(0.); vec3 vo=vec3(q,4.), vd=vec3(0.,0.,-1.); float best=99.; vec3 col=vec3(0.); float cov=0.;
-#ifdef LOOSE
-    vec3 po=vo*Vw, pd=vd*Vw;
-    for(int i=0;i<${BWN};i++){ vec4 sp=Sp[i]; if(sp.w<0.) continue; vec3 so=(po-sp.xyz)*Sm[i], sd=pd*Sm[i]; vec3 cc=so-Sc[i]*.94; if(length(cc-sd*dot(cc,sd))>.86) continue; float want=float(i)+.5;
-      for(int k=0;k<5;k++){ float fk=float(k), rr=k<4?1.-fk*.032:.904, t=hit(so,sd,rr,k<4?-1.:1.); if(t<0.||t>best) continue; vec3 n=(so+sd*t)/rr; vec2 e=eq(n); if(abs(texture2D(B,e).r*${BWN}.-want)>.5) continue; float ed=(texture2D(A,e).a-.25)/3.; if(ed<fk*.003) continue; best=t; mat3 M=Vw*Sm[i]; col=slab(n,M*(k<4?n:-n),k<4?fk:3.,sp.w,M); cov=1.; if(k==0) break; } }
-    if(Dk>0.){ float t=hit(vo,vd,.90*Dk,-1.); if(t>0.&&t<best){ vec3 N=(vo+vd*t)/(.90*Dk); col=floorC(N*Vw,smoothstep(-.1,.4,dot(N,L))); col*=.35+.65*N.z; cov=1.; } }
-#else
     if(r2<1.){ float t0=0.; for(int k=0;k<12;k++){ float dp=float(k)*.0085, rr=1.-dp; if(r2>rr*rr) break; vec3 N=vec3(q,sqrt(rr*rr-r2))/rr, n=N*Vw; float ed=(texture2D(A,eq(n)).a-.25)/3.; float rg=texture2D(B,fract(eq(n)*vec2(19.,9.))).g; if(ed>-dp*(.20+.75*rg)){ col=slab(n,N,k==0?0.:.5+float(k)*.24,0.,Vw); cov=1.; break; } }
       if(cov<.5){ vec3 N=vec3(q,sqrt(max(0.,.81-r2)))/.9; if(r2<.81) col=floorC(N*Vw,smoothstep(-.1,.4,dot(N,L)))*(.45+.55*N.z); else col=vec3(.01,.016,.02); // the far lip throws its shadow on it
         cov=1.; } }
-#endif
     float edge=1.-smoothstep(1.-1.6/C.z,1.,rl); 
-#ifndef LOOSE
     cov*=edge;
-#endif
     vec3 Nr=vec3(q/max(rl,1e-4),0.); float sun=smoothstep(-.25,.75,dot(Nr,normalize(vec3(L.xy,.0)))); if(rl<1.){ float z=sqrt(1.-r2), fr=pow(1.-z,2.6), dl=dot(vec3(q,z),L); col+=vec3(.26,.74,.86)*fr*(.02+.95*smoothstep(-.05,.5,dl))*Atm; float gr=smoothstep(.52,.64,texture2D(B,eq(vec3(q,z)*Vw)).a); col+=vec3(.05,.50,.10)*fr*gr*Grn*Atm*smoothstep(-.5,.2,dl); }
     float d=max(rl-1.,0.); vec3 air=vec3(.30,.78,.92)*(exp(-d*95.)*.80+exp(-d*24.)*.13)*sun*Atm*step(1.-1.6/C.z,rl); float dk=.90*max(Dk,.02); vec3 ht=vec3(1.,.34,.07)*exp(-max(rl-dk,0.)*4.6)*Heat*Dk*.46; float am=max(max(air.r,air.g),air.b);
     col=1.-exp(-col*2.05); col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.22); col=max(col,0.); vec3 c=col*cov+(air+ht)*(1.-cov); float al=max(cov,min(1.,max(am,ht.r))); gl_FragColor=vec4(c,al)*Al; }`;
 function bwGL(cv) {
-  const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return null;
-  const prog = (fs, df = "") => { const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error("bw " + gl.getShaderInfoLog(x)); return x; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a; varying vec2 u; void main(){ u=a*.5+.5; gl_Position=vec4(a,0.,1.); }")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, df + fs)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p); const L = {}; return { p, u: n => n in L ? L[n] : (L[n] = gl.getUniformLocation(p, n)) }; };
+  const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!gl) return null;
+  const prog = (fs, vs, at) => { const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error("bw " + gl.getShaderInfoLog(x)); return x; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || "attribute vec2 a; varying vec2 u; void main(){ u=a*.5+.5; gl_Position=vec4(a,0.,1.); }")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); (at || ["a"]).forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const L = {}; return { p, u: n => n in L ? L[n] : (L[n] = gl.getUniformLocation(p, n)) }; };
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tex = (w, h, src) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); src ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, src || w === 2048 && (w & w - 1) === 0 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return t; };
-  return { gl, prog, tex, free: () => { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } };
+  return { gl, prog, tex, buf, free: () => { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } };
 }
 // one planet for the whole app, drawn wherever it's wanted
 function bwPlanet(W, H, k) {
@@ -76,13 +68,11 @@ function bwPlanet(W, H, k) {
   const E = K.tex(0, 0, ec), bake = K.prog(BW_BAKE), fb = gl.createFramebuffer(), A = K.tex(2048, 1024), B = K.tex(2048, 1024); gl.useProgram(bake.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E); gl.uniform1i(bake.u("E"), 0);
   BW_SLABS.forEach((s, i) => { gl.uniform4f(bake.u(`C[${i}]`), ...s.c, s.st); gl.uniform3f(bake.u(`X[${i}]`), ...s.ax); gl.uniformMatrix3fv(bake.u(`Er[${i}]`), false, s.E); gl.uniform4f(bake.u(`Q[${i}]`), i === 12 ? 1 : i === 9 ? 2 : i === 21 ? 3 : 0, i === 12 || i === 21 ? .05 : .30 + .70 * s.r[0], 0, i === 3 ? 1 : 0); });
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, 2048, 1024); [A, B].forEach((t, i) => { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.uniform1f(bake.u("M"), i); gl.drawArrays(gl.TRIANGLES, 0, 3); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const P = {}, get = l => P[l] || (P[l] = K.prog(BW_BALLFS, l ? "#define LOOSE\n" : ""));
-  // o: at [x, y, radius], turn, lean, heat, green, air, lights, alpha; loose: a function giving each slab's place { m, p, hot } while it's being built
-  const draw = o => { const lz = !!o.loose, p = get(lz ? 1 : 0), w = o.W || W, h = o.H || H; gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(p.p); const f = (n, ...x) => gl["uniform" + x.length + "f"](p.u(n), ...x);
+  let ball = null;
+  // o: at [x, y, radius], turn, lean, heat, green, air, lights, alpha. over: drawn on top of what's there already
+  const draw = o => { const p = ball || (ball = K.prog(BW_BALLFS)), w = o.W || W, h = o.H || H, f = (n, ...x) => gl["uniform" + x.length + "f"](p.u(n), ...x); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.DEPTH_TEST); if (o.over) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B); gl.uniform1i(p.u("A"), 0); gl.uniform1i(p.u("B"), 1);
-    f("R", w, h); f("C", ...o.at); f("L", ...v3.n(o.sun || [-.74, .50, .34])); f("T", o.t || 0); f("Heat", o.heat || 0); f("Grn", o.green ?? 1); f("Atm", o.air ?? 1); f("Lo", o.lights ?? 1); f("Al", o.alpha ?? 1); f("Dk", o.core ?? 1);
-    gl.uniformMatrix3fv(p.u("Vw"), false, m3.mul(m3.ax([1, 0, 0], o.lean ?? .30), m3.ax([0, 1, 0], o.turn || 0)));
-    if (lz) BW_SLABS.forEach((s, i) => { const z = o.loose(s, i); gl.uniform3f(p.u(`Sc[${i}]`), ...s.c); if (!z) { gl.uniform4f(p.u(`Sp[${i}]`), 0, 0, 0, -1); return; } gl.uniform4f(p.u(`Sp[${i}]`), ...z.p, z.hot); gl.uniformMatrix3fv(p.u(`Sm[${i}]`), false, z.m); });
-    gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  return { cv, draw, free: K.free, W, H, k };
+    f("R", w, h); f("C", ...o.at); f("L", ...BW_SUN); f("T", o.t || 0); f("Heat", o.heat || 0); f("Grn", o.green ?? 1); f("Atm", o.air ?? 1); f("Lo", o.lights ?? 1); f("Al", o.alpha ?? 1); f("Dk", 1);
+    gl.uniformMatrix3fv(p.u("Vw"), false, bwView(o.turn || 0, o.lean ?? .30)); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); };
+  return { cv, draw, free: K.free, W, H, k, K, A, B, fb };
 }
