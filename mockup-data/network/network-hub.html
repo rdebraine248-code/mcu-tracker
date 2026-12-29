@@ -95,6 +95,7 @@ h1{ pointer-events:auto; display:inline-block; -webkit-user-select:none; user-se
 header #hSearch{ display:flex; align-items:center; gap:10px; width:100%; margin:12px 0 0; padding:11px 14px; border:1px solid #2A3140; border-radius:12px; background:#121826; color:#7C8AA5; font:15px/1.2 var(--body); text-align:left; cursor:text; pointer-events:auto; }
 header #hSearch svg{ flex:none; color:#8EA2C2; } header #hSearch:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
 .unis{ display:flex; gap:8px; overflow-x:auto; margin:12px -20px 2px; padding:0 20px 2px; scrollbar-width:none; pointer-events:auto; } .unis::-webkit-scrollbar{ display:none; }
+.unis{ transition:opacity .25s ease; } .unis.under{ opacity:0; pointer-events:none; }
 .unis button{ flex:0 0 auto; border:1px solid #2A3140; border-radius:999px; padding:8px 14px; background:#1A2030; color:#EEF1F6; font:500 14.5px var(--body); cursor:pointer; touch-action:manipulation; }
 .unis button[aria-selected="true"]{ background:#EEF1F6; color:#0B1019; border-color:#EEF1F6; }
 /* a universe with someone you haven't seen there yet wears the app's new dot, as Story's mode buttons do */
@@ -762,6 +763,8 @@ self.cardReady = true;   // home() runs while the page starts, before the card's
 const settle = top => { card.style.transition = '';
   if (top > card._ct - 48) { if (!cardBig) return; card.style.top = card._ct + 'px'; const k = card._k = (card._k || 0) + 1; setTimeout(() => { if (card._k === k && !cd) setBig(false); }, 330); }
   else setBig(true, top < TOPMIN + 48 ? TOPMIN : top); };
+// raised over the universes' tabs, the card hides them: the row runs to the screen's edge, so the last one stuck out from behind it (owner's picture, 29 December 2026)
+new MutationObserver(() => { const u = document.querySelector('.unis'); u.classList.toggle('under', card.classList.contains('big') && card.classList.contains('on') && !landOn() && (parseFloat(card.style.top) || TOPMIN) < u.getBoundingClientRect().bottom); }).observe(card, { attributes: true, attributeFilter: ['class', 'style'] });
 const dragStart = y => { moreFill(); card._k = (card._k || 0) + 1; if (!cardBig) card._ct = cardTop(); cd = { y, t: cardTop(), on: false }; };
 const dragMove = y => { if (!cd) return false; const dy = y - cd.y; if (!cd.on && Math.abs(dy) < 6) return false; if (!cd.on) { cd.on = true; card.style.transition = 'none'; }
   const top = Math.max(TOPMIN, cd.t + dy);
