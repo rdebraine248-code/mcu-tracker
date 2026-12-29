@@ -55,7 +55,7 @@ def season(title, ep):
     if title in SEAS and ep and f'{title} S1' in HUB['titles']:
         k = 0
         for q, c in enumerate(SEAS[title]):
-            if ep <= k + c: return f'{title} S{q + 1}', ep
+            if ep <= k + c: return f'{title} S{q + 1}', ep - k   # the Network counts inside the season
             k += c
     return title, ep
 uni = []; pair = {}

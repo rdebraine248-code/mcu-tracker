@@ -15,5 +15,5 @@ cp out/main.html out/root/index.html && export ROOT=$PWD/out/root
 (cd network/src/prof && node hub2.js 2>&1 | tail -1 && node ord.js >/dev/null && node mapx.js >/dev/null && node relbake.js 2>&1 | tail -1 && node bake.js 2>&1 | tail -1 && cp ../network-hub.html ../../network-hub.html)
 python3 build_tb.py "$1" 2>&1 | grep -iE "error|bytes" || true
 python3 -I -c "import json;H=json.load(open('network/src/prof/hub.json'));print(len(H['nodes']),'people')"
-rm -rf out/mainroot && python3 mainsplit.py out/main.html out/mainroot >/dev/null && cp ../*.png ../manifest.webmanifest ../sw.js out/mainroot/ && cp network/network-hub.html out/mainroot/network.html
+rm -rf out/mainroot && python3 mainsplit.py out/main.html out/mainroot >/dev/null && cp ../*.png ../manifest.webmanifest ../sw.js out/mainroot/ && cp network/network-hub.html out/mainroot/network.html && cp network/network-hub.html out/root/network.html   # out/root had the Network of the build before
 echo ready

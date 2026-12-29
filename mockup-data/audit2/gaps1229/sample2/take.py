@@ -22,17 +22,29 @@ for f in sorted(glob.glob(H + 'OUT_*.json')):
                 if fld == 'yr': T.append({'in': 'app', 'at': x['id'], 'field': 'yr', 'old': x['yr'], 'new': int(now), 'why': why}); continue
                 full = [t for t in ([x[fld]] if fld in ('cause', 'out', 'where') else [a if isinstance(a, str) else a[0] for a in x['loss'] + x['fall']]) if old in t]
                 if len(full) != 1: bad.append((key, x['id'], fld, 'old text found', len(full), old[:70])); continue
-                T.append({'in': 'app', 'at': x['id'], 'old': full[0], 'new': full[0].replace(old, now), 'why': why})
+                T.append({'in': 'app', 'at': x['id'], 'old': full[0], 'new': full[0].replace(old, now), 'sub': (old, now), 'why': why})
             elif x['kind'] == 'connection':
                 b = {'in': 'net', 'pair': x['ids'], 'title': x['title'], 'why': why}
                 if fld == 'title': T.append({**b, 'old': x['text'], 'ep': int(re.search(r'#(\d+)', now)[1])}); continue
                 if fld == 'tie': T.append({**b, 'old': x['text'], 'kind': now}); continue
                 c = {'text': x['text'], 'a_card': x['a_card_says_of_b'], 'b_card': x['b_card_says_of_a']}.get(fld)
                 if c is None or old not in c: bad.append((key, x['ids'], fld, 'old text not there', old[:70])); continue
-                T.append({**b, 'old': c, 'new': c.replace(old, now)})
-            elif x['kind'] in ('log', 'log row'): T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'log', fld, old, now))
-            elif x['kind'] == 'map': T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'map', fld, old, now))
+                T.append({**b, 'old': c, 'new': c.replace(old, now), 'sub': (old, now)})
+            elif x['kind'] in ('log', 'log row'): T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'sub': (old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'log', fld, old, now))
+            elif x['kind'] == 'map': T.append({'in': 'app', 'old': x['text'], 'new': x['text'].replace(old, now), 'sub': (old, now), 'why': why}) if fld == 'text' and old in x['text'] else bad.append((key, 'map', fld, old, now))
             else: REC.append({'key': key, 'file': x['file'], 'title': x['title'], 'text': x['text'], 'status': x['status'], 'holder': x['holder'], 'field': fld, 'old': old, 'now': now, 'why': why})
+# several lines on one text are one correction
+ONE = {}; T2 = []
+for t in T:
+    k = (t['in'], t.get('at'), tuple(t.get('pair', [])), t.get('title'), t['old']) if 'sub' in t else None; sub = t.pop('sub', None)
+    if k in ONE:
+        o = ONE[k]
+        if sub[0] in o['new']: o['new'] = o['new'].replace(*sub); o['why'] += ' ' + t['why']
+        else: bad.append(('second line on one text', sub[0][:80]))
+    else:
+        T2.append(t)
+        if k: ONE[k] = t
+T = T2
 # a text and its episode or kind of tie are one stage: the ones found by the old text go before the text itself is changed
 T.sort(key=lambda t: t['in'] == 'net' and 'new' in t)
 # several lines on one entry are one fix, in the shape of fixes.json's "steps"

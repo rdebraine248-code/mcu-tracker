@@ -8,7 +8,11 @@ const fs = require('fs');
 const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null, FULL = process.argv.includes('--full');
 (async () => {
   const { browser, page, errs } = await open({ state: { entered: 1, booted: 1, orderPicked: 1 } });
-  const R = await page.evaluate(FULL => {
+  // the titles the Network's connections stand under: a season's own title counts inside that season ("X-Men '97 S2#2")
+  const netF = require('path').join(process.env.ROOT || '/home/user/mcu-tracker', 'network.html');
+  const NETT = fs.existsSync(netF) ? [...fs.readFileSync(netF, 'utf8').matchAll(/"titles":(\[(?:"(?:[^"\\]|\\.)*",?)*\])/g)].flatMap(m => JSON.parse(m[1])) : [];
+  if (!NETT.length) { console.log('no Network titles found at ' + netF); process.exit(1); }
+  const R = await page.evaluate(([FULL, NETT]) => {
     const fails = {}, flags = {}, fail = (k, v) => (fails[k] = fails[k] || []).push(v), flag = (k, v) => (flags[k] = flags[k] || []).push(v);
     // ---------- every title the app knows
     const T = new Set();
@@ -21,6 +25,7 @@ const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[
     // ---------- 1. every tag points at a title (and an episode) the app has
     const tagOf = (where, t) => { if (!known(t)) fail('unknown title or episode', where + ' -> ' + t); };
     [['A', ALLIES], ['T', THREATS], ['C', COLLX]].forEach(([g, F]) => F.forEach(o => (o.st || []).forEach((x, k) => tagOf(g + ':' + o.id + ':' + k, stepT(x)))));
+    NETT.forEach(t => { if (/#\d+$/.test(t)) tagOf('network', t); });
     const allPlaces = []; Object.entries(ATLAS).forEach(([v, L]) => L.forEach(p => { if (p.city) atlPlaces('city', p.city).forEach(q => allPlaces.push(['city:' + p.city, q])); else if (!p.uni) allPlaces.push([v, p]); }));
     Object.entries(ATLAS_UNI).forEach(([u, U]) => U.places.forEach(p => { if (!p.uni) allPlaces.push(['uni:' + u, p]); }));
     allPlaces.forEach(([m, p]) => (p.e || []).forEach((e, i) => { tagOf('atlas ' + m + ':' + p.id + ':' + i, e[0]); if (e[3]) tagOf('atlas ' + m + ':' + p.id + ':' + i + ' (also)', e[3]); }));
@@ -92,7 +97,7 @@ const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[
     }
     const n = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.length]));
     return { titles: T.size, texts: texts.length, sweep, failCounts: n(fails), flagCounts: n(flags), fails, flags };
-  }, FULL);
+  }, [FULL, NETT]);
   if (out) fs.writeFileSync(out, JSON.stringify(R, null, 1));
   console.log(JSON.stringify({ titles: R.titles, texts: R.texts, sweep: R.sweep, fails: R.failCounts, flags: R.flagCounts }, null, 1));
   Object.entries(R.fails).forEach(([k, L]) => { console.log('\nFAIL ' + k + ' (' + L.length + ')'); L.slice(0, 12).forEach(x => console.log('  ' + x)); });
