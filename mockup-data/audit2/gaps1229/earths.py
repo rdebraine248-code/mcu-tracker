@@ -12,7 +12,7 @@ T = {}
 for n, ts in {'92131': "X-Men: The Animated Series|X-Men '97|Spider-Man (1994)", '6799': 'Spider-Man (1967)', '26496': 'The Spectacular Spider-Man', '751263': 'Spider-Man Unlimited', '86445': 'Your Friendly Neighborhood Spider-Man',
     '96283': 'Spider-Man (2002)|Spider-Man 2|Spider-Man 3', '120703': 'The Amazing Spider-Man|The Amazing Spider-Man 2', '688B': 'Venom|Venom: Let There Be Carnage|Venom: The Last Dance|Morbius|Madame Web|Kraven the Hunter', '1610B': 'Spider-Man: Into the Spider-Verse',
     '62533': 'Spider-Noir', '26320': 'Blade|Blade II|Blade: Trinity|Blade: The Series', '701306': 'Daredevil (2003)|Elektra', '58732': 'The Punisher (2004)', '121698': 'Fantastic Four (2005)|Fantastic Four: Rise of the Silver Surfer',
-    '199999': 'Cloak & Dagger|Runaways|Inhumans|Agents of S.H.I.E.L.D.', '16828': 'Team Thor, Team Thor: Part 2 & Team Darryl', '89521': 'Marvel Zombies', '41578': 'X-Men (2000)|X2|X-Men: The Last Stand|X-Men Origins: Wolverine|The Wolverine|X-Men: First Class|The New Mutants',
+    '199999': 'Cloak & Dagger|Runaways|Inhumans|Agents of S.H.I.E.L.D.|Agents of S.H.I.E.L.D.: Slingshot', '16828': 'Team Thor, Team Thor: Part 2 & Team Darryl', '89521': 'Marvel Zombies', '41578': 'X-Men (2000)|X2|X-Men: The Last Stand|X-Men Origins: Wolverine|The Wolverine|X-Men: First Class|The New Mutants',
     '10005': 'X-Men: Apocalypse|Dark Phoenix|Deadpool|Deadpool 2', '17315': 'Logan'}.items():
     for t in ts.split('|'): T[t] = n
 END = {'mightiest': '51825', 'killmonger': '32938', 'casino': '625', 'nova': '625', 'emergence': 'TRN1494', 'mech': 'TRN1491', '1991': 'TRN1493', '1872': 'TRN1495', 'christmas': 'TRN1090', 'conquistador': '43166', 'chronicom': '199999', 'trn': '10005', 'hollywood': 'TRN1492', 'carter': '82111'}
@@ -20,7 +20,9 @@ WHO = {'by-atahraks': '43166', 'by-jiayi': 'TRN1092', 'by-zombie-khonshu': '8952
     'sv-c-weber': '1610B', 'sv-calleros': '1610B', 'sv-vanessa-fisk-itsv': '1610B', 'sv-atsv-hobie-guitar': '138B', 'sv-atsv-jess-motorcycle': '332', **json.load(open(H + 'earth_who.json'))}
 GUEST = re.compile(r'Avengers: Doomsday|Deadpool & Wolverine|No Way Home|Multiverse of Madness|Secret Wars')   # titles people visit from their own world
 base = lambda t: re.sub(r' S\d.*$', '', re.sub(r'#.*', '', t or ''))
-for i in ('elena-chavez', 'amalia-chavez'): E[i] = {'earth': None, 'source': "none: America Chavez's home world is never numbered, as on her own file"}
+# Sacred Timeline files (no sv-, fox-, pr- or by- in front) are on Earth-199999 unless WHO says otherwise: Doom, the Four and their things are Earth-828's, and "null" is a world never numbered
+for i, w in WHO.items():
+    if not re.match(r'(sv|fox|pr|by)-', i) and w != 'none': E[i] = {'earth': None if w == 'null' else 'Earth-' + w, 'source': 'gaps1229/earths.py: ' + ('none: its world is never numbered' if w == 'null' else 'its world, by the Marvel Database')}
 left = []; n = collections.Counter()
 for k, i, grp, ts in ALL:
     if i in E or grp or not re.match(r'(sv|fox|pr|by)-', i): continue
