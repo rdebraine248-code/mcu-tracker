@@ -7,7 +7,8 @@ How: every title and episode page on the MCU wiki (608 pages; its lists of cast,
 
 ## Accuracy
 100 random entries from people's records (60 from the files written in November, which no sample had covered; 40 from the rest), read beside the wiki: 0 wrong, 4 with no page to check against (Gretch, Mr. Taylor, Jocasta's ambush of Paladin, Katerina Wells's death). 0 of 96 still allows up to about 3% wrong. Earlier samples of 600 a part: 0 to 1.5%.
-Not sampled: the Sony and Fox files, the logs, reports, Atlas and Network since November.
+The other universes (29 December): 108 random entries from the Sony, Fox, Pruned and cartoon files (people and objects), read against the film wikis, Marvel Database and transcripts: 1 wrong (Harry Heck in The Punisher (2004) isn't killed "in a car shootout"; fixed in `fixes.json`), 1 to settle (the thing Doctor Doom gives the Thing in Spider-Man (1994): the app says watch, Marvel Database lists a "Power Separator Bracelet").
+Not sampled: the logs, reports and Network since November.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
 - ~~Captain Marvel, mid-credits; Black Widow, post-credits; Spider-Man: Brand New Day, credits scene~~ **Wrong: these were never missing.** The entries were there all along; the test profile ("everything watched") didn't tick the credits-scene rows, so it hid them. Fixed in `tour/tour.js`

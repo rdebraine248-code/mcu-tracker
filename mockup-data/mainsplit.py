@@ -8,7 +8,7 @@ src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 L = open(src, encoding='utf8').read().split('\n')
 MOVE = ('const COLLX = ', 'const THREATS = ', 'const ALLIES = ', 'const IDMOVE = ', 'const EPS = ',
         # 27 December 2026: the new eggs' own drawings took the page to 4.48 MB, so more of what's only data went over (back to 3.59 MB)
-        'const DOSSIERS = ', 'const AT_CASE = ', 'const EMBLEMS = ', 'const EPTAGS = ', 'const FILEX = ', 'const STEP_AUDIT = ')
+        'const DOSSIERS = ', 'const AT_CASE = ', 'const EMBLEMS = ', 'const EPTAGS = ', 'const FILEX = ', 'const STEP_AUDIT = ', 'const STEP_ADD = ')
 idx = [n for n, l in enumerate(L) if l.startswith(MOVE)]
 assert len(idx) == len(MOVE), ('expected one line each', [L[n][:30] for n in idx])
 opens = [n for n, l in enumerate(L) if l.strip() == '<script>' and n < idx[0]]

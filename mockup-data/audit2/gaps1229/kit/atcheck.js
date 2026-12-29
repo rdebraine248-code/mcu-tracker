@@ -1,0 +1,4 @@
+// every file's entries with the places and cases under them, everything watched: ROOT=<built app> node atcheck.js out.json. Compare two builds with atdiff.py
+const { start } = require('/home/user/mcu-tracker/mockup-data/tour/tour.js'), fs = require('fs');
+(async () => { const { p } = await start(432, 936, {}); const r = await p.evaluate(() => { const o = {}; [['A', ALLIES], ['T', THREATS], ['C', COLLX]].forEach(([g, L]) => L.forEach(f => { o[g + ':' + f.id] = f.st.map((x, i) => { const e = AT_CASE[g + ':' + f.id + ':' + i] || {}; return [x[0], x[1], x[2] || '', x[3] || '', e.at || [], e.cases || []]; }); })); return o; });
+  fs.writeFileSync(process.argv[2], JSON.stringify(r)); console.log(Object.keys(r).length, 'files', Object.values(r).reduce((a, x) => a + x.length, 0), 'entries'); process.exit(0); })().catch(e => { console.log('FAIL', e.message.slice(0, 400)); process.exit(1); });

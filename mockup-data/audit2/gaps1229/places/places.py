@@ -223,6 +223,13 @@ added = new = 0
 for m, i, e in A:
     B, s, z = rows(m); hit = [k for k in range(s + 1, z) if B[k].startswith('{') and (load(B[k])['id'] == i or load(B[k])['n'].upper() == i)]
     assert len(hit) == 1, (m, i, hit); p = load(B[hit[0]]); p['e'] += e; added += len(e); B[hit[0]] = J(p) + (',' if B[hit[0]].rstrip().endswith(',') else '')
+# VisionQuest's London scenes had been put on the 2005 Fantastic Four films' London; they belong on the main Earth's (found 29 December 2026)
+REWORD = {'VisionQuest#7': ('', "In 1939 Phineas Horton sells his estate outside London to build J.I.M., and now Paladin brings Vision there and the Client's men blow up his van."),
+          'VisionQuest#8': ('', "At the Horton estate, Ultron kills Virgil Horton and sends nanobots at London, until Vision talks him down and Tommy and Billy revive Vision."),
+          'VisionQuest#3': ('', "Hiding at a motel, Tommy reboots the dying Vision in its pool, while the Butcherbird Killer corners Paladin in a victim's penthouse.")}
+def line(m, i): B, s, z = rows(m); return B, next(k for k in range(s + 1, z) if B[k].startswith('{') and load(B[k])['id'] == i)
+B, k = line('ff', 'london'); ff = load(B[k]); mv = [x for x in ff['e'] if x[0].startswith('VisionQuest')]; ff['e'] = [x for x in ff['e'] if x not in mv]; B[k] = J(ff) + (',' if B[k].rstrip().endswith(',') else '')
+B, k = line('earth', 'london'); ld = load(B[k]); ld['e'] = [x for x in ld['e'] if not x[0].startswith('VisionQuest')] + [[x[0], *REWORD.get(x[0], x[1:3])] for x in mv]; B[k] = J(ld) + (',' if B[k].rstrip().endswith(',') else ''); assert len(mv) == 7
 for w, (k, m) in W.items():
     B, s, z = rows('multi'); h = next(q for q in range(s + 1, z) if B[q].startswith('{') and load(B[q])['id'] == w); p = load(B[h]); old = p['e']; assert old
     used = set(); pl = []
