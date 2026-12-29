@@ -17,8 +17,8 @@ N = [
  ('animx', 'ax-arctic', 'The Canadian Arctic', 'Canada', [67.5, -66], [
    [T+'#6', '', "An Inuit camp takes Wolverine in, until Sabretooth burns it down and ties the villagers to an ice bridge rigged to explode."],
    [X+'#15', 'Weapon X', "Wolverine takes his old team to a Weapon X lab overrun by the Brood, and he gets his adamantium back before it explodes."]]),
- ('animx', 'ax-africa', "Mjnari's village", 'Near Mount Kilimanjaro, Tanzania', [-3.07, 37.35], [
-   [T+'#16', '', "The Shadow King takes over Storm's godson Mjnari and then Storm herself, until Mjnari lures him back into the astral plane."]]),
+ ('animx', 'ax-africa', "MjNari's village", 'Near Mount Kilimanjaro, Tanzania', [-3.07, 37.35], [
+   [T+'#16', '', "The Shadow King takes over Storm's godson MjNari and then Storm herself, until MjNari lures him back into the astral plane."]]),
  ('animx', 'ax-alberta', 'Alberta', 'Canada', [53.6, -116.2], [
    [T+'#18', '', "Alpha Flight captures Wolverine for the Canadian government, then turns on its orders and helps him escape."],
    [T+'#61', 'Weapon X', "Wolverine goes back to the ruins of the Weapon X lab and learns that many of his memories were faked there."]]),

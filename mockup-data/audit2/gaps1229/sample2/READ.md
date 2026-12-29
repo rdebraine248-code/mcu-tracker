@@ -54,3 +54,5 @@ reader would think something from another episode happens in N. Then:
 - Where the earlier part is a story step of its own that `entry_before` doesn't tell, and there is no room for it as background, add `"earlier": {"ep": M, "text": "what happens in M", "status": "how it leaves them"}`: it becomes an entry of its own.
 - When the number is wrong altogether, the `now` carries the right one. If you notice a wrong fact on the way, correct it in the same `now` and say so in `problem`.
 "Years later," or "later" inside one episode (a flashback, a jump in the same episode) is `ok`.
+`SAMPLE_epc.json` to `SAMPLE_epf.json` ask the same of every other live-action entry that tells more than one event. In the first 60 of `epb` 37 were wrong, so expect many. The commonest shape: "In episode 10, Reyes hides her part ..., but is shot dead" where only
+the last event is in 10. The pattern of a good `now`: "In episode 10, Reyes, who has hidden her part ..., admits it to Matt and is shot dead." Read the show's episodes in order and settle all entries of one show together.
