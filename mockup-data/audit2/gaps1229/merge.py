@@ -9,10 +9,11 @@
 #   tags.json   {"A|T:id|text": {"at":[place keys],"cases":[report ids]}}                      places for entries, by their text
 import json, glob, os, re, subprocess
 BASE = '33c1f7b'; H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H + '../../../'; MD = R + 'mockup-data/'
-def was(p): return subprocess.run(['git', 'show', f'{BASE}:mockup-data/{p}'], capture_output=True, cwd=R, check=True).stdout.decode('utf8')
+SPELL = lambda t: re.sub(r'Jonathan Ohnn?\b', 'Johnathon Ohnn', re.sub(r'\bOhn\b', 'Ohnn', t.replace('Mjnari', 'MjNari')))   # one spelling of two names, in the old texts too
+def was(p): return SPELL(subprocess.run(['git', 'show', f'{BASE}:mockup-data/{p}'], capture_output=True, cwd=R, check=True).stdout.decode('utf8'))
 W = {p: was(p) for p in ('answers_fix.json', 'ep_tags.json', 'network/rel/ep_tags.json')}; af, et, rel = (json.loads(v) for v in W.values())
 HUB = json.load(open(MD + 'network/src/prof/hub.json')); SEAS = {k: v[0] for k, v in HUB['seas'].items()}
-D = json.load(open(os.environ.get('DUMP', '/tmp/claude-0/s/012384828940/scratchpad/acc/dump.json'))); FILES = {(f['k'], f['id']): f for f in D['files']}   # every file as the app showed it at BASE (kit/dump.js)
+D = json.loads(SPELL(open(os.environ.get('DUMP', '/tmp/claude-0/s/012384828940/scratchpad/acc/dump.json')).read())); FILES = {(f['k'], f['id']): f for f in D['files']}   # every file as the app showed it at BASE (kit/dump.js)
 OUT = [json.load(open(p)) for p in sorted(glob.glob(H + 'final/*.json'))]; bad = []; n = dict(files=0, items=0, ties=0, steps=0, fixes=0, tags=0)
 nz = lambda t: re.sub(r'^In (?:season|episode) \d+, ', '', t or '').lower()
 SAY = {(k, i): [[s[1], s[0] or s[4], s[4]] for s in f['steps']] for (k, i), f in FILES.items()}   # [text, title with its season, title as stored] of each entry
