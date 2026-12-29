@@ -34,13 +34,10 @@ function reignRise([hx, hy]) {
     if (t > SET + 60 && page === 1) { page = 2; bwLand = t; reignLand(night); }
   }, () => { mk.free(); if (page < 1) { state.reign = 1; persist(); renderAll(); } bwP = P; bwG.over = false; bwG.stage.style.visibility = ""; bwG.drift = 1; bwPut(); bwRun(); sc.remove(); lock.remove(); });
 }
-// the last step: the scene lets go of the page, while each country rises to its place
 // the last step: the scene lets go of the page, the outlines run round every region, and the names come up from the middle out
 function reignLand(night) {
   const s = bwG.stage; s.style.visibility = ""; s.classList.add("up"); setTimeout(() => s.classList.remove("up"), 2600); bwG.born = performance.now(); night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "both" });
   [document.getElementById("mainTitle"), document.querySelector(".meter"), document.querySelector(".modes")].forEach((x, i) => x && x.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: 260 + i * 90, easing: "ease-out", fill: "backwards" }));
 }
 
-/* ---------- the Atlas, while it's his: one world ---------- */
-{ const real = renderAtlas; renderAtlas = function () { real(); if (!reignOn() || atlView !== "multi" || atlFxOn) return; const map = document.getElementById("atlMap"); if (!map) return; map.classList.add("bwonly"); const b = document.createElement("button"); b.type = "button"; b.className = "bwpin"; b.setAttribute("aria-label", "Battleworld"); const c = document.createElement("canvas"); c.width = c.height = 460; if (bwP) { const o = [bwP.cv.width, bwP.cv.height]; bwP.cv.width = bwP.cv.height = 460; bwP.draw({ W: 230, H: 230, at: [115, 115, 92], turn: bwG.turn, sun: BW_DAY }); c.getContext("2d").drawImage(bwP.cv, 0, 0); bwP.cv.width = o[0]; bwP.cv.height = o[1]; bwG.dirty = 1; } b.append(c); b.insertAdjacentHTML("beforeend", "<span>Battleworld</span>"); b.addEventListener("click", ev => { ev.stopPropagation(); haptic(10); atlSelect(map, "battleworld"); }); map.appendChild(b); }; }
 if (reignOn()) renderAll();

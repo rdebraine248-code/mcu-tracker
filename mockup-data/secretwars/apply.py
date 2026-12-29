@@ -18,6 +18,6 @@ if 'localStorage.setItem("tb-note", "1"); }' in s:
     s = s.replace('Earth-1438 reworded', 'Secret Wars and Battleworld, first draft')
     sub('localStorage.setItem("tb-note", "1"); }', 'localStorage.setItem("tb-note", "1"); } if (localStorage.getItem("tb-sw") !== "1") { const o = JSON.parse(localStorage.getItem("mcu-watch-tracker-v1")); Object.keys(o.checks).forEach(k => { if (k.endsWith("::Avengers: Secret Wars")) delete o.checks[k]; }); localStorage.setItem("mcu-watch-tracker-v1", JSON.stringify(o)); localStorage.setItem("tb-sw", "1"); }')
 rd = lambda f: open(H + f, encoding='utf8').read() if os.path.exists(H + f) else ''
-block = '\n<style>\n' + rd('one.css') + rd('reign.css') + '\n</style>\n<script>\n' + rd('one.js') + '\n</script>\n<script>\n' + rd('planet.js') + rd('chunks.js') + '\n</script>\n<script>\n' + rd('titles.js') + rd('regions.js') + rd('globe.js') + rd('reign.js') + '\n</script>\n'
+block = '\n<style>\n' + rd('one.css') + rd('reign.css') + '\n</style>\n<script>\n' + rd('one.js') + '\n</script>\n<script>\n' + rd('planet.js') + rd('chunks.js') + '\n</script>\n<script>\n' + rd('titles.js') + rd('regions.js') + rd('globe.js') + rd('world.js') + rd('reign.js') + '\n</script>\n'
 i = s.rfind('</body>'); s = s[:i] + block + s[i:] if i > 0 else s.rstrip() + block
 open(dst, 'w', encoding='utf8').write(s); print(dst, len(s.encode()))
