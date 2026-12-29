@@ -1,0 +1,7 @@
+// every Network bubble opens a file, and every person with a file has a bubble (their own, or one they share: a persona, a younger self). Everything watched.
+const { start } = require('/home/user/mcu-tracker/mockup-data/tour/tour.js'), H = require('/home/user/mcu-tracker/mockup-data/network/src/prof/hub.json');
+(async () => { const { p, errs } = await start(432, 936, {}); const one = require('/home/user/mcu-tracker/mockup-data/network/src/prof/split.json').single, FID = Object.fromEntries(Object.entries(one).map(([a, b]) => [b, a])),   // Havok's later self opens his one file, as the Network's own FID does
+    ids = H.nodes.map(n => n[11]), mg = H.merged || {};
+  const r = await p.evaluate(([ids, mg, FID]) => { const S = new Set(ids), shut = ids.filter(i => !netCanOpen(FID[i] || i)), lone = [];
+    [...ALLIES, ...THREATS].forEach(o => { if (o.grp) return; const tw = [o.id, mg[o.id], o.rf, ...ALLIES.filter(a => a.rf === o.id).map(a => a.id)].filter(Boolean); if (!tw.some(i => S.has(i) || S.has(mg[i]))) lone.push(o.id); }); return { shut, lone, dup: ids.length - S.size }; }, [ids, mg, FID]);
+  console.log(ids.length, 'bubbles |', r.shut.length, 'open nothing', r.shut.slice(0, 10), '|', r.lone.length, 'people without a bubble', r.lone.slice(0, 40), '| same id twice', r.dup, '| page errors', errs.length); process.exit(r.shut.length || r.lone.length || r.dup ? 1 : 0); })().catch(e => { console.log('FAIL', e.message.slice(0, 300)); process.exit(1); });

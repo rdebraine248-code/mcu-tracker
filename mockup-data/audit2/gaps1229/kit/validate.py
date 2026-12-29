@@ -8,7 +8,7 @@ ST = {'A': {'Active', 'Off-world', 'Retired', 'Fugitive', 'Imprisoned', 'Missing
 CAT = {'stones', 'weapons', 'armor', 'tech', 'mystic', 'substances', 'vehicles', 'keepsakes'}
 BAN = re.compile(r'\b(season|episode|finale|credits|flashback|flashbacks)\b|the film|the show|the movie|the series', re.I); errs = []; ids = set()
 new = set()
-for f in glob.glob(K + 'out/*.json'):
+for f in glob.glob(K + 'out/*.json') + glob.glob(K + '../final/*.json'):
     try: new |= {x['add']['id'] for x in json.load(open(f)).get('files', [])}
     except Exception: pass
 def txt(w, s, mx):
