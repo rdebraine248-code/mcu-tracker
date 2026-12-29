@@ -3,7 +3,7 @@
 import json, os, re, subprocess
 BASE = '33c1f7b'; H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H + '../../../'; P = R + 'index.html'
 was = subprocess.run(['git', 'show', f'{BASE}:index.html'], capture_output=True, cwd=R, check=True).stdout.decode('utf8'); s = open(P, encoding='utf8').read()
-C = json.load(open(H + 'cases.json')); D = json.load(open(os.environ.get('DUMP', '/tmp/claude-0/s/012384828940/scratchpad/acc/dump.json'))); have = {(f['k'], f['id']) for f in D['files']}
+C = json.load(open(H + 'cases.json')); D = json.load(open(os.environ['DUMP']) if os.environ.get('DUMP') else __import__('gzip').open(os.path.dirname(os.path.abspath(__file__)) + '/kit/dump_base.json.gz', 'rt', encoding='utf8')); have = {(f['k'], f['id']) for f in D['files']}
 af = json.load(open(R + 'mockup-data/answers_fix.json')); have |= {(k, x['add']['id']) for k in 'ATC' for x in af[k] if x.get('q') == 'gaps1229'}
 row = lambda t, i: re.search(r'^  \{ id: "' + re.escape(i) + r'",.*$', t, re.M); bad = []; n = 0
 def tail(line):   # the three lists that close a report

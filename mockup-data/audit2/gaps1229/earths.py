@@ -4,7 +4,7 @@
 import json, os, re, subprocess, collections
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H + '../../../'; P = 'mockup-data/network/rel/uni/earth/earths.json'
 E = json.loads(subprocess.run(['git', 'show', '33c1f7b:' + P], cwd=R, capture_output=True, check=True).stdout.decode('utf8')); had = len(E)
-D = json.load(open(os.environ.get('DUMP', '/tmp/claude-0/s/012384828940/scratchpad/acc/dump.json')))
+D = json.load(open(os.environ['DUMP']) if os.environ.get('DUMP') else __import__('gzip').open(os.path.dirname(os.path.abspath(__file__)) + '/kit/dump_base.json.gz', 'rt', encoding='utf8'))
 ALL = [(f['k'], f['id'], bool(f['grp']), [s[0] for s in f['steps']]) for f in D['files']]
 for q, L in json.load(open(H + '../../answers_fix.json')).items():
     if q in 'TAC': ALL += [(q, o['add']['id'], bool(o['add'].get('grp')), [s[1] for s in o['add']['st']]) for o in L if o.get('q') == 'gaps1229' and 'add' in o]
