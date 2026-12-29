@@ -46,7 +46,7 @@ circ = lambda r: Polygon(ell(32, 33, r, r, 0, n=120)[:-1])
 band = circ(27).difference(circ(22.2)); leg = Polygon([(34.4, 3), (46.4, 3), (46.4, 57), (37.8, 57), (37.8, 18), (21.4, 61), (11.6, 61)]); bar = Polygon([(26, 36.4), (41, 36.4), (41, 32.6), (52, 40.2), (41, 47.8), (41, 44), (23, 44)])
 sh = unary_union([band.difference(leg.buffer(2.1, join_style=2)).difference(Polygon([(40, 50), (52, 40.2), (70, 40.2), (70, 70), (40, 70)])), leg.union(bar)])
 cut = [(40, -4), (38.4, 6), (41.4, 10), (38, 17), (34.6, 27), (33, 35), (35.4, 39), (31.6, 41.6), (33.6, 48), (30, 56), (32.6, 60), (30.6, 70)]; A = Polygon(cut + [(-9, 68), (-9, -4)]); B = Polygon(cut + [(73, 68), (73, -4)]); par = lambda g: [list(q.exterior.coords)[:-1] for q in ([g] if g.geom_type == 'Polygon' else g.geoms) if q.area > .5] + [list(h.coords)[:-1] for q in ([g] if g.geom_type == 'Polygon' else g.geoms) for h in q.interiors if Polygon(h).area > .4]
-l = affinity.translate(affinity.rotate(sh.intersection(A), -4, origin=(32, 60)), -2, 1); r = affinity.translate(affinity.rotate(sh.intersection(B), 4, origin=(32, 60)), 2, 0); M['rift'] = [dict(d=''.join(P(q) for q in par(l.simplify(.12))), c='#FF7A5C'), dict(d=''.join(P(q) for q in par(r.simplify(.12))), c='#8FC0FF')]
+l = affinity.translate(affinity.rotate(sh.intersection(A), -4, origin=(32, 60)), -2, 1); r = affinity.translate(affinity.rotate(sh.intersection(B), 4, origin=(32, 60)), 2, 0); M['rift'] = [dict(d=''.join(P(q) for q in par(l.simplify(.12))), c='#C8402C'), dict(d=''.join(P(q) for q in par(r.simplify(.12))), c='#3E78C8')]
 
 # Fallout: one line, then five
 def br(y): return f'M27.6 32C36 32 38 {f(y)} 48 {f(y)}H61'

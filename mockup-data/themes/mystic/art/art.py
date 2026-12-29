@@ -22,7 +22,7 @@ def tone(im,cx,cy,sh,flip):
     if h>im.height: h=im.height; w=h*W/H
     x=min(max(0,im.width*cx-w/2),im.width-w); y=min(max(0,im.height*cy-h/2),im.height-h); im=im.crop((int(x),int(y),int(x+w),int(y+h))).resize((W,H),Image.LANCZOS); im=im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
     g=np.asarray(im).astype(float)/255; lo=blur(g,H*.3); g=g-lo+lo.mean(); a,b=np.percentile(g,[6,96]); return np.clip((g-a)/(b-a),0,1)
-RAMP=np.array([[0,54,28,8],[.25,112,68,20],[.5,176,122,42],[.72,226,180,90],[.88,248,222,150],[1,255,246,214]],float)
+RAMP=np.array([[0,54,28,8],[.25,112,68,20],[.5,176,122,42],[.72,226,180,90],[.88,243,212,132],[1,252,232,172]],float)
 def gold(t,q=0):
     near=blur(t,3.4); t=.7*t+.3*blur(t,.8); a=ss(t,.33,.55)*ss(near,.27+q,.45+q); u=np.clip((t-.3)/.7,0,1); return np.dstack([np.interp(u,RAMP[:,0],RAMP[:,k]) for k in (1,2,3)]+[a*255])
 def save(n,a,q=80): im=Image.fromarray(np.clip(a,0,255).astype('uint8')); im.save(os.path.join(OUT,n+'.webp'),quality=q,method=6,alpha_quality=60); return os.path.getsize(os.path.join(OUT,n+'.webp'))
@@ -44,3 +44,16 @@ if __name__=='__main__':
     r=np.random.default_rng(4); ed=np.zeros((h,w)); 
     for j in range(5): q=w-3-j*3; ed[:,q-1:q]=.35-.05*j; ed[:,q:q+1]=-.18
     pg=pg*(1-ed[...,None]); print('page',save('page',pg,70))
+    # wax, pressed with the Eye of Agamotto (eye.js draws it): a height map, lit from the upper left
+    n=200; y,x=np.mgrid[0:n,0:n]/(n-1)*2-1; th=np.arctan2(y,x); R=np.hypot(x,y); rg=np.random.default_rng(9); rim=.86+sum(rg.uniform(.006,.03)*np.sin(k*th+rg.uniform(0,6.3)) for k in (2,3,4,5,7)); q=R/rim
+    eye=np.zeros((n,n)); e=Image.open(os.path.join(H0,'eye.png')).convert('L').resize((118,118),Image.LANCZOS); eye[41:159,41:159]=np.asarray(e).astype(float)/255
+    hgt=np.sqrt(np.clip(1-q**6,0,1))*.9+.22*np.exp(-((q-.86)/.075)**2)-.10*ss(.80-q,0,.05)-.13*blur(eye,1.2)+.02*noise(n,n,40,2); gy,gx=np.gradient(blur(np.clip(hgt/1.3,0,1),1.1)*1.3); N=np.dstack([-gx*26,-gy*26,np.ones((n,n))]); N/=np.linalg.norm(N,axis=2,keepdims=True)
+    l=np.array([-.5,-.62,.6]); l/=np.linalg.norm(l); h=l+np.array([0,0,1]); h/=np.linalg.norm(h); df=np.clip((N*l).sum(2),0,1); sp=np.clip((N*h).sum(2),0,1)**38; col=np.array([138,20,18],float)*(.34+.95*df)[...,None]+np.array([255,205,180],float)*(sp*.5)[...,None]; col*=(1-.45*blur(eye,1.4)*(q<.8))[...,None]; a=ss(1.0-q,0,.035)
+    sh=blur(np.roll((q<1).astype(float),(7,3),(0,1)),5)*.5; A=a+sh*(1-a); col=(col*a[...,None]+np.array([30,10,4])*(sh*(1-a))[...,None])/np.maximum(A,.001)[...,None]; print('wax',save('wax',np.dstack([col,A*255]),84))
+    # the foot of the book: the ends of the pages below this one, then the board it's bound in, with a tooled gold line. It repeats sideways
+    w,h=800,200; yy=np.arange(h)[:,None]; n1=noise(w,h,6.5,21,2)*.6+noise(w,h,40,22,2)*.4; n2=np.roll(noise(w,h,6.5,23,2)*.6+noise(w,h,40,24,2)*.4,w//2,1); u=np.clip(np.minimum(np.arange(w),w-1-np.arange(w))/80,0,1)[None,:]; f=n1*u+n2*(1-u); g2,g1=np.gradient(f); lg=.82+(-g1-g2)*3.6+(f-.5)*.5; lea=np.array([64,34,20],float)*np.clip(lg,.35,1.7)[...,None]*(1-.42*np.clip((yy-26)/(h-26),0,1))[...,None]
+    pages=np.zeros((h,w,3)); 
+    for r in range(26): k=.62+.38*((r%4)!=3)-.012*r; pages[r]=np.array([226,203,156],float)*k
+    o=np.where((yy<26)[...,None],pages,lea); o*=(1-.75*np.exp(-np.clip(yy-26,0,None)/7.)*(yy>=26))[...,None]
+    for r,c in ((36,(150,100,36)),(37,(246,218,146)),(38,(196,148,66)),(39,(70,38,14)),(44,(150,100,36)),(45,(214,172,92)),(46,(60,32,12))): o[r]=np.array(c,float)
+    print('foot',save('foot',o,80))

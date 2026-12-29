@@ -1,0 +1,4 @@
+// the Eye of Agamotto as a flat picture, for the wax: node art/eye.js
+const fs = require('fs'), path = require('path'), { chromium } = require('/opt/node22/lib/node_modules/playwright'), s = fs.readFileSync(path.join(__dirname, '../../../../index.html'), 'utf8'), i = s.indexOf('const EMBLEMS = ') + 16;
+let d = 0, j = i; for (;; j++) { const c = s[j]; if (c === '{') d++; if (c === '}' && !--d) break; } const E = JSON.parse(s.slice(i, j + 1)).agamotto;
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 256, height: 256 } }); await p.setContent(`<body style="margin:0;background:#000"><svg viewBox="0 0 64 64" width="256" height="256" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${E.l.map(l => `<path d="${l.d}"/>`).join('')}</svg>`); await p.screenshot({ path: path.join(__dirname, 'eye.png') }); await b.close(); })();
