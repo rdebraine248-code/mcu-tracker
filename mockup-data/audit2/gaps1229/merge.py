@@ -15,7 +15,7 @@ HUB = json.load(open(MD + 'network/src/prof/hub.json')); SEAS = {k: v[0] for k, 
 D = json.load(open(os.environ.get('DUMP', '/tmp/claude-0/s/012384828940/scratchpad/acc/dump.json'))); FILES = {(f['k'], f['id']): f for f in D['files']}   # every file as the app showed it at BASE (kit/dump.js)
 OUT = [json.load(open(p)) for p in sorted(glob.glob(H + 'final/*.json'))]; bad = []; n = dict(files=0, items=0, ties=0, steps=0, fixes=0, tags=0)
 nz = lambda t: re.sub(r'^In (?:season|episode) \d+, ', '', t or '').lower()
-SAY = {(k, i): [[s[1], s[0]] for s in f['steps']] for (k, i), f in FILES.items()}   # [text, title] of each entry
+SAY = {(k, i): [[s[1], s[0] or s[4]] for s in f['steps']] for (k, i), f in FILES.items()}   # [text, title] of each entry
 for b in OUT:
     for x in b.get('files', []) + b.get('items', []): SAY.setdefault((x.get('tg', 'C'), x['add']['id']), [[s[0], s[1]] for s in x['add']['st']])
 def has(tg, i, t): return next((y for y in SAY.get((tg, i), []) if nz(y[0]) == nz(t[0]) and (len(t) < 2 or not t[1] or y[1] == t[1])), None)
