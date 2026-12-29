@@ -1,5 +1,5 @@
 // Works out the shape of Battleworld's 28 regions: where each one's middle is wanted, how much land its list deserves, then nudges until every piece is one solid piece.
-//   ROOT=../out/draftroot node fit.js      prints the table for planet.js (BW_LAND) and saves a flat map to look at
+//   ROOT=../out/draftroot node fit.js      prints the table for index.html (BW_LAND) and saves a flat map to look at
 const { boot, chromium } = require(process.env.SHOT || '/tmp/claude-0/s/012384828940/scratchpad/sw/shot.js'), fs = require('fs'), path = require('path');
 const N = { doomstadt: 11, doomgard: 8, helios: 6, savage: 14, technopolis: 12, spiderisland: 15, arachnia: 15, sentinel: 14, sinister: 7, egyptia: 3, avalon: 7, kitchen: 16, killville: 12, hydra: 9, shield: 12, sokovia: 5, warzone: 10, perfection: 5, knowhere: 6, hala: 4, marville: 15, wakanda: 5, kunlun: 4, attilan: 7, deadlands: 11, weirdworld: 5, mojoworld: 5, chronopolis: 3 };
 // [lat, lon, how long and thin, which way it runs in degrees]

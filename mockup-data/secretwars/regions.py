@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Battleworld's 28 regions: which title lives where. Checks every title in the app has exactly one home, then writes regions.js's title table.
    python3 regions.py            check only
-   python3 regions.py --write    check, and write titles.js
+   python3 regions.py --write    check, and print BW_TITLES for index.html
 Names, and most barons, are the 2015 comic's (Doomgard, Egyptia, Bar Sinister, Weirdworld, Killville, Hala Field, New Attilan, Arachnia, Perfection, The Shield, The Deadlands...)."""
 import json, sys, os
 H = os.path.dirname(os.path.abspath(__file__))

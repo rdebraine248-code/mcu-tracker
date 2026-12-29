@@ -18,6 +18,7 @@ if os.path.exists(NET) and '/*NETWORK*/null' in s:
     s=s.replace('/*NETWORK*/null', json.dumps(open(NET,encoding='utf8').read()).replace('</','<\\/'), 1)
 tool=r'''
 <div id="tbProg" style="position:fixed;left:12px;bottom:calc(var(--dockh) + 44px);z-index:199">
+  <style>body.reign #tbProgBtn, body.reign #tbProg{ display:none !important; }</style>
   <button type="button" id="tbProgBtn" style="padding:6px 10px;border:1px solid #3A78C9;border-radius:999px;background:#0D1320;color:#9FC3FF;font:10.5px/1 'Share Tech Mono','Courier New',monospace;letter-spacing:2px;text-transform:uppercase">Test · start from</button>
 </div>
 <script>

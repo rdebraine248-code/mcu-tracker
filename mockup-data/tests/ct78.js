@@ -1,7 +1,7 @@
 // the file eggs the owner kept, each where it belongs now, and Battleworld (owner, 24 December 2026). The Expo, the Mandarin and Battleworld never wait for a film (owner, 28 December 2026); the Network's three need their two people, so they come with theirs. Each plays
 // through from one hold, records itself and leaves nothing behind: the Expo model on Flushing Meadows, nothing on Monaco any more (the whips are cut),
 // the Mandarin on his headline in Comms, the dance and the falls on the two names in the Network. In the Multiverse, any world dropped on any other
-// plays Battleworld, whichever is dragged (the plain incursion is gone), and every world is back in its place after
+// plays Battleworld, whichever is dragged (the plain incursion is gone), and it takes the app; when that ends every world is back in its place
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' });
@@ -40,7 +40,8 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const worlds = async () => { const p = await boot(true); await seen(p); await p.evaluate(() => { openAtlas(); atlSub('multi'); }); await sleep(1200);
     for (const [a, c] of [['battleworld', 'u-fox'], ['u-fox', 'battleworld'], ['e828', 'u-fox'], ['u-fox', 'carter'], ['zombies', 'hela']]) { await p.evaluate(() => { delete state.eggs.battleworld; });
       await p.evaluate(() => { const m = document.querySelector('#atlView .atl-map'); atlT = atlHome(m); atlDraw(); }); const q = await pin(p, a), r = await pin(p, c); await hold(p, q, 900, [r]); await sleep(400);
-      const z = await pin(p, a); ok(await E(p, 'battleworld'), a + ' on ' + c + ' did not play Battleworld'); ok(Math.hypot(z[0] - q[0], z[1] - q[1]) < 1, a + ' did not go back to its place'); }
+      ok(await E(p, 'battleworld'), a + ' on ' + c + ' did not play Battleworld'); ok(await p.evaluate(() => !!state.reign && !atlOpen && !!document.querySelector('.bwstage')), a + ' on ' + c + ': the app is not Battleworld');
+      await p.evaluate(() => { reignEnd(); openAtlas(); atlSub('multi'); }); await sleep(900); await p.evaluate(() => { const m = document.querySelector('#atlView .atl-map'); atlT = atlHome(m); atlDraw(); }); const z = await pin(p, a); ok(z && Math.hypot(z[0] - q[0], z[1] - q[1]) < 1, a + ' did not go back to its place'); }   // it takes the whole app now, and gives it back
     ok(await p.evaluate(() => EGGS.filter(e => /^(incursion|battleworld)$/.test(e[0])).length === 1), 'more than one egg for the same drop');
     ok(!p.errs.length, 'the Multiverse, page errors: ' + p.errs.slice(0, 2).join(' | ')); await p.context().close(); };
   const L = { expo, monaco, mand, dance: () => net('steve-rogers', 'peggy-carter', 'Avengers: Endgame', 'lastdance', 14), falls: () => net('tchalla', 'killmonger', 'Black Panther', 'killmonger', 16), worlds };
