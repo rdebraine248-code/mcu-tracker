@@ -9,7 +9,9 @@ W = lambda t: {w.lower() for w in re.findall(r"[A-Za-z][a-z']{3,}", t)} - set('w
 for p in sorted(glob.glob(os.path.join(av[0] if av else H + 'final', '*.json'))):
     if len(av) > 1 and av[1] not in p: continue
     d = json.load(open(p)); print('=====', os.path.basename(p))
-    for x in d.get('files', []) + d.get('items', []):
+    ST = {}
+    for q in d.get('steps', []): e = ST.setdefault((q['tg'], q['id']), {'tg': q['tg'], 'add': {'id': q['id'], 'n': '', 'st': []}, 'ep': {}, 'c': collections.Counter()}); t = q['add'][1]; e['ep'][f"{t}|{e['c'][t]}"] = q.get('ep') or 0; e['c'][t] += 1; e['add']['st'].append(q['add'])
+    for x in d.get('files', []) + d.get('items', []) + list(ST.values()):
         a, tg = x['add'], x.get('tg', 'C'); c = collections.Counter(); print(f"* {tg}:{a['id']}")
         for s in a['st']:
             t = s[1]; i = c[t]; c[t] += 1; ep = (x.get('ep') or {}).get(f'{t}|{i}', 0) or 0; w = W(s[0] + ' ' + str(a['n'])); L = []

@@ -15,18 +15,18 @@ N = [
  ('animx', 'ax-mississippi', "Rogue's hometown", 'Caldecott County, Mississippi', [32.35, -90.88], [
    [T+'#22', '', "Rogue remembers her first kiss, which drained her boyfriend Cody, and her father turning her out for being a mutant."]]),
  ('animx', 'ax-arctic', 'The Canadian Arctic', 'Canada', [67.5, -66], [
-   [T+'#6', '', "An Inuit camp takes Wolverine in, until Sabretooth burns it down and ties the villagers to an ice bridge rigged to explode."]]),
+   [T+'#6', '', "An Inuit camp takes Wolverine in, until Sabretooth burns it down and ties the villagers to an ice bridge rigged to explode."],
+   [X+'#15', 'Weapon X', "Wolverine takes his old team to a Weapon X lab overrun by the Brood, and he gets his adamantium back before it explodes."]]),
  ('animx', 'ax-africa', "Mjnari's village", 'Near Mount Kilimanjaro, Tanzania', [-3.07, 37.35], [
    [T+'#16', '', "The Shadow King takes over Storm's godson Mjnari and then Storm herself, until Mjnari lures him back into the astral plane."]]),
  ('animx', 'ax-alberta', 'Alberta', 'Canada', [53.6, -116.2], [
    [T+'#18', '', "Alpha Flight captures Wolverine for the Canadian government, then turns on its orders and helps him escape."],
-   [T+'#61', 'Weapon X', "Wolverine goes back to the ruins of the Weapon X lab and learns that his memories of it were faked."],
-   [X+'#15', 'Weapon X', "Wolverine's old team breaks into a Weapon X lab overrun by the Brood, and he gets his adamantium back before it explodes."]]),
+   [T+'#61', 'Weapon X', "Wolverine goes back to the ruins of the Weapon X lab and learns that many of his memories were faked there."]]),
  ('animx', 'ax-hawaii', 'Off Hilo', 'Hawaii', [19.9, -154.4], [
    [T+'#47', '', "Wolverine and Storm go down with the thawed Omega Red to raise a Soviet nuclear submarine that's about to break up."]]),
  ('animx', 'ax-texas', 'Texas', 'United States', [32.3, -98.6], [
    [X+'#3', 'Dallas', "Forge finds Storm at a bar in Dallas and tells her he can give her back her powers."],
-   [X+'#4', "Forge's ranch", "Storm learns that Forge built the weapon that took her powers away."],
+   [X+'#4', "Forge's ranch", "Storm learns that the weapon that took her powers away was based on Forge's designs."],
    [X+'#6', "Forge's ranch", "Storm goes into a cave for a cactus that can save Forge's life, beats the demon Adversary there and gets her powers back."]]),
  ('animx', 'ax-rio', 'Rio de Janeiro', 'Brazil', [-22.95, -43.2], [
    [X+'#7', '', "Roberto da Costa tells his mother that he's a mutant, and she asks him to keep it secret."],
@@ -53,7 +53,7 @@ N = [
    [X+'#6', '', "Lilandra announces that she's marrying Charles Xavier, and her sister Deathbird challenges him to give up his memories of Earth."]]),
  # Fox's X-Men
  ('fox', 'lagos', 'Lagos', 'Nigeria', [6.45, 3.39], [
-   ['X-Men Origins: Wolverine', '', "Stryker's team storms a compound for the metal he's after, and Logan walks out when they turn on a nearby village."]]),
+   ['X-Men Origins: Wolverine', '', "Stryker's team storms a compound for the metal he's after, and Logan walks out when they turn on the village it came from."]]),
  ('fox', 'springfield', 'Springfield', 'Ohio', [39.92, -83.81], [
    ['X-Men Origins: Wolverine', '', "Victor finds his old teammate Chris Bradley working at a carnival and kills him."]]),
  ('fox', 'vietnam', 'Vietnam', 'Southeast Asia', [13.5, 108], [
@@ -63,18 +63,32 @@ N = [
  ('fox', 'miami', 'Miami', 'Florida', [25.76, -80.1], [
    ['X-Men: First Class', '1962', "Erik attacks Sebastian Shaw's yacht and nearly drowns holding on to his submarine, until Charles pulls him out."]]),
  ('foxtrn', 'hongkong', 'Hong Kong', 'China', [22.3, 114.17], [
-   ['Deadpool 2', '', "Wade cuts down a crime boss and his men, one stop in two years of taking out criminals all over the world."]]),
+   ['Deadpool 2', '', "Wade cuts down a crime boss and his men, one job of many in his two years as the mercenary Deadpool."]]),
  # The first Spider-Man
  ('raimi', 'centralpark', 'Central Park', 'Manhattan', [40.7812, -73.9665], [
    ['Spider-Man 3', '', "While Peter and Mary Jane watch the stars, a meteorite lands nearby, and the symbiote inside it rides home on his moped."]]),
  ('raimi', 'oscorp', 'OsCorp', 'Long Island', [40.742, -73.71], [
-   ['Spider-Man (2002)', '', "Norman Osborn tests his own serum on himself, goes mad and kills his assistant, Dr. Stromm."]]),
+   ['Spider-Man (2002)', '', "Norman Osborn tests his own serum on himself, goes mad and kills his fellow scientist, Dr. Stromm."]]),
  # The Amazing Spider-Man
- ('amazing', 'rooseveltstation', 'The Roosevelt station', 'Under the city', [40.7495, -73.993], [
+ ('amazing', 'rooseveltstation', 'The Roosevelt station', 'Under the city', [40.752, -73.978], [
    ['The Amazing Spider-Man 2', '', "In a lab hidden inside an old subway car, Peter finds the video his father left and learns why his parents had to run."]]),
  # Venom's, Blade's and the first Fantastic Four's Earths
  ('blade', 'moscow', 'Moscow', 'Russia', [55.75, 37.62], [
    ['Blade', '', "With Deacon Frost dead, Blade takes his hunt to Moscow."]]),
+ # Blade: The Series, outside Detroit
+ ('blade', 'berlin', 'Berlin', 'Germany', [52.52, 13.405], [
+   ['Blade: The Series#6', "A vampire safe house", "Blade takes Vanessa Sims away from Chase's guards and blows the place up with Chase still inside."]]),
+ ('blade', 'louisiana', 'Louisiana', 'United States', [31.0, -92.0], [
+   ['Blade: The Series#6', "Silvan", "Chase and Krista break up Boone's meeting with vampires from the House of Armaya, and he gets away."]]),
+ ('blade', 'paris', 'Paris', 'France', [48.8566, 2.3522], [
+   ['Blade: The Series#7', "", "A doctor Blade trusts finds that Vanessa Sims isn't carrying a baby, and Krista kills the vampires sent there with her."]]),
+ ('blade', 'vegas', 'Las Vegas', 'Nevada', [36.1699, -115.1398], [
+   ['Blade: The Series#9', "", "Sent to close a deal for Marcus, Chase runs into Alex, a pureblood who still loves her and wants to buy her freedom."]]),
+ ('blade', 'toronto', 'Toronto', 'Canada', [43.6532, -79.3832], [
+   ['Blade: The Series#13', "The conclave", "Blade kills the purebloods of the House of Chthon with Marcus's own virus, then fights Marcus, who escapes with Krista."]]),
+ # Runaways: the church's compound (only 'the desert' on screen; Palm Desert on the wiki)
+ ('pruned', 'crater', 'The Crater', 'The California desert', [33.72, -116.37], [
+   ['Runaways S1–S2#22', '', "Frank locks Leslie and Karolina away, until Karolina's light turns the church against him."]]),
  ('ff', 'blackforest', 'The Black Forest', 'Germany', [48.3, 8.2], [
    ['Fantastic Four: Rise of the Silver Surfer', '', "Sue talks to the Silver Surfer, then Reed's device splits him from his board and the army takes him prisoner."]]),
  ('ff', 'giza', 'Giza', 'Egypt', [29.98, 31.13], [
@@ -88,7 +102,7 @@ N = [
    ['Wonder Man#8', '', "Simon breaks Trevor out, and the two of them fly away."]]),
  ('earth', 'pasadena', 'Pasadena', 'California', [34.15, -118.14], [
    ['Agent Carter#10', 'Isodyne Energy', "Peggy and Jason Wilkes go into Isodyne after the Zero Matter, and it breaks loose and swallows him."],
-   ['Agents of S.H.I.E.L.D.#68', 'Momentum Labs', "A ghost freed at Momentum Labs sets the lab to blow and traps Mack, until Ghost Rider burns him."],
+   ['Agents of S.H.I.E.L.D.#68', 'Momentum Labs', "A ghost freed at Momentum Labs sets the lab to blow and traps Mack, until Ghost Rider burns the ghost."],
    ['Loki S2#5', '1994', "Loki finds Ouroboros living as a science fiction writer who can't sell his books, and asks him to build a TemPad."]]),
  ('earth', 'milwaukee', 'Milwaukee', 'Wisconsin', [43.04, -87.91], [
    ['Agents of S.H.I.E.L.D.#40', '', "Cal shows Skye his old office and realizes she means to leave him behind, just as HYDRA's soldiers burst in."]]),
@@ -97,14 +111,14 @@ N = [
 ]
 A = [
  ('animx', 'ax-egypt', [
-   [T+'#65', 'Ancient Egypt', "Cable takes the X-Men back to when Apocalypse's pyramid is being built, to get rid of the Lazarus Chamber that keeps him alive."],
+   [T+'#65', 'Ancient Egypt', "Cable takes the X-Men back to when Apocalypse's pyramid has just been built, to get rid of the Lazarus Chamber that keeps him alive."],
    [T+'#50', 'Cairo, 20 years ago', "Xavier beats the Shadow King on the astral plane, saving young Storm and the city's other children from him."]]),
  ('animx', 'ax-school', [
    [T+'#76', '', "With Magneto's power behind his mind, the dying Xavier calls Lilandra, says goodbye to his X-Men and leaves Earth with her to be healed."],
    [X+'#3', '', "Mister Sinister turns Jean's clone into the Goblin Queen, who traps the X-Men in visions of their worst fears."],
    [X+'#8', '', "Bastion's Prime Sentinels attack the school."]]),
  ('animx', 'ax-ny', [
-   [T+'#5', 'The Morlock tunnels', "Storm beats Callisto in a duel, frees Cyclops and Jean and becomes the Morlocks' leader."],
+   [T+'#5', 'The Morlock tunnels', "Storm beats Callisto in a duel for Cyclops and becomes the Morlocks' leader."],
    [T+'#62', 'The Morlock tunnels', "At Christmas, Wolverine's blood saves the young Morlock Leech, and Storm hands the Morlocks back to Callisto."],
    [X+'#2', 'United Nations', "Magneto stands trial, and when X-Cutioner attacks, Storm takes the blast meant for him and loses her powers."],
    [P94+'#9', '', "Spider-Man tears off the alien symbiote with the ringing of a church bell, and it finds Eddie Brock."],
@@ -131,9 +145,18 @@ A = [
  ('ff', 'ny', [
    ['Fantastic Four (2005)', 'Baxter Building', "Victor powers Reed's machine and turns Ben human again, and his own powers grow as he does it."],
    ['Fantastic Four (2005)', 'Manhattan', "Johnny and Sue trap Doom in fire, and Reed and Ben douse him with cold water until he freezes solid."]]),
+ ('blade', 'detroit', [
+   ['Blade: The Series#1', "The Detroit River", "The body of Krista's twin brother Zack is found by the river, and the police put it down to gang violence."],
+   ['Blade: The Series#2', "The Van Sciver House Gallery", "Krista gets into Marcus's party under a false name, then gets him in her rifle's sights, and he admits that he killed her brother."],
+   ['Blade: The Series#3', "Cain's ash lab, West Mile", "Chase's team raids a warehouse full of vampire ash, and Krista kills Fritz before Blade can take him alive."],
+   ['Blade: The Series#4', "The hidden lab", "Sands leads Blade back to the place where vampires were kept in cages and cut open, and a scalpel left there points to a doctor."],
+   ['Blade: The Series#5', "The Bad Bloods' hideout", "Steppin' Razor holds Blade here to trade him to Marcus, until Shen finds the place and gets his serum into him."],
+   ['Blade: The Series#8', "Blade's childhood home", "Steppin' Razor uses Robert Brooks as bait, and Blade fights him until Robert kills him with Blade's sword."],
+   ['Blade: The Series#10', "Marcus and Isabel's store", "A century ago, Marcus refuses to pay Damek for protection, and Damek kills his wife Isabel."],
+   ['Blade: The Series#11', "Thrash", "Bethany goes to this metal club as bait for the man who took her sister, and she is taken too."],
+   ['Blade: The Series#13', "Blade's hideout", "Marcus brings Krista to what is left of Blade's base and asks how long she has been working for Blade."]]),
  ('pruned', 'la', [
-   ['Runaways S1–S2#10', "PRIDE's dig site", "The teens stop their parents' drill, then go on the run when they're framed for murder."],
-   ['Runaways S1–S2#22', 'The Church of Gibborim', "Frank locks Leslie and Karolina away, until Karolina's light turns the church against him."]]),
+   ['Runaways S1–S2#10', "PRIDE's dig site", "The teens fight their parents and lose Karolina to Jonah, then rescue her and go on the run, framed for murder."]]),
  ('pruned', 'neworleans', [
    ['Cloak & Dagger#1', "Roxxon's oil rig", "The night a Roxxon rig explodes off the coast, Tandy loses her father, Tyrone loses his brother and both are given their powers."],
    ['Cloak & Dagger#10', 'Roxxon', "Tyrone and Tandy save the city from the energy Roxxon has been drilling for."]]),
@@ -147,13 +170,15 @@ A = [
 W = {
  'u-noir': ('noir', {'n': 'Earth-62533', 'map': 'ny', 'places': [
    ('office', "Ben's office", "Hell's Kitchen", [40.7615, -73.9895], [
-     ['*0'], [V+'#4', '', "Robbie and Janet question Lonnie Lincoln, and Cat works out that Ben is the Spider and kisses him."],
+     ['*0'], [V+'#4', '', "Robbie and Janet get Lonnie Lincoln to open up about what the Germans did to him in the war."],
      [V+'#8', '', "Ben and Janet do up the office, which is now called Reilly and Ruiz Investigations."]]),
    ('alcove', 'The Alcove', 'Upper West Side', [40.784, -73.98], [
      [V+'#1', '', "Ben comes to blackmail the singer Cat Hardy, and her bodyguard Flint Marko turns to sand and goes after him."],
      [V+'#8', '', "Cat kills Silvermane, the Spider beats Dirk Leyden, and the last dose of the cure goes to Marko."]]),
-   ('depot', 'The oil depot', 'DUMBO, Brooklyn', [40.7045, -73.988], [
-     [V+'#2', '', "The Spider comes back after years away, beats Silvermane's men at a liquor drop and warns him off Ben and Janet."]]),
+   ('depot', 'The Standard Oil depot', 'DUMBO, Brooklyn', [40.7045, -73.988], [
+     [V+'#1', '', "Cornered here, the arsonist Jimmy Addison bursts into flames, and the private investigator Donegal shoots him dead."]]),
+   ('docksroad', 'The road to the docks', 'New York City, exact place unknown', [40.7135, -73.9765], [
+     [V+'#2', '', "The Spider comes back after years away, stops Silvermane on his way to a liquor drop, beats his men and warns him off Ben and Janet."]]),
    ('hooverville', 'The Hooverville', 'Central Park', [40.7812, -73.9665], [
      [V+'#3', '', "The mayor's police raid the camp, and Flint Marko and Lonnie Lincoln use their powers to fight them off."]]),
    ('pennstation', 'Penn Station', 'Manhattan', [40.7506, -73.9935], [
@@ -165,15 +190,14 @@ W = {
      [V+'#5', '', "Robbie gets his job back with his story on the Spider's fight with Leyden."]]),
    ('noirfrance', 'France', 'Across the Atlantic', [0, 0], 'noir-fr')]}),
  'u-26496': ('spectacular', {'n': 'Earth-26496', 'map': 'ny', 'places': [
-   ('midtownhigh', 'Midtown High', 'New York City', [40.7435, -73.915], [
-     ['*0'], [S+'#7', '', "Peter takes Mary Jane to the Fall Formal and has to leave her there to face the Green Goblin."],
-     [S+'#22', '', "On a school ride in a police car, Peter and Sally Avril end up in the middle of a fight with the Enforcers."]]),
+   ('midtownhigh', 'Midtown High', 'Manhattan', [40.7549, -73.984], [
+     ['*0'], [S+'#7', '', "Peter takes Mary Jane to the Fall Formal and has to leave her there to face the Green Goblin."]]),
    ('esu', "Dr. Connors's lab", 'Empire State University', [40.8075, -73.9626], [
      [S+'#2', '', "An accident at the lab turns Max Dillon into Electro."],
      [S+'#3', '', "Dr. Connors turns into the Lizard, and his family is in danger."],
      [S+'#10', '', "The Black Cat tries to steal the black alien ooze brought back from space, and it gets onto Spider-Man."]]),
    ('specoscorp', 'Oscorp', 'Manhattan', [40.7527, -73.9772], [
-     [S+'#1', '', "Adrian Toomes comes for Norman Osborn, who stole his invention, and Spider-Man has to stop the Vulture."],
+     [S+'#1', "The Osborns' home", "Adrian Toomes comes for Norman Osborn, who stole his invention, and Spider-Man has to stop the Vulture."],
      [S+'#8', '', "The Green Goblin causes an accident in Otto Octavius's lab, and he comes out of it as Doctor Octopus."]]),
    ('specbugle', 'The Daily Bugle', 'Manhattan', [40.7411, -73.9897], [
      [S+'#6', '', "The Rhino storms the newsroom to make Jameson tell him where Peter Parker is."],
@@ -185,6 +209,8 @@ W = {
    ('specrykers', "Ryker's Island", 'East River', [40.7932, -73.886], [
      [S+'#11', '', "Electro helps Doctor Octopus break out with four other villains, and together they become the Sinister Six."],
      [S+'#25', 'The Vault', "Spider-Man is testing a new prison when the Green Goblin lets every inmate out, and the Black Cat and her father help him."]]),
+   ('specreserve', 'The Federal Reserve', 'Lower Manhattan', [40.7085, -74.0087], [
+     [S+'#22', '', "On a school ride in a police car, Peter and Sally Avril end up in the middle of a fight with the Enforcers."]]),
    ('specopera', 'Manhattan Opera House', 'Manhattan', [40.7726, -73.9835], [
      [S+'#23', '', "Tombstone, Doctor Octopus and Silvermane meet for peace talks on Valentine's Day, until Hammerhead sets them against each other."]])]}),
  'u-yfnsm': ('yfnsm', {'n': 'Earth-86445', 'map': 'ny', 'places': [
@@ -197,7 +223,7 @@ W = {
      [F+'#3', '', "Lonnie Lincoln joins the 110th Street gang so that its leader will let his little brother go."],
      [F+'#7', '', "The Scorpion attacks the hideout, and Spider-Man gets Lonnie and Pearl out but is badly hurt."]]),
    ('yfhome', "Aunt May's apartment", 'New York City', [40.728, -73.86], [
-     [F+'#1', '', "Peter comes home to find Norman Osborn there, with the offer of an internship."]]),
+     [F+'#1', '', "Peter comes home to find Norman Osborn there, waiting to meet him."]]),
    ('yfprison', 'A prison', 'Location unknown', [40.79, -73.886], [
      [F+'#10', '', "May visits Peter's father, Richard Parker, who is alive and behind bars."]])]}),
 }

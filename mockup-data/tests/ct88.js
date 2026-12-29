@@ -2,8 +2,8 @@
 // ROOT=out/mainroot node tests/ct88.js
 const { start } = require('../tour/tour.js'); const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 (async () => { const { b, p, errs } = await start(432, 936, {}); const w = ms => p.waitForTimeout(ms);
-  // every entry in the three indexes opens a report, and every name on a report or an incident opens a file
-  const r = await p.evaluate(() => { let plain = 0, n = 0; [[ALLIES, cpSteps], [THREATS, rfSteps], [COLLX, cxSteps]].forEach(([L, f]) => L.forEach(o => f(o).forEach(x => { n++; if (!repOf(x)) plain++; }))); const v = document.getElementById('collView'), dead = []; openColl('rep');
+  // every entry in the three indexes opens a report (a credits scene opens its film's; Ultimate Spider-Man is a world the TVA has terminated, off the watch list, so it has none), and every name on a report or an incident opens a file
+  const r = await p.evaluate(() => { let plain = 0, n = 0; [[ALLIES, cpSteps], [THREATS, rfSteps], [COLLX, cxSteps]].forEach(([L, f]) => L.forEach(o => f(o).forEach(x => { if (x[1] === 'Ultimate Spider-Man') return; n++; if (!repOf(x)) plain++; }))); const v = document.getElementById('collView'), dead = []; openColl('rep');
     for (const T of repSeen()) for (const s of [0, 1]) { msSide = s; collRec = T; v.innerHTML = msHTML(T); v.querySelectorAll('[data-msp]').forEach(e => { const k = e.dataset.msp; if (!ixFile(k[0], k.slice(2))) dead.push(T + ' ' + k); }); }
     const miss = DC.filter(dcSeen).flatMap(d => d.who.filter(x => !dcF(x)).map(x => d.id + ' ' + x)); closeColl(true); return { plain, n, dead, miss }; });
   ok(r.n > 6000 && !r.plain, 'entries with no report ' + r.plain + ' of ' + r.n); ok(!r.dead.length, 'dead names ' + r.dead.slice(0, 4)); ok(!r.miss.length, 'missing from an incident ' + r.miss.slice(0, 4));

@@ -35,7 +35,7 @@ for b in OUT:
 FX = json.load(open(H + 'fixes.json')) if os.path.exists(H + 'fixes.json') else {}
 for x in FX.get('steps', []):
     if not has(x['tg'], x['id'], x['old']): bad.append(f"fix: {x['tg']}:{x['id']} has no entry {x['old'][0][:60]}"); continue
-    SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'now': x['old'], 'set': [lead(x['new'][0], x.get('ep')), *x['new'][1:]]}); SAY[x['tg'], x['id']].append(x['new'][:2]); n['fixes'] += 1
+    SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'now': x['old'], 'set': [lead(x['new'][0], x.get('ep')), *x['new'][1:]]}); L = SAY[x['tg'], x['id']]; L.remove(has(x['tg'], x['id'], x['old'])); L.append(x['new'][:2]); n['fixes'] += 1   # the old words are gone: a tag must use the new ones
 for x in FX.get('files', []):
     if (x['tg'], x['id']) not in FILES: bad.append(f"fix: no file {x['tg']}:{x['id']}"); continue
     SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'file': x['set']}); n['fixes'] += 1
