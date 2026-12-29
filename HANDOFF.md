@@ -41,7 +41,9 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## What's next
 
-**Nothing is owed.** Assignments was shown and turned down (see "Done and closed"). They did ask for features, playability and content on 28 December 2026, so an idea is welcome when they ask; one at a time, shown from the real app, and first ask yourself whether they'd ever open it a second time. No rounds of review, redesigns or eggs unless they ask.
+**Waiting on the owner (29 December 2026): what to add from the completeness check.** They asked whether everything is accurate and complete; the answer and the whole list of what's missing are in `mockup-data/audit2/gaps1229/GAPS.md`. Nothing from it is built.
+
+Besides that, **nothing is owed.** Assignments was shown and turned down (see "Done and closed"). They did ask for features, playability and content on 28 December 2026, so an idea is welcome when they ask; one at a time, shown from the real app, and first ask yourself whether they'd ever open it a second time. No rounds of review, redesigns or eggs unless they ask.
 
 Only if the owner asks: another pass on the Watcher's New realities pages ("Well improve them later. Good for now"), and splitting the Multiverse Saga into seven chapters (their answer to it on 28 December: "Why splitting multiverse? Also i mean it's fine the app is good").
 

@@ -27,7 +27,7 @@ No cast list found, so not checked: X-Men (2000), Spider-Man (2002), Daredevil (
 - Weapons: Heimdall's sword, Gamora's Godslayer, Drax's knives, Valkyrie's Dragonfang, Loki's daggers, Sylvie's sword, Corvus Glaive's glaive, Proxima Midnight's spear, Cull Obsidian's hammer, Kate Bishop's bow, M'Baku's club, the Dora Milaje spears, Mack's shotgun-axe, Bobbi's staves, Gambit's staff, Moon Knight's crescent darts, Red Guardian's shield, Wilson Fisk's hammer
 - Worn or built in: Agatha's brooch, Loki's helmet, Doctor Doom's armor, the Fantastic Four's suits, Thor's mechanical eye, Rhodes's leg braces, Yo-Yo's arms, the photostatic veil
 - Ships and vehicles: the Royal Talon Fighter, Ebony Maw's ship, the Necrocraft, the Runaways' Leapfrog, Steve's motorcycle
-- Other: Star-Lord's Walkman, Fitz's drones (the D.W.A.R.F.s)
+- Other: Fitz's drones (the D.W.A.R.F.s). (Star-Lord's Walkman is covered by Awesome Mix Vol. 1.)
 
 ## Places
 Nearly every city and country with a scene is in. Single buildings sit inside their city's entry on purpose. Worth a look: Doomstadt, Yucca Valley (Damage Control's prison), Philadelphia, Albany, Lancaster (Edwards Air Force Base), Milwaukee, Pasadena
