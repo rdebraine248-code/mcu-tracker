@@ -251,7 +251,7 @@ multi: [
 {"id":"gap","n":"The Gap Junction","r":"The space between universes","at":[500,360],"e":[["Doctor Strange in the Multiverse of Madness","","Another universe's Strange guards America Chavez through the space between universes, racing a demon to the Book of Vishanti."]]},
 {"id":"binary","n":"Binary's universe","r":"Another reality","at":[670,90],"e":[["The Marvels","","Monica Rambeau wakes stranded in another universe, where Binary, this world's Maria Rambeau, and Beast look after her."]]},
 {"id":"battleworld","n":"Battleworld","r":"Built from Earth-616 and Earth-828","at":[600,430],"e":[["Avengers: Doomsday","","Doom crowns himself God Emperor of a world of the Witchbreed of Avalon, the Savage Land and the fighting pits of Helios, and a Stark Solutions ship from Earth-1438 crash-lands."]]},
-{"id":"e1438","n":"Earth-1438","r":"A Tony Stark's world","at":[60,690],"e":[["Avengers: Doomsday","","Torn apart in an incursion with another Earth. One small ship escapes, its pilot asking if anybody can hear him."]]},
+{"id":"e1438","n":"Earth-1438","r":"Another Tony Stark's world","at":[60,690],"e":[["Avengers: Doomsday","","A small ship escapes as this Earth is lost in an incursion. Its pilot is later revealed to be a Tony Stark variant from Stark Solutions."]]},
 {"id":"e1127","n":"Earth-1127","r":"Another Peter Parker's world","at":[850,230],"e":[["Avengers: Doomsday","","Wolverine and Deadpool bring a bomb to its New York, and Magneto destroys it to save the X-Men's world."]]}
 ],
 incursions: [
