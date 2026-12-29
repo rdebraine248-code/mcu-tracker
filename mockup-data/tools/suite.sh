@@ -1,5 +1,6 @@
 #!/bin/bash
 # the full suite against out/mainroot, three browsers at a time (about 25 minutes); $1 = log name -> ${LOGDIR:-/tmp}/$1/: a file for each test, and ALL with one line each, slowest known first
+# ONLY='ct85|ct77|smoke' runs just the lines that match, for a small change that only needs the tests that cover it; PAR=2 runs two at a time
 # it works on a copy of the build, so the source can be edited while it runs. Run it in the background and read ALL: the last line says DONE and how many failed
 cd /home/user/mcu-tracker/mockup-data; export L=${LOGDIR:-/tmp}/$1; rm -rf "$L"; mkdir -p "$L"; cp -r out/mainroot "$L/root"; export ROOT=$L/root
 t(){ n="$*"; s=$(date +%s); f="$L/${n// /_}.txt"; case $1 in content) node tests/content.js;; swtest) node tests/swtest.js $ROOT $ROOT/sw.js;; ct35) node tests/ct35.js $PWD/out/datapad-test.html;; check|smoke|feat) node tests/$1.js;; *) timeout 1200 node tests/$1.js $ROOT/index.html ${@:2};; esac > "$f" 2>&1; c=$?
@@ -47,5 +48,5 @@ ct86 pill line pages atlas
 ct86 scenes papers
 ct86 endgame gate
 LIST
-for x in ct88 smoke feat ct32 ct36 ct37b $(seq -f 'ct%g' 38 78 | grep -vE 'ct(69|74|76)$') ct35 content swtest check; do echo $x; done; } | tr '\n' '\0' | xargs -0 -P 3 -I{} bash -c 't {}'
+for x in ct88 ct89 smoke feat ct32 ct36 ct37b $(seq -f 'ct%g' 38 78 | grep -vE 'ct(69|74|76)$') ct35 content swtest check; do echo $x; done; } | grep -E "${ONLY:-.}" | tr '\n' '\0' | xargs -0 -P ${PAR:-3} -I{} bash -c 't {}'
 echo "DONE, $(grep -c 's FAILED |' "$L/ALL") failed of $(wc -l < "$L/ALL")" >> "$L/ALL"; grep -E "FAILED|DONE" "$L/ALL"

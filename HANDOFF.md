@@ -49,6 +49,12 @@ Only if the owner asks: another pass on the Watcher's New realities pages ("Well
 
 All in `index.html`; search for the names.
 
+- **Sideways, the dock stands where the bottom of the phone is** (owner, 29 December 2026: "Is there a way to when yoh told horizontally the dock is always on the side where the bottom of the phone is? ... if I tilt it clockwise the dock shiuld be on the other side right?"): on the right turned counterclockwise, on the left turned clockwise. `lay()` reads the angle (270, or `orientation` -90, is clockwise) and puts `dkl` on `<html>`; the page's room is `--dkl` on the left and `--dkr` on the right, one of them always 0.
+  - Turned straight over from one side to the other the size doesn't change and there is no `resize`, so `turned()` hears the orientation's own `change` as well.
+  - **Anything new that lays itself out beside the dock** (an egg on `body`, a fixed panel) starts at `pageL()`, never at 0, and ends at `pageL()` plus the page's width.
+  - The camera is on the far side from the dock: a page's right edge needs `env(safe-area-inset-right)` when the dock is on the left.
+  - Checks: ct89; `SIDE=1` or `SIDE=2` with `node mockup-data/tour/turn.js 832 384 0 1 OUT` (turned over mid-egg, or started on the left). A Playwright screenshot turns the phone back by itself: take the picture through CDP, as `turn.js` does.
+- **Venom shares Eddie Brock's file**, so his bubble in the Network opens it (`netFid`). Every one of the 2,269 bubbles now opens a file, and every person with a file has a bubble. Team files have no bubble on purpose: the Network is people.
 - **Turning the phone** (the block "turning the phone while something is open or playing"). Anything new has to survive a turn:
   - A new egg on `fxRun` or `pageFx` is ended cleanly by itself. To have it **start again** for the new shape, add its start function to the `_again` list at the end of the file; one started from a lookup table is wrapped where it's called (`_again(sf)(sd)`). One that a finger holds or steers stays off the list and just ends.
   - A scene that keeps its own time joins with `fxTrack(T, stop)`. Something that sizes itself once registers `turnFit.set(element, fn)`.
@@ -124,7 +130,7 @@ Gathered 28 December 2026 from the owner's rules in the Reference; the sizes and
 - Motion needs life, a reason and the right timing; a picture sliding across isn't an animation. What's new is revealed on every page.
 
 **Sideways** (`(orientation: landscape) and (max-height: 540px)`)
-- **Approved, leave alone:** the dock as a rail on the right; Story in two columns with its side panel on the left; the Atlas with its map left and its list right; an open box in one column, its small head scrolling away; the Network's one bar, with a person's card as a panel on the right.
+- **Approved, leave alone:** the dock as a rail on the side where the bottom of the phone is (right turned counterclockwise, left turned clockwise); Story in two columns with its side panel on the left; the Atlas with its map left and its list right; an open box in one column, its small head scrolling away; the Network's one bar, with a person's card as a panel on the right.
 - **Turned down:** an open box split into a head column and a list; Story in one column; the Network's bar as pills with a search field ("looks cheap"); any hard edge or line cutting a page in two.
 - Height is what's short, so the titles get it. Check at 832 x 384 with the news ticker running too.
 - **Check it turned midway too,** both ways round, with the thing open or playing.
