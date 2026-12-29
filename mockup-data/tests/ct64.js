@@ -22,5 +22,12 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   if (net) { ok(/Midtown/.test(net.peter), 'Peter in the Network stands with Midtown: ' + JSON.stringify(net)); ok(net.tony && net.tony !== 'Independent', 'Tony in the Network has a group: ' + JSON.stringify(net)); ok(!/Avengers/.test(net.peter), 'Peter not yet an Avenger'); }
   // nothing later: Peter's Avengers only from Infinity War
   ok(!/Avengers/.test(A.peter), 'Peter not an Avenger on his file before Infinity War: ' + A.peter);
+  // two people from two universes share who they share (owner, 29 December 2026: "Logan and Wade wilson dont have mutual connections?"),
+  // two who share no one say nothing about it, and nothing in the Network talks to whoever is reading
+  if (net) { await p.evaluate(() => { DATA.chapters.forEach(c => c.items.forEach(i => { state.checks[ck(c, i.t)] = true; })); endgameN = 99; persist(); }); await p.reload(); await sleep(3000);
+    const mut = await p.evaluate(async () => { openNet(); await new Promise(r => setTimeout(r, 5000)); const w = document.getElementById('netFrame').contentWindow;
+      return w.eval("(async () => { const id = k => N.find(x => x.id === k), T = () => document.getElementById('lMut').innerText; lockOn(id('wolverine')); await new Promise(r => setTimeout(r, 900)); showLink(id('fox-deadpool')); const a = T(), n = MUT ? MUT.size : 0; let none = null; for (const p of N) { if (!p.vis) continue; const r = p.R.find(r => { const q = N[r.j], B = new Set(tiesNow(q).map(x => x.j)); return !p.R.some(x => B.has(x.j)); }); if (r) { lockOn(p); await new Promise(r => setTimeout(r, 900)); showLink(N[r.j]); none = T(); break; } } return { a, n, none }; })()"); });
+    ok(mut.n >= 10 && /Laura/.test(mut.a) && /Cassandra Nova/.test(mut.a), 'Logan and Wade share who they share: ' + mut.n); ok(mut.none === '', 'two who share no one: ' + JSON.stringify(mut.none));
+    ok(!/you\\'ve (met|watched)|haven\\'t (met|seen)/.test(fs.readFileSync(dir + '/network.html', 'utf8')), 'the Network talks to the reader'); }
   ok(!errs.length, 'page errors: ' + errs.join(' | '));
   console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'ok' + (net ? '' : ' (no Network in this build)')); await b.close(); process.exit(fails.length ? 1 : 0); })();
