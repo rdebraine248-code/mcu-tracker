@@ -14,6 +14,10 @@ assert len(idx) == len(MOVE), ('expected one line each', [L[n][:30] for n in idx
 opens = [n for n, l in enumerate(L) if l.strip() == '<script>' and n < idx[0]]
 start = opens[-1]   # the app's one big script
 assert all(start < n for n in idx) and '</script>' not in '\n'.join(L[start:max(idx) + 1]), 'the data lines must all sit inside the app script'
+# 29 December 2026: the maps grew (57 new pins), so they went over too. They're many lines each: from the const's line to the line that closes it
+for head, close in (('const ATLAS = {', ']};'), ('const ATLAS_UNI = {', '};')):
+    at = [n for n, l in enumerate(L) if l.startswith(head)]; assert len(at) == 1, (head, at); end = next(n for n in range(at[0], len(L)) if L[n] == close)
+    assert start < at[0] and '</script>' not in '\n'.join(L[at[0]:end + 1]); idx += list(range(at[0], end + 1))
 data = '\n'.join(L[n] for n in idx) + '\n'
 h = hashlib.sha256(data.encode()).hexdigest()[:12]; name = 'data.' + h + '.js'
 for d in os.listdir(out):

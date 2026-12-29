@@ -1,7 +1,7 @@
 # What's missing: the check of 29 December 2026
 
 Owner: "is the content in this app fully accurate? ... is everything complete? Like the indexes and network and atlas etc are any people or things or places missing? Or content within those?"
-Nothing here is built. It waits for the owner's word on what goes in.
+The owner's word the same day: "Sure go for it also check the other things not just sacred timeline too right beyond, spiderverse, xmen, pruned etc". So everything here goes in, and the other universes get the same check. How it goes in: `BRIEF.md` (the writers' rules), `kit/` (their tools), `final/` (checked batches), `merge.py` (folds them in; safe to rerun), `places/places.py` (the map pins), `pick.py` (links older entries to the new pins).
 
 How: every title and episode page on the MCU wiki (608 pages; its lists of cast, items, places) against the app with everything watched, then marvel-movies.fandom.com for the Sony, Fox and older films. The scripts are beside this file (they were run from a scratchpad; fix the paths first).
 
@@ -10,9 +10,7 @@ How: every title and episode page on the MCU wiki (608 pages; its lists of cast,
 Not sampled: the Sony and Fox files, the logs, reports, Atlas and Network since November.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
-- Captain Marvel, mid-credits: Steve Rogers, Natasha Romanoff, Bruce Banner, James Rhodes
-- Black Widow, post-credits: Valentina Allegra de Fontaine
-- Spider-Man: Brand New Day, credits scene: Doctor Strange, Wong
+- ~~Captain Marvel, mid-credits; Black Widow, post-credits; Spider-Man: Brand New Day, credits scene~~ **Wrong: these were never missing.** The entries were there all along; the test profile ("everything watched") didn't tick the credits-scene rows, so it hid them. Fixed in `tour/tour.js`
 - VisionQuest finale: Doctor Doom finds Wanda under Darkhold Castle
 - Avengers: Doomsday: Namora, Attuma (in the cast; what they do is not in the wiki's plot yet)
 - To decide: Karen Page and Curtis Hoyle in One Last Kill (Frank only imagines them)
@@ -30,7 +28,8 @@ No cast list found, so not checked: X-Men (2000), Spider-Man (2002), Daredevil (
 - Other: Fitz's drones (the D.W.A.R.F.s). (Star-Lord's Walkman is covered by Awesome Mix Vol. 1.)
 
 ## Places
-Nearly every city and country with a scene is in. Single buildings sit inside their city's entry on purpose. Worth a look: Doomstadt, Yucca Valley (Damage Control's prison), Philadelphia, Albany, Lancaster (Edwards Air Force Base), Milwaukee, Pasadena
+**Done on 29 December (`places/places.py`): 57 new pins and 114 entries**, with maps of their own for Spider-Noir, The Spectacular Spider-Man and Your Friendly Neighborhood Spider-Man. Doomstadt turned out to be on the map already (Battleworld); Philadelphia is only a bus depot, so it was left out.
+What the first look said: nearly every city and country with a scene is in. Single buildings sit inside their city's entry on purpose. Worth a look: Doomstadt, Yucca Valley (Damage Control's prison), Philadelphia, Albany, Lancaster (Edwards Air Force Base), Milwaukee, Pasadena
 
 ## Network
 All 2,269 bubbles open a file and every person with a file has a bubble. Anyone added above needs both.

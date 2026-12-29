@@ -41,7 +41,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## What's next
 
-**Waiting on the owner (29 December 2026): what to add from the completeness check.** They asked whether everything is accurate and complete; the answer and the whole list of what's missing are in `mockup-data/audit2/gaps1229/GAPS.md`. Nothing from it is built.
+**In progress (29 December 2026): filling the gaps from the completeness check.** The owner on `mockup-data/audit2/gaps1229/GAPS.md`: "Sure go for it also check the other things not just sacred timeline too right beyond, spiderverse, xmen, pruned etc". On the branch, not on main: 57 new map pins and 114 entries, maps for Spider-Noir, The Spectacular Spider-Man and Your Friendly Neighborhood Spider-Man, 150 older entries linked to the new pins, and the maps' data moved into the data file (`mainsplit.py`). Still to come: the missing people, objects and record entries (writers' drafts in `gaps1229/kit/out/`, checked ones in `gaps1229/final/`, folded in by `gaps1229/merge.py`). Main gets it only when they say push.
 
 Besides that, **nothing is owed.** Assignments was shown and turned down (see "Done and closed"). They did ask for features, playability and content on 28 December 2026, so an idea is welcome when they ask; one at a time, shown from the real app, and first ask yourself whether they'd ever open it a second time. No rounds of review, redesigns or eggs unless they ask.
 
