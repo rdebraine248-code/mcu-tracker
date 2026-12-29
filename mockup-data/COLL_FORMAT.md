@@ -14,7 +14,7 @@ Output: a JSON array written to the file named in your task. One object per obje
 
 - id: lowercase-kebab, unique. Prefix by universe exactly like the villain and ally files: no prefix for MCU films and Disney+ shows; "st-" for
   the Netflix/Defenders world and the street-level shows (Daredevil, Jessica Jones, Luke Cage, Iron Fist, The Punisher, The Defenders,
-  Daredevil: Born Again, Echo); "sv-" Spider-Verse; "fox-" FoX-Men; "pr-" Pruned Timelines; "by-" Beyond the MCU (Agents of S.H.I.E.L.D.,
+  Daredevil: Born Again, Echo); "sv-" Spider-Verse; "fox-" FoX-Men; "pr-" Pruned Timelines; "by-" Beyond the MCU (Agents of S.H.I.E.L.D. seasons 6 and 7 only: anything first seen in seasons 1 to 5 is Sacred Timeline and gets no prefix,
   Agent Carter, What If...?, Marvel Zombies...). The same object in two universes is two files (Tobey's web-shooters are not Tom's).
   Keep the ids from coll_existing.json for the MCU ones; the non-MCU ones there get their prefix (claws becomes fox-claws, bladesword pr-bladesword,
   billyclub st-billyclub).
