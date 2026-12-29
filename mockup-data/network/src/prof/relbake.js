@@ -117,6 +117,11 @@ console.log('card lines rewritten', lfDone, '| stale (the old line changed since
 // rel/word_fix.json, old line -> new line, for a stage's text and both card lines
 let tfDone = 0; if (fs.existsSync(R + 'word_fix.json')) { const F = JSON.parse(fs.readFileSync(R + 'word_fix.json')); out.forEach(([, , st]) => st.forEach(x => [2, 3, 4].forEach(j => { if (F[x[j]] != null) { x[j] = F[x[j]]; tfDone++; } }))); }
 console.log('lines reworded', tfDone);
+// one pair's line or facts corrected against the episode (rel/pair_text.json, December 2026, written by audit2/gaps1229/text2.py): the stage with this title that says "old", read last so nothing rewrites it after
+let ptDone = 0; if (fs.existsSync(R + 'pair_text.json')) JSON.parse(fs.readFileSync(R + 'pair_text.json')).forEach(f => { const [a, b] = f.pair.map(pid), t = out.find(o => (o[0] === a && o[1] === b) || (o[0] === b && o[1] === a));
+  const hit = t ? t[2].filter(x => T[x[1]].replace(/#\d+$/, '') === f.title.replace(/#\d+$/, '') && [2, 3, 4].some(j => x[j] === f.old)) : []; if (hit.length !== 1) { console.warn('pair_text: ' + hit.length + ' stages say this', f.pair.join(' | '), f.title, f.old.slice(0, 60)); return; }
+  const x = hit[0]; if (f.new) x[[2, 3, 4].find(j => x[j] === f.old)] = f.new; if (f.kind) x[0] = KINDS.indexOf(f.kind); if (f.ep) x[1] = tIx(f.title.replace(/#\d+$/, '') + '#' + f.ep); if (f.drop) { t[2].splice(t[2].indexOf(x), 1); if (!t[2].length) out.splice(out.indexOf(t), 1); } ptDone++; });
+console.log('pair lines corrected', ptDone);
 fs.writeFileSync(__dirname + '/rel.json', JSON.stringify({ kinds: KINDS, titles: T, ord: T.map(so), ties: out, places, cross: cross > 0 }));
 console.log('know-each-other audit: cut', kaCut, 'corrected', kaFix); console.log('other-universe circles', uc, '| Sacred Timeline fights and gaps added', extraMcu); console.log('other universes', uni, 'from', UNI.length, 'files | combined', merged2, '| crossings', cross, '| skipped', uskip.length, uskip.slice(0, 8).join(', '));
 console.log('from', src, '| ties', out.length, 'skipped', skip, '| titles', T.length, 'unplaced titles', T.filter(t => so(t) < 0), '| circles', Object.keys(places).length);
