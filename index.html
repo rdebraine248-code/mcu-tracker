@@ -8442,14 +8442,14 @@ const CASE_AUDIT = {"C:tesseract":[["Thanos uses the stones' own power to destro
     L.forEach(([t, c]) => { const i = o.st.findIndex(x => nz(x[0]) === nz(t)); if (i < 0) { console.warn("CASE_AUDIT: no step", key, t.slice(0, 40)); return; }
       const k = g + ":" + id + ":" + i, e = AT_CASE[k] = Object.assign({}, AT_CASE[k] || {}); e.cases = [...new Set([...(e.cases || []), c])]; }); }); }
 // the completeness check (29 December 2026, mockup-data/audit2/gaps1229): entries that were missing from a file, wording fixes and places,
-// matched by an entry's text as it reads by now (step_add.json, written by merge.py). An added entry goes after the one it names, or first
+// matched by an entry's text as it reads by now (step_add.json, written by merge.py). An added entry goes after the one it names, or first; "file" sets a file's own fields (its groups)
 const STEP_ADD = /*STEPADD*/{};
 { const nz = t => (t || "").replace(/^In (?:season|episode) \d+, /, "").toLowerCase(), F = { A: ALLIES, T: THREATS, C: COLLX };
   Object.entries(STEP_ADD).forEach(([key, L]) => { const g = key[0], id = key.slice(2), pre = g + ":" + id + ":", o = (F[g] || []).find(x => x.id === id); if (!o || !o.st) { console.warn("STEP_ADD: no file", key); return; }
     const at = t => o.st.findIndex(x => nz(x[0]) === nz(t[0]) && (!t[1] || x[1] === t[1])), put = (i, e) => { const k = pre + i, a = AT_CASE[k] = Object.assign({}, AT_CASE[k] || {}); ["at", "cases"].forEach(w => { if (e[w]) a[w] = [...new Set([...(a[w] || []), ...e[w]])]; }); };
-    L.forEach(e => { let i = e.now ? at(e.now) : e.after ? at(e.after) : -1; if (i < 0 && (e.now || e.after)) { console.warn("STEP_ADD: no step", key, (e.now || e.after)[0].slice(0, 40)); return; }
+    L.forEach(e => { if (e.file) { Object.assign(o, e.file); return; } let i = e.now ? at(e.now) : e.after ? at(e.after) : -1; if (i < 0 && (e.now || e.after)) { console.warn("STEP_ADD: no step", key, (e.now || e.after)[0].slice(0, 40)); return; }
       if (e.add) { i++; for (let n = o.st.length; n > i; n--) { const v = AT_CASE[pre + (n - 1)]; if (v) AT_CASE[pre + n] = v; else delete AT_CASE[pre + n]; } delete AT_CASE[pre + i]; o.st.splice(i, 0, e.add.slice()); }
-      else if (e.set) { const x = o.st[i], ld = (x[0].match(/^In (?:season|episode) \d+, /) || [""])[0]; e.set.forEach((v, n) => { if (v != null) { while (x.length <= n) x.push(""); x[n] = n ? v : ld + v; } }); }
+      else if (e.set) { const x = o.st[i], ld = (x[0].match(/^In (?:season|episode) \d+, /) || [""])[0]; e.set.forEach((v, n) => { if (v != null) { while (x.length <= n) x.push(""); x[n] = n || /^In (?:season|episode) \d+, /.test(v) ? v : ld + v; } }); }
       if (e.at || e.cases) put(i, e); }); }); }
 newsKeysV2(); perInit();
 // headlines that moved to a season of their show keep their read mark
