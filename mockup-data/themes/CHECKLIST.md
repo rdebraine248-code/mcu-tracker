@@ -41,6 +41,8 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Eggs keep their own light.** An ink filter turns lightning black and a beam green. `window.fxInk` and `data-light` keep light out of it, `window.fxBadge` dresses the badges an egg draws itself, and in the Network anything on `#prFx` is left alone.
 - **Thin lines.** An emblem is one fine line, finer the more detail it has (`lineOf`), and dark enough on gold ("the lines are too thick, so it looks messy").
 - **Text fits its box at 360 wide**: buttons on the map, every notification, three tabs in a row, names in the Network's circles (another type is wider or narrower than the one they were measured for).
+- **A thing with something new in it** (a book, a tab, a row) is where the app puts its own `::before` or `::after` dot, and it wiped out the book covers' own drawing: look at every page with everything new and with nothing new.
+- **A box can be finished and locked, earned and hidden, empty and full**: photograph each one in every state it has.
 - **Nothing left of the datapad**: the rubber stamp, rounded pills, capitals written into the data (`titleHtml`).
 
 ## Keeping it quick
@@ -49,6 +51,9 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Work the words out once and remember them; look once per tap, not per change.
 - Measure nothing on the phone that can be written into the file.
 - Dress a page before its size is measured, or it's laid out twice.
+- **Slow page openings came from the style sheet, not the pictures** (Mystic Arts opened pages at half the normal speed until this was found). A rule that ends in a choice, `.x :is(a, b)`, is tried on every element there is, so `skin/flat.py` writes each choice out at build time. No `:has()` on `html` or `body`. A color variable set on a whole panel restyles everything in it: set it on the parts that use it. No bare `::selection`, `::before` or `*` under the theme's class.
+- An emblem of thirty strokes on thirty boxes is a thousand elements: lines of one kind are joined into one path (`tool()` in `skin.js`).
+- `themes/timing2.js` opens and scrolls every page, `themes/inv.js` says what made the page restyle, `themes/sel.js` which rules cost most.
 
 ## Before showing it
 `themes/wear.js OUT group,...` for pictures of every page, `themes/film.js` for the opening and the switch; no page errors; the opening, a notification, Snap and Sokovia on film.

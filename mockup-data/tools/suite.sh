@@ -6,6 +6,7 @@ cd /home/user/mcu-tracker/mockup-data; export L=${LOGDIR:-/tmp}/$1; rm -rf "$L";
 t(){ n="$*"; s=$(date +%s); f="$L/${n// /_}.txt"; case $1 in content) node tests/content.js;; swtest) node tests/swtest.js $ROOT $ROOT/sw.js;; ct35) node tests/ct35.js $PWD/out/datapad-test.html;; check|smoke|feat) node tests/$1.js;; *) timeout 1200 node tests/$1.js $ROOT/index.html ${@:2};; esac > "$f" 2>&1; c=$?
   echo "$(( $(date +%s)-s ))s $([ $c = 0 ] && echo ok || echo FAILED) | $n | $(tail -2 "$f" | tr '\n' ' ' | cut -c1-240)" >> "$L/ALL"; }; export -f t
 { cat <<'LIST'
+ct91 x
 ct80 damage
 ct81 puny penny wsoldier onyourleft
 ct81 fury page moon groot

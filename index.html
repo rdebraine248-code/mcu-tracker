@@ -1769,14 +1769,23 @@ try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw
 catch (e) { try { localStorage.setItem(KEY + ":unreadable", localStorage.getItem(KEY)); } catch (e2) {} }   // kept aside for recovery instead of being overwritten
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 ["checks", "unlocked", "seen"].forEach(k => { if (!isObj(state[k])) state[k] = {}; });
-const ck = (e, t) => e.src ? bwKey(e.src[t] + "::" + t, t) : e.id + "::" + t;
-// Battleworld is all your lists in one: a title there is watched if it's checked in any of them (owner, 29 December 2026: the whole timeline watched, and none of it there). A check made there goes to its
-// chapter and to each other list you keep; taking it off takes it off all of them, and putting it back puts back what was there
-let BWK = null; const bwOff = {}, bwKeys = t => { if (!BWK) { BWK = {}; [["tl", DATA.timeline], ["tr", DATA.timelineRelease], ...[...DATA.chapters, ...DATA.chars].map(c => [c.id, c.items])].forEach(([p, L]) => L.forEach(i => { const n = i.t === "Avengers: Endgame Encore" ? i.t + " (Post-Credits Scenes)" : i.t; (BWK[n] = BWK[n] || []).push(p + "::" + i.t); })); } return BWK[t] || []; };
-const bwParts = t => (RELSPLIT[t] || (t === "What If...?" ? [1, 2, 3].map(n => t + " S" + n) : [])).map(x => "tr::" + x);   // release order has these a season at a time
-const bwKey = (k, t) => { const L = bwKeys(t), P = bwParts(t), C = state.checks, on = o => o && L.find(x => o[x]); return C[k] ? k : on(C) || P.length && P.every(x => C[x]) && P[0] || on(state.eps) || k; };
-function bwSet(e, t, on) { const L = bwKeys(t).concat(bwParts(t)), C = state.checks; if (!on) { bwOff[t] = L.filter(k => C[k]); L.forEach(k => { delete C[k]; }); return; }
-  const kin = k => /^t[lr]::/.test(k) ? k.slice(0, 4) : k.slice(0, 3), used = new Set(Object.keys(C).map(kin)), was = bwOff[t]; delete bwOff[t]; (was || L.filter(k => k === e.src[t] + "::" + t || !/^ch-/.test(k) && used.has(kin(k)))).forEach(k => { C[k] = true; }); }
+const ck = (e, t) => (e.src ? e.src[t] : e.id) + "::" + t;
+// one title, one check (owner, 29 December 2026): a title checked in any list is checked in every list that has it, and unchecked the same way, in Battleworld too.
+// Each list keeps its own key, so a save reads as it always did. A locked chapter stays locked, its name hidden, however many of its titles are checked (shutBox)
+let TWINS = null, WHOLES = null;
+const twins = t => { if (!TWINS) { TWINS = {}; const add = (p, L) => L.forEach(i => { (TWINS[i.t] = TWINS[i.t] || []).push(p + "::" + i.t); }), inc = DATA.chapters.find(c => c.id === "ch-incursions").items;
+  add("tl", DATA.timeline); add("tr", DATA.timelineRelease); [...DATA.chapters, ...DATA.chars].forEach(c => add(c.id, c.items)); add("tl", inc); add("tr", inc); } return TWINS[t] || []; };   // the Incursions listed under Avengers: Doomsday are checked on the timeline too
+const checkedAny = t => twins(t).some(k => state.checks[k]);
+// a show one list has whole and another a season at a time; and the Encore cut, which is Endgame and its new end scenes in one
+const ENCORE = "Avengers: Endgame Encore", wholes = () => WHOLES = WHOLES || Object.assign({}, RELSPLIT, { "What If...?": [1, 2, 3].map(n => "What If...? S" + n), [ENCORE]: ["Avengers: Endgame", ENCORE + " (Post-Credits Scenes)"] });
+function setAll(t, on) {
+  const C = state.checks, W = wholes(), P = W[t], had = state.had = state.had || {}, put = (x, v) => twins(x).forEach(k => { if (v) C[k] = true; else delete C[k]; });
+  if (P && on) { if (!checkedAny(t)) had[t] = P.filter(checkedAny); P.forEach(p => put(p, true)); }
+  if (P && !on) { P.forEach(p => { if (!(had[t] || []).includes(p)) put(p, false); }); delete had[t]; }   // what was already checked before the whole of it stays checked
+  put(t, on);
+  Object.keys(W).forEach(w => { if (!W[w].includes(t)) return;
+    if (!on) { put(w, false); delete had[w]; } else if (!checkedAny(w) && W[w].every(checkedAny)) { put(w, true); if (w === ENCORE) had[w] = [W[w][0]]; } });
+}
 // renamed titles: old name -> new name, so saved checkmarks follow the title
 const RENAMED = { "Cloak & Dagger S1–S2": "Cloak & Dagger", "The Incredible Hulk (1977–1982)": "The Incredible Hulk (1977)", "The Amazing Spider-Man (1977–1979)": "The Amazing Spider-Man (1977)", "Power Pack (1991)": "Power Pack" };
 // titles split into seasons in one list: a check on the old single entry carries to every season
@@ -2159,7 +2168,7 @@ function available(e) {
   if (state.unlocked[e.id] || forceOpen === e.id) return true;
   if (!e.num) return e.id === INC_ID ? incOpen() : multiverseOpen();
   const p = prevOf(e);
-  return !p || chDone(p.id);   // the next chapter waits until this one is watched
+  return !p || isDone(p);   // the next chapter waits until this one is open and watched
 }
 function lockedNote(e) {
   if (extraShut(e)) return "[ Classified ]";
@@ -2179,7 +2188,10 @@ const branched = () => !!state.checks[tk("Loki S1")];
 // watch whenever, so they carry on all the way down regardless. -1 when it's open (or there's nothing left to fold)
 // each order keeps its own Reveal / Hide
 const TL_OPEN = () => REL_MODE() ? "trOpen" : "tlOpen";
-const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main") ? i : -1; };
+const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main" && !state.checks[tk(e.t)]) ? i : -1; };
+// folded, it shows what you've watched and your next title, the same as a box does; what you've watched further on (following the chapters, or a hero) stays in sight, and the button comes after the last of it
+const tlLast = F => F < 0 ? -1 : TLX().reduce((a, e, i) => e.lane === "main" && state.checks[tk(e.t)] ? Math.max(a, i) : a, F);
+const tlBetween = () => { const F = tlFoldAt(true), L = tlLast(F); return new Set(TLX().filter((e, i) => i > F && i < L && e.lane === "main" && !state.checks[tk(e.t)]).map(e => e.t)); };
 let growNext = false;
 let tlFocus = null; // which timeline is in focus (from the key), if any
 // the focused timeline, when it is showing on a timeline page; the meter and Up next follow it
@@ -2262,19 +2274,21 @@ function renderTimeline(v) {
   v.innerHTML = `<section class="tl${grow ? " grow" : ""}"${tlFocus ? ` data-focus="${tlFocus}"` : ""}${cut.length ? ` data-pruned="${cut.join(" ")}"` : ""}><div class="tl-head">
       <div class="tl-switch" role="group" aria-label="Timeline order"><button type="button" data-tlmode="universe" aria-pressed="${!rel}">Sacred Timeline</button><button type="button" data-tlmode="release" aria-pressed="${rel}">Release Order</button></div></div>
     ${!show ? "" : `<div class="legend" role="group" aria-label="Focus on one timeline">${legendKeys.map(k => `<button type="button" class="lg${prunedLanes[k] ? " cut" : ""}" data-focus-lane="${k}" aria-pressed="${tlFocus === k}"><i style="background:${LANES[k].c}"></i>${LANES[k].name}</button>`).join("")}</div>`}
-    <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf();
-      // one button, just after your next title on the Sacred Timeline: Reveal carries the line on down, Hide folds it away again there;
+    <ol class="tl-list">${(() => { const F = tlFoldAt(true), Z = tlLast(F), open = !!state[TL_OPEN()], SPLIT = splitOf();
+      // one button, just after your next title on the Sacred Timeline, or the last you've watched: Reveal carries the line on down, Hide folds it away again there;
       // the branch lines run on through it either way
-      const lanes = show && F >= SPLIT ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
+      const lanes = show && Z >= SPLIT && Z < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
       const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open ? 100 : 34}" stroke="#FFB347" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
         <button type="button" class="tl-foldbtn" data-tlfold="${open ? "close" : "open"}">${open ? "Hide" : "Reveal"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button></li>`;
-      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : e.lane === "main" ? "" : tlRow(e, i, show, stepOf, true)).join(""); })()}
+      return TLX().map((e, i) => (F < 0 || open || i <= F || e.lane !== "main" || state.checks[tk(e.t)] ? tlRow(e, i, show, stepOf, F >= 0 && !open && i > Z) : "") + (F >= 0 && i === Z ? foldLi : "")).join(""); })()}
       ${tlFoldAt() >= 0 ? "" : `<li class="tl-next" aria-label="What's next?"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="0" x2="50" y2="14" stroke="#FFB347" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
         <i style="top:34%;opacity:.85"></i><i style="top:56%;opacity:.55"></i><i style="top:78%;opacity:.28"></i></span></li>`}
 </ol></section>`;
 }
-const isDone = e => { const [n, t] = count(e); return t > 0 && n === t; };
+// a box still shut counts for nothing yet, however many of its titles are checked in another list: opened, it's all there, and finished if it is
+const shutBox = e => String(e.id).startsWith("ch-") ? !state.unlocked[e.id] : charHidden(e);
+const isDone = e => { const [n, t] = count(e); return t > 0 && n === t && !shutBox(e); };
 function lum(hex) {
   const m = String(hex || "").match(/#([0-9a-f]{6})/i) || String(hex || "").match(/rgb\((\d+),\s*(\d+),\s*(\d+)/i);
   if (!m) return 0.5;
@@ -2386,6 +2400,8 @@ function syncTile(e, kind) {
   if (!want && os) os.remove();
   else if (want && !os) { const s = document.createElement("div"); s.innerHTML = want; el.querySelector(".tbody").before(s.firstElementChild); }
 }
+let boxTouched = false;   // something was checked in the box that's open: the other boxes and the timeline behind it have it too
+function syncTiles() { document.querySelectorAll("#view .tile[data-id]").forEach(t => { const e = (t.dataset.kind === "char" ? DATA.chars : DATA.chapters).find(c => c.id === t.dataset.id); if (e) syncTile(e, t.dataset.kind); }); }
 function refreshChapterChrome() {
   if (state.mode !== "chapters") return;
   document.querySelectorAll('#view .tile[data-kind="chapter"]').forEach(t => {
@@ -2422,6 +2438,18 @@ function tlSlide(run) {
     l.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], o);
   });
   return grew;
+}
+// the titles between the ones you've watched open up among them as it's revealed, and fold away again as it's hidden; the button stays where it is under your finger, and is pushed down (or drawn up) as they go
+function tlPart(open, then) {
+  const foldEl = () => document.querySelector("#view .tl-list > .tl-fold"), top = () => { const f = foldEl(); return f ? f.getBoundingClientRect().top : 0; }, S = tlBetween(), o = { duration: 320, easing: "cubic-bezier(.22,1,.36,1)", fill: open ? "none" : "forwards" };
+  const hold = run => { const a = top(); run(); const d = top() - a; if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: "instant" }); };
+  const near = () => [...document.querySelectorAll("#view .tl-list > li")].filter(l => { const r = l.querySelector(".tl-row"), b = r && S.has(r.dataset.tl) && l.getBoundingClientRect(); return b && b.bottom > -300 && b.top < innerHeight + 300; });
+  const part = l => { const h = l.offsetHeight, K = [{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }]; l.style.overflow = "hidden"; l.animate(open ? K : K.reverse(), o); };
+  if (open) hold(renderView);
+  const L = REDUCED ? [] : near(); if (!L.length) { if (!open) hold(renderView); if (then) then(); return; }
+  tlDrawing = "hide"; const f = foldEl(), below = []; for (let l = f.nextElementSibling; l; l = l.nextElementSibling) { if (l.dataset.lane === "main" || l.classList.contains("tl-next")) { l.style.visibility = "hidden"; below.push(l); } }   // what the line has still to reach waits, and what it has left stays gone
+  if (open) hold(() => L.forEach(part)); else L.forEach(part);
+  setTimeout(() => { tlDrawing = false; if (!f.isConnected) return; L.forEach(l => { l.style.overflow = ""; }); below.forEach(l => { l.style.visibility = ""; }); if (!open) hold(renderView); if (then) then(); }, 330);
 }
 // Reveal draws the Sacred Timeline on down from the button, as if it's being traced in: the tip of the line travels down at a steady speed,
 // filling each row's line as it passes and bringing its title in. Hide runs the tip back up into the button, then the list closes.
@@ -2600,15 +2628,15 @@ function renderMeter() {
   const mainDone = list.filter(c => state.mode === "chapters" ? c.num : !MV_BOXES[c.id]).every(isDone), allDone = list.every(isDone);
   setStatus(allDone ? "<b>Multiverse Completed</b>" : mainDone ? "<b>Sacred Timeline Completed</b><br>The Multiverse Remains" : "");
 }
-/* ---------- three paths: Chapters, the Sacred Timeline (in story or release order) and Characters are separate watch orders, each with its own
-   checklist, so you can follow one or several. A new agent picks one, once, the moment the datapad has initialized; it opens on that path from then on */
+/* ---------- three paths: Chapters, the Sacred Timeline (in story or release order) and Characters are three watch orders over one
+   set of checks, so you can follow one or several. A new agent picks one, once, the moment the datapad has initialized; it opens on that path from then on */
 const OP_ICON = { chapters: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>', timeline: '<path d="M3 12h15"/><path d="M15 8l4 4-4 4"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="11" cy="12" r="1.6" fill="currentColor"/>', chars: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5.2 4.3"/>' };
 function orderPick(then) {
   if (state.orderPicked || document.getElementById("ordPick")) { if (then) then(); return; }
   const el = document.createElement("div"); el.id = "ordPick"; el.className = "ordpick"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Pick your path");
   const card = (m, c, t, d, rec) => `<button type="button" class="op-c${rec ? " rec" : ""}" data-op="${m}" style="--opc:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${OP_ICON[m]}</svg></i><span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">&#8250;</em></button>`;
   el.innerHTML = `<div class="op-in"><small>Your watch order</small><h3>Pick your path</h3>
-    <p>There's no one right way through it. Each path keeps its own checklist, so follow one, or more than one at once. You can switch paths at any time.</p>
+    <p>There's no one right way through it. A title watched on one is watched on all of them.</p>
     ${card("chapters", "#8FC1FF", "Chapters", "The whole story, chapter by chapter.")}
     ${card("timeline", "#FFB347", "Sacred Timeline", "Every title in chronological order, or flip it to release order.")}
     ${card("chars", "#E9C46A", "Characters", "Follow just the heroes you want.")}</div>`;
@@ -2769,12 +2797,13 @@ function closePanel() {
   const from = document.querySelector(`.tile[data-id="${CSS.escape(openEntry.id)}"]`) || openFrom;
   const id = openEntry.id, closing = openEntry, closingKind = openKind, justFinished = !openWasDone && isDone(openEntry);
   // bring the card up to date first, so it's already correct while the screen fades into it
-  if (state.mode === "chapters" || state.mode === "chars") { syncTile(closing, closingKind); refreshChapterChrome(); }
+  if (state.mode === "chapters" || state.mode === "chars") { if (boxTouched) syncTiles(); else syncTile(closing, closingKind); refreshChapterChrome(); }
+  const touched = boxTouched; boxTouched = false;
   const done = () => {
     panel.hidden = true; panel.style.clipPath = ""; panel.innerHTML = ""; bodyFree();
     if (revealChanged) { revealChanged = false; renderView(); }
     else if (state.mode === "chapters" || state.mode === "chars") revealHeads();
-    else if (document.querySelector("#view .tl")) document.querySelectorAll("#view .tl-row[data-tl]").forEach(r => r.setAttribute("aria-pressed", !!state.checks[tk(r.dataset.tl)]));   // the timeline only needs its ticks brought up to date
+    else if (touched && document.querySelector("#view .tl")) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // the timeline has the same checks, so its branches and its Reveal button can have moved
     else renderView();
     const f = document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll: true });
     const d = achDefer.splice(0);
@@ -2891,7 +2920,7 @@ document.getElementById("view").addEventListener("click", ev => {
     if (tlDrawing) tlDrawing.stop();   // Hide while it's still drawing: it finishes, then runs back up
     haptic(10); const open = fb.dataset.tlfold === "open"; if (open) state[TL_OPEN()] = true; else delete state[TL_OPEN()]; persist();
     const draw = () => { const y = window.scrollY; renderView(); window.scrollTo(0, y); };   // wherever you are by then, if you scrolled meanwhile
-    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw));
+    if (open) tlPart(true, () => tlDraw(true)); else tlDraw(false, () => tlBetween().size ? tlPart(false) : tlSlide(draw));
     return;
   }
   const sw = ev.target.closest("[data-tlmode]");
@@ -2921,7 +2950,7 @@ document.getElementById("view").addEventListener("click", ev => {
   }
   if (r) {
     const k = tk(r.dataset.tl), wasInc = incOpen(), wasOpen = multiverseOpen(), wasSeen = atlSeenT(r.dataset.tl);
-    if (state.checks[k]) delete state.checks[k]; else state.checks[k] = true;
+    setAll(r.dataset.tl, !state.checks[k]);
     if (!wasSeen && state.checks[k]) firstWatch(r.dataset.tl);
     const on = !!state.checks[k];
     persist(); renderMeter();
@@ -3431,11 +3460,11 @@ const SL_STRIPE = { "ch-1": "linear-gradient(#EADFC2,#6B7A3E)", "ch-2": "#9FC3FF
 let slOpen = null;
 const slEntries = c => { const L = DOSSIERS[c.id]; return L ? L.story.filter(([t, x]) => x && atlSeenT(t)) : []; };
 const slAll = c => c.items.every(i => atlSeenT(i.t));
-// a chapter's name is known from the moment it's unlocked (its cover peels on Story), or once every title in it is watched in any list, so
-// following the timeline or a hero's box names the chapters too. The same in the Log, the Personal log and the Agent File
+// a chapter's name is known from the moment it's unlocked (its cover peels on Story), and not before, however much of it is watched in another list
+// (owner, 29 December 2026: "Keep it locked"). The same in the Log, the Personal log and the Agent File. The Extras are named on the timeline itself, so watching all of one names it
 // and an Extras chapter is known once its character box is opened too (owner, 6 November 2026: finished the Watcher's box, and the
 // Network still had no Beyond): the Characters path gets what the Chapters path gets
-const slNamed = c => !!state.unlocked[c.id] || slAll(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
+const slNamed = c => !!state.unlocked[c.id] || !c.num && slAll(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
 const slShown = c => !!c.num || !!state.unlocked[c.id] || ((c.id === INC_ID ? incOpen() : multiverseOpen()) && c.items.some(i => atlSeenT(i.t)));
 const slSeenK = (c, k) => !!((state.dSeen || {})[c.id] || {})[k];
 // a chapter's Period builds from what you've watched, in any order: each stage is one title's own span, and the years join into one range from
@@ -3615,7 +3644,7 @@ function slFold(el, h) {
   persist(); dPlay(el, sc, key => dMark(null, key));
 }
 function ftabs(on) {
-  const sg = DATA.chapters.filter(c => chDone(c.id)).length + "/" + DATA.chapters.length;
+  const sg = DATA.chapters.filter(isDone).length + "/" + DATA.chapters.length;
   return `<div class="ftabs" role="tablist"><button type="button" role="tab" data-ftab="saga" aria-selected="${on === "saga"}">Story log <span>${sg}</span></button><button type="button" role="tab" data-ftab="file" aria-selected="${on === "file"}">Agent File <span>${achCount()}</span></button></div>`;
 }
 document.addEventListener("click", ev => {
@@ -5426,7 +5455,6 @@ function cpBody() {
 const SAGA = {"kind":"chapter","rows":{"period":[["1942 to 2012","ch-1"],["1942 to 2014","ch-2"],["1942 to 2015","ch-3"],["1942 to 2017","ch-4"],["1942 to 2018","ch-5"],["1942 to 2024","ch-6"],["1942 to 2024","ch-7"],["5000 BC to 2026","ch-8"],["5000 BC to 2027","ch-10"],["5000 BC to 2028, and across the multiverse","ch-11"]]},"brief":"Across our world and far beyond it, extraordinary people are emerging. As the threat grows from city streets to the edges of the universe, they are the ones the world will call heroes.","story":[["ch-1","In 1943, a skinny kid from Brooklyn is chosen for a serum that makes him a super soldier, and he gives himself to the Arctic ice to save millions. After the war, Peggy Carter proves herself at the SSR and helps Howard Stark found S.H.I.E.L.D. Decades later, a weapons maker escapes a cave in a suit of armor and tells the world he's Iron Man, a scientist runs from the monster inside him, and a god is cast down to Earth. Nick Fury is watching all of them. When Loki opens the sky over New York, Fury loses Phil Coulson but gets what he wanted: six people who can barely share a room, fighting side by side. Thor takes Loki and the Tesseract home, and somewhere in the dark, the one who gave Loki his army smiles."],["ch-2","Thor's war follows him home to Asgard, where the Aether surfaces and his mother dies. Across the galaxy, a thief from Earth, an assassin, a raccoon, a tree and a man out for revenge steal an orb that turns out to hold another Infinity Stone. Peter Quill meets his father, Ego, a living planet, and has to kill him, and Yondu dies saving Peter. Then, in 1995, a Kree soldier crash-lands in a Blockbuster, remembers she's Carol Danvers, and leaves a young S.H.I.E.L.D. agent named Nick Fury a pager and her old call sign, Avenger, which he types at the top of a new proposal."],["ch-3","Tony can't sleep after New York, and the terrorist called the Mandarin turns out to be an actor named Trevor Slattery. Steve learns HYDRA has been growing inside S.H.I.E.L.D. since its founding, finds Bucky behind the Winter Soldier's mask and brings the agency down, with Fury faking his own death to help. Phil Coulson, alive again, survives HYDRA's rise inside his own team and rebuilds S.H.I.E.L.D. in secret, while Skye learns she is an Inhuman named Daisy. Then Tony builds Ultron to protect the world, Ultron decides the world should end, and Sokovia's capital falls from the sky. Vision is born, and the Avengers move upstate with a new roster and no one above them. Scott Lang, an ex-con in a shrinking suit, keeps Hank Pym's technology away from HYDRA."],["ch-4","Thaddeus Ross arrives with the Sokovia Accords. Tony signs, Steve won't, and when Zemo frames Bucky, friends fight at a Leipzig airport and in a Siberian bunker until the shield is left on the floor. Others find their own way: Scott Lang shrinks into the fight, T'Challa takes the throne and opens Wakanda to the world, and Peter Parker learns he doesn't need Tony's suit to be Spider-Man. Natasha, now a fugitive, goes back to the family the Red Room gave her. S.H.I.E.L.D. lives with the Accords too: Daisy leaves to fight alone after Lincoln dies stopping Hive, Yo-Yo signs up, and the team escapes the Framework, a virtual world where HYDRA won, only to be taken by strangers."],["ch-5","In Hell's Kitchen, Matt Murdock exposes Wilson Fisk, and Jessica Jones kills Kilgrave. Luke Cage stands up for Harlem, and Matt and Danny Rand each run into the Hand, an ancient order of killers. The four of them stop it beneath Midland Circle, where the building comes down on Matt, and he survives. Frank Castle hunts the men behind his family's murder, including his best friend, Billy Russo. Jessica finds her mother alive and as dangerous as she is, Luke wins Harlem from Bushmaster and ends up running Mariah's club, and Colleen Wing takes up the Iron Fist. Matt takes down Wilson Fisk a second time without killing him. Then Jessica turns in her own sister and decides to stay in New York."],["ch-6","Stephen Strange loses his hands, finds Kamar-Taj and ends up guarding the Time Stone. Thor loses his hammer, his father and Asgard itself, and leaves with his people on a ship. Coulson's team is thrown into a future where Earth lies in pieces and comes home to stop it, and Coulson leaves for Tahiti to spend his last days. Then Thanos comes for the stones, and the Avengers, still divided, can't stop him: he snaps his fingers, half of all life turns to dust, and Fury's last act is to page Carol Danvers. Five years later, Scott Lang climbs out of the Quantum Realm with a way back through time. The Avengers assemble once more, and it costs them Natasha on Vormir and Tony in the final battle, while Steve goes back to Peggy and hands his shield to Sam, and Thor leaves Earth with the Guardians. At Natasha's grave, Yelena is told who to blame."],["ch-7","Everyone who vanished is back, five years later. Wanda rewrites a New Jersey town into a sitcom to keep Vision, Sam decides whether he can carry Steve's shield, Peter loses May and asks Strange to make the world forget him, and Clint spends Christmas teaching Kate Bishop while Yelena comes for him. Far from Earth, a Loki who escaped with the Tesseract is arrested by the Time Variance Authority, and Sylvie kills He Who Remains at the end of time. The timeline branches, Strange runs from universe to universe with a girl who can cross them, and Wanda tears through all of them for her sons until a mountain falls on her."],["ch-8","Ten immortals who have quietly guided humanity for seven thousand years learn the Celestial who made them planned to hatch a new one from the Earth, and Sersi turns the newborn Celestial to stone. In San Francisco, a valet named Shaun turns out to be Shang-Chi, and he stops his father, the thousand-year-old leader of the Ten Rings, at the gates of a hidden village. Marc Spector and Steven Grant share a body and a god, and at a monster hunt, Jack Russell turns out to be a werewolf. Thor fights Gorr, who kills gods, and loses Jane but comes home with a daughter. The Guardians save Rocket from the High Evolutionary, and Peter Quill goes back to Earth to see his grandfather."],["ch-9","In Jersey City, Kamala Khan writes fan fiction about Captain Marvel until her great-grandmother's bangle gives her powers of her own. Jen Walters gets her cousin's blood and would rather practice law, Shuri loses T'Challa and becomes Black Panther, and Riri Williams builds a suit in her MIT dorm, then makes a deal with the devil to bring back her best friend. Nick Fury comes home after years in space to find the Skrulls he promised a home have turned against Earth, and it costs him Maria Hill and Talos. Carol, Monica and Kamala swap places every time they use their powers, until Monica is stranded in another universe and Kamala knocks on Kate Bishop's door. In Washington, the new director of the CIA, Valentina Allegra de Fontaine, has Everett Ross arrested for helping Wakanda."],["ch-10","Wilson Fisk survives the bullet Maya Lopez puts in him, and when she won't come home, he runs for mayor of New York and wins. Thaddeus Ross wins bigger and becomes President, until the scientist he wronged poisons him and he turns into a red Hulk in Washington, and Sam Wilson, now Captain America, brings him down. In New York, Bullseye kills Foggy Nelson and Matt Murdock hangs up the mask, while Mayor Fisk builds a task force to hunt vigilantes. Valentina sends her disposable assets to kill each other in a vault; they find Bob instead, and when his darkness swallows Manhattan, they pull him out of it and she names them the New Avengers. In Hollywood, an actor hides his powers from Damage Control. Matt tells a courtroom he is Daredevil and goes to prison, Fisk goes into exile, and Frank Castle comes out of retirement one more time."],["ch-11","Scott Lang's family is pulled into the Quantum Realm, where an exiled conqueror named Kang has built an empire, and they bring him down. At the TVA, the Loom that holds the timelines together fails, and Loki takes the branches in his own hands at the end of time. Deadpool pulls a Wolverine out of another universe to save his own. Four years after the world forgot him, Peter Parker stops a telepath at war with Damage Control by talking instead of fighting, and takes a bullet meant for her. After the credits, Ned's tracker places Spider-Man somewhere in space. On Earth-828, a family of four faces down Galactus for their son. Then the multiverse begins to collapse. Reed Richards turns to his old classmate Victor von Doom to hold the last three worlds apart, and Doom turns on all of them: Thor and Scott Lang die, the X-Men's world is destroyed, and from the last two worlds Doom builds Battleworld and rules it as God Emperor."],["ch-beyond-the-mcu","A year after Phil Coulson's death, his old team fights a man with his face, then jumps through S.H.I.E.L.D.'s own history to keep the Chronicoms from erasing it. Thor spends his time off sharing an Australian flat with an office worker named Darryl. And Uatu, the Watcher, keeps an eye on the worlds where it went differently: Peggy takes the serum, T'Challa joins the Ravagers, Ultron wins, and the Avengers become the walking dead. When Ultron threatens all of them at once, Uatu breaks his oath to stop him, and when the other Watchers put him on trial, Captain Carter gives her life to save him."],["ch-the-spider-verse","In one world, Peter Parker learns that with great power comes great responsibility, and it costs him Uncle Ben and his best friend Harry. In another, a different Peter loses Gwen Stacy. Eddie Brock shares his body with Venom until Venom gives his life for him, and others touched by spiders and strange blood, Michael Morbius, Cassandra Webb and Sergei Kravinoff, find their own uses for their powers. In Brooklyn, Miles Morales becomes Spider-Man the day his world's Peter dies, then learns the Spider-Society expects him to let his father die, and refuses. In 1930s New York, Ben Reilly was once the Spider, and in another world, a young Peter Parker learns from Norman Osborn."],["ch-the-fox-men","Charles Xavier runs a school for mutants, people born with powers and feared for it, and his oldest friend, Erik Lehnsherr, becomes Magneto. The X-Men fight Stryker, the Brotherhood and the Sentinels, send Logan back to 1973 to rewrite their future, and lose Jean, then Charles, then Logan, who dies protecting a girl with his claws. Deadpool joins them on his own terms. In an animated world, the same team loses Xavier, fights on under Magneto and ends up scattered across time."],["ch-pruned-timelines","Other versions of these heroes lived in worlds that ran beside this one. A Fantastic Four fought Doom and met the Silver Surfer, Blade hunted vampires through three films, a blind lawyer in red loved and lost Elektra, and Frank Castle took his first revenge. Later, the Inhumans' royal family fled to Hawaii, a group of kids learned their parents were villains, and Cloak and Dagger found each other in New Orleans."],["ch-incursions","Then the TVA's monitors start counting worlds that never touched this one, colliding and going dark. A Hulk's Earth is gone, and so is a Fantastic Four's, and thousands more are falling."]],"debrief":null};
 // a chapter's story is told once everything in it that is out has been watched (titles with no data yet don't hold it back)
 function chRel(id) { const c = DATA.chapters.find(x => x.id === id), L = DOSSIERS[id]; return !!c && c.items.every(i => (L && !(L.story.find(s => s[0] === i.t) || [])[1]) || !!state.checks[ck(c, i.t)]); }
-function chDone(id) { const c = DATA.chapters.find(x => x.id === id); return !!c && c.items.every(i => !!state.checks[ck(c, i.t)]); }
 function chName(id) { const c = DATA.chapters.find(x => x.id === id); if (!c) return id; if (!state.unlocked[c.id]) return c.label; return (c.num ? "Chapter " + c.num + " · " : "") + c.title; }   // a locked chapter keeps its name hidden, as on the chapters page
 function glide(el, to, ms) {   // move a scrolling box to a position over ms, eased
   const from = el.scrollTop, t0 = performance.now(), host = el.closest(".dossier") || el, g = host._glide = (host._glide || 0) + 1;
@@ -6240,11 +6268,11 @@ function achList() {
   const A = [], ex = state.eggs || {}, st = state.stones || {};
   DATA.chapters.forEach(c => A.push({ id: "ch-" + c.id, sec: "chapters", done: true, t: c.num ? "Ch. " + c.num : c.title.replace(/^The /, ""), d: "Complete.", extra: !c.num, cid: c.id,
     h: c.num ? "Watch every title in it." : c.id === INC_ID ? "Watch Avengers: Doomsday, then everything in it." : "Open the multiverse, then watch everything in it.",
-    x: c.num ? `Watch every title in Chapter ${c.num}, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, watch every title in this Extras box, in any list." : "After Loki S1, watch every title in this Extras box, in any list.",
-    ok: () => slAll(c) }));   // a chapter's story is done however you watched it, as the Story log counts it
+    x: c.num ? `Unlock Chapter ${c.num} and watch every title in it, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, unlock this Extras box and watch every title in it, in any list." : "After Loki S1, unlock this Extras box and watch every title in it, in any list.",
+    ok: () => !shutBox(c) && slAll(c) }));   // a chapter's story is done however you watched it, as the Story log counts it, once the chapter is open
   // every character box, the second page of the same section: In progress until its box is finished, then Complete
   DATA.chars.forEach(c => A.push({ id: "char-" + c.id, sec: "characters", done: true, t: c.title, d: "Complete.", ch: c,
-    h: "Watch every title in the box.", x: `Check off every title in the ${c.title} box on the Characters page.`, ok: () => isDone(c) }));
+    h: "Watch every title in the box.", x: `Check off every title in the ${c.title} box, in any list.`, ok: () => isDone(c) && !charAnon(c) && !(state.dusted || {})[c.id] }));   // a box you haven't met, or lost in the snap, says so once you have it
   AVENGERS_FILMS.forEach(f => A.push({ id: "film-" + f, sec: "missions", t: MISSION_NAMES[f] || f.replace("Avengers: ", ""), lead: true, d: f + " watched.", h: "An Avengers film.", x: `Check off ${f} in any list.`, ok: () => anyChecked(f) }));
   A.push({ id: "hero1", sec: "missions", done: true, t: "First hero", d: "One character box complete.", h: "Pick a hero.", x: "Check off every title in any one character box.", ok: () => DATA.chars.some(isDone) });
   A.push({ id: "heroall", sec: "missions", done: true, t: "Earth's mightiest", d: "Every character box complete.", h: "All of them.", x: "Complete every character box on the Characters page.", ok: () => DATA.chars.every(isDone) });
@@ -6275,9 +6303,10 @@ let achPending = [], achDefer = [], achFlushT = null, achHold = 0;
 
 function checkAch() {
   const A = achList();
-  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = 1; return; }
+  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = 1; return; }
   if (!state.achAny) { A.forEach(a => { if ((a.sec === "chapters" || /^act\d$/.test(a.id)) && a.ok()) state.achSeen[a.id] = 1; }); state.achAny = 1; }   // chapters now count in any list, and the acts are new
   if (!state.achChars) { A.forEach(a => { if (a.sec === "characters" && a.ok()) state.achSeen[a.id] = 1; }); state.achChars = 1; }   // boxes you'd already finished before characters were filed: no pile of pop-ups
+  if (!state.achShare) { boxDoneInit(); A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); [...DATA.chapters, ...DATA.chars].forEach(c => { if (isDone(c)) state.boxDone[c.id] = 1; }); state.achShare = 1; }   // what the lists finished between them the day they became one: no pile of pop-ups either
   const fresh = [];
   for (let pass = 0; pass < 2; pass++) A.forEach(a => { if (!state.achSeen[a.id] && a.ok()) { state.achSeen[a.id] = 1; fresh.push(a); } });
   const fc = document.querySelector("#btnFile .fcount"); if (fc) fc.textContent = achCount();
@@ -6292,6 +6321,10 @@ function flushAch() {
   if (openEntry) { achDefer.push(...list.filter(a => a.done)); list = list.filter(a => !a.done); }   // completions ride on the box's "Completed" pop-up
   if (!list.length) return;
   if (list.some(a => a.id === "excelsior")) setTimeout(excelsior, 700);
+  // one title can finish a lot of boxes now: past two, they share a pop-up
+  ["chapters", "characters"].forEach(sec => { boxDoneInit(); const of = a => sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch, L = list.filter(a => a.sec === sec && !state.boxDone[of(a).id]); if (L.length < 3) return;
+    const E = L.map(of); E.forEach(e => { state.boxDone[e.id] = 1; boxSaid[e.id] = Date.now(); }); list = list.filter(a => !L.includes(a)); persist();
+    say(`${sec === "chapters" ? E[0].title : boxName(E[0])} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} ${sec === "chapters" ? "Chapters" : "Characters"} Completed` }); });
   // each one gets its own moment, one after another: a box finished first, then what it earned, the final files last
   const rank = a => a.sec === "chapters" || a.sec === "characters" ? 0 : a.sec === "final" ? 2 : 1;
   list.sort((a, b) => rank(a) - rank(b)).forEach(achSay);
@@ -6401,7 +6434,19 @@ function relSplit() {
 relSplit();
 epFold(); logSplit();
 const epSet = k => { const v = (state.eps || {})[k]; return new Set(Array.isArray(v) ? v : []); };
+// the episodes you've counted go with the title, in every list, and between a whole show and its seasons (its season 2, episode 1, is the show's episode 10)
+function epPut(k, v) { const E = state.eps = state.eps || {}, t = epT(k), put = (x, L) => twins(x).forEach(n => { E[n] = L.slice(); }), S = epSeas(), u = S.up[t]; E[k] = v; put(t, v);
+  if (u && twins(u[0]).length) { const [b, off] = u, n = epTotal(t); put(b, [...epSet(twins(b)[0])].filter(x => x <= off || x > off + n).concat(v.map(x => x + off)).sort((x, y) => x - y)); }
+  (S.down[t] || []).forEach(([st, off, n]) => { if (!twins(st).length) return; const w = v.filter(x => x > off && x <= off + n).map(x => x - off); put(st, w);
+    if (n && w.length === n && v.length < epTotal(t) && !checkedAny(st)) setAll(st, true); }); }   // a season you've finished is checked where it has its own row; the last episode of all checks everything (epFinish)
+// the lists were checked apart until December 2026: whatever you'd checked in one of them is checked in all of them now. How they were is kept
+function shareAll() { if (state.shared) return; state.shared = 1; const C = state.checks, on = [...new Set(Object.keys(C).filter(k => C[k]).map(epT))], E = state.eps || {}, U = {}, S = epSeas();
+  if (on.length) state.listsWas = Object.assign({}, C);
+  Object.keys(E).forEach(k => { if (!Array.isArray(E[k])) return; const t = epT(k), u = S.up[t], [b, off] = u && twins(u[0]).length ? u : [t, 0]; if (twins(b).length) { U[b] = U[b] || new Set(); E[k].forEach(n => U[b].add(n + off)); } });
+  Object.keys(U).forEach(t => epPut(twins(t)[0], [...U[t]].sort((x, y) => x - y)));
+  on.forEach(t => setAll(t, true)); if (checkedAny(ENCORE)) state.had[ENCORE] = ["Avengers: Endgame"]; endgameN = endgameHas(); }
 const epAt = k => [...epSet(k)].filter(n => n <= epTotal(epT(k))).length;
+shareAll();
 const epNames = t => { const v = EPN[t]; return !v ? [] : Array.isArray(v[0]) ? v.flat() : v; };
 // under the title: "13 episodes", then "4 of 13 episodes" with a thin bar once you've started. Tapping it opens the episodes
 const epInner = (a, n) => `<span class="ept">${a ? `${a} of ${n} episodes` : `${n} episodes`}</span>${a ? `<span class="epb"><span style="width:${Math.round(a / n * 100)}%"></span></span>` : ""}`;
@@ -6411,9 +6456,9 @@ const epShow = (k, checked) => { const n = epTotal(epT(k)), a = epAt(k); return 
 const epChipK = (k, on) => epShow(k, on) ? epChipHTML(k, epAt(k), epTotal(epT(k))) : "";
 function epLine(e, t) { return epChipK(ck(e, t), state.checks[ck(e, t)]); }
 function epChipT(t, on) { return epChipK(tk(t), on); }
-function epFinish(k) {   // the finale: the season is checked off in the list you were counting it in
+function epFinish(k) {   // the finale: the season is checked off
   const t = epT(k), was = atlSeenT(t);
-  state.checks[k] = true;
+  setAll(t, true);
   if (!was) firstWatch(t); persist(); renderAll(); if (openEntry) updatePanel(openEntry);
 }
 // the episodes link under a title follows its check: it shows while the title is unchecked (or a season is partway through) and goes once
@@ -6441,7 +6486,7 @@ function epSheet(k) {
   // the last one checks it off: the sheet waits for your finger to lift, and the tap that closed it can't land on whatever was under it
   let down = false, pend = null;
   const finish = () => { pend = null; epBlock = Date.now() + 450; close(); epFinish(k); };
-  const save = W => { (state.eps = state.eps || {})[k] = [...W].sort((x, y) => x - y); persist(); sync(); if (epAt(k) === N) setTimeout(() => { if (down) pend = finish; else finish(); }, 420); };
+  const save = W => { epPut(k, [...W].sort((x, y) => x - y)); persist(); sync(); if (epAt(k) === N) setTimeout(() => { if (down) pend = finish; else finish(); }, 420); };
   let holdT = null, held = false;
   draw(); document.body.appendChild(el);
   try { history.pushState({ mcu: "rate" }, ""); } catch (e) {}
@@ -6576,12 +6621,12 @@ function renderFile(fresh) {
   const card = a => { const ok = earned(a.id), n = achTaps[a.id] || 0, sec = (a.sec === "chapters" ? a.extra && !state.unlocked[a.cid] : a.sec === "characters" ? charSealed(a.ch) : true) && !ok;
     const tip = n >= 20 ? a.x : n >= 10 ? a.h : "";
     // every file reads the same way: Classified while it's locked and unknown; its name and In progress once it's known; then Complete
-    const hid = !ok && (a.sec === "chapters" ? !slNamed(DATA.chapters.find(c => c.id === a.cid)) : a.sec === "characters" ? sec || charAnon(a.ch) : sec);
+    const hid = a.sec === "chapters" ? !slNamed(DATA.chapters.find(c => c.id === a.cid)) : !ok && (a.sec === "characters" ? sec || charAnon(a.ch) : sec);
     // a chapter's number is never secret (its cover on Story shows it), so a chapter card keeps it, as the Personal log and the Log do: Ch. 3 over [ Classified ]
     const pub = a.sec === "chapters" ? (DATA.chapters.find(c => c.id === a.cid) || {}).num : null;
     // a chapter card reads like its row in the Log and its cell in the Personal log: its number on top, its name (or [ Classified ]), then where you are
     if (a.sec === "chapters") { const ch = DATA.chapters.find(c => c.id === a.cid) || {};
-      return `<button type="button" class="ach chc${ok ? " done" : ""}${hid ? " cl" : ""}" data-ach="${esc(a.id)}"><span class="st">${pub ? "Ch. " + pub : "Extras"}</span><b>${hid ? '<span class="sl-cl">[ Classified ]</span>' : esc(ch.title || a.t)}</b>${hid ? (tip ? `<small>${esc(tip)}</small>` : "") : `<small>${ok ? "Complete" : esc(tip || "In progress")}</small>`}</button>`; }
+      return `<button type="button" class="ach chc${ok ? " done" : ""}${hid ? " cl" : ""}" data-ach="${esc(a.id)}"><span class="st">${pub ? "Ch. " + pub : "Extras"}</span><b>${hid ? '<span class="sl-cl">[ Classified ]</span>' : esc(ch.title || a.t)}</b>${ok ? "<small>Complete</small>" : hid ? (tip ? `<small>${esc(tip)}</small>` : "") : `<small>${esc(tip || "In progress")}</small>`}</button>`; }
     if (hid) return `<button type="button" class="ach cl" data-ach="${esc(a.id)}"><b><span class="sl-cl">[ Classified ]</span></b>${tip ? `<small>${esc(tip)}</small>` : ""}</button>`;
     const nm = a.sec === "characters" ? boxName(a.ch) : a.t, note = ok ? a.d : tip || "In progress";
     return `<button type="button" class="ach${ok ? " done" : ""}${a.final ? " final" : ""}" data-ach="${esc(a.id)}">${ok ? `<span class="st">Complete</span>` : ""}<b>${esc(nm)}</b><small>${esc(note)}</small></button>`; };
@@ -7018,7 +7063,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     ask(`Mark everything on the ${label} as watched?`, "Mark all watched").then(ok => {
       if (!ok) return;
       const wasBranched = branched(), wasOpen = multiverseOpen(), wasInc = incOpen();
-      items.forEach(e => { state.checks[tk(e.t)] = true; });
+      items.forEach(e => setAll(e.t, true));
       persist(); renderMeter();
       if (wasBranched !== branched() || lane === "main") { growNext = wasBranched !== branched() && branched(); const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // Loki S1 changed: the branches open or fold away; or the Reveal / Hide button moves
       else items.forEach(e => { const r = document.querySelector(`.tl-row[data-tl="${CSS.escape(e.t)}"]`); if (r) r.setAttribute("aria-pressed", "true"); });
@@ -7041,7 +7086,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     incFired = true; incAt = null; haptic(25);
     ask("Mark every Incursion as watched?", "Mark all watched").then(ok => {
       if (!ok) return;
-      inc.items.forEach(i => { state.checks[tk(i.t)] = true; });
+      inc.items.forEach(i => setAll(i.t, true));
       persist(); renderMeter(); haptic(HAPTIC.success);
     });
   }, 650);
@@ -7067,10 +7112,10 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     ask(`Mark everything in ${name} as watched?`, "Mark all watched").then(ok => {
       if (!ok) return;
       const wasOpen = multiverseOpen(), wasInc = incOpen();
-      e.items.forEach(i => { state.checks[ck(e, i.t)] = true; });
+      e.items.forEach(i => setAll(i.t, true));
       persist(); renderMeter();
       if (wasOpen !== multiverseOpen() || wasInc !== incOpen()) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // the sealed boxes on this page open with it
-      else { syncTile(e, kind); refreshChapterChrome(); }
+      else { syncTiles(); refreshChapterChrome(); }
       boxNews(e, "Complete", undefined, true); haptic(HAPTIC.success);
       if (!wasOpen && multiverseOpen()) mvAlert(kind);   // the box first, then what it opened, the same as checking the title in it
       if (!wasInc && incOpen()) incAlert(kind);
@@ -7119,8 +7164,8 @@ panel.addEventListener("click", ev => {
   const t = row.dataset.t;
   const k = ck(openEntry, t);
   const wasOpen = multiverseOpen(), wasInc = incOpen(), wasSeen = atlSeenT(t), nm0 = openKind === "char" && PART_NAME[openEntry.id] ? boxName(openEntry) : null;
-  const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; if (openEntry.src) { bwSet(openEntry, t, up); if (w) bwSet(openEntry, w, up); }   // its own credits scene goes with it
-  else if (up) state.checks[k] = true; else delete state.checks[k];
+  const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; setAll(t, up); if (w) setAll(w, up);   // its own credits scene goes with it
+  boxTouched = true;
   if (!wasSeen && up) firstWatch(t);
   if (!wasOpen && multiverseOpen()) mvAlert(openKind);
   if (!wasInc && incOpen()) incAlert(openKind);
