@@ -13,7 +13,8 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (29 December 2026)
 
-- **main is at `94a8715`, live. The filled gaps (see "What's next") wait on the branch for the owner's push.** The live files were compared with the build and are the same.
+- **main is at `b39872d`, live** (29 December 2026; the owner: "Push what can be pushed and then run that second thing to fix things"): the filled gaps, the second accuracy sample with its fixes, Iron Man's and Spider-Man's connections back on their bubbles. The live files were compared with the build and are the same.
+- **Being done now, on the branch only:** the other 2,803 live-action connections read for the "names an episode where only the last part happens" slip (`gaps1229/sample2/`: `epjoin3.py`, `SAMPLE_ne*.json`, `OUT_ne*.json`; rules at the end of `READ.md`). A reader's file goes in with `chain.sh`. Main gets it on the next "push".
 - **New in `94a8715`: sideways, the dock stands where the bottom of the phone is; Venom's bubble in the Network opens Eddie Brock's file** (see "The newest pieces"). The 33 tests that cover it passed on that exact build (`ONLY=... bash mockup-data/tools/suite.sh`); all 78 scenes in `turn.js` were turned over mid-play.
 - **New in `bc57820`: the title under every entry of a record opens that title's field report**, in the Compound, the Raft and the Collection (owner, 28 December 2026: "field report links to other indexes and they all link together but I dont think they link to field report do movie titles in the service record (at least for compound idk about raft and collection) should link to field report"). `stepRep`/`repOf`, `fileGo("R", title)`; it opens on the Briefing, back lands on the line you left (`ky` in the history step), only titles seen are links. A file is redrawn with its Connections picture in the same go (`renderColl`), or back lands off the line. Checked: all 6,708 entries, partway through the list, over the Network, 432 / 360 / 832 wide. The line "File transferred to the Raft" still opens the other index, not a report.
 - **Also in `bc57820`, bugs found in a sweep of every page** (owner: "Are all the bugs found? Can we oush those fixes too?"): no signal after a single visit was a dead screen (`sw.js` saves the data file on install); 11 people missing from 9 incidents (`dcF` looks in both indexes; three old file ids corrected in `DC`); two dead names on field reports (`msBoard`); an error on tapping a title while its box slid shut; the start screen's labels overlapping below 350 px (`gEnc`); a title, description and picture for a shared link. Test `ct88` covers them, `swtest` now also goes offline after one visit.
@@ -22,7 +23,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 - **The full suite before that: 88 of 89, on the build that is `bc57820`.** The one that failed (ct85 `boards`) counted Eddie Brock and Venom, two people with one shared file, as someone listed twice; the test was corrected and passed on the same build.
 - **Not tried on a real phone by me:** turning it mid-egg, the first start's drawing, the pills' touch area, the field reports. The owner is the one who tries those; a note about one of them comes first.
 - **73 eggs, all approved:** Story 41, Atlas 15, Network & Comms 6, Character logs 4, Archives 4 (one on each index page), Elsewhere 3.
-- **The launch page is 3.69 MB on main, 3.58 MB on the branch (the maps' data moved into the data file); its limit is 3.7.** Before adding anything sizeable, move another big table into `data.<hash>.js` (`MOVE` in `mainsplit.py`).
+- **The launch page is 3.58 MB (the maps' data moved into the data file); its limit is 3.7.** Before adding anything sizeable, move another big table into `data.<hash>.js` (`MOVE` in `mainsplit.py`).
 - The only `MOCKUP` block left is `snapstones`, which hands the test build all six Infinity Stones; main never gets it.
 - **Known and left:** nothing in the browser version backs up or moves someone's progress (the owner's Android app does it for them; the save code was cut in October 2026). Safari on an iPhone has never been tried.
 
@@ -30,6 +31,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 | main | what |
 |---|---|
+| `b39872d` (29 December) | The gaps filled in every universe; the second accuracy pass; the two misplaced sets of connections |
 | `94a8715` (29 December) | The dock stands where the bottom of the phone is; Venom's bubble |
 | `bc57820` | Titles in every record open their field report; the bug sweep |
 | `9e22626` | The first start's lines name the datapad's own pages; nothing denied, no title count |
@@ -42,7 +44,7 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## What's next
 
-**Waiting for the owner's "push" (29 December 2026): the gaps from the completeness check are filled.** The owner on `mockup-data/audit2/gaps1229/GAPS.md`: "Sure go for it also check the other things not just sacred timeline too right beyond, spiderverse, xmen, pruned etc". All on the branch, none of it on main:
+**The gaps from the completeness check are filled and live (29 December 2026, `b39872d`).** The owner on `mockup-data/audit2/gaps1229/GAPS.md`: "Sure go for it also check the other things not just sacred timeline too right beyond, spiderverse, xmen, pruned etc". What went in:
 - **173 people** (Sacred Timeline 46, Pruned 49, Spider-Verse 39, FoX-Men 35, Beyond 4), each with a bubble and 474 connections between them: 2,443 bubbles. **91 objects**, on 47 battle reports. **59 entries** added to files that were there, and 55 more put back where a rewording had dropped a step. **57 map pins, 114 entries**, with maps of their own for Spider-Noir, The Spectacular Spider-Man and Your Friendly Neighborhood Spider-Man; 370 older entries linked to pins.
 - **Every file names its Earth**: about 700 written since November never got one, and Doom's and the Four's things said Earth-199999 (they are Earth-828's), as did the Peter Parker of Earth-1127 and the Tony Stark of Earth-1438 (`gaps1229/earths.py`, `earth_who.json`).
 - **Mistakes found on the way, fixed**: a credits scene ranked after everything, so 17 files had the wrong Last seen (Steve Rogers: Captain Marvel's credits, not Doomsday; `seenRk`); an entry on a credits scene opened no report (`repOf`); the purebloods' conclave is in Toronto; Harry Heck, Tombstone's prison, Molten Man, Marcus Van Sciver and a few more (`fixes.json`).

@@ -60,3 +60,13 @@ the last event is in 10. The pattern of a good `now`: "In episode 10, Reyes, who
 ## The same question on connections (SAMPLE_netep.json)
 100 connections of live-action shows, drawn at random from the 2902 that tell more than one thing. A stage stands under its episode ("Daredevil S2#10" is the tenth of that season); `stage_before` and `stage_after` are the same pair's neighbours. For each part of the text: is it told or shown in that episode? **ok** if all is, or if the
 earlier part is plainly background ("Raina recruited him", "used to date"). **wrong** if an event of another episode is told as if it happened in this one, or a fact is wrong; then `field` "text" (or "title" if only the number is wrong), `old`, `now`. Season numbers count inside the season.
+
+## All the other live-action connections (SAMPLE_nea.json, neb, nec ...)
+The sample of 100 had 20 with the slip, so all are read. The question and the verdicts are those of the section above; whole seasons stand together, in episode order, so settle one episode after the other.
+- `wrong` only when a source puts an event in another episode, or contradicts a fact. A `now` keeps everything the old text tells, unless it is false: what happens in the title's episode is told as happening, what is earlier as background ("Frank, who beat Marlena's crew at Lola's Roadhouse, is now jailed with her"). What happens only in a LATER episode than the
+  title says: either the title moves there (`field` "title", the `now` is the same title with the right number, checked with `epno.py`) and the rest becomes background, or it goes into `stage_after` when that already stands under the later one (say so in `problem`). Two lines for one item go in `"lines": [{"field","old","now"}]`.
+- Read `stage_before` and `stage_after`: what they already tell need not be told twice, but nothing of the story may get lost.
+- The two card lines (`a_card_says_of_b` stands on A's card and describes B) hold for the whole stage: `wrong` only when false, or when they tell of something the pair hasn't reached yet.
+- `OUT_epa.json` to `OUT_epf.json` hold findings on people's files from the same shows ("Other episode: ... is in S1#3"). Use them as leads to where a thing happens; look it up yourself before you rely on it.
+- `old` for a text is the whole text, word for word. `now`: plain words, present tense, one to three sentences, no dashes, no actor names, never "season", "episode" or "finale", and names as they stand in the old text. Don't start every one the same way ("X, who once ..."): vary it, and keep it easy to read.
+
