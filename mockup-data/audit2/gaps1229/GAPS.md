@@ -32,9 +32,14 @@ Where that was bad, the whole kind was read, not a sample:
 | Cartoons: X-Men (both), Spectacular, Spider-Man 1967 and 1994, and the rest | 3,333 | 509 | 41 |
 | Logs, every paragraph | 495 | 34 | 4 |
 | Live-action entries that tell more than one event | 1,507 | 539 | 0 |
+| Live-action show connections that tell more than one event | 2,903 | 700 | 6, all settled |
 
 Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and C" where only C is in episode 10. The rest of the live-action entries with an episode number (312) were read once more by hand: 3 wrong.
-**Not read in full: live-action connections that tell more than one thing (2,902).** A sample of 100 had 20 with the same habit and no false fact, so about 1 in 5 of the others will have it too (560 or so). To do it: `sample2/READ.md`, "The same question on connections"; about 100 to 250 a reader.
+**The live-action connections (2,903: a sample of 100, then the other 2,803 in 13 parts, `SAMPLE_ne*.json` / `OUT_ne*.json`).** 700 put right: about 630 the same habit (an older event told as if it happened in the episode named), about 70 a wrong detail. Examples: Nico and Karolina never break up; Wong neither rescues Madisynn nor lives with her; Vision never tells Thomas his memories are a delusion (only in simulations in his head); Ayo takes Bucky's arm off with a combination, not a command; Pilgrim's man is shot in the gut, not the chest. Settled by hand: `sample2/review.json`.
+- Three pairs had their two cards on each other's page (John and Olivia Walker, Luke and Burstein, Layla and Mogart), and one more in the 1994 cartoon. A correction can now say whose page a card is on (`side` in `text2.json`, made by `take.py`, read by `relbake.js`), or two swapped cards undo each other. The whole Network was then searched for more by names, kin words and he/she: only the Walkers' second line.
+- 347 of the 7,888 show connections carry a season and no episode. They open when the season is finished: never wrong, only later than they could.
+- After "In episode N," an ordinary word starts small and a name keeps its capital (358 entries; the list `W` in `index.html`).
+- Every Avengers: Doomsday line was read against a scene-by-scene summary (filmcolossus.com); a handful changed.
 
 ### Debatable, listed (owner: "some things may be up for debate or unclear but then that should be listed")
 **Sources disagree; the app picks one:**
@@ -44,12 +49,13 @@ Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and
 - Sam's captured suit comes from the MCU wiki alone. The scene with C-Synth may be a false memory. Logan's dog tags left behind in 2029: seen in the film, but no source says he leaves them.
 - Blade: The Series' two-part pilot: no source says which part each thing is in.
 **A choice, not a fact:**
-- Compound or Raft for Mayor Morris, Ogden, Cain and Sands.
+- Compound or Raft for Ogden, Cain and Sands. (Mayor Morris is in the Raft since 29 December 2026, the owner: "Yes move him".)
 - Ralph Bohner stands as Pietro in the Westview report, so as not to spoil him.
 - People never named on screen, filed under the name the credits or the wiki give: Nina da Costa, Grift, Lonnie's parents, Perry, Pudge.
 - The thinnest files: Lorraine, Rusty, Schneider, Hutter, Amalia Chavez.
 - The Tony Stark of Earth-1438 has a bubble with no connections: all his file has is his escape and the crash on Battleworld.
 - Left out: the Atomic Steed and Knull's sword.
+- Earth-1438 and Earth-1127, lost in Doomsday, stand on the Atlas's Multiverse map (owner, 29 December 2026). The Incursions tab keeps the 52 worlds of the Incursions box and nothing else.
 - Not debatable, only the app's own frame for the Incursions box, there on purpose since October 2026: "On the TVA's monitors, Earth-X is marked terminated", which closes its 52 worlds. No film shows it for those worlds.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
