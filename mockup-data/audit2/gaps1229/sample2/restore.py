@@ -1,0 +1,11 @@
+# The readers' corrections put only its own episode's events in an entry; what the old entry told of an earlier episode gets an entry of its own. python3 restore.py: RESTORE.json
+# [[file, show, episode of the entry it goes before, its own episode, text, status(, holder)]] -> ../final/zz_restored.json (merge.py reads it; run this before merge.py)
+import json, re, os
+H = os.path.dirname(os.path.abspath(__file__)) + '/'; S = '/tmp/claude-0/s/012384828940/scratchpad/'; A0 = json.load(open(S + 'at0.json')); A3 = json.load(open(S + 'at3.json')); out = []; bad = []; last = {}
+nz = lambda t: re.sub(r'^In (?:season|episode) \d+, ', '', t); ep = lambda t: int((re.match(r'In (?:episode|season) (\d+)', t) or [0, 0])[1])
+for f, show, before, e, text, status, *h in json.load(open(H + 'RESTORE.json')):
+    L = A0.get(f) or A3.get(f) or []; i = next((n for n, x in enumerate(L) if x[1] == show and ep(x[0]) == before and re.match('In episode', x[0])), None)
+    if before == 0: i = len(L)
+    if i is None: bad.append((f, before, text[:50])); continue
+    k = (f, before); af = last.get(k) or ([nz(L[i - 1][0]), L[i - 1][1]] if i else None); out.append({'tg': f[0], 'id': f[2:], **({'after': af} if af else {}), 'add': [text, show, status, *h], 'ep': e, 'src': 'told by the entry that followed it until the second accuracy sample'}); last[k] = [text, show]
+json.dump({'files': [], 'items': [], 'steps': out, 'ties': []}, open(H + '../final/zz_restored.json', 'w'), ensure_ascii=False, indent=1); print(len(out), 'entries put back;', len(bad), 'problems'); [print('  ', *b) for b in bad]

@@ -5,7 +5,7 @@
 #   network/rel/uni/newfiles/extra_gaps1229.json + network/rel/ep_tags.json     Network ties and their episodes
 # Reads besides the batches:
 #   fixes.json  {"steps": [{"tg","id","old":[text,title],"new":[text,title,status(,holder)](,"ep":N)}],
-#               "files": [{"tg","id","set":{"tm":...}}]}  corrections to entries that were there (a new text, an episode it opens with), and to a file's own fields
+#               "drop": [{"tg","id","old":[text,title]}],  "files": [{"tg","id","set":{"tm":...}}]}  corrections to entries that were there (a new text, an episode it opens with), and to a file's own fields
 #   tags.json   {"A|T:id|text": {"at":[place keys],"cases":[report ids]}}                      places for entries, by their text
 import json, glob, os, re, subprocess
 BASE = '33c1f7b'; H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H + '../../../'; MD = R + 'mockup-data/'
@@ -29,18 +29,24 @@ for b in OUT:
         if x.get('ep') and tg != 'C': et['st'][f"{tg}:{a['id']}"] = {k: v for k, v in x['ep'].items() if v}
     for s in b.get('steps', []):
         tg, i, new, af_ = s['tg'], s['id'], s['add'], s.get('after')
-        if (tg, i) not in FILES: bad.append(f'{tg}:{i} is not a file'); continue
+        if (tg, i) not in SAY: bad.append(f'{tg}:{i} is not a file'); continue
         if af_ and not has(tg, i, af_): bad.append(f'{tg}:{i}: no entry to follow: {af_[0][:60]}'); continue
         SA.setdefault(f'{tg}:{i}', []).append({**({'after': af_} if af_ else {}), 'add': [lead(new[0], s.get('ep') if tg != 'C' else 0), *new[1:]]}); SAY[tg, i].append([new[0], new[1]]); n['steps'] += 1
 FX = json.load(open(H + 'fixes.json')) if os.path.exists(H + 'fixes.json') else {}
-for x in FX.get('steps', []):
+TK = json.load(open(H + 'sample2/taken_rec.json')) if os.path.exists(H + 'sample2/taken_rec.json') else []; REN = {}   # the second accuracy sample's corrections (sample2/take.py); REN: a tag written on the old words follows them
+for x in FX.get('steps', []) + TK:
     if not has(x['tg'], x['id'], x['old']): bad.append(f"fix: {x['tg']}:{x['id']} has no entry {x['old'][0][:60]}"); continue
-    SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'now': x['old'], 'set': [lead(x['new'][0], x.get('ep')), *x['new'][1:]]}); L = SAY[x['tg'], x['id']]; L.remove(has(x['tg'], x['id'], x['old'])); L.append(x['new'][:2]); n['fixes'] += 1   # the old words are gone: a tag must use the new ones
+    SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'now': x['old'], 'set': [lead(x['new'][0], x.get('ep')), *x['new'][1:]]}); L = SAY[x['tg'], x['id']]; L.remove(has(x['tg'], x['id'], x['old'])); L.append(x['new'][:2]); REN[x['tg'], x['id'], nz(x['old'][0])] = x['new'][0]; n['fixes'] += 1   # the old words are gone: a tag must use the new ones
+for x in FX.get('drop', []):   # an entry that isn't true of this file at all
+    y = has(x['tg'], x['id'], x['old'])
+    if not y: bad.append(f"drop: {x['tg']}:{x['id']} has no entry {x['old'][0][:60]}"); continue
+    SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'now': x['old'], 'drop': 1}); SAY[x['tg'], x['id']].remove(y); n['fixes'] += 1
 for x in FX.get('files', []):
     if (x['tg'], x['id']) not in FILES: bad.append(f"fix: no file {x['tg']}:{x['id']}"); continue
     SA.setdefault(f"{x['tg']}:{x['id']}", []).append({'file': x['set']}); n['fixes'] += 1
 for k, v in (json.load(open(H + 'tags.json')) if os.path.exists(H + 'tags.json') else {}).items():
     key, text = k.split('|', 1); tg, i = key.split(':', 1)
+    while (tg, i, nz(text)) in REN and nz(REN[tg, i, nz(text)]) != nz(text): text = REN[tg, i, nz(text)]
     y = has(tg, i, [text])
     if not y: bad.append(f'tag: {key} has no entry {text[:60]}'); continue
     SA.setdefault(key, []).append({'now': [text], **{w: v[w] for w in ('at', 'cases') if v.get(w)}}); n['tags'] += 1
