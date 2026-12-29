@@ -11,7 +11,32 @@ How: every title and episode page on the MCU wiki (608 pages; its lists of cast,
 ## Accuracy
 100 random entries from people's records (60 from the files written in November, which no sample had covered; 40 from the rest), read beside the wiki: 0 wrong, 4 with no page to check against (Gretch, Mr. Taylor, Jocasta's ambush of Paladin, Katerina Wells's death). 0 of 96 still allows up to about 3% wrong. Earlier samples of 600 a part: 0 to 1.5%.
 The other universes (29 December): 108 random entries from the Sony, Fox, Pruned and cartoon files (people and objects), read against the film wikis, Marvel Database and transcripts: 1 wrong (Harry Heck in The Punisher (2004) isn't killed "in a car shootout"; fixed in `fixes.json`), 1 to settle (the thing Doctor Doom gives the Thing in Spider-Man (1994): the app says watch, Marvel Database lists a "Power Separator Bracelet").
-Not sampled: the logs, reports and Network since November.
+Not sampled then: the logs, reports and Network since November. They are now:
+
+### The second sample (29 December 2026)
+Owner: "Were the pages (including logs) a second time with a different sample to ensure accuracy?" The readers' rules are `sample2/READ.md`, what they found `sample2/OUT_*.json`, what was overruled `sample2/review.json`; every fix is in.
+
+| page | sample | wrong | unclear |
+|---|---|---|---|
+| Records (people and objects) | 90 | 1 | 1 |
+| Logs | 90 | 3 | 1 |
+| Network | 90 | 4 (all cartoons) | 0 |
+| Battle reports | 40 | 8 | 0 |
+| Atlas | 60 | 0 | 2 |
+
+Where that was bad, the whole kind was read, not a sample:
+
+| read in full | items | wrong | unclear |
+|---|---|---|---|
+| Battle reports | 212 | 61 | 9 |
+| Cartoons: X-Men (both), Spectacular, Spider-Man 1967 and 1994, and the rest | 3,333 | 509 | 41 |
+| Logs, every paragraph | 495 | 34 | 4 |
+| Live-action entries that tell more than one event | 1,507 | 539 | 0 |
+
+Most of the 539 are one habit, not a false fact: "In episode 10, X does A, B and C" where only C is in episode 10. The rest of the live-action entries with an episode number (312) were read once more by hand: 3 wrong.
+**Not read in full: live-action connections that tell more than one thing (2,902).** A sample of 100 had 20 with the same habit and no false fact, so about 1 in 5 of the others will have it too (560 or so). To do it: `sample2/READ.md`, "The same question on connections"; about 100 to 250 a reader.
+
+Sources disagree, so the app picks one: where the Kingpin's nightclub stands in Spider-Man (1967) (Times Square or Greenwich Village) and S.H.I.E.L.D.'s Tesseract base in The Avengers (New Mexico or Nevada), both on the Atlas; where the Temple of Eternal Night stands in Blade (1998) (Los Angeles or New York); how Cyclops leaves the chasm and who saves Nightcrawler in Doomsday; `C:fox-spec-brood`'s status; whether Mary and Richard Parker (Spider-Man, 1994) count as dead from the start.
 
 ## Missing from someone's record (the app has the person; the title is not on their file)
 - ~~Captain Marvel, mid-credits; Black Widow, post-credits; Spider-Man: Brand New Day, credits scene~~ **Wrong: these were never missing.** The entries were there all along; the test profile ("everything watched") didn't tick the credits-scene rows, so it hid them. Fixed in `tour/tour.js`
