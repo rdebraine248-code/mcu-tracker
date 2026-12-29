@@ -12160,6 +12160,14 @@ function bwWords(S, g, t, map, nm) {
   const n = Math.round(S.shown), a1 = clamp01((t - 700) / 300) * (1 - clamp01((t - BW_BOOM + 60) / 120)), a2 = clamp01((t - BW_BOOM - 60) / 160) * (1 - clamp01((t - BW_BOOM - 1500) / 350)); say(n > 2 ? n + " WORLDS LEFT" : "THE LAST TWO", 22, 12, "#FFC2B0", a1);
   if (a2 > 0) { say("INCURSION", 22, 12, "#FFC2B0", a2); say(nm(S.a) + " / " + nm(S.b), 37, 10, "#E8A090", a2); }
 }
+// the alarm: a red light round the whole app, not only the map, so the break is what it was building to (owner, 29 December 2026: "Should there be an app wide warning alert light while the
+// incursion happens? Its kind if a shock when the whole thing breaks apart"; "Keep the alert in too"). It comes up from nothing as the worlds run out, breathes less than once a second, and
+// goes out over the breaking page
+function bwAlarm(S, t) {
+  if (t < BW_BOOM) { if (!S.al) { S.al = document.createElement("div"); S.al.className = "bw-alarm"; document.body.appendChild(S.al); }
+    S.al.style.opacity = (clamp01((t - 500) / (BW_BOOM - 1100)) * (.42 + .58 * (.5 - .5 * Math.cos((t - 500) / 1000 * 6.2832 * .86)))).toFixed(3); }
+  else if (S.al) { const e = S.al; S.al = null; e.animate([{ opacity: 1 }, { opacity: .8, offset: .35 }, { opacity: 0 }], { duration: 1500, easing: "ease-out", fill: "forwards" }).finished.then(() => e.remove(), () => e.remove()); }
+}
 // what's in front: the worlds' debris, until the last two go. Then the page itself does (reignRise): where they'll meet is settled well before, so the break is worked out before it's needed
 function bwFront(S, g, t, dt, map) {
   const m = map.getBoundingClientRect(); if (S.gone) return; const end = t >= BW_BOOM; if (end) { S.gone = 1; g.clearRect(0, 0, S.W, S.H); g.fillStyle = "rgba(150,10,20,.3)"; g.fillRect(0, 0, S.W, S.H); }
@@ -12232,7 +12240,7 @@ function atlBattleworld(map, a, b, w) {
         g.strokeStyle = `rgba(255,200,170,${1 - e})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 20 + 120 * e, 0, Math.PI * 2); g.stroke(); }
       embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
     }
-    bwFront(S, g, t, dt, map); bwWords(S, g, t, map, nm);
+    bwAlarm(S, t); bwFront(S, g, t, dt, map); bwWords(S, g, t, map, nm);
   }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); map.classList.remove("bwon"); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("battleworld"); });
   setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 }
@@ -17072,6 +17080,7 @@ document.getElementById("collView").addEventListener("click", ev => { if (collMo
    endgameCharge = () => { try { if (!REDUCED) achHold = Math.max(achHold, Date.now() + ONLEFT_MS); } catch (e) {} _again(e0)(); }; }
 </script>
 <style>
+.bw-alarm{ position:fixed; inset:0; z-index:400; pointer-events:none; opacity:0; box-shadow:inset 0 0 34px 6px rgba(255,54,40,.95), inset 0 0 120px 26px rgba(214,14,26,.72), inset 0 0 300px 40px rgba(150,4,18,.55); }
 /* ---------- Battleworld takes the app: the planet is the page ---------- */
 body.reign{ --shell:#030608; --line:#1B2A22; overflow-x:clip; }
 body.reign::before{ opacity:.25; }
