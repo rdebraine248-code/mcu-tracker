@@ -1768,7 +1768,14 @@ try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw
 catch (e) { try { localStorage.setItem(KEY + ":unreadable", localStorage.getItem(KEY)); } catch (e2) {} }   // kept aside for recovery instead of being overwritten
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 ["checks", "unlocked", "seen"].forEach(k => { if (!isObj(state[k])) state[k] = {}; });
-const ck = (e, t) => (e.src && e.src[t] || e.id) + "::" + t;   // a region of Battleworld ticks the box each title came from
+const ck = (e, t) => e.src ? bwKey(e.src[t] + "::" + t, t) : e.id + "::" + t;
+// Battleworld is all your lists in one: a title there is watched if it's checked in any of them (owner, 29 December 2026: the whole timeline watched, and none of it there). A check made there goes to its
+// chapter and to each other list you keep; taking it off takes it off all of them, and putting it back puts back what was there
+let BWK = null; const bwOff = {}, bwKeys = t => { if (!BWK) { BWK = {}; [["tl", DATA.timeline], ["tr", DATA.timelineRelease], ...[...DATA.chapters, ...DATA.chars].map(c => [c.id, c.items])].forEach(([p, L]) => L.forEach(i => { const n = i.t === "Avengers: Endgame Encore" ? i.t + " (Post-Credits Scenes)" : i.t; (BWK[n] = BWK[n] || []).push(p + "::" + i.t); })); } return BWK[t] || []; };
+const bwParts = t => (RELSPLIT[t] || (t === "What If...?" ? [1, 2, 3].map(n => t + " S" + n) : [])).map(x => "tr::" + x);   // release order has these a season at a time
+const bwKey = (k, t) => { const L = bwKeys(t), P = bwParts(t), C = state.checks, on = o => o && L.find(x => o[x]); return C[k] ? k : on(C) || P.length && P.every(x => C[x]) && P[0] || on(state.eps) || k; };
+function bwSet(e, t, on) { const L = bwKeys(t).concat(bwParts(t)), C = state.checks; if (!on) { bwOff[t] = L.filter(k => C[k]); L.forEach(k => { delete C[k]; }); return; }
+  const kin = k => /^t[lr]::/.test(k) ? k.slice(0, 4) : k.slice(0, 3), used = new Set(Object.keys(C).map(kin)), was = bwOff[t]; delete bwOff[t]; (was || L.filter(k => k === e.src[t] + "::" + t || !/^ch-/.test(k) && used.has(kin(k)))).forEach(k => { C[k] = true; }); }
 // renamed titles: old name -> new name, so saved checkmarks follow the title
 const RENAMED = { "Cloak & Dagger S1–S2": "Cloak & Dagger", "The Incredible Hulk (1977–1982)": "The Incredible Hulk (1977)", "The Amazing Spider-Man (1977–1979)": "The Amazing Spider-Man (1977)", "Power Pack (1991)": "Power Pack" };
 // titles split into seasons in one list: a check on the old single entry carries to every season
@@ -4650,7 +4657,7 @@ function renderAtlas() {
   ["pointerup", "pointercancel", "pointerleave"].forEach(n => map.addEventListener(n, drop, true));
   map.addEventListener("click", ev => { if (battleHeld) { battleHeld = false; ev.stopImmediatePropagation(); } }, true);
   map.addEventListener("pointerdown", ev => { if (ev.target.closest(".atl-zoom, .atl-orb")) return; map._anim = (map._anim || 0) + 1;
-    ptr.set(ev.pointerId, local(ev.clientX, ev.clientY)); if (ptr.size === 1) { moved = false; start = local(ev.clientX, ev.clientY); } rebase(); });
+    if (ev.isPrimary) ptr.clear(); ptr.set(ev.pointerId, local(ev.clientX, ev.clientY)); if (ptr.size === 1) { moved = false; start = local(ev.clientX, ev.clientY); } rebase(); });
   map.addEventListener("pointermove", ev => {
     if (!ptr.has(ev.pointerId) || !base || map._hold) return; ptr.set(ev.pointerId, local(ev.clientX, ev.clientY));
     const P = [...ptr.values()], B = base, T = { ...B.T };
@@ -7080,9 +7087,9 @@ panel.addEventListener("click", ev => {
   const t = row.dataset.t;
   const k = ck(openEntry, t);
   const wasOpen = multiverseOpen(), wasInc = incOpen(), wasSeen = atlSeenT(t), nm0 = openKind === "char" && PART_NAME[openEntry.id] ? boxName(openEntry) : null;
-  if (state.checks[k]) delete state.checks[k]; else state.checks[k] = true;
-  const w = (openEntry.items.find(i => i.t === t) || {}).with; if (w) { if (state.checks[k]) state.checks[ck(openEntry, w)] = true; else delete state.checks[ck(openEntry, w)]; }   // its own credits scene goes with it
-  if (!wasSeen && state.checks[k]) firstWatch(t);
+  const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; if (openEntry.src) { bwSet(openEntry, t, up); if (w) bwSet(openEntry, w, up); }   // its own credits scene goes with it
+  else if (up) state.checks[k] = true; else delete state.checks[k];
+  if (!wasSeen && up) firstWatch(t);
   if (!wasOpen && multiverseOpen()) mvAlert(openKind);
   if (!wasInc && incOpen()) incAlert(openKind);
   if (wasOpen !== multiverseOpen()) revealChanged = true;   // sealed boxes on the page behind change when you close this one
@@ -7090,7 +7097,7 @@ panel.addEventListener("click", ev => {
   if (nm0 !== null) boxNameGrow(openEntry, nm0);
   const nr = [...panel.querySelectorAll(".row")].find(r => r.dataset.t === t);
   if (nr) { nr.classList.remove("just"); void nr.offsetWidth; nr.classList.add("just"); }
-  if (navigator.vibrate) { try { navigator.vibrate(state.checks[k] ? 20 : 12); } catch (e) {} }
+  if (navigator.vibrate) { try { navigator.vibrate(up ? 20 : 12); } catch (e) {} }
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && openEntry && document.getElementById("ask").hidden) uiClose(); });
 function navStep() { navBusy = false; { const rs = document.getElementById("rateSheet"); if (rs && !navAt("rate")) { rs.remove(); if (rs._close) rs._close(); return; } } const at = (history.state || {}).mcu || ""; if (collOpen) { if (collRestore()) return; if (collRec && !navAt("collrec")) { collGrid(true); if (navAt("coll")) return; } if (!navAt("coll") && !navAt("collrec")) closeColl(true); if (atlOpen && /^atl/.test((history.state || {}).mcu || "")) return; } if (dossierOpen === "saga") { if (!navAt("log")) { closeDossier(true); dockSync(); if (navAt("panel") && !openEntry) navBack(); } return; } if (dossierOpen && !navAt("dossier")) { closeDossier(true); return; } if (commsOpen && !navAt("comms")) closeComms(true); else if (fileOpen && document.querySelector("#filePanel .hf-pick") && !navAt("hfpick")) document.querySelector("#filePanel .hf-pick").remove(); else if (fileOpen && !navAt("file")) closeFile(true); else if (atlOpen && atlOnBack()) return; else if (atlOpen && !navAt("atlas")) closeAtlas(true); else if (mapOpen && !navAt("map")) closeMap(true); else if (netOpen && !collOpen && !navAt("net") && !navAt("netcard")) closeNet(true); else if (openEntry && !navAt("panel")) closePanel();
@@ -9264,7 +9271,7 @@ function closeMap(fromHistory) {
     const nm = ev.target.closest && ev.target.closest(".rname");
     if (nm) holdT = setTimeout(() => { if (!moved && pts.size === 1) { held = true; mapVariant(+nm.dataset.r); } }, 650);
     if (ev.pointerType === "mouse") { if (ev.button !== 0) return; ev.preventDefault(); const sel = window.getSelection(); if (sel) sel.removeAllRanges(); }
-    v.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (ev.isPrimary) pts.clear(); v.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (pts.size === 1) { start = { x: ev.clientX, y: ev.clientY, tx: MV.tx, ty: MV.ty }; moved = false; }
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: MV.s, tx: MV.tx, ty: MV.ty, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; moved = true; }
   });
@@ -9473,6 +9480,7 @@ function showBoot() {
   bootFrame(0); if (!state.reign) gateClock(bootFrame);   // Battleworld's begins the same way, on the browser's own launch picture, and then it isn't theirs any more (bwBoot)
 }
 function bootFrame(t) {
+  if (window.bootSkin) return bootSkin(t);   // a theme's own opening
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, cy = H / 2, clamp = clamp01, out = f => 1 - Math.pow(1 - clamp(f), 3);
@@ -11137,6 +11145,7 @@ let sheetOf = null;   // a page other than the open box, when it is a log being 
 let sheetAll = false;   // paint it so it can stand in for the page itself: its maps, the light inside its boxes, what's in its search box and its cut-off lines too
 function pageSheet(W, H, k, ink, bg, part, at) {   // at: [zoom, x, y], that much closer, round that spot
   const bare = part === "bare"; if (bare) part = "";   // the paper on its own, nothing on it
+  const sk = !ink && window.sheetSkin;   // a theme paints its own materials
   const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); let q = c.getContext("2d"), grp = null; at ? q.setTransform(k * at[0], 0, 0, k * at[0], k * (W / 2 - at[1] * at[0]), k * (H / 2 - at[2] * at[0])) : q.setTransform(k, 0, 0, k, 0, 0);
   const seen = s => s && s !== "transparent" && !/^rgba\(.*, 0\)$/.test(s), W1 = "#FFFFFF";
   const sn = v => Math.round(v * k) / k;   // boxes sit on whole pixels
@@ -11164,7 +11173,7 @@ function pageSheet(W, H, k, ink, bg, part, at) {   // at: [zoom, x, y], that muc
     const bw = parseFloat(cs.borderTopWidth) || 0, all = bw && parseFloat(cs.borderLeftWidth), rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, r.width / 2), box = i => { q.beginPath(); if (q.roundRect) q.roundRect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i, Math.max(0, rad - i)); else q.rect(r.left + i, r.top + i, r.width - 2 * i, r.height - 2 * i); };
     // letters filled with colours that run into each other: the paper behind them isn't painted, they are
     const wc = !ink && cs.backgroundImage !== "none" && (cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text"), ink0 = inkOf; if (wc) { const o = document.createElement("canvas"); o.width = Math.ceil(r.width * k); o.height = Math.ceil(r.height * k); const x = o.getContext("2d"); x.scale(k, k); cssBg(x, r.width, r.height, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k); inkOf = q.createPattern(o, "no-repeat"); inkOf.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, r.left, r.top])); }
-    if (wc); else if (!ink && cs.backgroundImage !== "none" && /gradient/.test(cs.backgroundImage)) { q.save(); if (seen(cs.backgroundColor)) { box(0); q.fillStyle = cs.backgroundColor; q.fill(); } box(0); q.clip(); q.translate(r.left, r.top); cssBg(q, r.width, r.height, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k); q.restore(); } else if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
+    if (wc || sk && sk(q, e, cs, r)); else if (!ink && cs.backgroundImage !== "none" && /gradient/.test(cs.backgroundImage)) { q.save(); if (seen(cs.backgroundColor)) { box(0); q.fillStyle = cs.backgroundColor; q.fill(); } box(0); q.clip(); q.translate(r.left, r.top); cssBg(q, r.width, r.height, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k); q.restore(); } else if (seen(cs.backgroundColor)) { if (ink && r.height > 12) { box(1); q.strokeStyle = W1; q.lineWidth = 2; q.stroke(); } else { box(0); q.fillStyle = ink ? W1 : cs.backgroundColor; q.fill(); } }
     if (all && seen(cs.borderTopColor)) { box(bw / 2); q.strokeStyle = ink ? W1 : cs.borderTopColor; q.lineWidth = bw; q.stroke(); } else for (const [w, col, y] of [[parseFloat(cs.borderBottomWidth), cs.borderBottomColor, r.bottom], [bw, cs.borderTopColor, r.top + bw]]) if (w && seen(col)) { q.fillStyle = ink ? "rgba(255,255,255,.55)" : col; q.fillRect(r.left, y - w, r.width, w); }
     wear(cs, r, rad, !ink && !e.children.length && e.parentNode.getAttribute && e.parentNode.getAttribute("aria-hidden")); if ((idx || sheetAll) && e.tagName === "INPUT") { const s = e.value || e.placeholder, p = e.value ? cs : getComputedStyle(e, "::placeholder"), fs = parseFloat(cs.fontSize); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.fillStyle = p.color; q.textBaseline = "alphabetic"; q.fillText(s, r.left + (parseFloat(cs.paddingLeft) || 0), r.top + r.height / 2 + fs * .345); q.restore(); return; }
     if (idx && e.dataset && e.dataset.glow) { const b = getComputedStyle(e, "::before"), y = r.top + (parseFloat(b.top) || 0), f = +((b.filter.match(/blur\(([\d.]+)px/) || [])[1] || 0); if (f) { q.save(); q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.textBaseline = "alphabetic"; q.shadowColor = b.color; q.shadowBlur = f * 2 * k; q.shadowOffsetX = 9999 * k; q.fillStyle = "#000"; let x = r.left - 9999; const ls = parseFloat(cs.letterSpacing) || 0, lh = r.height, m = q.measureText("Hg"); for (const ch of cs.textTransform === "uppercase" ? e.dataset.glow.toUpperCase() : e.dataset.glow) { q.fillText(ch, x, y + (lh + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2); x += q.measureText(ch).width + ls; } q.restore(); } }
@@ -11176,7 +11185,7 @@ function pageSheet(W, H, k, ink, bg, part, at) {   // at: [zoom, x, y], that muc
         const g = document.createRange(), re = /[^\s-]+-*|-+/g, up = s => cs.textTransform === "uppercase" ? s.toUpperCase() : s, ls = parseFloat(cs.letterSpacing) || 0, L = []; let m; q.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; q.textAlign = "left"; q.textBaseline = "alphabetic"; const asc = Math.round(q.measureText("Hg").fontBoundingBoxAscent) || parseFloat(cs.fontSize);
         while (m = re.exec(n.data)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const b = g.getClientRects()[0]; if (!b) continue; const t = up(m[0]); let at = null; if (ls || Math.abs(q.measureText(t).width - b.width) > .3) { at = []; let i = m.index; for (const ch of m[0]) { g.setStart(n, i); g.setEnd(n, i += ch.length); const z = g.getClientRects()[0]; if (z) at.push([up(ch), z.left]); } } words(t, cs, b.left, b.top, at); const l = L[L.length - 1]; if (l && Math.abs(l[1] - b.top) < 3) l[2] = b.right; else L.push([b.left, b.top, b.right]); }
         if (strike) { const th = Math.max(1, Math.round(parseFloat(strike.textDecorationThickness) || parseFloat(cs.fontSize) / 10)); q.fillStyle = ink ? W1 : strike.color; L.forEach(([a, y, z]) => q.fillRect(a, y + Math.floor(asc * 2 / 3 - Math.floor(th / 2)), z - a, th)); } });
-    inkOf = ink0; q.restore(); };
+    if (sk) sk(q, e, cs, r, 1); inkOf = ink0; q.restore(); };
   const cs = sheetOf === document.body ? getComputedStyle(document.body, "::before") : getComputedStyle(sheetOf || panel); if (!ink && !part) { q.fillStyle = cs.backgroundColor; q.fillRect(0, 0, W, H); const b = parseFloat(cs.borderTopWidth) || 0; q.save(); q.translate(b, b); cssBg(q, W - 2 * b, H - 2 * b, cs.backgroundImage, cs.backgroundSize, cs.backgroundPosition, k * (at ? at[0] : 1)); q.restore(); if (bg) bg(q); } else q.fillStyle = W1;
   if (!ink && !part) { const b = parseFloat(cs.borderTopWidth) || 0; (cs.boxShadow.match(/rgba?\([^)]+\)(?: -?[\d.]+px){4} inset/g) || []).forEach(z => { const i = z.lastIndexOf(")") + 1, [ox, oy, bl, sp] = z.slice(i).match(/-?[\d.]+/g).map(Number); if (!bl) return; q.save(); q.beginPath(); q.rect(b, b, W - 2 * b, H - 2 * b); q.clip(); q.shadowColor = z.slice(0, i); q.shadowBlur = bl * k; q.shadowOffsetX = (9999 + ox) * k; q.shadowOffsetY = oy * k; q.fillStyle = "#000"; q.beginPath(); q.rect(-9999 - 400, -400, W + 800, H + 800); q.rect(-9999 + b + sp, b + sp, W - 2 * (b + sp), H - 2 * (b + sp)); q.fill("evenodd"); q.restore(); }); }
   [...(sheetOf || panel).children].filter(e => !bare && (!part || (part === "words") === e.classList.contains("pin"))).forEach(e => walk(e, null)); if (!ink && part !== "words") { const b = parseFloat(cs.borderTopWidth) || 0;
@@ -11224,25 +11233,27 @@ function radar(q) {
   }, () => { cv.remove(); lock.remove(); K.free(); radarOn = false; found("radar"); });
 }
 /* ---------- Sorcerer Supreme (same start: double-tap the rings in the corner of Strange's box). The seal is the one he draws at Kamar-Taj, off the film's
-   frame: two squares crossed, seven small seals round it, a star in the middle, every line spitting. It comes out of the corner and opens over the page, and
+   frame: two squares crossed, a fine medallion in the middle, eight circles round it and the lattice behind, every line burning. It comes out of the corner and opens over the page, and
    the page turns with it, ring inside ring, folding on itself like the city in the Mirror Dimension. It doesn't stop there: the same seal keeps turning and that picture turns and folds again, in rings of its own.
    Then back one, and back one more, and home (owner, 27 December 2026: "forward 1, then forward 1 again, then back 1 and back 1"; one seal, no stop between the two, and no line that isn't already turning) ---------- */
-const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti; uniform float Sp,uT,Q,On,Dr,Fl,Dm,Kf,O2,Q2,K2; uniform float A[6],Ve[6],B[6],Vb[6]; uniform sampler2D P,N; ${GLNOISE}
+const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti; uniform float Sp,uT,Q,On,Fl,Dm,Kf,O2,Q2,K2; uniform float A[6],Ve[6],B[6],Vb[6]; uniform vec3 St,Tu; uniform vec4 Dw; uniform float Wb; uniform sampler2D P,N,S; ${GLNOISE}
   vec3 page(vec2 p){ vec2 u=abs(mod(p/R+1.,2.)-1.); return texture2D(P,u).rgb; }
   vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
   float ln(float d,float w){ d=abs(d); return 1.5*smoothstep(w,w*.2,d)+.42*exp(-d/(w*2.6))+.10*exp(-d/(w*10.)); }
   float sq(vec2 p,float r){ p=abs(p); return max(p.x,p.y)-r*.7071; }
-  float star(vec2 p,float r){ float d=9.; for(int i=0;i<7;i++){ float a=6.28319*float(i)/7.; d=min(d,abs(dot(p,vec2(cos(a),sin(a)))-r*.2225)); } return length(p)<r?d:9.; }
-  // how far round a line has been drawn
-  float dr(vec2 p,float k){ return smoothstep(0.,.03,k*1.06-fract(atan(p.x,p.y)/6.28319+.5)); }
   vec2 tilt(vec2 p,float z){ float F=4.6; vec3 d=vec3(p,F), o=vec3(0.,0.,F+z), ex=vec3(cos(Ti.y),0.,sin(Ti.y)), ey=vec3(sin(Ti.x)*sin(Ti.y),cos(Ti.x),-sin(Ti.x)*cos(Ti.y)), m=cross(ex,ey); vec3 h=d*dot(m,o)/dot(m,d)-o; return vec2(dot(h,ex),dot(h,ey)); }
-  float seal(vec2 q,float Qs,float Dr,float dir){ float T=uT*dir; float w=1.25/Qs, g=0.; vec2 j=vec2(n(q*26.+T*3.)-.5,n(q*26.+vec2(40.,T*3.))-.5)*.015+vec2(n(q*7.+T)-.5,n(q*7.+vec2(17.,-T))-.5)*.016; float s=.55+.75*n(q*34.-T*7.);
-    vec2 a=tilt(q,-.10)+j, b=tilt(q,.02)+j, c=tilt(q,.13)+j, p;
-    p=rot(a,.785+T*.16+Sp*.62); g+=(ln(sq(p,1.),w)+.35*ln(sq(p,1.)+.022,w*.7))*dr(p,Dr*1.5); p=rot(a,-T*.13-Sp*.48); g+=.8*ln(sq(p,1.02),w)*dr(p,Dr*1.5-.12);
-    p=rot(b,T*.22+Sp); g+=ln(length(p)-.57,w)*dr(p,Dr*1.6-.25); float k=floor(atan(p.y,p.x)/.897598+.5)*.897598; vec2 m=p-.665*vec2(cos(k),sin(k)); m=rot(m,-T*(1.3+.2*sin(k*3.))); float l=length(m), od=dr(m,Dr*2.2-.6-.1*fract(k*.7));
-    g+=(ln(l-.195,w)+.8*ln(l-.098,w*.8)+.6*ln(star(m,.19),w*.6)+.55*ln(star(m.yx,.095),w*.55))*od*.92;
-    p=rot(c,-T*.55-Sp*1.5); l=length(p); g+=(ln(l-.33,w*1.1)+.8*ln(l-.275,w)+.85*ln(star(p,.272),w*.8))*dr(p,Dr*2.-.75); g+=.55*ln(sq(p,.45),w*.7)*dr(p,Dr*2.-.9)+.55*ln(sq(rot(p,.785),.45),w*.7)*dr(p,Dr*2.-1.);
-    return g*s; }
+  // a layer of the drawing: the line itself, and the same line blurred, which is the fire on it
+  float lay(vec2 p,vec3 m,float f){ if(max(abs(p.x),abs(p.y))>1.) return 0.; p=p*.5+.5; return 1.9*dot(texture2D(S,p).rgb,m)+f*min(.55*dot(texture2D(S,p,2.6).rgb,m)+.35*dot(texture2D(S,p,4.4).rgb,m),.34); }
+  float disc(vec2 p,vec3 m,float f){ return smoothstep(1.,.975,length(p))*lay(p,m,f); }
+  float seal(vec2 q){ float T=uT, w=1.5/Q, f=.2+1.5*pow(n(q*5.+vec2(T*.7,-T*1.1)),2.), g=0., l, a; vec2 j=vec2(n(q*26.+T*3.)-.5,n(q*26.+vec2(40.,T*3.))-.5)*.006, p, e;
+    // the lattice behind it all, then the eight circles that come out from under the middle
+    p=rot(tilt(q,.15*Tu.z)+j,Tu.x); l=length(p); e=rot(p,.7854); if(St.y>0.) g+=St.y*step(.565,l)*(min(sq(p,1.),sq(e,1.))<0.?.30:.60)*lay(p/(1.36*mix(.72,1.,St.y)),vec3(0.,0.,1.),f*.8);
+    p=rot(tilt(q,.07*Tu.z)+j,Tu.x); l=length(p); if(St.x>0.){ a=(floor(atan(p.y,p.x)/.785398)+.5)*.785398; g+=St.x*smoothstep(.555,.575,l)*disc((rot(p,-a)-vec2(mix(.34,.70,St.x),0.))/.235,vec3(0.,1.,0.),f); }
+    // the line she pulls open, and what it turns into: it goes half round, then in two, apart into a square, and the second square swings out of the first
+    p=rot(rot(tilt(q,0.)+j*1.6,Tu.x),Dw.y); e=abs(p); float h=.7071; g+=(ln(length(vec2(e.x-Dw.z*h,max(e.y-Dw.x*h,0.))),w)+(Dw.z>0.?ln(length(vec2(max(e.x-Dw.z*h,0.),e.y-h)),w):0.))*(.7+f*.5); if(Dw.w>0.) g+=smoothstep(0.,.35,Dw.w)*ln(sq(rot(p,Dw.w*.785398),1.),w)*(.7+f*.5);
+    // the middle: its two rings as the ends of the line pass over them, the web in the small one, then the web between them, up from the foot
+    p=rot(tilt(q,-.10*Tu.z)+j,Tu.y); l=length(p); a=smoothstep(.03,0.,mod(atan(-p.x,-p.y),3.14159)/3.14159-Dw.y*.33); float rg=smoothstep(.012,.0,abs(l-.281))+step(.53,l); if(Dw.y>0.) g+=mix(l<.28?smoothstep(0.,.3,St.z*1.3-l*3.4+.6*(n(p*9.)-.5)):smoothstep(0.,.25,Dw.x-1.25+Wb*1.25-abs(atan(p.x,p.y))/3.1416),a,min(rg,1.))*disc(p/.58,vec3(1.,0.,0.),f);
+    return 1.-exp(-g*(.55+.65*n(q*34.-T*7.))); }
   // which ring a spot is in, how far that ring has turned and how fast it's going
   void ring1(float d,out float an,out float ve,out float b0,out float i){ an=A[0]; ve=Ve[0]; b0=0.; i=0.; if(d>.33){ an=A[1]; ve=Ve[1]; b0=.33; i=1.; } if(d>.57){ an=A[2]; ve=Ve[2]; b0=.57; i=1.; } if(d>.86){ an=A[3]; ve=Ve[3]; b0=.86; i=1.; } if(d>1.25){ an=A[4]; ve=Ve[4]; b0=1.25; i=1.; } if(d>1.75){ an=A[5]; ve=Ve[5]; b0=1.75; i=1.; } }
   void ring2(float d,out float an,out float ve,out float b0,out float i){ an=B[0]; ve=Vb[0]; b0=0.; i=0.; if(d>.42){ an=B[1]; ve=Vb[1]; b0=.42; i=1.; } if(d>.72){ an=B[2]; ve=Vb[2]; b0=.72; i=1.; } if(d>1.06){ an=B[3]; ve=Vb[3]; b0=1.06; i=1.; } if(d>1.48){ an=B[4]; ve=Vb[4]; b0=1.48; i=1.; } if(d>2.0){ an=B[5]; ve=Vb[5]; b0=2.0; i=1.; } }
@@ -11257,28 +11268,49 @@ const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti; u
     float jt=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
     if(On>.5){ vec3 s=vec3(0.); for(int k=0;k<9;k++){ float j=float(k)-4.+jt; if(O2<.5) s+=one(v,j); else { if(K2<1.){ vec2 q=two(v,j,0.,dk); s+=(1.-K2)*dk*one(q,j); } if(K2>0.){ vec2 q=two(v,j,1.,dk); s+=K2*dk*one(q,j); } } } col=s/9.;
       if(O2>.5) q0=two(v,0.,step(.5,K2),dk); vec2 eq=q0-C; ring1(length(eq)/Q,an,ve,b0,i); float g=lip(length(eq)/Q,Q,b0,i,an,eq,dk); col*=1.-dk; col+=vec3(1.,.55,.18)*g; if(O2>.5){ ring2(length(e)/Q2,an,ve,b0,i); g=lip(length(e)/Q2,Q2,b0,i,an,e,dk); col*=1.-dk; col+=vec3(1.,.60,.24)*g; } }
-    float g=seal((v-C)/Q,Q,Dr,1.)*Fl; col*=1.+Dm*(.10-.52*exp(-d*d*1.5)); col+=vec3(.50,.17,.02)*Dm*exp(-d*d*1.1)*.42*Fl;
-    col+=vec3(1.,.40,.06)*g*.80+vec3(1.,.75,.35)*pow(max(g-.55,0.),1.5)*.75; gl_FragColor=vec4(min(col,1.),1.); }`;
+    float g=seal((v-C)/Q)*Fl; col*=1.+Dm*(.10-.52*exp(-d*d*1.5)); col+=vec3(.50,.17,.02)*Dm*exp(-d*d*1.1)*.42*Fl;
+    col+=vec3(1.,.57,.24)*g*.66+vec3(.95,.84,.62)*g*g*.62; gl_FragColor=vec4(min(col,1.),1.); }`;
+// the seal as the Ancient One draws it (the owner's reference: two squares, the middle, eight circles round it, then the lattice they all stand on). Three drawings in one picture: red the middle, green one of the eight, blue the lattice
+function sealArt() {
+  const c = document.createElement("canvas"), n = c.width = c.height = 1024, g = c.getContext("2d"), Z = 512; g.fillRect(0, 0, n, n); g.globalCompositeOperation = "lighter"; g.setTransform(Z, 0, 0, Z, Z, Z);
+  let hue = ""; const O = (x, y, r, w, a = 1) => { g.strokeStyle = `rgba(${hue},${a})`; g.lineWidth = w / Z; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }, L = (x, y, X, Y, w, a = 1) => { g.strokeStyle = `rgba(${hue},${a})`; g.lineWidth = w / Z; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
+  const pol = (N, k, r, a0, w, a) => { for (let i = 0; i < N; i++) { const p = a0 + i * 6.28319 / N, q = p + k * 6.28319 / N; L(r * Math.cos(p), r * Math.sin(p), r * Math.cos(q), r * Math.sin(q), w, a); } }, inside = (x, y, r, f) => { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); f(); g.restore(); };
+  hue = "255,0,0"; O(0, 0, .965, 9); O(0, 0, .925, 3.5, .8); pol(12, 5, .925, .2618, 5); pol(12, 4, .925, 0, 3.6, .75); pol(12, 3, .925, .2618, 3, .45);
+  inside(0, 0, .925, () => { for (let i = 0; i < 12; i++) { const a = i * .5236, x = Math.cos(a), y = Math.sin(a); O(x * .4625, y * .4625, .4625, 2.4, .3); O(x * .25, y * .25, .25, 3, .7); L(0, 0, x, y, 2, .3); } });
+  O(0, 0, .5, 4.5, .9); O(0, 0, .13, 4); inside(0, 0, .5, () => { for (let i = -4; i < 5; i++) { L(i * .12, -1, i * .12, 1, 2.6, .5); L(-1, i * .12, 1, i * .12, 2.6, .5); L(i * .17 - 1, -1, i * .17 + 1, 1, 2.4, .35); L(i * .17 - 1, 1, i * .17 + 1, -1, 2.4, .35); } });
+  hue = "0,255,0"; O(0, 0, .95, 13); O(0, 0, .87, 6, .6); pol(12, 5, .87, .2618, 7, .8); pol(8, 3, .87, 0, 7, .7); inside(0, 0, .87, () => { for (let i = -3; i < 4; i++) for (let j = -4; j < 5; j++) if (Math.hypot(i, j) < 4.2) O(-.34 + i * .155, j * .155, .1, 6, .75); O(-.34, 0, .62, 7, .7); });
+  hue = "0,0,255"; const h = .6588; g.rotate(.785398); [[h, 4, 1], [h - .02, 2.6, .8], [h - .065, 3, .8]].forEach(([k, w, a]) => { g.strokeStyle = `rgba(${hue},${a})`; g.lineWidth = w / Z; g.strokeRect(-k, -k, 2 * k, 2 * k); });
+  for (let i = -9; i < 10; i++) { const x = i * .0659; L(x, -h, x, h, 2.4, i % 3 ? .4 : .75); L(-h, x, h, x, 2.4, i % 3 ? .4 : .75); }
+  // the points that stand out past its edges: small squares set on them, square to the page
+  for (let i = -6; i < 7; i++) for (let q = 0; q < 4; q++) { g.save(); g.rotate(q * 1.570796); g.translate(i * .1098, -h); g.rotate(.785398); for (const k of [i % 2 ? .06 : .098, .14]) { g.strokeStyle = `rgba(${hue},${k > .13 ? .45 : .8})`; g.lineWidth = 2.6 / Z; g.strokeRect(-k, -k, 2 * k, 2 * k); } g.restore(); }
+  return c;
+}
 function strangeRunes() {
   if (REDUCED) { found("runes"); return; } if (runesOn) return;
   const W = innerWidth, H = innerHeight, k = Math.min(1.5, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, SEAL_FRAG); if (!K) { found("runes"); return; }
-  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 6500, OPEN = 800, D2 = 1560, BK2 = 3300, BK1 = 4060, HOME = 5560, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 9850, OPEN = 3200, D2 = 3960, HOLD = 5750, BK2 = 6650, BK1 = 7410, HOME = 8910, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
   // his paper has fine circles on it, from the corner out
   const sheet = pageSheet(W, H, Math.min(2, window.devicePixelRatio || 1), false, q => { q.strokeStyle = "rgba(230,126,34,.12)"; q.lineWidth = 1; for (let r = 16.5; r < Math.hypot(W, H); r += 17) { q.beginPath(); q.arc(W - 2, 2, r, 0, 7); q.stroke(); } });
-  m.use(); K.tex(0, sheet); K.tex(1, NOISE(), true); gl.uniform1i(m.u("P"), 0); gl.uniform1i(m.u("N"), 1); gl.uniform2f(m.u("R"), W, H);
+  m.use(); K.tex(0, sheet); K.tex(1, NOISE(), true); K.tex(2, sealArt()); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(m.u("P"), 0); gl.uniform1i(m.u("N"), 1); gl.uniform1i(m.u("S"), 2); gl.uniform2f(m.u("R"), W, H);
   const wm = panel.querySelector(".pwm"), r0 = wm ? wm.getBoundingClientRect() : { left: W - 170, top: 36, width: 230, height: 230 }, S = [Math.min(W - 20, r0.left + r0.width / 2), r0.top + r0.height / 2], M = [W / 2, H * .5], Q1 = Math.min(W, H) * .49;
   const { cv, g } = fxCanvas(98), sparks = []; let locked = false, hit = 0; haptic([12, 40, 12, 40, 30]);
   // ring inside ring, each the other way to the one before: they turn out, hold there folded, and wind home. Slow enough that the page never flickers
   const ang = (i, t) => (i % 2 ? -1 : 1) * [1.9, 1.7, 1.5, 1.3, 1.1, .95][i] * E(seg(t, OPEN + i * 40, OPEN + 1240 + i * 30)) * (1 - E(seg(t, BK1 - i * 15, HOME - 60 - i * 40))), an2 = (i, t) => (i % 2 ? 1 : -1) * [1.7, 1.5, 1.35, 1.2, 1.0, .85][i] * E(seg(t, D2 + i * 40, D2 + 1300 + i * 20)) * (1 - E(seg(t, BK2 - i * 15, BK2 + 1240 - i * 30))), six = [0, 1, 2, 3, 4, 5];
   const ease = glEase(K); fxRun(T, (t, dt) => {
-    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 0, OPEN)), out = seg(t, HOME + 120, T - 60), Q = lerp(26, Q1, o) * (1 + 1.9 * out * out), C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], fl = Math.min(1, t / 160) * (1 - E(out));
-    const U = { uT: t / 1000, Q, On: t > OPEN && t < HOME + 40 ? 1 : 0, Dr: seg(t, 120, 1500), Sp: 2.1 * (E(seg(t, OPEN, OPEN + 1300)) + E(seg(t, D2, D2 + 1360)) - E(seg(t, BK2, BK2 + 1240)) - E(seg(t, BK1, HOME))), Fl: fl * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))), Dm: E(seg(t, 100, OPEN)) * (1 - E(seg(t, HOME + 100, T - 200))), Kf: E(seg(t, OPEN + 220, OPEN + 900)) * (1 - E(seg(t, BK1 + 250, HOME - 330))), O2: t > D2 && t < BK2 + 1240 ? 1 : 0, Q2: Q1 * .755, K2: E(seg(t, D2 + 240, D2 + 980)) * (1 - E(seg(t, BK2 + 260, BK2 + 1000))) };
-    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), .34 * Math.sin(t / 620 + .6) * (1 - .6 * out), .46 * Math.sin(t / 760 - .4) * (1 - .6 * out)); gl.uniform1fv(m.u("A[0]"), six.map(i => ang(i, t))); gl.uniform1fv(m.u("B[0]"), six.map(i => an2(i, t))); gl.uniform1fv(m.u("Vb[0]"), six.map(i => (an2(i, t + 10) - an2(i, t - 10)) * 50)); gl.uniform1fv(m.u("Ve[0]"), [0, 1, 2, 3, 4, 5].map(i => (ang(i, t + 10) - ang(i, t - 10)) * 50));
+    // drawn the way she draws it (the film, the owner's reference): a line pulled open, half a turn that leaves two rings behind, the line in two and apart into a square, the web, the second square out of the first.
+    // Then the page turns with it: the eight circles with the first turn, the lattice with the second, a look at it from the side with its layers apart, and back the same way
+    const s2 = E(seg(t, OPEN + 100, OPEN + 900)) * (1 - E(seg(t, BK1 + 250, BK1 + 1000))), s3 = E(seg(t, D2 + 150, D2 + 1050)) * (1 - E(seg(t, BK2 + 250, BK2 + 1100))), z = 1 - .18 * s3, turn = E(seg(t, 800, 1750)), split = E(seg(t, 1900, 2260)), dia = E(seg(t, 2720, 3180)), side = E(seg(t, HOLD - 600, HOLD + 150)) * (1 - E(seg(t, HOLD + 450, HOLD + 1250)));
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 40, 420)), out = seg(t, HOME + 120, T - 60), Q = Q1 * (1 + 1.9 * out * out) * z, C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], fl = Math.min(1, t / 160) * (1 - E(out));
+    const U = { uT: t / 1000, Q, On: t > OPEN && t < HOME + 40 ? 1 : 0, Sp: 2.1 * (E(seg(t, OPEN, OPEN + 1300)) + E(seg(t, D2, D2 + 1360)) - E(seg(t, BK2, BK2 + 1240)) - E(seg(t, BK1, HOME))), Fl: fl * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))), Wb: E(seg(t, 2240, 2900)), Dm: E(seg(t, 100, 900)) * (1 - E(seg(t, HOME + 100, T - 200))), Kf: E(seg(t, OPEN + 220, OPEN + 900)) * (1 - E(seg(t, BK1 + 250, HOME - 330))), O2: t > D2 && t < BK2 + 1240 ? 1 : 0, Q2: Q1 * .755 * z, K2: E(seg(t, D2 + 240, D2 + 980)) * (1 - E(seg(t, BK2 + 260, BK2 + 1000))) };
+    for (const n in U) gl.uniform1f(m.u(n), U[n]); const sw = (.3 + .7 * E(seg(t, OPEN - 500, OPEN + 400))) * (1 - .6 * out); gl.uniform4f(m.u("Dw"), E(seg(t, 400, 800)), turn * Math.PI, split, dia); gl.uniform3f(m.u("St"), s2, s3, seg(t, 1500, 2100)); gl.uniform3f(m.u("Tu"), U.Sp * .748, -Math.max(0, t - 2300) / 6200 - U.Sp * .8, 1 + 4.6 * side); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), lerp(.34 * Math.sin(t / 620 + .6) * sw, .1, side), lerp(.46 * Math.sin(t / 760 - .4) * sw, 1.08, side)); gl.uniform1fv(m.u("A[0]"), six.map(i => ang(i, t))); gl.uniform1fv(m.u("B[0]"), six.map(i => an2(i, t))); gl.uniform1fv(m.u("Vb[0]"), six.map(i => (an2(i, t + 10) - an2(i, t - 10)) * 50)); gl.uniform1fv(m.u("Ve[0]"), [0, 1, 2, 3, 4, 5].map(i => (ang(i, t + 10) - ang(i, t - 10)) * 50));
     gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = E(seg(t, 0, 160)) * (1 - E(seg(t, T - 260, T))); g.drawImage(K.cv, 0, 0, W, H);
     // it spits: off the corners of the squares, off the line as it's drawn, and all at once when it locks
     const emit = (a, r, v) => { const x = C[0] + Math.cos(a) * r * Q, y = C[1] + Math.sin(a) * r * Q, s = v * (.4 + Math.random()); sparks.push({ x, y, vx: -Math.sin(a) * s + (Math.random() - .5) * 90, vy: Math.cos(a) * s - Math.random() * 110, l: 0, m: .35 + Math.random() * .75, w: .6 + Math.random() * 1.3 }); };
-    if (t < HOME) for (let i = 0; i < 5; i++) { const b = Math.floor(Math.random() * 4) * Math.PI / 2, a = Math.random() < .5 ? b + t / 1000 * -.16 : b + Math.PI / 4 + t / 1000 * .13; emit(a + (Math.random() - .5) * .16, 1, 150); emit(Math.random() * 6.28, .57 + Math.random() * .3, 70); }
-    if (t < 1500) for (let i = 0; i < 6; i++) emit(-Math.PI / 2 - seg(t, 120, 1100) * 6.28 + (Math.random() - .5) * .1, .8, 260);
+    if (t < 420) for (let i = 0; i < 4; i++) emit(Math.random() * 6.28, .02, 120);
+    else if (t < 1800) for (let i = 0; i < 9; i++) emit(-Math.PI / 2 - turn * Math.PI + (i % 2) * Math.PI, .7071 * E(seg(t, 400, 800)), t < 800 ? 60 : -300);
+    else if (t > 1900 && t < 2300) for (let i = 0; i < 10; i++) { const y = Math.random() * 2 - 1; emit(Math.atan2(y, (i % 2 ? 1 : -1) * split), .7071 * Math.hypot(y, split), i % 2 ? 160 : -160); }
+    else if (t > 2700 && t < OPEN) for (let i = 0; i < 8; i++) emit((i % 4 + .5) * Math.PI / 2 - dia * Math.PI / 4, 1, -260);
+    if (t > OPEN && t < HOME) for (let i = 0; i < 5; i++) { emit(Math.floor(Math.random() * 8) * Math.PI / 4 - U.Sp * .748 + (Math.random() - .5) * .16, 1, 150); emit(Math.random() * 6.28, .57 + Math.random() * .3, 70); }
     if (t > D2 && !hit) { hit = 1; haptic([12, 40, 12, 40, 30]); } if (t > BK2 && hit < 2) { hit = 2; haptic([70, 30, 30]); }
     if (t > HOME && !locked) { locked = true; haptic([120, 30, 40]); for (let i = 0; i < 170; i++) emit(Math.random() * 6.28, .3 + Math.random() * .8, 330); }
     g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1;
@@ -17453,7 +17485,7 @@ function bwHands(s) {
   const xy = e => ({ x: e.clientX, y: e.clientY }), mid = () => { const [a, b] = [...pt.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; }, busy = () => openEntry || bwG.clip || bwG.over || document.querySelector(".fx-lock");
   const zoomAt = (z, x, y) => { const o = bwAt(), p = [(x - o[0]) / o[2], (o[1] - y) / o[2]], in1 = Math.hypot(...p) < .92; bwG.z = z; if (!in1) return; const n = bwAt(), q = [(x - n[0]) / n[2], (n[1] - y) / n[2]], as = v => Math.asin(Math.max(-1, Math.min(1, v))); bwG.turn += as(q[0]) - as(p[0]); bwG.lean = Math.max(-1.3, Math.min(1.3, bwG.lean + as(p[1]) - as(q[1]))); };
   const turnBy = (dx, dy) => { const R = bwAt()[2]; bwG.turn += dx / R; bwG.lean = Math.max(-1.3, Math.min(1.3, bwG.lean + dy / R)); };
-  s.addEventListener("pointerdown", e => { if (busy() || e.button) return; try { s.setPointerCapture(e.pointerId); } catch (x) {} pt.set(e.pointerId, xy(e)); bwG.an = null; bwG.vt = bwG.vl = 0; bwG.drift = 0; clearTimeout(tm); s.classList.add("grab"); if (pt.size === 1) { st = { ...xy(e), t: performance.now() }; moved = false; vx = vy = 0; lt = st.t; tm = setTimeout(() => { if (!moved && pt.size === 1) bwLift(st); }, 430); } else if (pt.size === 2) { if (bwG.held) bwDrop(); moved = true; pin = { ...mid(), z: bwG.z }; } bwRun(); });
+  s.addEventListener("pointerdown", e => { if (busy() || e.button) return; if (e.isPrimary) pt.clear(); try { s.setPointerCapture(e.pointerId); } catch (x) {} pt.set(e.pointerId, xy(e)); bwG.an = null; bwG.vt = bwG.vl = 0; bwG.drift = 0; clearTimeout(tm); s.classList.add("grab"); if (pt.size === 1) { st = { ...xy(e), t: performance.now() }; moved = false; vx = vy = 0; lt = st.t; tm = setTimeout(() => { if (!moved && pt.size === 1) bwLift(st); }, 430); } else if (pt.size === 2) { if (bwG.held) bwDrop(); moved = true; pin = { ...mid(), z: bwG.z }; } bwRun(); });
   s.addEventListener("pointermove", e => { const p = pt.get(e.pointerId); if (!p) return; const n = xy(e), dx = n.x - p.x, dy = n.y - p.y; pt.set(e.pointerId, n); if (bwG.held) { bwPull(n.x - st.x, n.y - st.y); return; }
     if (pt.size >= 2 && pin) { const m = mid(); let z = pin.z * m.d / pin.d; if (z < 1) z = 1 - (1 - z) * .35; if (z > BW_ZMAX) z = BW_ZMAX + (z - BW_ZMAX) * .2; turnBy(m.x - (pin.x), m.y - (pin.y)); pin.x = m.x; pin.y = m.y; zoomAt(z, m.x, m.y); bwG.dirty = 1; return; }
     if (!moved && Math.hypot(n.x - st.x, n.y - st.y) < 7) return; if (!moved) { moved = true; clearTimeout(tm); } const now = performance.now(), dt = Math.max(8, now - lt); lt = now; vx = lerp(vx, dx / dt, .4); vy = lerp(vy, dy / dt, .4); turnBy(dx, dy); bwG.dirty = 1; });

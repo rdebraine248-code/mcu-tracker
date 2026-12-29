@@ -668,7 +668,8 @@ let drag = null, pts = new Map(), pinch0 = null, lastEmpty = null;
 // any touch here tells the app you're there (its idle Watcher only hears its own page)
 ['pointerdown', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => { if (EMB && parent.netWake) parent.netWake(); }, { passive: true, capture: true }));
 const setZoom = z => { zoom = Math.max(ZMIN, Math.min(ZMAX, z)); };
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); glide = null;
+cv.addEventListener('pointerdown', e => { if (e.isPrimary) { pts.clear(); pinch0 = null; }   // a finger that lifted where this page couldn't hear it
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); glide = null;
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: mapOn ? mz : zoom }; drag = null; return; }
   drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, t: performance.now() }; vel = { x: 0, y: 0 };  });
 cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
