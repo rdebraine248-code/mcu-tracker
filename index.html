@@ -11620,7 +11620,7 @@ function bwFront(S, g, t, dt, map) {
   g.globalAlpha = 1; if (end) reignRise(S.hit || [m.left + S.W / 2, m.top + S.H / 2]);
 }
 function atlBattleworld(map, a, b, w) {
-  if (atlFxOn || state.reign) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); found("battleworld"); state.reign = 1; persist(); atlasShut(); renderAll(); return; } atlFxOn = true; map.classList.add("bwon"); bwWarm();
+  if (atlFxOn || state.reign) return; if (REDUCED) { a.ox = a.oy = 0; atlPlace(map, map.clientWidth, map.clientHeight); state.reign = 1; persist(); atlasShut(); renderAll(); return; } atlFxOn = true; map.classList.add("bwon"); bwWarm();
   const { cv, g, at, W, H } = atlLayer(map, null), T0 = 0, BOOM = BW_BOOM, r0 = 4, SC = 5.2, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
   const nm = p => (p.el.getAttribute("aria-label") || "").toUpperCase();
   // each world's cracks, drawn in its own frame: x runs in from the contact point, y across, both in radii. Main fissures branch as they go, and every
@@ -11685,7 +11685,7 @@ function atlBattleworld(map, a, b, w) {
       embers.forEach(e => { const L = clamp01(f / e.life); if (L >= 1) return; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .97; e.vy *= .97; g.fillStyle = `rgba(255,${200 - 120 * L | 0},90,${1 - L})`; g.fillRect(e.x - 1, e.y - 1, 2, 2); });
     }
     bwAlarm(S, t); bwFront(S, g, t, dt, map); bwWords(S, g, t, map, nm);
-  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); map.classList.remove("bwon"); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; found("battleworld"); });
+  }, () => { a.ox = a.oy = 0; worlds.forEach(o => { o.el.classList.remove("inc"); o.el.style.opacity = o.i.style.opacity = ""; }); bwEnd(S, map); map.classList.remove("bwon"); atlPlace(map, map.clientWidth, map.clientHeight); cv.remove(); atlFxOn = false; });
   setTimeout(() => haptic([30, 20, 30, 20, 30, 20, 30]), 1900);
 }
 /* ---------- the box without its words, and its watermark at full strength: two more pictures some eggs need ---------- */
@@ -16850,8 +16850,9 @@ const BW_REG = (() => { const T = {
   perfection: ["Perfection", "Ultron", "There’s only one path to peace: the Avengers’ extinction.", "#CBD1D8", "#10151A", "#C4201A", "Michroma", 24, .20, "#FF6A5E"],
   deadlands: ["The Deadlands", "", "", "#0C0B0A", "#DAD6CB", "#A9C46C", "Creepster", 35, .17] },
   two = { sentinel: "Sentinel<br>Territories", hydra: "The Hydra<br>Empire", savage: "The Savage<br>Land", kitchen: "Hell’s<br>Kitchen", deadlands: "The<br>Deadlands", warzone: "The<br>Warzone", attilan: "New<br>Attilan", hala: "Hala<br>Field", sinister: "Bar<br>Sinister", spiderisland: "Spider-<br>Island" };
-  const all = DATA.chapters.flatMap(c => c.items.map(i => [c, i]));
-  return BW_LAND.map((l, k) => { const id = l[0], [n, baron, line, bg, fg, ac, f, z, o, glow] = T[id], fill = BW_ART[id], ff = `'${f}','Saira Stencil One',serif`, src = {}, items = BW_TITLES[id].map(j => { const [c, i] = all[j]; src[i.t] = c.id; const { earth, status, grp, ...x } = i; return x; });
+  const all = DATA.chapters.flatMap(c => c.items.map(i => [c, i])), LN = {}; DATA.timeline.forEach(e => { LN[e.t] = { spider: 1e4, fox: 2e4, pruned: 3e4 }[e.lane] || 0; });
+  const at = j => { const t = all[j][1].t; return t in LN ? LN[t] + TL_ORDER[t] : 9e4; };   // in the order it happens, the main story first, then the other worlds', then what no timeline has, by release (owner: "it had Civil War, Falcon and Winter Soldier, Black Widow ... that wasn't organized chronologically")
+  return BW_LAND.map((l, k) => { const id = l[0], [n, baron, line, bg, fg, ac, f, z, o, glow] = T[id], fill = BW_ART[id], ff = `'${f}','Saira Stencil One',serif`, src = {}, items = BW_TITLES[id].slice().sort((a, b) => at(a) - at(b)).map(j => { const [c, i] = all[j]; src[i.t] = c.id; const { earth, status, grp, ...x } = i; return x; });
     if (line) QUOTES["bw-" + id] = [line, baron];
     const box = { id: "bw-" + id, bw: k, key: id, label: n, title: n, name2: two[id] || n, titleHtml: n, h2: `margin:0;font-family:${ff};font-weight:${/Bodoni|Playfair|Cormorant|Almendra|Orbitron|Syncopate|Cinzel|Big Shoulders|Chakra/.test(f) ? 700 : 400};font-size:${z}px;line-height:1.08;color:${ac}`, baron, kick: baron ? "Baron: " + baron : "No baron. It’s past the wall.", kickc: fg, items, src, font: ff, qf: /Decorative|Uncial|Bowlby|Orbitron|Michroma|Syncopate|Creepster|Black Ops|Bungee|Audiowide|Titan|Metamorphous|Limelight|Righteous|Russo|Saira|Anton|VT323|Bangers|Ma Shan|Cormorant SC/.test(f) ? "'IBM Plex Sans Condensed','Arial Narrow',sans-serif" : ff, glow: glow || ac,
       style: `background-color:${bg};--bg:${bg};--qf:QF`, fg, box: ac, sfg: fg, cls: "bwreg", decor: `<div class="pfix bwbg" aria-hidden="true" style="color:${id === "arachnia" || id === "attilan" || id === "perfection" || id === "egyptia" ? fg : id === "kitchen" ? "#fff" : ac};opacity:${o}">${fill}</div>` }; box.style = box.style.replace("QF", box.qf); return box; }); })();
@@ -16952,8 +16953,10 @@ function bwHoldDraw(now, a) { const h = bwG.held, W = innerWidth, H = innerHeigh
 const bwPlay = (END, f, done) => { let c = 0; fxRun(END * 3 + 4000, (t, dt) => { c = Math.min(END, c + dt * 1000); f(c, dt); return c >= END; }, done); };
 // the page as it stands, painted down to its maps, its search box and the lines that are cut short
 const bwPage = () => { sheetOf = document.body; sheetAll = true; try { return pageSheet(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1), false); } finally { sheetOf = null; sheetAll = false; } };
+// its pill waits for you to come back, and it's the egg's own: Battleworld (owner, 29 December 2026: "when you exit Battle World and come back to it, the pill should read Battle World"). The first time it's filed; after that, just its name
+const bwPill = () => { const was = (state.eggs || {}).battleworld; found("battleworld"); if (was) say("Battleworld", null, "Agent File", undefined, true, "Agent File"); };
 function reignEnd(pull) {
-  const swap = () => { delete state.reign; persist(); renderAll(); scrollTo(0, 0); }; if (REDUCED || !pull) { if (bwP) { bwP.free(); bwP = bwMk = null; } bwG.held = null; bwG.over = false; swap(); return; }
+  const swap = () => { delete state.reign; persist(); renderAll(); scrollTo(0, 0); }; if (REDUCED || !pull) { if (bwP) { bwP.free(); bwP = bwMk = null; } bwG.held = null; bwG.over = false; swap(); bwPill(); return; }
   const mk = bwMk, P = bwP, W = innerWidth, H = innerHeight, at0 = bwAt(), turn = bwG.turn, lean0 = bwG.lean, lock = document.createElement("div"), sc = document.createElement("div"); lock.className = "fx-lock"; sc.className = "bwscene"; sc.innerHTML = '<div class="night" style="opacity:1"></div><div class="night"></div>'; const was = sc.lastChild, nm = bwG.stage.querySelector(".bwname").cloneNode(true); was.style.background = getComputedStyle(document.body, "::before").background; P.cv.className = ""; sc.append(P.cv, nm); document.body.append(sc, lock); let swapped = 0, thud = 0, pg = null, t0 = 0;   // the page changes behind it at once, so it's dark from the first frame; the sky and the name that were there go by degrees haptic([90, 30, 160]);
   const T0 = mk.LAST + 420, D = 3000, HOLD = 300; bwP = bwMk = null; bwG.held = null;
   bwPlay(HOLD + D + 240, t => { if (swapped < 3) t0 = t; t -= t0; const u = clamp01((t - HOLD) / D), e = u < .5 ? 1.55 * u - .55 * u * u * 1.0 : 1 - (1 - u) * (1 - u) * 1.55 - 0, m = clamp01(e), T = T0 * (1 - (m * m * (3 - 2 * m) * .45 + m * .55)), g = easeIO(clamp01((t - 80) / 900)), at = [lerp(at0[0], mk.C0[0], g), lerp(at0[1], mk.C0[1], g)], R = lerp(at0[2], mk.R, g); was.style.opacity = .25 * (1 - clamp01(t / 300)); nm.style.opacity = 1 - clamp01(t / 300);
@@ -16961,7 +16964,7 @@ function reignEnd(pull) {
     mk.frame(t < HOLD ? T0 + 1400 : T, at, R, { turn: turn - (1 - T / T0) * .5, lean: lerp(lean0, mk.LEAN, g), sun: v3.n(BW_DAY.map((x, j) => lerp(x, BW_SUN[j], g))), flat: .9 * (1 - g), back: 1, pull: { ...pull, x: pull.x * go, y: pull.y * go }, green: 1.9 * (1 - clamp01((t - 200) / 1000)), jn: .8 });
     if (swapped < 3) { swapped++; if (swapped === 1) swap(); else if (swapped === 2) { sc.style.display = lock.style.display = "none"; try { pg = bwPage(); } finally { sc.style.display = lock.style.display = ""; } } else { mk.ch.pic(pg); pg = null; } }   // while it still strains, a step a frame
     const heal = clamp01((HOLD + D - t) / 520); sc.style.opacity = heal * heal * (3 - 2 * heal);   // the last cracks close, and it's the page itself
-    if (!thud && T < 330) { thud = 1; haptic([40, 30, 90]); } }, () => { sc.remove(); lock.remove(); bwG.over = false; bwG.z = 1; bwG.lean = BW_LEAN; bwG.turn = 0; bwG.drift = 1; mk.free(); P.free(); if (!swapped) swap(); say("Multiverse Detected", TVA, undefined, undefined, true, undefined, { label: "All Timelines Restored", go: () => scrollTo({ top: 0, behavior: "smooth" }) }); });
+    if (!thud && T < 330) { thud = 1; haptic([40, 30, 90]); } }, () => { sc.remove(); lock.remove(); bwG.over = false; bwG.z = 1; bwG.lean = BW_LEAN; bwG.turn = 0; bwG.drift = 1; mk.free(); P.free(); if (!swapped) swap(); bwPill(); });
 }
 
 /* ---------- the taking: from the blast on ---------- */
