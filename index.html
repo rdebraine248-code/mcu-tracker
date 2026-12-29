@@ -9477,7 +9477,7 @@ function showBoot() {
   if (REDUCED) return;
   const g = document.getElementById("gate"); g.hidden = false; g.style.opacity = ""; document.body.style.overflow = "hidden"; g.querySelector(".gseal").setAttribute("aria-label", "Skip");
   Object.assign(GATE, { run: GATE.run + 1, t: 0, tap: null, done: false, buzz: {}, boot: true });
-  bootFrame(0); if (!state.reign) gateClock(bootFrame);   // Battleworld's begins the same way, on the browser's own launch picture, and then it isn't theirs any more (bwBoot)
+  if (state.reign) return; bootFrame(0); gateClock(bootFrame);   // Battleworld's own begins on the dark (bwBoot)
 }
 function bootFrame(t) {
   if (window.bootSkin) return bootSkin(t);   // a theme's own opening
@@ -11235,10 +11235,10 @@ function radar(q) {
 }
 /* ---------- Sorcerer Supreme (same start: double-tap the rings in the corner of Strange's box). The seal is the one he draws at Kamar-Taj, off the film's
    frame: two squares crossed, a fine medallion in the middle, eight circles round it and the lattice behind, every line burning. It comes out of the corner and opens over the page, and
-   the page behind it turns like a flat puzzle: his rings first, then a face above and a face below, each round a centre of its own, a quarter at a time, and back until it's solved (owner, 29 December 2026: "Maybe the original background was better wjth just an extra
-   spin from a different center point so like a 2d Rubix cube? Elegant and controlled not messy"; a city that rose and leaned over was tried first and was "too messy and unruly").
+   the page round it turns in rings, each its own way and all the way round, and they're written on like the seal itself. Others were tried, 29 December 2026: a city that rose and leaned over ("too messy and unruly. The spell is supposed to he controlled and
+   elegant"), and circles with centers of their own that crossed under the seal ("The center gets hard to read ... go back to the 2nd set of circles in opposite direction ... like the originak kind of"), and two sets of rings a quarter at a time, which undid each other ("they just go back and forth ... Doesn't look very mystical"). Keep the middle clear, and never turn anything back.
    At the end it goes off in sparks, the way it came ("sparkle away like how it sparkled in") ---------- */
-const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti,Fo; uniform float uT,Q,On,Fl,Dm,Er,Fr,Kl; uniform float A[5],Ve[5]; uniform vec4 Fa; uniform vec3 St,Tu; uniform vec4 Dw; uniform float Wb; uniform sampler2D P,N,S; ${GLNOISE}
+const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti; uniform float uT,Q,On,Fl,Dm,Er,Fr,Kl; uniform float A[6],Ve[6],Dr[6],Lv[6]; uniform vec3 St,Tu; uniform vec4 Dw; uniform float Wb; uniform sampler2D P,N,S; ${GLNOISE}
   vec3 page(vec2 p){ vec2 u=abs(mod(p/R+1.,2.)-1.); return texture2D(P,u).rgb; }
   vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
   float ln(float d,float w){ d=abs(d); return 1.5*smoothstep(w,w*.2,d)+.42*exp(-d/(w*2.6))+.10*exp(-d/(w*10.)); }
@@ -11253,21 +11253,29 @@ const SEAL_FRAG = `precision highp float; varying vec2 v; uniform vec2 R,C,Ti,Fo
   float left(float b,float late){ if(Er<=0.) return 1.; b+=late; return smoothstep(0.,.03,b)*(1.+1.6*exp(-b*15.)); }
   float seal(vec2 q){ float br=1.; if(Er>0.){ br=gone(q); float k=smoothstep(.24,0.,br); q+=k*(vec2(n(q*7.+3.),n(q*7.+31.))-.5)*.045; q.y-=.05*k*k; br=gone(q); } float T=uT, w=1.5/Q, f=.2+1.5*pow(n(q*5.+vec2(T*.7,-T*1.1)),2.), g=0., l, a; vec2 j=vec2(n(q*26.+T*3.)-.5,n(q*26.+vec2(40.,T*3.))-.5)*.006, p, e;
     // the lattice behind it all, then the eight circles that come out from under the middle
-    p=rot(tilt(q,.15*Tu.z)+j,Tu.x); l=length(p); e=rot(p,.7854); if(St.y>0.) g+=left(br,0.)*St.y*step(.565,l)*(min(sq(p,1.),sq(e,1.))<0.?.16:.34)*lay(p/(1.36*mix(.72,1.,St.y)),vec3(0.,0.,1.),f*.8);
+    p=rot(tilt(q,.15*Tu.z)+j,Tu.x); l=length(p); e=rot(p,.7854); if(St.y>0.) g+=left(br,0.)*St.y*step(.565,l)*(min(sq(p,1.),sq(e,1.))<0.?.07:.30)*lay(p/(1.36*mix(.72,1.,St.y)),vec3(0.,0.,1.),f*.8);
     p=rot(tilt(q,.07*Tu.z)+j,Tu.x); l=length(p); if(St.x>0.){ a=(floor(atan(p.y,p.x)/.785398)+.5)*.785398; g+=left(br,.05)*St.x*smoothstep(.555,.575,l)*disc((rot(p,-a)-vec2(mix(.34,.70,St.x),0.))/.235,vec3(0.,1.,0.),f); }
     // the line she pulls open, and what it turns into: it goes half round, then in two, apart into a square, and the second square swings out of the first
     p=rot(rot(tilt(q,0.)+j*1.6,Tu.x),Dw.y); e=abs(p); float h=.7071; g+=left(br,.17)*(ln(length(vec2(e.x-Dw.z*h,max(e.y-Dw.x*h,0.))),w)+(Dw.z>0.?ln(length(vec2(max(e.x-Dw.z*h,0.),e.y-h)),w):0.))*(.7+f*.5); if(Dw.w>0.) g+=left(br,.13)*smoothstep(0.,.35,Dw.w)*ln(sq(rot(p,Dw.w*.785398),1.),w)*(.7+f*.5);
     // the middle: its two rings as the ends of the line pass over them, the web in the small one, then the web between them, up from the foot
     e=rot(tilt(q,-.10*Tu.z)+j,Tu.x); a=mod(atan(-e.x,-e.y),3.14159)/3.14159; a=smoothstep(.03,0.,a-Dw.y*.33); p=rot(tilt(q,-.10*Tu.z)+j,Tu.y); l=length(p); float rg=smoothstep(.012,.0,abs(l-.281))+step(.53,l); if(Dw.y>0.) g+=left(br,0.)*mix(l<.28?smoothstep(0.,.3,St.z*1.3-l*3.4+.6*(n(p*9.)-.5)):smoothstep(0.,.25,Dw.x-1.25+Wb*1.25-abs(atan(p.x,p.y))/3.1416),a,min(rg,1.))*disc(p/.58,vec3(1.,0.,0.),f);
     return 1.-exp(-g*(.55+.65*n(q*34.-T*7.))); }
-  // the page as a flat puzzle, the kind you solve: rings round the seal, each turning the other way to the one before, and two faces with centres of their own that meet at the heart of it. A face takes whatever is in it along, cuts and all.
-  // Every turn is a quarter, so whatever has been turned always comes to rest square
-  float smr(float ve,float j){ return ve*j*.0026; }
-  void face(inout vec2 p,vec2 c,float a,float ve,float j,inout float g,inout float k){ vec2 e=p-c; float up=min(1.,abs(ve)*.34), r=Fr*(1.+.02*up), d=length(e)-r, on=smoothstep(0.,.3,abs(a)); g=max(g,exp(-d*d/1.5)*on); if(d<0.){ p=c+rot(e*Fr/r,smr(ve,j)-a); k*=1.+.12*up; } else k*=1.-on*(.34+.22*up)*exp(-d/(6.+14.*up)); }
-  void ring(inout vec2 p,float j,inout float g,inout float k){ vec2 e=p-C; float d=length(e)/Fr, i=clamp(floor((d-.16)/.4),0.,4.), an=0., ve=0.; for(int q=0;q<5;q++) if(float(q)==i){ an=A[q]; ve=Ve[q]; } float on=smoothstep(0.,.3,abs(an)), up=(d-.16-i*.4)*Fr, dn=i>3.5?99.:(.56+i*.4-d)*Fr; if(i<.5) up=99.; g=max(g,exp(-min(up*up,dn*dn)/1.5)*on); k*=1.-.46*on*exp(-up/7.); p=C+rot(e,smr(ve,j)-an); }
-  vec3 puzzle(vec2 o,float jt){ vec3 c=vec3(0.); float g=0., x, k; for(int i=0;i<7;i++){ float j=float(i)-3.+jt; vec2 p=o; x=0.; k=1.; face(p,C+Fo,Fa.x,Fa.z,j,x,k); face(p,C-Fo,Fa.y,Fa.w,j,x,k); ring(p,j,x,k); c+=page(p)*k; g+=x; } return c/7.+vec3(1.,.55,.18)*g/7.*(.55+.35*n(o*.02))*(1.+Kl); }
-  void main(){ vec2 e=(v-C)/Q; float d=length(e); vec3 col=On<.5?page(v):puzzle(v,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5);
-    float g=seal((v-C)/Q)*Fl; col*=1.+Dm*(.10-.52*exp(-d*d*1.5)); col+=vec3(.50,.17,.02)*Dm*exp(-d*d*1.1)*.42*Fl;
+  // a letter of the writing that runs round it: a few strokes, dealt by number
+  float hs(float k){ return fract(sin(k*127.1+3.7)*43758.5453); }
+  float st(vec2 p,vec2 a,vec2 b){ p-=a; b-=a; return smoothstep(.17,.05,length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.))); }
+  float rune(vec2 p,float k){ float g=st(p,vec2(-.1,-.9),vec2(-.1,.9))*step(.18,hs(k)); g=max(g,st(p,vec2(-.55,-.8),vec2(.5,-.8))*step(.45,hs(k+.1))); g=max(g,st(p,vec2(-.5,.1),vec2(.55,-.35))*step(.4,hs(k+.2))); g=max(g,st(p,vec2(-.1,.05),vec2(.55,.85))*step(.45,hs(k+.3))); g=max(g,st(p,vec2(-.55,.8),vec2(-.1,.2))*step(.6,hs(k+.4))); return max(g,smoothstep(.16,.05,abs(length(p-vec2(.28,-.1))-.3))*step(.72,hs(k+.5))); }
+  // the page round the seal, in rings that turn: each goes its own way, the opposite way to its neighbors, all the way round and never back (the owner, of the turns before these: "they just go back and forth and back and forth. Doesn't look very mystical").
+  // They're written on as they turn, small seals in one, letters in the next, so the spell runs out to the edges of the page. What's behind the seal itself is still, and no line ever runs under it
+  vec3 rings(vec2 o,float jt){ vec2 e=o-C; float d=length(e)/Fr, x=(d-1.03)/.30, i=clamp(floor(x),0.,5.), a=0., w=0., r=0., l=0., r1=0., l1=0., g=0., b=0., ar=abs(atan(e.x,-e.y))/3.14159;
+    for(int q=0;q<6;q++){ if(float(q)==i){ a=A[q]; w=Ve[q]; r=Dr[q]; l=Lv[q]; } if(float(q)==i+1.){ r1=Dr[q]; l1=Lv[q]; } }
+    r=smoothstep(0.,.05,r*1.05-ar)*l; r1=smoothstep(0.,.05,r1*1.05-ar)*l1; float u=(x-i)*.30*Fr, y=i>4.5?99.:(i+1.-x)*.30*Fr, z=1.18+.30*i;
+    if(x<0.) return page(o)*(1.-.82*Dr[0]*min(Lv[0],1.))*(1.-.4*r*exp(u/9.))+vec3(1.,.55,.18)*r*exp(-u*u/1.6)*(1.+Kl);
+    vec3 c=vec3(0.); float th=atan(e.x,-e.y), m=mod(i,2.), N=floor(m<.5?6.28319*z/.262:6.28319*z*Fr/13.), s=6.28319/N;
+    for(int q=0;q<7;q++){ float k=w*(float(q)-3.+jt)*.0026-a; c+=page(C+rot(e,k)); if(q==1||q==3||q==5){ float t=(th+k)/s, id=mod(floor(t)+N*4.,N); if(m<.5){ vec2 p=rot(vec2((fract(t)-.5)*s*d,d-z)/.118,k*3.+id); b+=length(p)<1.?1.5*texture2D(S,p*.5+.5,-.6).g:0.; } else b+=rune(vec2((fract(t)-.5)*2.6,(z-d)*Fr/8.),id+i*61.); } }
+    b/=3.; g=max(r*(exp(-u*u/1.6)+.45*exp(-pow(u-5.,2.)/.8)),r1*(exp(-y*y/1.6)+.45*exp(-pow(y-5.,2.)/.8))); if(m>.5) g=max(g,.35*r*exp(-pow(abs(d-z)*Fr-14.,2.)/.8));
+    float f=.62+.5*n(o*.018+vec2(uT*.5,-uT*.4)); return c/7.*(1.-.42*r)*(1.-.4*r*exp(-u/7.))*(1.-.3*r1*exp(-y/7.))+(vec3(1.,.55,.18)*g+vec3(1.,.60,.24)*b*r*(m<.5?.62:.80))*f*(1.+Kl); }
+  void main(){ vec2 e=(v-C)/Q; float d=length(e); vec3 col=On<.5?page(v):rings(v,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5);
+    float g=seal((v-C)/Q)*Fl; col*=1.+Dm*(.04-.80*(1.-smoothstep(.72,1.08,d))); col+=vec3(.50,.17,.02)*Dm*exp(-d*d*1.1)*.42*Fl;
     col+=vec3(1.,.57,.24)*g*.66+vec3(.95,.84,.62)*g*g*.62; gl_FragColor=vec4(min(col,1.),1.); }`;
 // the seal as the Ancient One draws it (the owner's reference: two squares, the middle, eight circles round it, then the lattice they all stand on). Three drawings in one picture: red the middle, green one of the eight, blue the lattice
 function sealArt() {
@@ -11287,22 +11295,22 @@ function sealArt() {
 function strangeRunes() {
   if (REDUCED) { found("runes"); return; } if (runesOn) return;
   const W = innerWidth, H = innerHeight, k = Math.min(1.5, window.devicePixelRatio || 1), K = glKit(W * k, H * k, FXVERT, SEAL_FRAG); if (!K) { found("runes"); return; }
-  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 10700, OPEN = 3200, F1 = 4300, F2 = 5050, BK = 6150, RH = 7050, HOME = 8300, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  runesOn = true; const gl = K.gl, m = K.main, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)), T = 10650, OPEN = 3200, HOME = 8240, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
   // his paper has fine circles on it, from the corner out
   const sheet = pageSheet(W, H, Math.min(2, window.devicePixelRatio || 1), false, q => { q.strokeStyle = "rgba(230,126,34,.12)"; q.lineWidth = 1; for (let r = 16.5; r < Math.hypot(W, H); r += 17) { q.beginPath(); q.arc(W - 2, 2, r, 0, 7); q.stroke(); } });
   m.use(); K.tex(0, sheet); K.tex(1, NOISE(), true); K.tex(2, sealArt()); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(m.u("P"), 0); gl.uniform1i(m.u("N"), 1); gl.uniform1i(m.u("S"), 2); gl.uniform2f(m.u("R"), W, H);
   const wm = panel.querySelector(".pwm"), r0 = wm ? wm.getBoundingClientRect() : { left: W - 170, top: 36, width: 230, height: 230 }, S = [Math.min(W - 20, r0.left + r0.width / 2), r0.top + r0.height / 2], M = [W / 2, H * .5], Q1 = Math.min(W, H) * .49;
   const { cv, g } = fxCanvas(98), sparks = []; let locked = false, hit = 0; haptic([12, 40, 12, 40, 30]);
-  // one turn at a time, each a clean quarter that settles before it's let go: the rings out from the middle, the face above, the face below, then both of those back, and the rings home from the outside in
-  const QT = Math.PI / 2, ang = (i, t) => (i % 2 ? -1 : 1) * QT * (E(seg(t, OPEN + i * 45, OPEN + 1000 + i * 45)) - E(seg(t, RH + (4 - i) * 55, HOME - i * 45))), fa = (i, t) => (i ? -1 : 1) * QT * (E(seg(t, i ? F2 : F1, (i ? F2 : F1) + 900)) - E(seg(t, BK, BK + 950))), six = [0, 1, 2, 3, 4], sp = (f, i, t) => (f(i, t + 10) - f(i, t - 10)) * 50, hump = (t, a, b, c, d) => E(seg(t, a, b)) * (1 - E(seg(t, c, d))), CLK = [OPEN + 1090, F1 + 860, F2 + 860, BK + 910];
+  // the rings: written on from the seal out, then each one all the way round, slowly up to speed and slowly to rest, the outer ones a little behind; the pulse runs out through them and takes the writing with it
+  const six = [0, 1, 2, 3, 4, 5], TU = 2 * Math.PI, ang = (i, t) => (i % 2 ? -1 : 1) * TU * (.5 - .5 * Math.cos(Math.PI * seg(t, OPEN + 60 + i * 90, HOME - 520 + i * 90))), hump = (t, a, b, c, d) => E(seg(t, a, b)) * (1 - E(seg(t, c, d)));
   const ease = glEase(K); fxRun(T, (t, dt) => {
     // drawn the way she draws it (the film, the owner's reference): a line pulled open, half a turn that leaves two rings behind, the line in two and apart into a square, the web, the second square out of the first.
-    // Then the page goes with it, "elegant and controlled not messy and all over the place" (the owner, of a whole Mirror Dimension city behind it): "just an extra spin from a different center point so like a 2d Rubix cube". The seal faces
-    // us through all of it and never stops turning, only swaying a little (the owner: "face forward with minor turns and tilts to give it life but not major side turns"). When the page is solved, one pulse, and it fizzles the way it does in the film: the lines break up from the foot, and what's left of them drops as embers
-    const s2 = E(seg(t, OPEN + 100, OPEN + 900)), s3 = hump(t, F1 - 100, F1 + 900, RH + 100, HOME - 250), z = 1 - .14 * s3, turn = E(seg(t, 800, 1750)), er = 1.38 * seg(t, HOME + 190, HOME + 1750), len = E(seg(t, 400, 800)), split = E(seg(t, 1900, 2260)), dia = E(seg(t, 2720, 3180));
-    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 40, 420)), Q = Q1 * z, C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], spin = 1.15 * (t < 2900 ? 0 : t < 3900 ? (t - 2900) * (t - 2900) / 2e6 : (t - 3400) / 1000), sw = .24 * E(seg(t, 700, 1500)) * (1 - .7 * E(seg(t, HOME, HOME + 700))), fi = t / 700 + .6, wide = W > H;
-    const U = { uT: t / 1000, Q, On: t > OPEN && t < HOME + 40 ? 1 : 0, Fl: Math.min(1, t / 160) * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))) * (1 - seg(t, HOME + 1700, HOME + 1800)), Er: er, Wb: E(seg(t, 2240, 2900)), Dm: E(seg(t, 100, 900)) * (1 - E(seg(t, HOME + 300, HOME + 1700))), Fr: Q1, Kl: CLK.reduce((a, b) => a + (t > b ? .9 * Math.exp(-(t - b) / 190) : 0), 0) };
-    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform4f(m.u("Dw"), len, turn * Math.PI, split, dia); gl.uniform3f(m.u("St"), s2, s3, seg(t, 1500, 2100)); const Ti = [sw * Math.sin(fi), sw * Math.cos(fi)]; gl.uniform3f(m.u("Tu"), spin, -Math.max(0, t - 2300) / 2600, 1); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), ...Ti); gl.uniform2f(m.u("Fo"), wide ? -Q1 : 0, wide ? 0 : -Q1); gl.uniform4f(m.u("Fa"), fa(0, t), fa(1, t), sp(fa, 0, t), sp(fa, 1, t)); gl.uniform1fv(m.u("A[0]"), six.map(i => ang(i, t))); gl.uniform1fv(m.u("Ve[0]"), six.map(i => sp(ang, i, t)));
+    // Then the page goes with it, "elegant and controlled not messy and all over the place" (the owner): rings outside the seal and nothing under it ("The center gets hard to read with the other centered circles"). The seal faces
+    // us through all of it and never stops turning, only swaying a little (the owner: "face forward with minor turns and tilts to give it life but not major side turns"). When the page is whole, one pulse, and it fizzles the way it does in the film: the lines break up from the foot, and what's left of them drops as embers
+    const s2 = E(seg(t, OPEN + 100, OPEN + 900)), s3 = hump(t, 4300, 5300, 7000, HOME - 250), z = 1 - .14 * s3, turn = E(seg(t, 800, 1750)), er = 1.38 * seg(t, HOME + 190, HOME + 1750), len = E(seg(t, 400, 800)), split = E(seg(t, 1900, 2260)), dia = E(seg(t, 2720, 3180));
+    if (!panel.isConnected || panel.hidden) return true; ease(dt); const o = E(seg(t, 40, 420)), Q = Q1 * z, C = [lerp(S[0], M[0], o), lerp(S[1], M[1], o) - Math.sin(o * Math.PI) * 26], spin = 1.15 * (t < 2900 ? 0 : t < 3900 ? (t - 2900) * (t - 2900) / 2e6 : (t - 3400) / 1000), sw = .24 * E(seg(t, 700, 1500)) * (1 - .7 * E(seg(t, HOME, HOME + 700))), fi = t / 700 + .6;
+    const U = { uT: t / 1000, Q, On: t > OPEN - 300 && t < HOME + 1100 ? 1 : 0, Fl: Math.min(1, t / 160) * (1 + .7 * Math.exp(-Math.pow((t - HOME) / 110, 2))) * (1 - seg(t, HOME + 1700, HOME + 1800)), Er: er, Wb: E(seg(t, 2240, 2900)), Dm: E(seg(t, 100, 900)) * (1 - E(seg(t, HOME + 300, HOME + 1700))), Fr: Q1, Kl: 0 };
+    for (const n in U) gl.uniform1f(m.u(n), U[n]); gl.uniform4f(m.u("Dw"), len, turn * Math.PI, split, dia); gl.uniform3f(m.u("St"), s2, s3, seg(t, 1500, 2100)); const Ti = [sw * Math.sin(fi), sw * Math.cos(fi)]; gl.uniform3f(m.u("Tu"), spin, -Math.max(0, t - 2300) / 2600, 1); gl.uniform2f(m.u("C"), ...C); gl.uniform2f(m.u("Ti"), ...Ti); gl.uniform1fv(m.u("A[0]"), six.map(i => ang(i, t))); gl.uniform1fv(m.u("Ve[0]"), six.map(i => (ang(i, t + 10) - ang(i, t - 10)) * 50)); gl.uniform1fv(m.u("Dr[0]"), six.map(i => E(seg(t, OPEN - 300 + i * 90, OPEN + 500 + i * 90)))); gl.uniform1fv(m.u("Lv[0]"), six.map(i => (1 + 1.3 * Math.exp(-Math.pow((t - HOME - 60 - i * 70) / 110, 2))) * (1 - E(seg(t, HOME + 60 + i * 70, HOME + 640 + i * 70)))));
     gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = E(seg(t, 0, 160)) * (1 - E(seg(t, T - 260, T))); g.drawImage(K.cv, 0, 0, W, H);
     // it spits: off the corners of the squares, off the line as it's drawn, off whatever is breaking up at the end, always from where the seal is by now
     const cy = Math.cos(Ti[1]), sy = Math.sin(Ti[1]), cx = Math.cos(Ti[0]), sx = Math.sin(Ti[0]), at = (x, y) => { const X = x * cy + y * sx * sy, Y = y * cx, Z = 4.6 + x * sy - y * sx * cy; return [C[0] + X * 4.6 / Z * Q, C[1] + Y * 4.6 / Z * Q]; };
@@ -11317,7 +11325,7 @@ function strangeRunes() {
     // the lines let go wherever they're breaking by now (the same foot-first burn as in the shader), and it falls
     if (er > .1 && er < 1.36) many(16, () => { for (let i = 0; i < 9; i++) { const j = Math.random(), b = Math.random() * 2 - 1, u = Math.floor(Math.random() * 4) * Math.PI / 2 + Math.atan(b) - spin - (j < .25 ? Math.PI / 4 : 0), r = .7071 * Math.hypot(1, b), e8 = Math.floor(Math.random() * 8) * Math.PI / 4 + .39 - spin, c = Math.random() * 6.28, [x, y] = j < .5 ? [Math.cos(u) * r, Math.sin(u) * r] : j < .75 ? [Math.cos(e8) * .7 + Math.cos(c) * .2, Math.sin(e8) * .7 + Math.sin(c) * .2] : [Math.cos(c) * .58 * b, Math.sin(c) * .58 * b];
       if (Math.abs(.79 - .42 * (.5 + .5 * y) + (Math.random() - .5) * .42 + (j < .5 ? .14 : 0) - er) < .06) { emit(Math.atan2(y, x), Math.hypot(x, y), (Math.random() - .5) * 90, 30, 1.7); break; } } });
-    if (hit < CLK.length && t > CLK[hit]) { hit++; haptic(28); }
+    if (!hit && t > OPEN) { hit = 1; haptic([10, 60, 10]); }
     if (t > HOME && !locked) { locked = true; haptic([120, 30, 40]); for (let i = 0; i < 170; i++) emit(Math.random() * 6.28, .3 + Math.random() * .8, 330); }
     g.globalCompositeOperation = "lighter"; g.lineCap = "round"; for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.l += dt; const f = p.l / p.m; if (f >= 1) { sparks.splice(i, 1); continue; } p.vy += 420 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = (1 - f) * .95; g.strokeStyle = f < .25 ? "#FFF0C4" : f < .6 ? "#FFB24A" : "#FF6A1C"; g.lineWidth = p.w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); } g.globalAlpha = 1;
   }, () => { cv.remove(); lock.remove(); K.free(); runesOn = false; found("runes"); });
@@ -17605,37 +17613,26 @@ function reignLand(night) {
   const s = bwG.stage; s.style.visibility = ""; s.classList.add("up"); setTimeout(() => s.classList.remove("up"), 2600); bwG.born = performance.now(); night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "both" });
   s.querySelector(".bwname").style.visibility = "hidden";   // the title card is still on its way down
 }
-/* ---------- switching the datapad on while Battleworld's up (owner, 29 December 2026: "I would like the reloading screen when you open the app to be different when you're in battleworld mode"). It takes over from the same
-   picture the phone shows at launch, the lit emblem on black. But there's no S.H.I.E.L.D. on this world to say welcome back: the emblem goes to pieces, and the sun comes up on what's left ("Battleworld is all that remains",
-   Secret Wars 2). It ends on the page itself, the world where it always is, so there's no screen to clear. A tap goes straight there ---------- */
+/* ---------- switching the datapad on while Battleworld's up (owner, 29 December 2026: "I would like the reloading screen when you open the app to be different when you're in battleworld mode"). The sun comes up on what's left
+   ("Battleworld is all that remains", Secret Wars 2). No emblem in it: the phone shows that by itself while the app loads and fades it out over this first dark frame (owner, 29 December 2026: "Same with battleworld like do we need to start the
+   opening app with the logo?"). It ends on the page itself, the world where it always is, so there's no screen to clear. A tap goes straight there ---------- */
 function bwBoot() {
   const gate = document.getElementById("gate"), cv = gate.querySelector("canvas"), P = bwP, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), c = cv.getContext("2d"), G = bwG, name = G.stage.querySelector(".bwname"), E = easeIO, out = x => 1 - Math.pow(1 - clamp01(x), 3);
-  const S = 84, FWD = 140, CR = 400, GO = 620, NAMES = GO + 900, LET = GO + 1250, END = GO + 1900, at = bwAt(1), from = [W / 2, H / 2 + BOOT_SPLASH.dy], turn1 = G.turn, sun0 = [-2.75, .10], day = [Math.atan2(BW_DAY[0], BW_DAY[2]), Math.asin(BW_DAY[1])]; let let_ = 0, thud = 0;
-  G.over = true; G.z = 1; name.style.opacity = 0;
-  // the emblem, once, and the ragged pieces it comes apart in: a ring of them round a few in the middle
-  const im = document.createElement("canvas"), ip = S * 1.5; im.width = im.height = Math.round(ip * dpr); { const x = im.getContext("2d"); x.scale(dpr, dpr); bootEagle(x, ip / 2, ip / 2, S, S * .07 * dpr); }
-  const r = bwRnd(4177), ring = (n, a0, R, j) => Array.from({ length: n }, (_, i) => { const a = a0 + (i + (r() - .5) * .5) / n * 6.2831853, q = R * (1 + (r() - .5) * j); return [Math.cos(a) * q, Math.sin(a) * q]; }), IN = ring(6, .3, S * .23, .5), OUT = ring(12, .1, S * .72, 0), bits = [];
-  IN.forEach((p, i) => { const q = IN[(i + 1) % 6]; bits.push([[0, 0], p, q]); }); OUT.forEach((p, i) => { const q = OUT[(i + 1) % 12], a = IN[i >> 1], b = IN[((i + 1) >> 1) % 6]; bits.push(a === b ? [a, p, q] : [a, p, q, b]); });
-  const B = bits.map(p => { const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]), d = Math.hypot(...m) || 1, a = Math.atan2(m[1], m[0]) + (r() - .5) * .7; return { p: p.map(v => [v[0] - m[0], v[1] - m[1]]), m, dir: [Math.cos(a), Math.sin(a)], v: 70 + r() * 150 + d, w: (r() - .5) * 5, z: .5 + r() * 1.3, l: 520 + r() * 420 }; });
-  const path = p => { c.beginPath(); p.forEach((v, i) => c[i ? "lineTo" : "moveTo"](v[0], v[1])); c.closePath(); };
+  const GO = 180, NAMES = GO + 900, LET = GO + 1250, END = GO + 1900, at = bwAt(1), turn1 = G.turn, sun0 = [-2.75, .10], day = [Math.atan2(BW_DAY[0], BW_DAY[2]), Math.asin(BW_DAY[1])]; let let_ = 0, thud = 0;
+  G.over = true; G.z = 1; name.style.opacity = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const free = () => { if (let_) return; let_ = 1; G.turn = turn1; G.over = false; G.drift = 1; G.born = performance.now() - (LET - NAMES); G.last = performance.now(); name.style.opacity = ""; gate.style.pointerEvents = "none"; bwPut(); bwRun(); bodyFree(); };
   bwPlay(END, t => {
     if (GATE.done && !let_) free();   // skipped: the terminal's own way out fades what's left of this
     if (!let_) { const u = clamp01((t - GO) / 1150), s = E(u), az = lerp(sun0[0], day[0], s), el = lerp(sun0[1], day[1], s), k = lerp(.84, 1, out((t - GO) / 1200)); G.turn = turn1 - .55 * (1 - out((t - GO) / 1250));
-      if (t > GO - 60) P.draw({ W, H, at: [at[0], at[1], at[2] * k], turn: G.turn, lean: G.lean, sun: [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], green: lerp(1.5, .75, s), lights: 1, lines: clamp01((t - NAMES) / 700), lw: 1, sel: -1, selK: 0, zoom: 0, alpha: clamp01((t - GO + 60) / 260), t: performance.now() / 1000 });
+      if (t > GO - 60) P.draw({ W, H, at: [at[0], at[1], at[2] * k], turn: G.turn, lean: G.lean, sun: [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], green: lerp(1.5, .75, s), lights: 1, lines: clamp01((t - NAMES) / 700), lw: 1, sel: -1, selK: 0, zoom: 0, alpha: clamp01((t - GO + 60) / 420), t: performance.now() / 1000 });
       name.style.opacity = clamp01((t - GO - 640) / 420); if (t >= LET) free(); }
-    if (gate.hidden) return; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); gate.style.background = `rgba(5,8,13,${(1 - clamp01((t - GO) / 240)).toFixed(3)})`;
-    const f = E(clamp01((t - FWD) / 380)), x = lerp(from[0], at[0], f), y = lerp(from[1], at[1], f), z = lerp(BOOT_SPLASH.size, S, f) / S;
-    if (t < GO) { if (f <= 0) bootSplash(c, W, H, dpr); else bootEagle(c, x, y, S * z, S * z * lerp(.13, .07, f) * dpr);
-      const k = clamp01((t - CR) / (GO - CR)); if (k > 0) { c.save(); c.translate(x, y); c.scale(z, z); c.globalCompositeOperation = "source-atop"; c.lineWidth = .8 + 1.6 * k; c.strokeStyle = "rgba(5,8,13,.95)"; bits.forEach((p, i) => { if ((i * .37 % 1) > k * 1.25) return; path(p); c.stroke(); }); c.restore(); } }
-    else { if (!thud) { thud = 1; haptic([60, 30, 30]); } const u = t - GO, fl = clamp01(u / 300); if (fl < 1) { const R = 60 + 190 * out(fl), g = c.createRadialGradient(at[0], at[1], 0, at[0], at[1], R), a = Math.pow(1 - fl, 1.6); g.addColorStop(0, `rgba(225,255,232,${.85 * a})`); g.addColorStop(.35, `rgba(70,220,120,${.42 * a})`); g.addColorStop(1, "rgba(20,120,60,0)"); c.fillStyle = g; c.fillRect(at[0] - R, at[1] - R, 2 * R, 2 * R); }
-      B.forEach(b => { const q = u / b.l; if (q >= 1) return; const o = 1 - Math.exp(-u / 260), gx = 1 + b.z * o; c.save(); c.globalAlpha = 1 - q * q; c.translate(at[0] + b.m[0] + b.dir[0] * b.v * o, at[1] + b.m[1] + b.dir[1] * b.v * o + u * u * .00009); c.rotate(b.w * u / 1000); c.scale(gx, gx * Math.cos(b.w * u / 1400)); path(b.p); c.clip(); c.drawImage(im, -ip / 2 - b.m[0], -ip / 2 - b.m[1], ip, ip); c.restore(); }); }
+    if (gate.hidden) return; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); gate.style.background = `rgba(5,8,13,${(1 - E(clamp01((t - GO + 60) / 420))).toFixed(3)})`; if (t > GO && !thud) { thud = 1; haptic([14, 60, 24]); }
     // what's left, said once, over the name it always has
     const w = clamp01((t - GO - 330) / 380) * (1 - clamp01((t - END + 420) / 400)); if (w > 0) { const s = bwSide(), nx = s ? 118 : W / 2, ny = H - (s ? 26 : 40) - 24; c.globalAlpha = w * .72; c.fillStyle = "#EDEFEA"; c.font = "11px 'Anton','Impact',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; if ("letterSpacing" in c) c.letterSpacing = "3.4px"; c.fillText("ALL THAT REMAINS", nx + 1.7, ny); if ("letterSpacing" in c) c.letterSpacing = "0px"; c.globalAlpha = 1; }
   }, () => { free(); gate.style.pointerEvents = gate.style.background = ""; if (!GATE.done) { GATE.done = true; gate.hidden = true; gate.querySelector(".gseal").setAttribute("aria-label", "Initialize"); } });
 }
 if (reignOn()) renderAll();
-if (state.reign && GATE.boot && !GATE.done && bwP) bwBoot(); else if (GATE.boot && !GATE.done && !GATE.t) gateClock(bootFrame);   // (no 3D on this phone: the datapad's own)
+if (state.reign && GATE.boot && !GATE.done && bwP) bwBoot(); else if (state.reign && GATE.boot && !GATE.done && !GATE.t) gateClock(bootFrame);   // (no 3D on this phone: the datapad's own)
 </script>
 </body>
 </html>
