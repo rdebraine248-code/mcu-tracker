@@ -1,40 +1,25 @@
 /* ---------- Battleworld takes the app: the planet is the page ---------- */
 body.reign{ --shell:#030608; --line:#1B2A22; overflow-x:clip; }
 body.reign::before{ opacity:.25; }
-body.reign .mast{ display:block; border-bottom:0; padding-bottom:0; position:relative; z-index:3; }
-body.reign .mast h1{ color:#EDEFEA; text-align:center; font-size:clamp(34px,11.6vw,60px); letter-spacing:2px; text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 26px rgba(0,0,0,.9); }
-body.reign .mast h1::after{ display:none; } body.reign .mast h1::before{ color:rgba(80,220,80,.42); left:0; right:0; text-align:center; }
-body.reign .mast .subrow, body.reign .stonebar{ display:none; }
-body.reign .meter{ width:100%; margin-top:10px; } body.reign .bar{ background:#13201A; }
-body.reign .modes{ position:relative; z-index:3; } body.reign .modes button[aria-pressed="true"]{ background:#E9E6DC; color:#101512; }
-body.reign .dockpg .maptop h2::before, body.reign .pgtitle::before{ color:rgba(80,220,80,.45); }
-body.bwglobe #app{ padding-bottom:0; min-height:0; }
-body.bwglobe .postcredits{ display:none; }
+body.reign{ --dockh:0px !important; --dockw:0px; --dkl:0px !important; --dkr:0px !important; padding:0 !important; } body.reign .lcol, body.reign .mast, body.reign nav.modes, body.reign #dock, body.reign #whih, body.reign .stonebar, body.reign .postcredits, body.reign #postCredits{ display:none !important; } body.reign #app{ padding:0 !important; min-height:0; }
+body.reign .bwname, .bwname{ position:absolute; left:0; top:0; margin:0; font-family:'Anton','Impact',sans-serif; font-weight:400; line-height:1; text-transform:uppercase; white-space:nowrap; color:#EDEFEA; pointer-events:none; z-index:3; text-shadow:0 0 .12em rgba(0,0,0,.95),0 0 .5em rgba(0,0,0,.85); }
 .bwstage{ position:fixed; inset:0; z-index:1; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; cursor:grab; } .bwstage.grab{ cursor:grabbing; } .bwstage.up{ z-index:121; pointer-events:none; }
 .bwstage .bwsky{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
 .bwnames{ position:absolute; inset:0; pointer-events:none; }
 .bwl{ position:absolute; left:0; top:0; border:0; margin:0; padding:0; background:none; color:#fff; pointer-events:none; text-align:center; white-space:nowrap; transform-origin:0 0; opacity:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
-.bwl b, .bwl i, .bwl u{ font-variant-ligatures:none; -webkit-text-stroke:3px rgba(4,7,9,.8); paint-order:stroke fill; }
+.bwl b, .bwl i{ font-variant-ligatures:none; -webkit-text-stroke:3px rgba(4,7,9,.8); paint-order:stroke fill; }
 .bwl b{ font:400 22px/1 var(--f); letter-spacing:.4px; text-shadow:0 0 6px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.8); }
 .bwl i{ font:500 15.5px/1.1 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; font-style:normal; color:color-mix(in srgb,var(--a) 72%,#fff); opacity:var(--b1,0); text-shadow:0 0 8px rgba(0,0,0,.9); }
-.bwl u{ font:500 13.5px/1.1 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; text-decoration:none; color:#E8ECEA; opacity:var(--b2,0); text-shadow:0 0 8px rgba(0,0,0,.9); }
+
 .bwl:focus-visible{ outline:none; } .bwl:focus-visible b{ outline:2px solid var(--a); outline-offset:5px; border-radius:3px; }
-.bwstage.flat .bwnames{ display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:230px 20px 90px; overflow:auto; pointer-events:auto; } .bwstage.flat .bwl{ position:static; opacity:1; pointer-events:auto; --b1:1; --b2:1; }
 /* a region's own page */
 .panel.bwclip{ clip-path:var(--bwc) !important; opacity:var(--bwo,1); transition:none !important; }
 .panel.bwreg .bwbg > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .panel.bwreg .hrow.big{ align-items:flex-start; } .panel.bwreg #panelTitle{ display:block; }
-.bwem{ display:block; width:54px; height:54px; margin:2px 0 10px; } .bwem svg{ width:100%; height:100%; display:block; }
 .panel.bwreg .psub{ margin-top:8px; } .panel.bwreg .kick{ font:500 16px/1.3 'IBM Plex Sans Condensed','Arial Narrow',sans-serif !important; letter-spacing:.3px !important; text-transform:none !important; }
 .bwbars{ position:absolute; inset:0; opacity:.30; background:linear-gradient(180deg,transparent 0 62%,#250B26 100%),repeating-linear-gradient(90deg,#D9D9D9 0 14.28%,#D8C21E 14.28% 28.57%,#1FC3C8 28.57% 42.85%,#25B04A 42.85% 57.14%,#C43BC0 57.14% 71.42%,#D0322E 71.42% 85.71%,#2C46C8 85.71% 100%); } .bwbars::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(180deg,rgba(0,0,0,.62) 0 2px,transparent 2px 5px); }
 /* the making, and the breaking */
+body .bwscene .bwname.under{ z-index:auto; }
 .bwscene{ position:fixed; inset:0; z-index:120; overflow:hidden; } .bwscene > canvas{ position:absolute; left:0; top:0; width:100%; height:100%; } .bwscene .night{ position:absolute; inset:0; background:#03060B; opacity:0; }
-.atl-map.bwonly .atl-pin, .atl-map.bwonly .atl-lines, .atl-map.bwonly > svg{ visibility:hidden; } .bwpin{ position:absolute; left:50%; top:50%; width:230px; height:230px; margin:-115px 0 0 -115px; border:0; padding:0; background:none; z-index:5; cursor:pointer; } .bwpin canvas{ width:100%; height:100%; } .bwpin span{ position:absolute; left:0; right:0; top:100%; margin-top:-8px; text-align:center; font:500 13px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; color:#D9E8D2; text-shadow:0 1px 4px #000; }
 .panel.bwreg .pquote{ font-family:var(--qf) !important; font-style:italic; }
-.bwhint{ position:absolute; left:0; right:0; bottom:calc(var(--dockh,62px) + 16px); margin:0; text-align:center; font:400 14px/1.3 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; color:#C9D3CD; opacity:.86; pointer-events:none; transition:opacity .5s; } .bwstage.known .bwhint, .bwstage.flat .bwhint{ opacity:0; }
 .bwl[data-i="7"] b{ font-kerning:none; }
-body.reign .modes{ justify-content:center; gap:10px; }
-/* its Atlas */
-.bwatl #atlTabs{ display:none; } .atl-map.world{ background:#04070B; } .atl-map.world > canvas, .atl-map.world .atl-pins{ display:none; }
-.bwatlas{ position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .bwatlas canvas{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
-.atl-map.world .atl-zoom{ z-index:4; } .bwlh{ font:400 19px/1.2 var(--f) !important; letter-spacing:.3px !important; text-transform:none !important; color:var(--a) !important; }

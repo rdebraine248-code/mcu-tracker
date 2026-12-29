@@ -22,22 +22,24 @@ let bwLand = 1e9;
 function reignRise([hx, hy]) {
   bwLand = 1e9;
   const W = innerWidth, H = innerHeight, dp = Math.min(2, devicePixelRatio || 1), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); sheetOf = document.body; let pic; try { pic = pageSheet(W, H, dp, false); } finally { sheetOf = null; }
-  const P = bwP || bwPlanet(W, H, dp); if (!P) { lock.remove(); state.reign = 1; persist(); atlasShut(); state.mode = "chapters"; renderAll(); return; } bwP = P; P.cv.className = ""; P.cv.style.cssText = ""; P.cv.width = Math.round(W * dp); P.cv.height = Math.round(H * dp);
-  const sc = document.createElement("div"); sc.className = "bwscene"; sc.innerHTML = '<div class="night" style="opacity:1"></div>'; sc.append(P.cv); const night = sc.firstChild, mk = bwMaking(P, pic, W, H, hx, hy), SET = mk.LAST + 1150, END = SET + 1300, E = easeIO; let HA = [...mk.C0, mk.R], page = 0, slow = 0, seen = 0, hit = 0;
-  mk.frame(0, mk.C0, mk.R); document.body.appendChild(sc); haptic([110, 40, 70]);
+  const P = bwP || bwPlanet(W, H, dp); if (!P) { lock.remove(); return; } bwP = P; P.cv.className = ""; P.cv.style.cssText = ""; P.cv.width = Math.round(W * dp); P.cv.height = Math.round(H * dp);
+  const sc = document.createElement("div"); sc.className = "bwscene"; sc.innerHTML = '<div class="night" style="opacity:1"></div>'; sc.append(P.cv); const night = sc.firstChild, mk = bwMaking(P, pic, W, H, hx, hy), CARD = mk.LAST - 60, SET = mk.LAST + 2250, END = SET + 1300, card = document.createElement("div"), E = easeIO; let HA = [...mk.C0, mk.R], page = 0, slow = 0, seen = 0, hit = 0;
+  card.className = "bwname under"; card.textContent = "Battleworld"; card.style.opacity = 0; const capY = Math.max(H * .11, (mk.C0[1] - mk.R) * .56);
+  mk.frame(0, mk.C0, mk.R); document.body.appendChild(sc); sc.insertBefore(card, P.cv); haptic([110, 40, 70]);
   fxRun(END, (t, dt) => {
     if (t > 300 && t < SET) { seen++; slow += dt; if (seen === 14) { if (slow / seen > .030 && P.cv.width > W * .9) { P.cv.width = Math.round(P.cv.width * .72); P.cv.height = Math.round(P.cv.height * .72); } seen = slow = 0; } }
     const up = E(clamp01((t - SET) / 950)), at = [lerp(mk.C0[0], HA[0], up), lerp(mk.C0[1], HA[1], up)], R = lerp(mk.R, HA[2], up), ball = clamp01((t - mk.LAST - 350) / 650), cool = E(clamp01((t - mk.LAST - 200) / 1500));
     if (ball < 1) mk.frame(t, at, R, { flat: E(clamp01((t - mk.LAST + 500) / 900)), air: 0 }); if (ball > 0) P.draw({ W, H, at: [...at, R], turn: mk.spin(t), lean: mk.LEAN, sun: v3.n(BW_SUN.map((x, j) => lerp(x, BW_DAY[j], up))), lines: page ? clamp01((t - bwLand) / 700) : 0, over: ball < 1, alpha: ball, heat: .55 * (1 - cool), green: cool, air: E(clamp01((t - mk.LAST - 250) / 1100)), lights: cool, t: t / 1000 }); bwG.turn = mk.spin(t);
+    if (t > CARD) { const n = clamp01((t - CARD) / 150), d = clamp01((t - CARD) / (SET - CARD)); bwCap(card, 1 - up, capY); card.style.opacity = n; card.style.transform += ` scale(${((1 + .16 * (1 - n) * (1 - n) + .035 * d) * 1 - .035 * d * up).toFixed(4)})`; }   // it lands with the last piece, and holds while the world cools
     while (hit < mk.hits.length && t > mk.hits[hit]) { haptic(12 + 30 * Math.pow(hit / mk.hits.length, 2) | 0); hit++; if (hit === mk.hits.length) haptic([90, 40, 180]); }
-    if (t > SET - 260 && !page) { page = 1; state.reign = 1; atlasShut(); state.mode = "chapters"; persist(); bwG.over = true; bwG.z = 1; bwG.lean = BW_LEAN; bwG.p = []; bwG.born = 1e15; const put = bwPut; bwPut = () => {}; renderAll(); bwPut = put; scrollTo(0, 0); bwTop(); HA = bwAt(1); bwG.stage.style.visibility = "hidden"; }
+    if (t > SET - 260 && !page) { page = 1; state.reign = 1; atlasShut(); state.mode = "chapters"; persist(); bwG.over = true; bwG.z = 1; bwG.lean = BW_LEAN; bwG.p = []; bwG.born = 1e15; const put = bwPut; bwPut = () => {}; renderAll(); bwPut = put; scrollTo(0, 0); HA = bwAt(1); bwG.stage.style.visibility = "hidden"; }
     if (t > SET + 60 && page === 1) { page = 2; bwLand = t; reignLand(night); }
-  }, () => { mk.free(); if (page < 1) { state.reign = 1; persist(); renderAll(); } bwP = P; bwG.over = false; bwG.stage.style.visibility = ""; bwG.drift = 1; bwPut(); bwRun(); sc.remove(); lock.remove(); });
+  }, () => { mk.free(); if (page < 1) { state.reign = 1; persist(); renderAll(); } bwP = P; bwG.over = false; bwG.stage.style.visibility = ""; bwG.drift = 1; bwPut(); bwRun(); bwG.stage.querySelector(".bwname").style.visibility = ""; sc.remove(); lock.remove(); });
 }
 // the last step: the scene lets go of the page, the outlines run round every region, and the names come up from the middle out
 function reignLand(night) {
   const s = bwG.stage; s.style.visibility = ""; s.classList.add("up"); setTimeout(() => s.classList.remove("up"), 2600); bwG.born = performance.now(); night.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "both" });
-  [document.getElementById("mainTitle"), document.querySelector(".meter"), document.querySelector(".modes")].forEach((x, i) => x && x.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: 260 + i * 90, easing: "ease-out", fill: "backwards" }));
+  s.querySelector(".bwname").style.visibility = "hidden";   // the title card is still on its way down
 }
 
 if (reignOn()) renderAll();
