@@ -40,5 +40,5 @@ MYS.quill = (() => { const { cl } = MY, H = typeof CSS !== "undefined" && CSS.hi
     const q0 = window.dReadRest; window.dReadRest = function () { UP.forEach(drop); if (H) H.forEach(h => h.clear()); return q0.apply(this, arguments); };   // the page is closed: nothing left waiting
     // turned on its side, the lines break elsewhere: what's still waiting is laid out again
     let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => [...UP.values()].forEach(S => { if (S.L.some(a => a.st) || !S.n.isConnected) return; drop(S); S.cov.classList.remove("rn"); S.cov.removeAttribute("style"); S.cov.replaceChildren(); if (near(S.n)) ready(S.n); }), 160); });
-    window.dnewInk = undefined; Object.defineProperty(window, "dnewInk", { configurable: true, get: () => MYS.off() ? undefined : play }); }
+    const was = Object.getOwnPropertyDescriptor(window, "dnewInk"); Object.defineProperty(window, "dnewInk", { configurable: true, get: () => !MYS.off() ? play : was && was.get ? was.get() : undefined }); }   // (or another theme's own way of writing, if that's the one that's on)
   return { on }; })();

@@ -293,19 +293,24 @@ function patch(name, L, loose, bare) { const n = L.length, sp = S * (!loose ? 1 
   if (!bare) for (let x = -lw / 2; x <= lw / 2; x += S * .4) z.pts.push([x, z.ly, S * .34]);   /* clear of the names of the people above */
   return z; }
 // packing: each patch takes the first spot, ring by ring out from the middle, where it stays clear of everything already down
-function packer(GAP) { const CELL = S * 2, grid = new Map(), k = (x, y) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
+const RINGS = [];   // each ring's spots as directions, worked out once: the ring a patch tries is the same ring turned
+function packer(GAP) { const CELL = S * 2, W = 256, head = new Int32Array(W * W).fill(-1), nx = [], px = [], py = [], pr = []; let big = 0;   // what's down, by square of the floor (a far square may share a list: measuring settles it)
   // a coarse map of spots no patch's middle can take, so most of the spots tried are turned down without measuring anything
-  const CS = S * .35, OFF = 7000, DIM = Math.ceil(2 * OFF / CS), blk = new Uint8Array(DIM * DIM), at = (x, y) => Math.floor((y + OFF) / CS) * DIM + Math.floor((x + OFF) / CS);
-  const add = (X, Y, r) => { const q = k(X, Y); (grid.get(q) || grid.set(q, []).get(q)).push([X, Y, r]);
+  const CS = S * .35, OFF = 7000, DIM = Math.ceil(2 * OFF / CS), blk = new Uint8Array(DIM * DIM), at = (x, y) => Math.floor((y + OFF) / CS) * DIM + Math.floor((x + OFF) / CS), full = [];   // full: the rings with no such spot left on them
+  const add = (X, Y, r) => { const q = (Math.floor(X / CELL) & 255) * W + (Math.floor(Y / CELL) & 255); nx.push(head[q]); head[q] = px.length; px.push(X); py.push(Y); pr.push(r); if (r > big) big = r;
     const R = r + S * .5 + GAP - CS * .75 - S * .15; if (R <= 0) return;
     for (let gy = Math.floor((Y - R + OFF) / CS); gy <= Math.floor((Y + R + OFF) / CS); gy++) for (let gx = Math.floor((X - R + OFF) / CS); gx <= Math.floor((X + R + OFF) / CS); gx++) {
       const cx = gx * CS - OFF + CS / 2, cy = gy * CS - OFF + CS / 2; if (gx >= 0 && gy >= 0 && gx < DIM && gy < DIM && Math.hypot(cx - X, cy - Y) < R) blk[gy * DIM + gx] = 1; } };
-  const fits = (z, ox, oy) => z.pts.every(([x, y, r]) => { const X = ox + x, Y = oy + y, cx = Math.floor(X / CELL), cy = Math.floor(Y / CELL);
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, rr] of grid.get((cx + i) * 4096 + cy + j) || []) if (Math.hypot(a - X, b - Y) < r + rr + GAP) return false;
-    return true; });
+  // one point of a patch against what's down near it: only the squares it can reach
+  const hits = (X, Y, r) => { const m = r + GAP, e = m + big + .01, x0 = Math.floor((X - e) / CELL), x1 = Math.floor((X + e) / CELL), y0 = Math.floor((Y - e) / CELL), y1 = Math.floor((Y + e) / CELL);
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let n = head[(i & 255) * W + (j & 255)]; n >= 0; n = nx[n]) { const dx = px[n] - X, dy = py[n] - Y, d = m + pr[n]; if (dx * dx + dy * dy < d * d) return true; }
+    return false; };
+  // the point that got in the way last time is asked first: it's usually the one again
+  const fits = (z, ox, oy) => { const P = z.pts, L = P.length, w = z.way || 0; if (w < L && hits(ox + P[w][0], oy + P[w][1], P[w][2])) return false; for (let i = 0; i < L; i++) if (i !== w && hits(ox + P[i][0], oy + P[i][1], P[i][2])) { z.way = i; return false; } return true; };
   return { add, fits, place(z, zi, first) { let spot = [0, 0];
-    if (!first) find: for (let R = S * .35; ; R += S * .35) { const n = Math.max(8, Math.round(R * 6.2832 / (S * .35))), a0 = zi * 2.4;
-      for (let m = 0; m < n; m++) { const a = a0 + m / n * 6.2832, x = R * Math.cos(a), y = R * Math.sin(a) * .92; if (blk[at(x, y)]) continue; if (fits(z, x, y)) { spot = [x, y]; break find; } } }
+    if (!first) find: for (let k = 1, R = S * .35; ; k++, R += S * .35) { if (full[k]) continue; const n = Math.max(8, Math.round(R * 6.2832 / (S * .35))), a0 = zi * 2.4, ca = Math.cos(a0), sa = Math.sin(a0), T = RINGS[k] || (RINGS[k] = Float64Array.from({ length: 2 * n }, (_, i) => (i & 1 ? Math.sin : Math.cos)((i >> 1) / n * 6.2832))), Ry = R * .92; let shut = 1;
+      for (let m = 0; m < n; m++) { const u = T[2 * m], v = T[2 * m + 1], c = ((Ry * (sa * u + ca * v) + OFF) / CS | 0) * DIM + ((R * (ca * u - sa * v) + OFF) / CS | 0); if (blk[c]) { if (shut && !(blk[c - 1] && blk[c + 1] && blk[c - DIM - 1] && blk[c - DIM] && blk[c - DIM + 1] && blk[c + DIM - 1] && blk[c + DIM] && blk[c + DIM + 1])) shut = 0; continue; } shut = 0; const a = a0 + m / n * 6.2832, x = R * Math.cos(a), y = R * Math.sin(a) * .92; if (blk[at(x, y)]) continue; if (fits(z, x, y)) { spot = [x, y]; break find; } }
+      if (shut) full[k] = 1; }   // every square the ring passes through is taken: nobody after tries it again
     z.x = spot[0]; z.y = spot[1]; z.pts.forEach(([x, y, r]) => add(z.x + x, z.y + y, r)); } }; }
 // relationships: every connection explicit, with its kind, what it is, and the title it's shown in; and a circle (a family, a school,
 // a town) for anyone with no crew, so they stand with their people instead of alone
@@ -927,15 +932,15 @@ function applyCut(v, quiet) {
       // reserved to people that are somewhat connected to the groups around them"; not the crews pulled apart): each loner tied to a crew
       // takes the free single spot nearest it, the closest pairs first, and those tied to no crew here fill what's left as they were
       { const one = ZZ.filter(z => z.L.length === 1), crewOf = new Map(); ZZ.forEach(z => { if (z.L.length > 1) z.L.forEach(p => crewOf.set(p, z)); });
-        const slots = one.map(z => [z.x, z.y]), pairs = [], Q = packer(S * .07);   // Q: the room without its loners, then each as they're set down
+        const slots = one.map(z => [z.x, z.y]), m = slots.length, near = new Float64Array(m * m), pairs = [], Q = packer(S * .07);   // Q: the room without its loners, then each as they're set down
         ZZ.forEach(z => { if (z.L.length > 1) z.pts.forEach(([x, y, r]) => Q.add(z.x + x, z.y + y, r)); });
         one.forEach((z, a) => { const w = new Map(); z.L[0].R.forEach(r => { const c = crewOf.get(N[r.j]); if (c) w.set(c, (w.get(c) || 0) + 1); });
           let c = null, k = 0; w.forEach((n, x) => { if (n > k) { k = n; c = x; } }); if (!c) return;
-          slots.forEach(([x, y], b) => pairs.push([Math.hypot(x - c.x, y - c.y) - k * S * .01, a, b])); });
-        pairs.sort((u, v) => u[0] - v[0]); const at = new Map(), used = new Set();
+          for (let b = 0; b < m; b++) { near[a * m + b] = Math.hypot(slots[b][0] - c.x, slots[b][1] - c.y) - k * S * .01; pairs.push(a * m + b); } });
+        pairs.sort((u, v) => near[u] - near[v]); const at = new Map(), used = new Set();
         const set = (a, b) => { const z = one[a]; z.x = slots[b][0]; z.y = slots[b][1]; z.pts.forEach(([x, y, r]) => Q.add(z.x + x, z.y + y, r)); at.set(a, b); used.add(b); };
         // a loner takes a spot only where all of them, name and all, fits with the usual gap: a longer name never crowds its neighbours
-        for (const [, a, b] of pairs) if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) set(a, b);
+        for (const q of pairs) { const a = q / m | 0, b = q % m; if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) set(a, b); }
         one.forEach((z, a) => { if (at.has(a)) return; let b = slots.findIndex((s, i) => !used.has(i) && Q.fits(z, s[0], s[1]));
           if (b >= 0) set(a, b); else { Q.place(z, a + 1, false); at.set(a, -1); } }); }   // no spot fits: the next free one out, as packed
       const pts = []; ZZ.forEach(z => z.pts.forEach(([x, y, r]) => pts.push([z.x + x, z.y + y, r])));
