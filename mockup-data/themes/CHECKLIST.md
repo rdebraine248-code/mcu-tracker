@@ -38,6 +38,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Switching is live, with no waiting screen** ("the long loading between themed with that waiting screen in the middle it buggs and spazzes anyways"). Pictures as blob addresses, the big maps painted beforehand and kept unpacked (`createImageBitmap` in `switch.js`).
 - **Starting over comes back new**: the theme's own opening, an empty book, no stones or awards announced.
 - **A new place is a soft spark round the dot**, never a bolt.
+- **Whoever is new in the Network arrives in the theme's own way** (Mystic: they step through a sling ring): `HUES.fresh`, for a person close to and a crew far off, and the marks on the universes' tabs. Keep it fine-lined, and time it with everyone new at once against the plain ring.
 - **Eggs keep their own light.** An ink filter turns lightning black and a beam green. `window.fxInk` and `data-light` keep light out of it, `window.fxBadge` dresses the badges an egg draws itself, and in the Network anything on `#prFx` is left alone.
 - **Thin lines.** An emblem is one fine line, finer the more detail it has (`lineOf`), and dark enough on gold ("the lines are too thick, so it looks messy").
 - **Text fits its box at 360 wide**: buttons on the map, every notification, three tabs in a row, names in the Network's circles (another type is wider or narrower than the one they were measured for).

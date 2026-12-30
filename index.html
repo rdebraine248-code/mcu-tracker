@@ -1872,6 +1872,8 @@ if (!state.incConv) { const B = DATA.chars.find(c => c.id === "cx-incursions"), 
   if (B && B.items.filter(i => i.grp !== "Convergence").every(i => state.checks[ck(B, i.t)])) conv.forEach(i => { if (Object.keys(state.checks).some(k => state.checks[k] && k.endsWith("::" + i.t))) state.checks[ck(B, i.t)] = true; });
   state.incConv = 1; }
 boxDoneInit();
+// a save from before the start was kept has none: its Recruited date was always today, and its agent number, made from that moment, was the same for everyone. It's given one, once
+if (state.entered && !state.since) { state.since = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 /* ---------- saving: on this device ---------- */
 const endgameHas = () => Object.keys(state.checks).filter(k => state.checks[k] && /::Avengers: Endgame( Encore)?$/.test(k)).length;
