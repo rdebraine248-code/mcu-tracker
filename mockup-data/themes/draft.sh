@@ -1,1 +1,1 @@
-S=/tmp/claude-0/s/012384828940/scratchpad; cd /home/user/mcu-tracker/mockup-data/themes/mystic && python3 -I skin/build.py ../../out/datapad-test.html $S/sk/draft3.html && cp $S/sk/draft3.html $S/sk/root3/index.html && cp $S/sk/draft3.html $S/sk/site/index.html
+S=/tmp/claude-0/s/012384828940/scratchpad; cd /home/user/mcu-tracker/mockup-data/themes/mystic && python3 -I skin/build.py ../../out/datapad-test.html $S/sk/draft3.html && cp $S/sk/draft3.html $S/sk/root3/index.html && cp $S/sk/draft3.html $S/sk/site/index.html   # WEAR=hydra: the one it opens in
