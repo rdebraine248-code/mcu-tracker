@@ -54,6 +54,6 @@ def blurx(im,s): return cv2.GaussianBlur(im,(0,0),s*Z)
 def spiderman():
     q=6.6; P,l=scene('a35477',930,560,7.5,291,66,lo=1,hi=97); im=grad([(0,'#040818'),(.35,'#122A5C'),(.68,'#4E7CC0'),(.88,'#F0B0A0'),(1,'#FFF0DC')],np.power(l,1.25)*(.6+.5*glow(250,30,170,1))); im=add(im,glow(300,132,130,1.4,1.6,.7)*(.2+l),'#FF4A3A',.6)
     S=load('xts93bse'); D=1-lum(S); m0=dark(S,.52,(180,90,1450,1060),3,9,2.); m0=solid(m0,2600,7); mm=np.zeros_like(m0); mm[80:1060,170:1460]=1; m0=m0*mm; x,y,q2=338,72,10.4; Q,m=put(S,m0.astype(f),x=800,y=640,s=q2,w=x,h=y,rot=180); th=seg([(x,-4),(x,y-34)],.55,.2); im=add(im,th,'#FFFFFF',1.); L=lum(Q); a,b=np.percentile(L[m>.7],(3,98)); k=np.clip((L-a)/(b-a),0,1); im=mul(im,1-.55*np.clip(np.roll(np.roll(blur(m,3),int(6*Z),1),int(4*Z),0),0,1)); bd=round_(m,-.6,-.6,.5,4,1)
-    red=grad([(0,'#0C0104'),(.35,'#7A0A16'),(.68,'#EC2F2F'),(.9,'#FFA08A'),(1,'#FFF2EA')],np.clip(np.power(k,.8)*(.42+.8*bd),0,1)); im=mix(im,red,m); im=add(im,rim(m,-.8,-.5,.9)*(.3+k),'#FFD0C0',.8); return fin(im,'cx-spider-man','#060A1A',224,182)
+    red=grad([(0,'#0C0104'),(.35,'#7A0A16'),(.68,'#EC2F2F'),(.9,'#FFA08A'),(1,'#FFF2EA')],np.clip(np.power(k,.8)*(.42+.8*bd),0,1)); im=mix(im,red,m); im=add(im,rim(m,-.8,-.5,.9)*(.3+k),'#FFD0C0',.8); return fin(im,'cx-spider-man','#060A1A',262,170)
 G={'cx-the-avengers':avengers,'cx-thor':thor,'cx-s-h-i-e-l-d':shield,'cx-ant-man-the-wasp':antwasp,'cx-spider-man':spiderman}
 if __name__=='__main__': run(G)

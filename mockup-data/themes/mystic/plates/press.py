@@ -77,7 +77,7 @@ def words(im,gr,to=205,full=120,a=.86):
     """the side the title's on goes down into the box's own ground"""
     return mix(im,np.broadcast_to(lin(hexc(gr)),im.shape),(1-ramp(X,full,to))*a)
 def out(im,name,q=80,d=None):
-    im=np.clip(srgb(im),0,1); d=d or f'{HERE}/out'; os.makedirs(d,exist_ok=True); p=f'{d}/{name}.webp'; cv2.imwrite(p,cv2.cvtColor((im*255+.5).astype(np.uint8),cv2.COLOR_RGB2BGR),[cv2.IMWRITE_WEBP_QUALITY,q]); print(name,os.path.getsize(p)); return p
+    im=np.clip(srgb(im),0,1); d=d or f'{HERE}/out'; os.makedirs(d,exist_ok=True); p=f'{d}/{name}.webp'; A8=cv2.cvtColor((im*255+.5).astype(np.uint8),cv2.COLOR_RGB2BGR); cv2.imwrite(p,A8,[cv2.IMWRITE_WEBP_QUALITY,q]); cv2.imwrite(p[:-5]+'.png',A8); print(name,os.path.getsize(p)); return p
 # ---- what most of the scenes share
 def nrm(l,lo=2,hi=98): a,b=np.percentile(l,(lo,hi)); return np.clip((l-a)/max(1e-3,b-a),0,1)
 def scene(n,x,y,s,w,h,flip=False,rot=0,lo=2,hi=98,x0=130):

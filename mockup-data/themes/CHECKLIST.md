@@ -85,6 +85,9 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Open every character's box, not three of them** (`openPanel` over all of `DATA.chars`): one bad value and the whole emblem goes, without an error.
 - What's written beside a picture gets a width of its own, so no quote runs under it; an egg that lights the words lights only those.
 - Dress `.ratecard` (the strip under a title that's just been checked), the `NEW` tags in all four archives, and the row that's worn in the theme list.
+- Paths draws itself this theme's own way (`GROW` with its own `make`), never another theme's sweep. Watch the lines that drop straight down: no flash.
+- People and animals come from real old art, relit and set in a scene (`mystic/plates/`), never from shapes laid on shapes.
+- `wallof.js` in `all`, `part` and `new`, at 432, 360 and sideways: every box in every state. Then check a title in a box, shut it, and see that box change.
 - Film Paths to the very end of its drawing, and a second past it.
 - `themes/plan-tour.js` with `themes/film-plan.js` shows a whole theme in one take. Run it rough first (`EV=20`): it finds what pictures of still pages don't.
 

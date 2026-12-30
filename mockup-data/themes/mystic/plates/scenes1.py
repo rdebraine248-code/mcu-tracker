@@ -69,7 +69,7 @@ def ashes():
 def gods():
     q=10.6; w,h=292,60; P,l=scene('c1967.236',1280,900,q,w,h,lo=1,hi=97); A=lambda x,y:(w+(x-1280)/q,h+(y-900)/q); cx,cy=A(1230,1080); im=grad([(0,'#060818'),(.35,'#1C2850'),(.7,'#6A82BC'),(1,'#E6EDFF')],np.power(l,1.35)*(.60+.3*glow(330,10,170,1.1)))
     cella=poly([A(590,690),A(1200,590),A(1860,640),A(1850,1430),A(1500,1480),A(600,1520)],3); w_=np.clip(glow(cx,cy,88,.8,1.15,1)*1.25,0,1)*cella; fire=grad([(0,'#1C0A06'),(.22,'#6A2C0E'),(.5,'#E08A2C'),(.8,'#FFD278'),(1,'#FFF8DC')],np.power(l,.85)*(.35+.95*glow(cx,cy,70,1.1,1.2,1))); im=mix(im,fire,w_); im=add(im,glow(cx,cy,120,2)*(.25+l),'#FF9A3A',.24)
-    im=add(im,glow(cx,A(0,1500)[1],70,1.6,1.4,.4)*l,'#FFB45A',.8); im=add(im,stars(80,31,(190,0,382,40),.8)*(1-cella)*ramp(l,.5,.8),'#FFF4DC',1.); fin(im,'ch-8','#0A0D22',236,184,st=18)
+    im=add(im,glow(cx,A(0,1500)[1],70,1.6,1.4,.4)*l,'#FFB45A',.8); im=add(im,stars(80,31,(190,0,382,40),.8)*(1-cella)*ramp(l,.5,.8),'#FFF4DC',1.); fin(im,'ch-8','#0A0D22',262,178,st=18)
 def split():
     P,l=scene('a110663',740,640,7.0,284,64,lo=1,hi=99); c=lin(np.clip(P*1.18,0,1)); L=X-(290+(Y-60)*.05); red=1-ramp(L,-34,20); k=np.power(l,.95); warm=grad([(0,'#0E0406'),(.35,'#5E1414'),(.7,'#D8542E'),(1,'#FFE0B0')],k); cold=grad([(0,'#04060F'),(.35,'#152C62'),(.7,'#4E86D0'),(1,'#E8F4FF')],k)
     t=mix(cold,warm,red); im=c*.62+t*.62; im=mul(im,.72+.55*glow(282,52,120,1.1)); im=add(im,glow(289,40,40,2.2,.6,1.3),'#FFE8C8',.45); r=np.random.default_rng(2)
