@@ -2190,10 +2190,8 @@ const branched = () => !!state.checks[tk("Loki S1")];
 // watch whenever, so they carry on all the way down regardless. -1 when it's open (or there's nothing left to fold)
 // each order keeps its own Reveal / Hide
 const TL_OPEN = () => REL_MODE() ? "trOpen" : "tlOpen";
-const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main" && !state.checks[tk(e.t)]) ? i : -1; };
-// folded, it shows what you've watched and your next title, the same as a box does; what you've watched further on (following the chapters, or a hero) stays in sight, and the button comes after the last of it
-const tlLast = F => F < 0 ? -1 : TLX().reduce((a, e, i) => e.lane === "main" && state.checks[tk(e.t)] ? Math.max(a, i) : a, F);
-const tlBetween = () => { const F = tlFoldAt(true), L = tlLast(F); return new Set(TLX().filter((e, i) => i > F && i < L && e.lane === "main" && !state.checks[tk(e.t)]).map(e => e.t)); };
+const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main") ? i : -1; };
+// it folds just after the first title you haven't watched, whatever you've watched further on in another list (owner, 30 December 2026: "Hide and reveal goes to the latest watched and not the earliest unwatched like in the app")
 let growNext = false;
 let tlFocus = null; // which timeline is in focus (from the key), if any
 // the focused timeline, when it is showing on a timeline page; the meter and Up next follow it
@@ -2276,13 +2274,13 @@ function renderTimeline(v) {
   v.innerHTML = `<section class="tl${grow ? " grow" : ""}"${tlFocus ? ` data-focus="${tlFocus}"` : ""}${cut.length ? ` data-pruned="${cut.join(" ")}"` : ""}><div class="tl-head">
       <div class="tl-switch" role="group" aria-label="Timeline order"><button type="button" data-tlmode="universe" aria-pressed="${!rel}">Sacred Timeline</button><button type="button" data-tlmode="release" aria-pressed="${rel}">Release Order</button></div></div>
     ${!show ? "" : `<div class="legend" role="group" aria-label="Focus on one timeline">${legendKeys.map(k => `<button type="button" class="lg${prunedLanes[k] ? " cut" : ""}" data-focus-lane="${k}" aria-pressed="${tlFocus === k}"><i style="background:${LANES[k].c}"></i>${LANES[k].name}</button>`).join("")}</div>`}
-    <ol class="tl-list">${(() => { const F = tlFoldAt(true), Z = tlLast(F), open = !!state[TL_OPEN()], SPLIT = splitOf();
-      // one button, just after your next title on the Sacred Timeline, or the last you've watched: Reveal carries the line on down, Hide folds it away again there;
+    <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf();
+      // one button, just after your next title on the Sacred Timeline: Reveal carries the line on down, Hide folds it away again there;
       // the branch lines run on through it either way
-      const lanes = show && Z >= SPLIT && Z < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
+      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
       const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open ? 100 : 34}" stroke="#FFB347" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
         <button type="button" class="tl-foldbtn" data-tlfold="${open ? "close" : "open"}">${open ? "Hide" : "Reveal"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button></li>`;
-      return TLX().map((e, i) => (F < 0 || open || i <= F || e.lane !== "main" || state.checks[tk(e.t)] ? tlRow(e, i, show, stepOf, F >= 0 && !open && i > Z) : "") + (F >= 0 && i === Z ? foldLi : "")).join(""); })()}
+      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : e.lane === "main" ? "" : tlRow(e, i, show, stepOf, true)).join(""); })()}
       ${tlFoldAt() >= 0 ? "" : `<li class="tl-next" aria-label="What's next?"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="0" x2="50" y2="14" stroke="#FFB347" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
         <i style="top:34%;opacity:.85"></i><i style="top:56%;opacity:.55"></i><i style="top:78%;opacity:.28"></i></span></li>`}
@@ -2440,18 +2438,6 @@ function tlSlide(run) {
     l.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], o);
   });
   return grew;
-}
-// the titles between the ones you've watched open up among them as it's revealed, and fold away again as it's hidden; the button stays where it is under your finger, and is pushed down (or drawn up) as they go
-function tlPart(open, then) {
-  const foldEl = () => document.querySelector("#view .tl-list > .tl-fold"), top = () => { const f = foldEl(); return f ? f.getBoundingClientRect().top : 0; }, S = tlBetween(), o = { duration: 320, easing: "cubic-bezier(.22,1,.36,1)", fill: open ? "none" : "forwards" };
-  const hold = run => { const a = top(); run(); const d = top() - a; if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: "instant" }); };
-  const near = () => [...document.querySelectorAll("#view .tl-list > li")].filter(l => { const r = l.querySelector(".tl-row"), b = r && S.has(r.dataset.tl) && l.getBoundingClientRect(); return b && b.bottom > -300 && b.top < innerHeight + 300; });
-  const part = l => { const h = l.offsetHeight, K = [{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }]; l.style.overflow = "hidden"; l.animate(open ? K : K.reverse(), o); };
-  if (open) hold(renderView);
-  const L = REDUCED ? [] : near(); if (!L.length) { if (!open) hold(renderView); if (then) then(); return; }
-  tlDrawing = "hide"; const f = foldEl(), below = []; for (let l = f.nextElementSibling; l; l = l.nextElementSibling) { if (l.dataset.lane === "main" || l.classList.contains("tl-next")) { l.style.visibility = "hidden"; below.push(l); } }   // what the line has still to reach waits, and what it has left stays gone
-  if (open) hold(() => L.forEach(part)); else L.forEach(part);
-  setTimeout(() => { tlDrawing = false; if (!f.isConnected) return; L.forEach(l => { l.style.overflow = ""; }); below.forEach(l => { l.style.visibility = ""; }); if (!open) hold(renderView); if (then) then(); }, 330);
 }
 // Reveal draws the Sacred Timeline on down from the button, as if it's being traced in: the tip of the line travels down at a steady speed,
 // filling each row's line as it passes and bringing its title in. Hide runs the tip back up into the button, then the list closes.
@@ -2922,7 +2908,7 @@ document.getElementById("view").addEventListener("click", ev => {
     if (tlDrawing) tlDrawing.stop();   // Hide while it's still drawing: it finishes, then runs back up
     haptic(10); const open = fb.dataset.tlfold === "open"; if (open) state[TL_OPEN()] = true; else delete state[TL_OPEN()]; persist();
     const draw = () => { const y = window.scrollY; renderView(); window.scrollTo(0, y); };   // wherever you are by then, if you scrolled meanwhile
-    if (open) tlPart(true, () => tlDraw(true)); else tlDraw(false, () => tlBetween().size ? tlPart(false) : tlSlide(draw));
+    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw));
     return;
   }
   const sw = ev.target.closest("[data-tlmode]");
