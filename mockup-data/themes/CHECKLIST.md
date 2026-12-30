@@ -108,3 +108,4 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **The Snap's return: nothing of a row before the dust brings it.** Rings, chains and marks that stick out of a row go with it (owner: "the left part becomes visible before they come back"). Walk it in the theme, on the Compound's list.
 - **Two pictures can't share a name.** A theme's pictures are `--theme-name`; a new `bead` took over the progress beads' own. After adding one, look at the top of the story page too.
 - **Test words in a working picture look real.** The owner sees them (owner, on a pop-up filled with a made-up line: "What is this mission report?").
+- **Close an opened box and watch it land**, in the theme, on a finished chapter: the box is under the page as it folds, and nothing of S.H.I.E.L.D.'s (its "Complete" stamp) is put on it afterwards.
