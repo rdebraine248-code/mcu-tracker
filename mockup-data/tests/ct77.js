@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
       if (/\/network\.html/.test(u)) return r.fulfill({ path: path.join(path.dirname(process.argv[2]), 'network.html'), contentType: 'text/html; charset=utf-8' });
       return u === 'http://t/' ? r.fulfill({ body: fs.readFileSync(process.argv[2], 'utf8'), contentType: 'text/html; charset=utf-8' }) : r.continue(); });
     await ctx.addInitScript(s => { if (!sessionStorage.getItem('x')) { localStorage.setItem('mcu-watch-tracker-v1', s); sessionStorage.setItem('x', 1); } }, JSON.stringify({ entered: 1, booted: 1, onLeftSeen: 1, orderPicked: 1, checks: {} }));
-    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('http://t/'); await sleep(1800);
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('http://t/'); await p.waitForFunction(() => document.getElementById('gate').hidden && document.querySelector('.tile'), null, { timeout: 40000 }); await sleep(900);
     await p.evaluate(few => { DATA.chapters.forEach(c => c.items.forEach(i => { if (!few || i.t === 'Iron Man') state.checks[ck(c, i.t)] = true; })); state.eggs = { compound: 1, raft: 1, collector: 1 }; persist(); renderAll(); setInterval(() => { try { sayQ.length = 0; } catch (e) {} }, 50); }, few);
     await sleep(400); return p; };
   const E = (p, k) => p.evaluate(k => !!(state.eggs || {})[k], k), html = p => p.evaluate(() => document.getElementById('collView').innerHTML.replace(/ (style|class)=""/g, ''));
