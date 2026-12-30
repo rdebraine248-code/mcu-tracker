@@ -13,6 +13,6 @@ def piece(k):
 # what every theme stands on, and what's Mystic Arts' alone (skin/build.py puts them all in one page; split.py makes a file of each)
 KITJS=['paint.js','eggs.js','grow.js','mystic/skin/marks.js','mystic/skin/ink.js','kit.js']; MYJS=['mystic/book.js','mystic/seal.js']+['mystic/skin/'+f+'.js' for f in ('skin','net','pages','quill','atlas','spell','boot')]
 def mystic():
-    A={k:v for k,v in imgs('mystic/art/out').items() if not __import__('re').match(r'leaf-[bdefgj]$',k)}; j=lambda o: json.dumps(o,separators=(',',':'))
-    return '<style data-my data-myf>'+r('mystic/fonts.css')+'</style>\n<style data-my data-myf>'+r('mystic/skin/runes.css')+'</style>\n<script type="text/plain" id="myscss">'+flat(r('mystic/skin/skin.css')+r('mystic/skin/pages.css'))+'</script>\n<script>const MYART = '+j(A)+', MYPLATES = '+j(imgs('mystic/plates/done'))+', MYINKS = '+j(json.loads(r('mystic/plates/inks.json')))+';</script>\n'+''.join('<script>'+r(f)+'</script>\n' for f in MYJS)
+    A={k:v for k,v in imgs('mystic/art/done').items() if not __import__('re').match(r'leaf-[bdefgj]$',k)}; j=lambda o: json.dumps(o,separators=(',',':'))
+    return '<style data-my data-myf>'+r('mystic/fonts.css')+'</style>\n<style data-my data-myf>'+r('mystic/skin/runes.css')+'</style>\n<script type="text/plain" id="myscss">'+flat(r('mystic/skin/skin.css')+r('mystic/skin/pages.css'))+'</script>\n<script>const MYART = '+j(A)+', MYPLATES = '+j(imgs('mystic/spells/done'))+', MYINKS = '+j(json.loads(r('mystic/spells/inks.json')))+';</script>\n'+''.join('<script>'+r(f)+'</script>\n' for f in MYJS)
 if __name__=='__main__': s=piece(sys.argv[1]); print(len(s))

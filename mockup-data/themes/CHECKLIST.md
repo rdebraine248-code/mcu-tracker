@@ -86,7 +86,9 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - What's written beside a picture gets a width of its own, so no quote runs under it; an egg that lights the words lights only those.
 - Dress `.ratecard` (the strip under a title that's just been checked), the `NEW` tags in all four archives, and the row that's worn in the theme list.
 - Paths has this theme's own look (`mapHow` in `grow.js`), never another theme's sweep, but the app's one pace: the beat belongs to `mapGrow`, and a theme never sets its own. Watch the lines that drop straight down: no flash.
-- People and animals come from real old art, relit and set in a scene (`mystic/plates/`), never from shapes laid on shapes.
+- **No people, no animals, no old art in a box.** Not shapes laid on shapes ("ipaint"), and not engravings, statues or museum pieces either: a whole set of those was made for Mystic Arts and half of one for Fantastic Four, and the owner hated both ("medieval AI and away from Spellbook", "a bunch of Greek statues and dragons and alligators and raccoons"). Draw what the theme's own world would put there: a spell, a screen, a mark, a diagram (`mystic/spells/`, `ff/screens/`).
+- **Every drawing has to answer "what is that?" in one word**, be in proportion, and mean every line: things that branch do it both ways, nothing crosses or spills by accident, no filler shapes, quarters and rings cut to one size, counts are right (ten rings, six stones, four Defenders). Owner: "make sense in what they're presenting, are proportional and intentional and accurate".
+- Names keep clear of the bright part of the drawing at 412 and at 360 (`TWO` in `mystic/spells/pack.py` breaks a name in two).
 - `wallof.js` in `all`, `part` and `new`, at 432, 360 and sideways: every box in every state. Then check a title in a box, shut it, and see that box change.
 - Film Paths to the very end of its drawing, and a second past it.
 - `themes/plan-tour.js` with `themes/film-plan.js` shows a whole theme in one take. Run it rough first (`EV=20`): it finds what pictures of still pages don't.

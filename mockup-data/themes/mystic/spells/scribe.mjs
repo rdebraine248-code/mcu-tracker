@@ -1,0 +1,11 @@
+// writes the pages: node scribe.mjs OUTDIR|- [id …] · SHEET=file.png puts them on one sheet, COLS= across
+import { createRequire } from "module"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
+const require = createRequire(import.meta.url), { chromium } = require("playwright"), D = path.dirname(fileURLToPath(import.meta.url)), [out, ...ids] = process.argv.slice(2), A = path.join(D, "../../../..");
+const src = fs.readFileSync(A + "/index.html", "utf8"), i = src.indexOf("const EMBLEMS = "), emb = src.slice(i, src.indexOf("\n", i)), hy = fs.readFileSync(path.join(D, "../../hydra/mark.js"), "utf8"), read = f => fs.readFileSync(path.join(D, f), "utf8");
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 420 } }); p.on("pageerror", e => console.log("ERR", e.message)); p.on("console", m => console.log(m.text()));
+await p.setContent(`<style>${read("../skin/runes.css")}</style><p style="font-family:Vishanti">abc</p>`); await p.evaluate(() => document.fonts.load("20px Vishanti"));
+await p.addScriptTag({ content: `const MY={};${emb}\n${hy}\n${read("../seal.js")}\n${read("scribe.js")}\n${read("spells.js")}\n${read("spells2.js")}\n${read("spells3.js")}\n${read("leaves.js")}\nwindow.SP={...SPELLS,...LEAVES};` });
+const all = await p.evaluate(() => Object.keys(SP)), want = ids.length ? all.filter(n => ids.some(k => n === k || n.replace(/^c[hx]-/, "").startsWith(k))) : all, got = {};
+for (const n of want) { try { const u = await p.evaluate(n => SP[n]().toDataURL("image/png"), n); got[n] = u; if (out !== "-") fs.writeFileSync(path.join(out, n + ".png"), Buffer.from(u.split(",")[1], "base64")); } catch (e) { console.log("ERR", n, e.message.slice(0, 300)); } }
+if (process.env.SHEET) { const C = +(process.env.COLS || 2), q = await b.newPage({ viewport: { width: C * 860 + 10, height: 100 } }); await q.setContent(`<body style="margin:0;background:#D8C092;display:grid;grid-template-columns:repeat(${C},850px);gap:10px">${want.filter(n => got[n]).map(n => `<img style="width:850px;display:block" src="${got[n]}">`).join("")}`); await q.screenshot({ path: process.env.SHEET, fullPage: true }); }
+await b.close(); console.log("wrote", Object.keys(got).length, "of", all.length);
