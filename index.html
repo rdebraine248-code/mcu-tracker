@@ -3106,16 +3106,21 @@ function wisps(x, y, inward) {   // chaos magic: crimson wisps spiralling in to 
   g.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .5 }, { transform: "scale(1.8)", opacity: 0 }], { duration: 1400, delay: inward ? 250 : 0, easing: "ease-out", fill: "both" }).onfinish = () => g.remove();
 }
 function hexRadius(x, y) { const W = window.innerWidth, H = window.innerHeight; return Math.ceil(Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y))) + 40; }
-function hexCast(x, y) {
-  if (hex || hexBusy) return;
-  hexBusy = true;
-  // three layers: the filter that changes the decade, a colour grade blended over it, and the TV dressing on top
-  const el = document.createElement("div"); el.className = "hex"; el.style.setProperty("--hxf", HEX_ERAS[0].f); el.innerHTML = `<div class="hx-view"></div>`;
+// what decade it is stays with you: close the app under the Hex and it opens under the Hex, in the same decade, until you drop it (owner, 30 December 2026)
+const hexKeep = era => { if (era == null) delete state.hexEra; else state.hexEra = era; persist(); };
+// three layers: the filter that changes the decade, a colour grade blended over it, and the TV dressing on top
+function hexLayers(era) {
+  const el = document.createElement("div"); el.className = "hex"; el.style.setProperty("--hxf", HEX_ERAS[era].f); el.innerHTML = `<div class="hx-view"></div>`;
   const grade = document.createElement("div"); grade.className = "hex-grade";
   const fx = document.createElement("div"); fx.className = "hex-fx";
   fx.innerHTML = `<div class="hx-grain"></div><div class="hx-tv"></div><div class="hx-crt"></div><div class="hx-band"></div><div class="hx-static"></div><div class="hx-ring"></div>`;
   document.body.append(el, grade, fx);
-  hex = { el, grade, fx, era: 0 };
+  return hex = { el, grade, fx, era };
+}
+function hexCast(x, y) {
+  if (hex || hexBusy) return;
+  hexBusy = true;
+  const { el, fx } = hexLayers(0); hexKeep(0);
   haptic([20, 60, 20, 60, 40, 80, 120]);
   const view = el.querySelector(".hx-view"), ring = fx.querySelector(".hx-ring"), R = hexRadius(x, y);
   if (REDUCED) { hexBusy = false; document.body.dataset.hexEra = "0"; toast(HEX_ERAS[0].n, null, false, null, 1500, { hd: "" }); return; }
@@ -3132,7 +3137,7 @@ function hexNext(x, y) {
   if (hex.era >= HEX_ERAS.length - 1) { hexDrop(x, y); return; }
   hexBusy = true; haptic(HAPTIC.tap);
   const st = hex.fx.querySelector(".hx-static"), next = hex.era + 1;
-  const swap = () => { hex.era = next; document.body.dataset.hexEra = String(next); hex.el.style.setProperty("--hxf", HEX_ERAS[next].f); };
+  const swap = () => { hex.era = next; hexKeep(next); document.body.dataset.hexEra = String(next); hex.el.style.setProperty("--hxf", HEX_ERAS[next].f); };
   if (REDUCED) { swap(); hexBusy = false; toast(HEX_ERAS[next].n, null, false, null, 1500, { hd: "" }); return; }
   st.animate([{ opacity: 0 }, { opacity: .75, offset: .45 }, { opacity: .75, offset: .55 }, { opacity: 0 }], { duration: 650, easing: "ease-in-out" }).onfinish = () => { hexBusy = false; toast(HEX_ERAS[next].n, null, false, null, 1500, { hd: "" }); };
   setTimeout(swap, 300);
@@ -3141,7 +3146,7 @@ function hexDrop(x, y) {   // Wanda lets the Hex go: it pulls back into her hand
   if (!hex || hexBusy) return;
   hexBusy = true;
   const { el, grade, fx } = hex, view = el.querySelector(".hx-view"), ring = fx.querySelector(".hx-ring"), R = hexRadius(x, y);
-  haptic([60, 40, 30]);
+  haptic([60, 40, 30]); hexKeep(null);
   const end = () => { el.remove(); grade.remove(); fx.remove(); delete document.body.dataset.hexEra; hex = null; hexBusy = false; awardStone("reality", x, y); };
   // the colour grade and TV dressing fade as the boundary pulls back
   [grade, fx].forEach(l => l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1800, easing: "ease-in", fill: "forwards" }));
@@ -3152,6 +3157,7 @@ function hexDrop(x, y) {   // Wanda lets the Hex go: it pulls back into her hand
   ring.animate([{ transform: "scale(1)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: .12 }, { transform: "scale(0)", opacity: 1 }], opt);
   setTimeout(() => wisps(x, y, false), 1500);
 }
+if (HEX_ERAS[state.hexEra]) { hexLayers(state.hexEra); document.body.dataset.hexEra = String(state.hexEra); }
 // holds in the open list: Thor's quote, and the WandaVision row
 let pnlTimer = null, pnlFired = false, pnlStart = null, foxStage = 0, foxXY = null;
 panel.addEventListener("pointerdown", ev => {
