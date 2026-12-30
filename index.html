@@ -318,7 +318,7 @@ body{ transition:background-color .4s ease; }
 .loghead-sp{ height:calc(var(--lh, 116px) + 6px); }
 #mapPanel .maptop h2, #mapPanel .maptop .back{ display:none !important; } #mapPanel .maptop{ padding-top:var(--lh, 116px) !important; padding-bottom:0 !important; }
 .mapact{ position:absolute; left:12px; right:12px; bottom:12px; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 12px; background:#151C2C; border:1px solid #33405C; border-radius:12px; box-shadow:0 14px 34px rgba(0,0,0,.45); }
-body:has(#whih.in:not([hidden])) .mapact{ bottom:44px; }   /* the news ticker runs just above the dock: the card rises over it, never under */
+.mapact{ bottom:calc(var(--tkh, 0px) + 12px); }   /* the news ticker runs just above the dock: the card rises over it, never under */
 .mapact[hidden]{ display:none; } .mapact b{ flex:1 1 100%; font:600 15px/1.2 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; color:#EEF1F6; } .mapact b i{ display:inline-block; width:14px; height:4px; margin-right:8px; vertical-align:middle; border-radius:2px; }
 .mapact button{ flex:1; border:1px solid #33405C; border-radius:999px; background:transparent; color:#D6E6FA; padding:8px 10px; font:12px/1.2 'Share Tech Mono','Courier New',monospace; letter-spacing:1px; cursor:pointer; }
 .co-h.co-hx{ display:flex; align-items:center; justify-content:space-between; gap:10px; }   /* the links at the line's right (owner: "should be on the right hand side, hard to see") */
@@ -718,7 +718,7 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .ratesheet .rs-grip::before{ content:""; position:absolute; inset:-14px -70px; }   /* a bigger patch to grab than the bar itself */
 .ratesheet .rs-grip, .ratesheet .rs-in > small, .ratesheet .rs-in > h4{ touch-action:none; }
 /* while the sheet is up, the page behind it stays still: touching the sheet never scrolls what's underneath (the note can still scroll its own text) */
-html:has(#rateSheet){ overflow:hidden; }
+html:has(> body > #rateSheet){ overflow:hidden; }
 .ratesheet{ touch-action:none; overscroll-behavior:contain; } .ratesheet textarea{ touch-action:pan-y; overscroll-behavior:contain; }
 .ratesheet small{ display:block; font:11px/1.4 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; color:#7FA6D8; text-transform:uppercase; }
 .ratesheet h4{ margin:2px 0 14px; font:400 26px/1.1 'Anton','Impact',sans-serif; letter-spacing:.5px; }
@@ -745,7 +745,7 @@ button.rc{ cursor:pointer; touch-action:manipulation; } .rc.on{ border-color:#C9
 @keyframes hfGlow{ 0%,30%{ box-shadow:0 0 0 2px #F4D27A, 0 0 26px rgba(244,210,122,.75); } 100%{ box-shadow:0 0 0 1px rgba(233,196,106,.25), 0 0 14px rgba(233,196,106,.12); } }
 .ach.done .st{ color:#E9C46A; }
 .hf-grid.mini .ach.chc{ min-height:92px; justify-content:center; gap:3px; } .ach.chc b{ line-height:1.2; }
-.hf-grid.mini .ach{ min-height:70px; padding:8px; align-items:center; justify-content:center; text-align:center; }
+.hf-grid.mini .ach{ min-height:70px; padding:8px; align-items:center; justify-content:center; text-align:center; } .hf-grid.mini .sl-cl{ font-size:10px; letter-spacing:.2px; white-space:nowrap; }
 .ach.final{ grid-column:1 / -1; }
 .hf-wipe{ display:block; width:100%; margin:12px 0 0; padding:11px 12px; border:1px solid #6A2A2E; border-radius:999px; background:rgba(160,30,40,.08); color:#F08A8E; font:12px/1.2 'Share Tech Mono','Courier New',monospace; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
 .subrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
@@ -1770,14 +1770,23 @@ try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw
 catch (e) { try { localStorage.setItem(KEY + ":unreadable", localStorage.getItem(KEY)); } catch (e2) {} }   // kept aside for recovery instead of being overwritten
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 ["checks", "unlocked", "seen"].forEach(k => { if (!isObj(state[k])) state[k] = {}; });
-const ck = (e, t) => e.src ? bwKey(e.src[t] + "::" + t, t) : e.id + "::" + t;
-// Battleworld is all your lists in one: a title there is watched if it's checked in any of them (owner, 29 December 2026: the whole timeline watched, and none of it there). A check made there goes to its
-// chapter and to each other list you keep; taking it off takes it off all of them, and putting it back puts back what was there
-let BWK = null; const bwOff = {}, bwKeys = t => { if (!BWK) { BWK = {}; [["tl", DATA.timeline], ["tr", DATA.timelineRelease], ...[...DATA.chapters, ...DATA.chars].map(c => [c.id, c.items])].forEach(([p, L]) => L.forEach(i => { const n = i.t === "Avengers: Endgame Encore" ? i.t + " (Post-Credits Scenes)" : i.t; (BWK[n] = BWK[n] || []).push(p + "::" + i.t); })); } return BWK[t] || []; };
-const bwParts = t => (RELSPLIT[t] || (t === "What If...?" ? [1, 2, 3].map(n => t + " S" + n) : [])).map(x => "tr::" + x);   // release order has these a season at a time
-const bwKey = (k, t) => { const L = bwKeys(t), P = bwParts(t), C = state.checks, on = o => o && L.find(x => o[x]); return C[k] ? k : on(C) || P.length && P.every(x => C[x]) && P[0] || on(state.eps) || k; };
-function bwSet(e, t, on) { const L = bwKeys(t).concat(bwParts(t)), C = state.checks; if (!on) { bwOff[t] = L.filter(k => C[k]); L.forEach(k => { delete C[k]; }); return; }
-  const kin = k => /^t[lr]::/.test(k) ? k.slice(0, 4) : k.slice(0, 3), used = new Set(Object.keys(C).map(kin)), was = bwOff[t]; delete bwOff[t]; (was || L.filter(k => k === e.src[t] + "::" + t || !/^ch-/.test(k) && used.has(kin(k)))).forEach(k => { C[k] = true; }); }
+const ck = (e, t) => (e.src ? e.src[t] : e.id) + "::" + t;
+// one title, one check (owner, 29 December 2026): a title checked in any list is checked in every list that has it, and unchecked the same way, in Battleworld too.
+// Each list keeps its own key, so a save reads as it always did. A locked chapter stays locked, its name hidden, however many of its titles are checked (shutBox)
+let TWINS = null, WHOLES = null;
+const twins = t => { if (!TWINS) { TWINS = {}; const add = (p, L) => L.forEach(i => { (TWINS[i.t] = TWINS[i.t] || []).push(p + "::" + i.t); }), inc = DATA.chapters.find(c => c.id === "ch-incursions").items;
+  add("tl", DATA.timeline); add("tr", DATA.timelineRelease); [...DATA.chapters, ...DATA.chars].forEach(c => add(c.id, c.items)); add("tl", inc); add("tr", inc); } return TWINS[t] || []; };   // the Incursions listed under Avengers: Doomsday are checked on the timeline too
+const checkedAny = t => twins(t).some(k => state.checks[k]);
+// a show one list has whole and another a season at a time; and the Encore cut, which is Endgame and its new end scenes in one
+const ENCORE = "Avengers: Endgame Encore", wholes = () => WHOLES = WHOLES || Object.assign({}, RELSPLIT, { "What If...?": [1, 2, 3].map(n => "What If...? S" + n), [ENCORE]: ["Avengers: Endgame", ENCORE + " (Post-Credits Scenes)"] });
+function setAll(t, on) {
+  const C = state.checks, W = wholes(), P = W[t], had = state.had = state.had || {}, put = (x, v) => twins(x).forEach(k => { if (v) C[k] = true; else delete C[k]; });
+  if (P && on) { if (!checkedAny(t)) had[t] = P.filter(checkedAny); P.forEach(p => put(p, true)); }
+  if (P && !on) { P.forEach(p => { if (!(had[t] || []).includes(p)) put(p, false); }); delete had[t]; }   // what was already checked before the whole of it stays checked
+  put(t, on);
+  Object.keys(W).forEach(w => { if (!W[w].includes(t)) return;
+    if (!on) { put(w, false); delete had[w]; } else if (!checkedAny(w) && W[w].every(checkedAny)) { put(w, true); if (w === ENCORE) had[w] = [W[w][0]]; } });
+}
 // renamed titles: old name -> new name, so saved checkmarks follow the title
 const RENAMED = { "Cloak & Dagger S1–S2": "Cloak & Dagger", "The Incredible Hulk (1977–1982)": "The Incredible Hulk (1977)", "The Amazing Spider-Man (1977–1979)": "The Amazing Spider-Man (1977)", "Power Pack (1991)": "Power Pack" };
 // titles split into seasons in one list: a check on the old single entry carries to every season
@@ -1864,6 +1873,8 @@ if (!state.incConv) { const B = DATA.chars.find(c => c.id === "cx-incursions"), 
   if (B && B.items.filter(i => i.grp !== "Convergence").every(i => state.checks[ck(B, i.t)])) conv.forEach(i => { if (Object.keys(state.checks).some(k => state.checks[k] && k.endsWith("::" + i.t))) state.checks[ck(B, i.t)] = true; });
   state.incConv = 1; }
 boxDoneInit();
+// a save from before the start was kept has none: its Recruited date was always today, and its agent number, made from that moment, was the same for everyone. It's given one, once
+if (state.entered && !state.since) { state.since = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 /* ---------- saving: on this device ---------- */
 const endgameHas = () => Object.keys(state.checks).filter(k => state.checks[k] && /::Avengers: Endgame( Encore)?$/.test(k)).length;
@@ -2160,7 +2171,7 @@ function available(e) {
   if (state.unlocked[e.id] || forceOpen === e.id) return true;
   if (!e.num) return e.id === INC_ID ? incOpen() : multiverseOpen();
   const p = prevOf(e);
-  return !p || chDone(p.id);   // the next chapter waits until this one is watched
+  return !p || isDone(p);   // the next chapter waits until this one is open and watched
 }
 function lockedNote(e) {
   if (extraShut(e)) return "[ Classified ]";
@@ -2181,6 +2192,7 @@ const branched = () => !!state.checks[tk("Loki S1")];
 // each order keeps its own Reveal / Hide
 const TL_OPEN = () => REL_MODE() ? "trOpen" : "tlOpen";
 const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main") ? i : -1; };
+// it folds just after the first title you haven't watched, whatever you've watched further on in another list (owner, 30 December 2026: "Hide and reveal goes to the latest watched and not the earliest unwatched like in the app")
 let growNext = false;
 let tlFocus = null; // which timeline is in focus (from the key), if any
 // the focused timeline, when it is showing on a timeline page; the meter and Up next follow it
@@ -2266,7 +2278,7 @@ function renderTimeline(v) {
     <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf();
       // one button, just after your next title on the Sacred Timeline: Reveal carries the line on down, Hide folds it away again there;
       // the branch lines run on through it either way
-      const lanes = show && F >= SPLIT ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
+      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
       const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open ? 100 : 34}" stroke="#FFB347" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
         <button type="button" class="tl-foldbtn" data-tlfold="${open ? "close" : "open"}">${open ? "Hide" : "Reveal"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button></li>`;
       return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : e.lane === "main" ? "" : tlRow(e, i, show, stepOf, true)).join(""); })()}
@@ -2275,7 +2287,9 @@ function renderTimeline(v) {
         <i style="top:34%;opacity:.85"></i><i style="top:56%;opacity:.55"></i><i style="top:78%;opacity:.28"></i></span></li>`}
 </ol></section>`;
 }
-const isDone = e => { const [n, t] = count(e); return t > 0 && n === t; };
+// a box still shut counts for nothing yet, however many of its titles are checked in another list: opened, it's all there, and finished if it is
+const shutBox = e => String(e.id).startsWith("ch-") ? !state.unlocked[e.id] : charHidden(e);
+const isDone = e => { const [n, t] = count(e); return t > 0 && n === t && !shutBox(e); };
 function lum(hex) {
   const m = String(hex || "").match(/#([0-9a-f]{6})/i) || String(hex || "").match(/rgb\((\d+),\s*(\d+),\s*(\d+)/i);
   if (!m) return 0.5;
@@ -2387,6 +2401,8 @@ function syncTile(e, kind) {
   if (!want && os) os.remove();
   else if (want && !os) { const s = document.createElement("div"); s.innerHTML = want; el.querySelector(".tbody").before(s.firstElementChild); }
 }
+let boxTouched = false;   // something was checked in the box that's open: the other boxes and the timeline behind it have it too
+function syncTiles() { document.querySelectorAll("#view .tile[data-id]").forEach(t => { const e = (t.dataset.kind === "char" ? DATA.chars : DATA.chapters).find(c => c.id === t.dataset.id); if (e) syncTile(e, t.dataset.kind); }); }
 function refreshChapterChrome() {
   if (state.mode !== "chapters") return;
   document.querySelectorAll('#view .tile[data-kind="chapter"]').forEach(t => {
@@ -2601,15 +2617,15 @@ function renderMeter() {
   const mainDone = list.filter(c => state.mode === "chapters" ? c.num : !MV_BOXES[c.id]).every(isDone), allDone = list.every(isDone);
   setStatus(allDone ? "<b>Multiverse Completed</b>" : mainDone ? "<b>Sacred Timeline Completed</b><br>The Multiverse Remains" : "");
 }
-/* ---------- three paths: Chapters, the Sacred Timeline (in story or release order) and Characters are separate watch orders, each with its own
-   checklist, so you can follow one or several. A new agent picks one, once, the moment the datapad has initialized; it opens on that path from then on */
+/* ---------- three paths: Chapters, the Sacred Timeline (in story or release order) and Characters are three watch orders over one
+   set of checks, so you can follow one or several. A new agent picks one, once, the moment the datapad has initialized; it opens on that path from then on */
 const OP_ICON = { chapters: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>', timeline: '<path d="M3 12h15"/><path d="M15 8l4 4-4 4"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="11" cy="12" r="1.6" fill="currentColor"/>', chars: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5.2 4.3"/>' };
 function orderPick(then) {
   if (state.orderPicked || document.getElementById("ordPick")) { if (then) then(); return; }
   const el = document.createElement("div"); el.id = "ordPick"; el.className = "ordpick"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Pick your path");
   const card = (m, c, t, d, rec) => `<button type="button" class="op-c${rec ? " rec" : ""}" data-op="${m}" style="--opc:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${OP_ICON[m]}</svg></i><span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">&#8250;</em></button>`;
   el.innerHTML = `<div class="op-in"><small>Your watch order</small><h3>Pick your path</h3>
-    <p>There's no one right way through it. Each path keeps its own checklist, so follow one, or more than one at once. You can switch paths at any time.</p>
+    <p>There's no one right way through it. A title watched on one is watched on all of them.</p>
     ${card("chapters", "#8FC1FF", "Chapters", "The whole story, chapter by chapter.")}
     ${card("timeline", "#FFB347", "Sacred Timeline", "Every title in chronological order, or flip it to release order.")}
     ${card("chars", "#E9C46A", "Characters", "Follow just the heroes you want.")}</div>`;
@@ -2770,12 +2786,13 @@ function closePanel() {
   const from = document.querySelector(`.tile[data-id="${CSS.escape(openEntry.id)}"]`) || openFrom;
   const id = openEntry.id, closing = openEntry, closingKind = openKind, justFinished = !openWasDone && isDone(openEntry);
   // bring the card up to date first, so it's already correct while the screen fades into it
-  if (state.mode === "chapters" || state.mode === "chars") { syncTile(closing, closingKind); refreshChapterChrome(); }
+  if (state.mode === "chapters" || state.mode === "chars") { if (boxTouched) syncTiles(); else syncTile(closing, closingKind); refreshChapterChrome(); }
+  const touched = boxTouched; boxTouched = false;
   const done = () => {
     panel.hidden = true; panel.style.clipPath = ""; panel.innerHTML = ""; bodyFree();
     if (revealChanged) { revealChanged = false; renderView(); }
     else if (state.mode === "chapters" || state.mode === "chars") revealHeads();
-    else if (document.querySelector("#view .tl")) document.querySelectorAll("#view .tl-row[data-tl]").forEach(r => r.setAttribute("aria-pressed", !!state.checks[tk(r.dataset.tl)]));   // the timeline only needs its ticks brought up to date
+    else if (touched && document.querySelector("#view .tl")) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // the timeline has the same checks, so its branches and its Reveal button can have moved
     else renderView();
     const f = document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll: true });
     const d = achDefer.splice(0);
@@ -2922,7 +2939,7 @@ document.getElementById("view").addEventListener("click", ev => {
   }
   if (r) {
     const k = tk(r.dataset.tl), wasInc = incOpen(), wasOpen = multiverseOpen(), wasSeen = atlSeenT(r.dataset.tl);
-    if (state.checks[k]) delete state.checks[k]; else state.checks[k] = true;
+    setAll(r.dataset.tl, !state.checks[k]);
     if (!wasSeen && state.checks[k]) firstWatch(r.dataset.tl);
     const on = !!state.checks[k];
     persist(); renderMeter();
@@ -3405,7 +3422,7 @@ function dPlay(el, sc, mark) {
       if (run !== dRun || el.hidden) return;
       if (fast && moves) { el._glide = (el._glide || 0) + 1; sc.scrollTop = to; }
       haptic([10, 40, 10]); cov.classList.add("on");
-      const h = Math.max(20, n.offsetHeight), a = cov.animate([{ top: "0px" }, { top: h + "px" }], { duration: Math.min(1100, 320 + h * 5), easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      const h = Math.max(20, n.offsetHeight), a = window.dnewInk ? dnewInk(n, cov) : cov.animate([{ top: "0px" }, { top: h + "px" }], { duration: Math.min(1100, 320 + h * 5), easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
       cur = { a, fast };
       a.onfinish = () => { cov.remove(); mark(key); persist(); if (cur && cur.fast) next(); else cur = { tm: setTimeout(next, quick ? 380 : 600) }; };
       if (fast) a.finish();
@@ -3431,11 +3448,11 @@ const SL_STRIPE = { "ch-1": "linear-gradient(#EADFC2,#6B7A3E)", "ch-2": "#9FC3FF
 let slOpen = null;
 const slEntries = c => { const L = DOSSIERS[c.id]; return L ? L.story.filter(([t, x]) => x && atlSeenT(t)) : []; };
 const slAll = c => c.items.every(i => atlSeenT(i.t));
-// a chapter's name is known from the moment it's unlocked (its cover peels on Story), or once every title in it is watched in any list, so
-// following the timeline or a hero's box names the chapters too. The same in the Log, the Personal log and the Agent File
+// a chapter's name is known from the moment it's unlocked (its cover peels on Story), and not before, however much of it is watched in another list
+// (owner, 29 December 2026: "Keep it locked"). The same in the Log, the Personal log and the Agent File. The Extras are named on the timeline itself, so watching all of one names it
 // and an Extras chapter is known once its character box is opened too (owner, 6 November 2026: finished the Watcher's box, and the
 // Network still had no Beyond): the Characters path gets what the Chapters path gets
-const slNamed = c => !!state.unlocked[c.id] || slAll(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
+const slNamed = c => !!state.unlocked[c.id] || !c.num && slAll(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
 const slShown = c => !!c.num || !!state.unlocked[c.id] || ((c.id === INC_ID ? incOpen() : multiverseOpen()) && c.items.some(i => atlSeenT(i.t)));
 const slSeenK = (c, k) => !!((state.dSeen || {})[c.id] || {})[k];
 // a chapter's Period builds from what you've watched, in any order: each stage is one title's own span, and the years join into one range from
@@ -3615,7 +3632,7 @@ function slFold(el, h) {
   persist(); dPlay(el, sc, key => dMark(null, key));
 }
 function ftabs(on) {
-  const sg = DATA.chapters.filter(c => chDone(c.id)).length + "/" + DATA.chapters.length;
+  const sg = DATA.chapters.filter(isDone).length + "/" + DATA.chapters.length;
   return `<div class="ftabs" role="tablist"><button type="button" role="tab" data-ftab="saga" aria-selected="${on === "saga"}">Story log <span>${sg}</span></button><button type="button" role="tab" data-ftab="file" aria-selected="${on === "file"}">Agent File <span>${achCount()}</span></button></div>`;
 }
 document.addEventListener("click", ev => {
@@ -4873,7 +4890,6 @@ function cpBody() {
 const SAGA = {"kind":"chapter","rows":{"period":[["1942 to 2012","ch-1"],["1942 to 2014","ch-2"],["1942 to 2015","ch-3"],["1942 to 2017","ch-4"],["1942 to 2018","ch-5"],["1942 to 2024","ch-6"],["1942 to 2024","ch-7"],["5000 BC to 2026","ch-8"],["5000 BC to 2027","ch-10"],["5000 BC to 2028, and across the multiverse","ch-11"]]},"brief":"Across our world and far beyond it, extraordinary people are emerging. As the threat grows from city streets to the edges of the universe, they are the ones the world will call heroes.","story":[["ch-1","In 1943, a skinny kid from Brooklyn is chosen for a serum that makes him a super soldier, and he gives himself to the Arctic ice to save millions. After the war, Peggy Carter proves herself at the SSR and helps Howard Stark found S.H.I.E.L.D. Decades later, a weapons maker escapes a cave in a suit of armor and tells the world he's Iron Man, a scientist runs from the monster inside him, and a god is cast down to Earth. Nick Fury is watching all of them. When Loki opens the sky over New York, Fury loses Phil Coulson but gets what he wanted: six people who can barely share a room, fighting side by side. Thor takes Loki and the Tesseract home, and somewhere in the dark, the one who gave Loki his army smiles."],["ch-2","Thor's war follows him home to Asgard, where the Aether surfaces and his mother dies. Across the galaxy, a thief from Earth, an assassin, a raccoon, a tree and a man out for revenge steal an orb that turns out to hold another Infinity Stone. Peter Quill meets his father, Ego, a living planet, and has to kill him, and Yondu dies saving Peter. Then, in 1995, a Kree soldier crash-lands in a Blockbuster, remembers she's Carol Danvers, and leaves a young S.H.I.E.L.D. agent named Nick Fury a pager and her old call sign, Avenger, which he types at the top of a new proposal."],["ch-3","Tony can't sleep after New York, and the terrorist called the Mandarin turns out to be an actor named Trevor Slattery. Steve learns HYDRA has been growing inside S.H.I.E.L.D. since its founding, finds Bucky behind the Winter Soldier's mask and brings the agency down, with Fury faking his own death to help. Phil Coulson, alive again, survives HYDRA's rise inside his own team and rebuilds S.H.I.E.L.D. in secret, while Skye learns she is an Inhuman named Daisy. Then Tony builds Ultron to protect the world, Ultron decides the world should end, and Sokovia's capital falls from the sky. Vision is born, and the Avengers move upstate with a new roster and no one above them. Scott Lang, an ex-con in a shrinking suit, keeps Hank Pym's technology away from HYDRA."],["ch-4","Thaddeus Ross arrives with the Sokovia Accords. Tony signs, Steve won't, and when Zemo frames Bucky, friends fight at a Leipzig airport and in a Siberian bunker until the shield is left on the floor. Others find their own way: Scott Lang shrinks into the fight, T'Challa takes the throne and opens Wakanda to the world, and Peter Parker learns he doesn't need Tony's suit to be Spider-Man. Natasha, now a fugitive, goes back to the family the Red Room gave her. S.H.I.E.L.D. lives with the Accords too: Daisy leaves to fight alone after Lincoln dies stopping Hive, Yo-Yo signs up, and the team escapes the Framework, a virtual world where HYDRA won, only to be taken by strangers."],["ch-5","In Hell's Kitchen, Matt Murdock exposes Wilson Fisk, and Jessica Jones kills Kilgrave. Luke Cage stands up for Harlem, and Matt and Danny Rand each run into the Hand, an ancient order of killers. The four of them stop it beneath Midland Circle, where the building comes down on Matt, and he survives. Frank Castle hunts the men behind his family's murder, including his best friend, Billy Russo. Jessica finds her mother alive and as dangerous as she is, Luke wins Harlem from Bushmaster and ends up running Mariah's club, and Colleen Wing takes up the Iron Fist. Matt takes down Wilson Fisk a second time without killing him. Then Jessica turns in her own sister and decides to stay in New York."],["ch-6","Stephen Strange loses his hands, finds Kamar-Taj and ends up guarding the Time Stone. Thor loses his hammer, his father and Asgard itself, and leaves with his people on a ship. Coulson's team is thrown into a future where Earth lies in pieces and comes home to stop it, and Coulson leaves for Tahiti to spend his last days. Then Thanos comes for the stones, and the Avengers, still divided, can't stop him: he snaps his fingers, half of all life turns to dust, and Fury's last act is to page Carol Danvers. Five years later, Scott Lang climbs out of the Quantum Realm with a way back through time. The Avengers assemble once more, and it costs them Natasha on Vormir and Tony in the final battle, while Steve goes back to Peggy and hands his shield to Sam, and Thor leaves Earth with the Guardians. At Natasha's grave, Yelena is told who to blame."],["ch-7","Everyone who vanished is back, five years later. Wanda rewrites a New Jersey town into a sitcom to keep Vision, Sam decides whether he can carry Steve's shield, Peter loses May and asks Strange to make the world forget him, and Clint spends Christmas teaching Kate Bishop while Yelena comes for him. Far from Earth, a Loki who escaped with the Tesseract is arrested by the Time Variance Authority, and Sylvie kills He Who Remains at the end of time. The timeline branches, Strange runs from universe to universe with a girl who can cross them, and Wanda tears through all of them for her sons until a mountain falls on her."],["ch-8","Ten immortals who have quietly guided humanity for seven thousand years learn the Celestial who made them planned to hatch a new one from the Earth, and Sersi turns the newborn Celestial to stone. In San Francisco, a valet named Shaun turns out to be Shang-Chi, and he stops his father, the thousand-year-old leader of the Ten Rings, at the gates of a hidden village. Marc Spector and Steven Grant share a body and a god, and at a monster hunt, Jack Russell turns out to be a werewolf. Thor fights Gorr, who kills gods, and loses Jane but comes home with a daughter. The Guardians save Rocket from the High Evolutionary, and Peter Quill goes back to Earth to see his grandfather."],["ch-9","In Jersey City, Kamala Khan writes fan fiction about Captain Marvel until her great-grandmother's bangle gives her powers of her own. Jen Walters gets her cousin's blood and would rather practice law, Shuri loses T'Challa and becomes Black Panther, and Riri Williams builds a suit in her MIT dorm, then makes a deal with the devil to bring back her best friend. Nick Fury comes home after years in space to find the Skrulls he promised a home have turned against Earth, and it costs him Maria Hill and Talos. Carol, Monica and Kamala swap places every time they use their powers, until Monica is stranded in another universe and Kamala knocks on Kate Bishop's door. In Washington, the new director of the CIA, Valentina Allegra de Fontaine, has Everett Ross arrested for helping Wakanda."],["ch-10","Wilson Fisk survives the bullet Maya Lopez puts in him, and when she won't come home, he runs for mayor of New York and wins. Thaddeus Ross wins bigger and becomes President, until the scientist he wronged poisons him and he turns into a red Hulk in Washington, and Sam Wilson, now Captain America, brings him down. In New York, Bullseye kills Foggy Nelson and Matt Murdock hangs up the mask, while Mayor Fisk builds a task force to hunt vigilantes. Valentina sends her disposable assets to kill each other in a vault; they find Bob instead, and when his darkness swallows Manhattan, they pull him out of it and she names them the New Avengers. In Hollywood, an actor hides his powers from Damage Control. Matt tells a courtroom he is Daredevil and goes to prison, Fisk goes into exile, and Frank Castle comes out of retirement one more time."],["ch-11","Scott Lang's family is pulled into the Quantum Realm, where an exiled conqueror named Kang has built an empire, and they bring him down. At the TVA, the Loom that holds the timelines together fails, and Loki takes the branches in his own hands at the end of time. Deadpool pulls a Wolverine out of another universe to save his own. Four years after the world forgot him, Peter Parker stops a telepath at war with Damage Control by talking instead of fighting, and takes a bullet meant for her. After the credits, Ned's tracker places Spider-Man somewhere in space. On Earth-828, a family of four faces down Galactus for their son. Then the multiverse begins to collapse. Reed Richards turns to his old classmate Victor von Doom to hold the last three worlds apart, and Doom turns on all of them: Thor and Scott Lang die, the X-Men's world is destroyed, and from the last two worlds Doom builds Battleworld and rules it as God Emperor."],["ch-beyond-the-mcu","A year after Phil Coulson's death, his old team fights a man with his face, then jumps through S.H.I.E.L.D.'s own history to keep the Chronicoms from erasing it. Thor spends his time off sharing an Australian flat with an office worker named Darryl. And Uatu, the Watcher, keeps an eye on the worlds where it went differently: Peggy takes the serum, T'Challa joins the Ravagers, Ultron wins, and the Avengers become the walking dead. When Ultron threatens all of them at once, Uatu breaks his oath to stop him, and when the other Watchers put him on trial, Captain Carter gives her life to save him."],["ch-the-spider-verse","In one world, Peter Parker learns that with great power comes great responsibility, and it costs him Uncle Ben and his best friend Harry. In another, a different Peter loses Gwen Stacy. Eddie Brock shares his body with Venom until Venom gives his life for him, and others touched by spiders and strange blood, Michael Morbius, Cassandra Webb and Sergei Kravinoff, find their own uses for their powers. In Brooklyn, Miles Morales becomes Spider-Man the day his world's Peter dies, then learns the Spider-Society expects him to let his father die, and refuses. In 1930s New York, Ben Reilly was once the Spider, and in another world, a young Peter Parker learns from Norman Osborn."],["ch-the-fox-men","Charles Xavier runs a school for mutants, people born with powers and feared for it, and his oldest friend, Erik Lehnsherr, becomes Magneto. The X-Men fight Stryker, the Brotherhood and the Sentinels, send Logan back to 1973 to rewrite their future, and lose Jean, then Charles, then Logan, who dies protecting a girl with his claws. Deadpool joins them on his own terms. In an animated world, the same team loses Xavier, fights on under Magneto and ends up scattered across time."],["ch-pruned-timelines","Other versions of these heroes lived in worlds that ran beside this one. A Fantastic Four fought Doom and met the Silver Surfer, Blade hunted vampires through three films, a blind lawyer in red loved and lost Elektra, and Frank Castle took his first revenge. Later, the Inhumans' royal family fled to Hawaii, a group of kids learned their parents were villains, and Cloak and Dagger found each other in New Orleans."],["ch-incursions","Then the TVA's monitors start counting worlds that never touched this one, colliding and going dark. A Hulk's Earth is gone, and so is a Fantastic Four's, and thousands more are falling."]],"debrief":null};
 // a chapter's story is told once everything in it that is out has been watched (titles with no data yet don't hold it back)
 function chRel(id) { const c = DATA.chapters.find(x => x.id === id), L = DOSSIERS[id]; return !!c && c.items.every(i => (L && !(L.story.find(s => s[0] === i.t) || [])[1]) || !!state.checks[ck(c, i.t)]); }
-function chDone(id) { const c = DATA.chapters.find(x => x.id === id); return !!c && c.items.every(i => !!state.checks[ck(c, i.t)]); }
 function chName(id) { const c = DATA.chapters.find(x => x.id === id); if (!c) return id; if (!state.unlocked[c.id]) return c.label; return (c.num ? "Chapter " + c.num + " · " : "") + c.title; }   // a locked chapter keeps its name hidden, as on the chapters page
 function glide(el, to, ms) {   // move a scrolling box to a position over ms, eased
   const from = el.scrollTop, t0 = performance.now(), host = el.closest(".dossier") || el, g = host._glide = (host._glide || 0) + 1;
@@ -5631,7 +5647,7 @@ const EGGS = [
   ["civilwar", "Civil War", "Two of them split, and everyone takes a side.", "After Captain America: Civil War, in the Network, open how Steve and Tony are connected, hold their names, then tap the room.", 1],
   ["hela", "The ceiling", "Odin had Asgard's past painted over. Hela knows what's under it.", "In the Atlas Cosmos, hold Asgard.", 1],
   ["breach", "Prisoner transfer", "The Raft only comes up when there's somebody to take back down.", "Hold anywhere on the Raft's page.", 1],
-  ["cleanup", "You break it", "They'll send a crew. They'll also open a case.", "Hold anywhere on the field reports.", 1],
+  ["cleanup", "Department of Damage Control", "They'll send a crew.", "Hold anywhere on the field reports.", 1],
   ["home", "Everybody's home", "Nobody on file here has to sleep somewhere else.", "Hold anywhere on the Avengers Compound's page. The lights stay on until you let go.", 1],
   ["expo", "The Expo model", "Howard left Tony something in a model of the Expo. The fairground is still on the map.", "In the Atlas, open New York and hold Flushing Meadows.", 1],
   ["mandarin", "I'm the Mandarin", "The Mandarin's broadcast isn't what it seems.", "In Comms, hold anywhere on the News page.", 1],
@@ -5687,11 +5703,11 @@ function achList() {
   const A = [], ex = state.eggs || {}, st = state.stones || {};
   DATA.chapters.forEach(c => A.push({ id: "ch-" + c.id, sec: "chapters", done: true, t: c.num ? "Ch. " + c.num : c.title.replace(/^The /, ""), d: "Complete.", extra: !c.num, cid: c.id,
     h: c.num ? "Watch every title in it." : c.id === INC_ID ? "Watch Avengers: Doomsday, then everything in it." : "Open the multiverse, then watch everything in it.",
-    x: c.num ? `Watch every title in Chapter ${c.num}, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, watch every title in this Extras box, in any list." : "After Loki S1, watch every title in this Extras box, in any list.",
-    ok: () => slAll(c) }));   // a chapter's story is done however you watched it, as the Story log counts it
+    x: c.num ? `Unlock Chapter ${c.num} and watch every title in it, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, unlock this Extras box and watch every title in it, in any list." : "After Loki S1, unlock this Extras box and watch every title in it, in any list.",
+    ok: () => !shutBox(c) && slAll(c) }));   // a chapter's story is done however you watched it, as the Story log counts it, once the chapter is open
   // every character box, the second page of the same section: In progress until its box is finished, then Complete
   DATA.chars.forEach(c => A.push({ id: "char-" + c.id, sec: "characters", done: true, t: c.title, d: "Complete.", ch: c,
-    h: "Watch every title in the box.", x: `Check off every title in the ${c.title} box on the Characters page.`, ok: () => isDone(c) }));
+    h: "Watch every title in the box.", x: `Check off every title in the ${c.title} box, in any list.`, ok: () => isDone(c) && !charAnon(c) && !(state.dusted || {})[c.id] }));   // a box you haven't met, or lost in the snap, says so once you have it
   AVENGERS_FILMS.forEach(f => A.push({ id: "film-" + f, sec: "missions", t: MISSION_NAMES[f] || f.replace("Avengers: ", ""), lead: true, d: f + " watched.", h: "An Avengers film.", x: `Check off ${f} in any list.`, ok: () => anyChecked(f) }));
   A.push({ id: "hero1", sec: "missions", done: true, t: "First hero", d: "One character box complete.", h: "Pick a hero.", x: "Check off every title in any one character box.", ok: () => DATA.chars.some(isDone) });
   A.push({ id: "heroall", sec: "missions", done: true, t: "Earth's mightiest", d: "Every character box complete.", h: "All of them.", x: "Complete every character box on the Characters page.", ok: () => DATA.chars.every(isDone) });
@@ -5722,9 +5738,10 @@ let achPending = [], achDefer = [], achFlushT = null, achHold = 0;
 
 function checkAch() {
   const A = achList();
-  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = 1; return; }
+  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = 1; return; }
   if (!state.achAny) { A.forEach(a => { if ((a.sec === "chapters" || /^act\d$/.test(a.id)) && a.ok()) state.achSeen[a.id] = 1; }); state.achAny = 1; }   // chapters now count in any list, and the acts are new
   if (!state.achChars) { A.forEach(a => { if (a.sec === "characters" && a.ok()) state.achSeen[a.id] = 1; }); state.achChars = 1; }   // boxes you'd already finished before characters were filed: no pile of pop-ups
+  if (!state.achShare) { boxDoneInit(); A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); [...DATA.chapters, ...DATA.chars].forEach(c => { if (isDone(c)) state.boxDone[c.id] = 1; }); state.achShare = 1; }   // what the lists finished between them the day they became one: no pile of pop-ups either
   const fresh = [];
   for (let pass = 0; pass < 2; pass++) A.forEach(a => { if (!state.achSeen[a.id] && a.ok()) { state.achSeen[a.id] = 1; fresh.push(a); } });
   const fc = document.querySelector("#btnFile .fcount"); if (fc) fc.textContent = achCount();
@@ -5739,6 +5756,10 @@ function flushAch() {
   if (openEntry) { achDefer.push(...list.filter(a => a.done)); list = list.filter(a => !a.done); }   // completions ride on the box's "Completed" pop-up
   if (!list.length) return;
   if (list.some(a => a.id === "excelsior")) setTimeout(excelsior, 700);
+  // one title can finish a lot of boxes now: past two, they share a pop-up
+  ["chapters", "characters"].forEach(sec => { boxDoneInit(); const of = a => sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch, L = list.filter(a => a.sec === sec && !state.boxDone[of(a).id]); if (L.length < 3) return;
+    const E = L.map(of); E.forEach(e => { state.boxDone[e.id] = 1; boxSaid[e.id] = Date.now(); }); list = list.filter(a => !L.includes(a)); persist();
+    say(`${sec === "chapters" ? E[0].title : boxName(E[0])} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} ${sec === "chapters" ? "Chapters" : "Characters"} Completed` }); });
   // each one gets its own moment, one after another: a box finished first, then what it earned, the final files last
   const rank = a => a.sec === "chapters" || a.sec === "characters" ? 0 : a.sec === "final" ? 2 : 1;
   list.sort((a, b) => rank(a) - rank(b)).forEach(achSay);
@@ -5847,7 +5868,19 @@ function relSplit() {
 relSplit();
 epFold(); logSplit();
 const epSet = k => { const v = (state.eps || {})[k]; return new Set(Array.isArray(v) ? v : []); };
+// the episodes you've counted go with the title, in every list, and between a whole show and its seasons (its season 2, episode 1, is the show's episode 10)
+function epPut(k, v) { const E = state.eps = state.eps || {}, t = epT(k), put = (x, L) => twins(x).forEach(n => { E[n] = L.slice(); }), S = epSeas(), u = S.up[t]; E[k] = v; put(t, v);
+  if (u && twins(u[0]).length) { const [b, off] = u, n = epTotal(t); put(b, [...epSet(twins(b)[0])].filter(x => x <= off || x > off + n).concat(v.map(x => x + off)).sort((x, y) => x - y)); }
+  (S.down[t] || []).forEach(([st, off, n]) => { if (!twins(st).length) return; const w = v.filter(x => x > off && x <= off + n).map(x => x - off); put(st, w);
+    if (n && w.length === n && v.length < epTotal(t) && !checkedAny(st)) setAll(st, true); }); }   // a season you've finished is checked where it has its own row; the last episode of all checks everything (epFinish)
+// the lists were checked apart until December 2026: whatever you'd checked in one of them is checked in all of them now. How they were is kept
+function shareAll() { if (state.shared) return; state.shared = 1; const C = state.checks, on = [...new Set(Object.keys(C).filter(k => C[k]).map(epT))], E = state.eps || {}, U = {}, S = epSeas();
+  if (on.length) state.listsWas = Object.assign({}, C);
+  Object.keys(E).forEach(k => { if (!Array.isArray(E[k])) return; const t = epT(k), u = S.up[t], [b, off] = u && twins(u[0]).length ? u : [t, 0]; if (twins(b).length) { U[b] = U[b] || new Set(); E[k].forEach(n => U[b].add(n + off)); } });
+  Object.keys(U).forEach(t => epPut(twins(t)[0], [...U[t]].sort((x, y) => x - y)));
+  on.forEach(t => setAll(t, true)); if (checkedAny(ENCORE)) state.had[ENCORE] = ["Avengers: Endgame"]; endgameN = endgameHas(); }
 const epAt = k => [...epSet(k)].filter(n => n <= epTotal(epT(k))).length;
+shareAll();
 const epNames = t => { const v = EPN[t]; return !v ? [] : Array.isArray(v[0]) ? v.flat() : v; };
 // under the title: "13 episodes", then "4 of 13 episodes" with a thin bar once you've started. Tapping it opens the episodes
 const epInner = (a, n) => `<span class="ept">${a ? `${a} of ${n} episodes` : `${n} episodes`}</span>${a ? `<span class="epb"><span style="width:${Math.round(a / n * 100)}%"></span></span>` : ""}`;
@@ -5857,9 +5890,9 @@ const epShow = (k, checked) => { const n = epTotal(epT(k)), a = epAt(k); return 
 const epChipK = (k, on) => epShow(k, on) ? epChipHTML(k, epAt(k), epTotal(epT(k))) : "";
 function epLine(e, t) { return epChipK(ck(e, t), state.checks[ck(e, t)]); }
 function epChipT(t, on) { return epChipK(tk(t), on); }
-function epFinish(k) {   // the finale: the season is checked off in the list you were counting it in
+function epFinish(k) {   // the finale: the season is checked off
   const t = epT(k), was = atlSeenT(t);
-  state.checks[k] = true;
+  setAll(t, true);
   if (!was) firstWatch(t); persist(); renderAll(); if (openEntry) updatePanel(openEntry);
 }
 // the episodes link under a title follows its check: it shows while the title is unchecked (or a season is partway through) and goes once
@@ -5887,7 +5920,7 @@ function epSheet(k) {
   // the last one checks it off: the sheet waits for your finger to lift, and the tap that closed it can't land on whatever was under it
   let down = false, pend = null;
   const finish = () => { pend = null; epBlock = Date.now() + 450; close(); epFinish(k); };
-  const save = W => { (state.eps = state.eps || {})[k] = [...W].sort((x, y) => x - y); persist(); sync(); if (epAt(k) === N) setTimeout(() => { if (down) pend = finish; else finish(); }, 420); };
+  const save = W => { epPut(k, [...W].sort((x, y) => x - y)); persist(); sync(); if (epAt(k) === N) setTimeout(() => { if (down) pend = finish; else finish(); }, 420); };
   let holdT = null, held = false;
   draw(); document.body.appendChild(el);
   try { history.pushState({ mcu: "rate" }, ""); } catch (e) {}
@@ -6022,12 +6055,12 @@ function renderFile(fresh) {
   const card = a => { const ok = earned(a.id), n = achTaps[a.id] || 0, sec = (a.sec === "chapters" ? a.extra && !state.unlocked[a.cid] : a.sec === "characters" ? charSealed(a.ch) : true) && !ok;
     const tip = n >= 20 ? a.x : n >= 10 ? a.h : "";
     // every file reads the same way: Classified while it's locked and unknown; its name and In progress once it's known; then Complete
-    const hid = !ok && (a.sec === "chapters" ? !slNamed(DATA.chapters.find(c => c.id === a.cid)) : a.sec === "characters" ? sec || charAnon(a.ch) : sec);
+    const hid = a.sec === "chapters" ? !slNamed(DATA.chapters.find(c => c.id === a.cid)) : !ok && (a.sec === "characters" ? sec || charAnon(a.ch) : sec);
     // a chapter's number is never secret (its cover on Story shows it), so a chapter card keeps it, as the Personal log and the Log do: Ch. 3 over [ Classified ]
     const pub = a.sec === "chapters" ? (DATA.chapters.find(c => c.id === a.cid) || {}).num : null;
     // a chapter card reads like its row in the Log and its cell in the Personal log: its number on top, its name (or [ Classified ]), then where you are
     if (a.sec === "chapters") { const ch = DATA.chapters.find(c => c.id === a.cid) || {};
-      return `<button type="button" class="ach chc${ok ? " done" : ""}${hid ? " cl" : ""}" data-ach="${esc(a.id)}"><span class="st">${pub ? "Ch. " + pub : "Extras"}</span><b>${hid ? '<span class="sl-cl">[ Classified ]</span>' : esc(ch.title || a.t)}</b>${hid ? (tip ? `<small>${esc(tip)}</small>` : "") : `<small>${ok ? "Complete" : esc(tip || "In progress")}</small>`}</button>`; }
+      return `<button type="button" class="ach chc${ok ? " done" : ""}${hid ? " cl" : ""}" data-ach="${esc(a.id)}"><span class="st">${pub ? "Ch. " + pub : "Extras"}</span><b>${hid ? '<span class="sl-cl">[ Classified ]</span>' : esc(ch.title || a.t)}</b>${ok ? "<small>Complete</small>" : hid ? (tip ? `<small>${esc(tip)}</small>` : "") : `<small>${esc(tip || "In progress")}</small>`}</button>`; }
     if (hid) return `<button type="button" class="ach cl" data-ach="${esc(a.id)}"><b><span class="sl-cl">[ Classified ]</span></b>${tip ? `<small>${esc(tip)}</small>` : ""}</button>`;
     const nm = a.sec === "characters" ? boxName(a.ch) : a.t, note = ok ? a.d : tip || "In progress";
     return `<button type="button" class="ach${ok ? " done" : ""}${a.final ? " final" : ""}" data-ach="${esc(a.id)}">${ok ? `<span class="st">Complete</span>` : ""}<b>${esc(nm)}</b><small>${esc(note)}</small></button>`; };
@@ -6463,7 +6496,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     ask(`Mark everything on the ${label} as watched?`, "Mark all watched").then(ok => {
       if (!ok) return;
       const wasBranched = branched(), wasOpen = multiverseOpen(), wasInc = incOpen();
-      items.forEach(e => { state.checks[tk(e.t)] = true; });
+      items.forEach(e => setAll(e.t, true));
       persist(); renderMeter();
       if (wasBranched !== branched() || lane === "main") { growNext = wasBranched !== branched() && branched(); const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // Loki S1 changed: the branches open or fold away; or the Reveal / Hide button moves
       else items.forEach(e => { const r = document.querySelector(`.tl-row[data-tl="${CSS.escape(e.t)}"]`); if (r) r.setAttribute("aria-pressed", "true"); });
@@ -6486,7 +6519,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     incFired = true; incAt = null; haptic(25);
     ask("Mark every Incursion as watched?", "Mark all watched").then(ok => {
       if (!ok) return;
-      inc.items.forEach(i => { state.checks[tk(i.t)] = true; });
+      inc.items.forEach(i => setAll(i.t, true));
       persist(); renderMeter(); haptic(HAPTIC.success);
     });
   }, 650);
@@ -6512,10 +6545,10 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
     ask(`Mark everything in ${name} as watched?`, "Mark all watched").then(ok => {
       if (!ok) return;
       const wasOpen = multiverseOpen(), wasInc = incOpen();
-      e.items.forEach(i => { state.checks[ck(e, i.t)] = true; });
+      e.items.forEach(i => setAll(i.t, true));
       persist(); renderMeter();
       if (wasOpen !== multiverseOpen() || wasInc !== incOpen()) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // the sealed boxes on this page open with it
-      else { syncTile(e, kind); refreshChapterChrome(); }
+      else { syncTiles(); refreshChapterChrome(); }
       boxNews(e, "Complete", undefined, true); haptic(HAPTIC.success);
       if (!wasOpen && multiverseOpen()) mvAlert(kind);   // the box first, then what it opened, the same as checking the title in it
       if (!wasInc && incOpen()) incAlert(kind);
@@ -6564,8 +6597,8 @@ panel.addEventListener("click", ev => {
   const t = row.dataset.t;
   const k = ck(openEntry, t);
   const wasOpen = multiverseOpen(), wasInc = incOpen(), wasSeen = atlSeenT(t), nm0 = openKind === "char" && PART_NAME[openEntry.id] ? boxName(openEntry) : null;
-  const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; if (openEntry.src) { bwSet(openEntry, t, up); if (w) bwSet(openEntry, w, up); }   // its own credits scene goes with it
-  else if (up) state.checks[k] = true; else delete state.checks[k];
+  const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; setAll(t, up); if (w) setAll(w, up);   // its own credits scene goes with it
+  boxTouched = true;
   if (!wasSeen && up) firstWatch(t);
   if (!wasOpen && multiverseOpen()) mvAlert(openKind);
   if (!wasInc && incOpen()) incAlert(openKind);
@@ -8026,12 +8059,12 @@ function swipeAway(el, base, live, dismiss, tapAway) {   // tapAway: a tap dismi
 swipeAway(document.getElementById("whih"), (dx, dy) => `translate(${dx}px,${dy}px)`, () => { const w = document.getElementById("whih"); return !w.hidden && w.classList.contains("in"); },
   () => { const w = document.getElementById("whih"); newsStop(true); w.classList.remove("in"); w.hidden = true; });
 // the pop-up pill: swiped away (or tapped, since it sits over the dock), the next one in line (if any) follows straight after
-const toastAway = () => { clearTimeout(toastTimer); const el = document.getElementById("toast");
-  if (el.classList.contains("hud") && el.classList.contains("show")) { const run = ++hudRun; el._closing = true; el.classList.add("pass"); el.getAnimations({ subtree: true }).forEach(a => a.cancel()); const a = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" }); a.onfinish = () => { if (run === hudRun) hudGone(el); }; }
-  else el.classList.remove("show");
+function pillOff(el) { const run = ++hudRun; el._closing = true; el.classList.add("pass"); el.getAnimations({ subtree: true }).forEach(a => a.cancel()); const a = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" }); a.onfinish = () => { if (run === hudRun) hudGone(el); }; }
+const toastAway = tap => { clearTimeout(toastTimer); const el = document.getElementById("toast");
+  if (el.classList.contains("hud") && el.classList.contains("show")) pillOff(el, tap); else el.classList.remove("show");
   if (sayOwn) { clearTimeout(sayTm); sayOwn = false; sayCur = null; setTimeout(sayNext, 350); } };
 swipeAway(document.getElementById("toast"), (dx, dy) => `translate(calc(-50% + ${dx}px),${dy}px)`, () => document.getElementById("toast").classList.contains("show"), toastAway,
-  () => { const el = document.getElementById("toast"), hf = el._names, go = el._go; toastAway(); if (go) go(); else if (hf) fileAt(hf); });
+  () => { const el = document.getElementById("toast"), hf = el._names, go = el._go; toastAway(true); if (go) go(); else if (hf) fileAt(hf); });
 // the Network: the test build carries it inline, main loads it as its own file ("url:network.html") so the launch page stays small. It follows what you've watched,
 // title by title, and shows a universe once the indexes have revealed it; Open file opens their Compound or Raft file over it
 const NET_SRC = "url:network.html";
@@ -8049,7 +8082,7 @@ function netSync() { const w = document.getElementById("netFrame").contentWindow
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
-if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
+if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || !document.getElementById("gate").hidden) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
@@ -8679,14 +8712,9 @@ function mapData(hide) {   // every line runs as far as you've watched, anywhere
       else d += (pt === L ? ` L${px + 48},${L}` : ` C${px + 24},${pt} ${px + 24},${L} ${px + 48},${L}`) + ` L${x - 48},${L}` + (t === L ? ` L${x},${L}` : ` C${x - 24},${L} ${x - 24},${t} ${x},${t}`);
       px = x; pt = t;
     });
-    const dk = []; { let dd = "", qx = 0, qt = L; nodes.forEach((ci, j) => { const c = cols[ci], x = c.x, t = c.top + 6 * c.m.indexOf(k);
-      if (!j) dd = `M${x - 36},${L} ` + (t === L ? `L${x},${L}` : `C${x - 18},${L} ${x - 18},${t} ${x},${t}`);
-      else if (x - qx < 96) { const mx = qx + (x - qx) / 2; dd += ` C${mx},${qt} ${mx},${t} ${x},${t}`; }
-      else dd += (qt === L ? ` L${qx + 48},${L}` : ` C${qx + 24},${qt} ${qx + 24},${L} ${qx + 48},${L}`) + ` L${x - 48},${L}` + (t === L ? ` L${x},${L}` : ` C${x - 24},${L} ${x - 24},${t} ${x},${t}`);
-      qx = x; qt = t; dk.push(dd); }); }
     if (nodes.length) d += pt === L ? ` L${px + 36},${L}` : ` C${px + 18},${pt} ${px + 18},${L} ${px + 36},${L}`;
     else { px = 194; d = `M${px},${L} L${px + 36},${L}`; }
-    return { n: r.n, c: r.c, y: L, x0: nodes.length ? cols[nodes[0]].x - 36 : px, pruned: r.pruned, d, dk, nodes, nx: more ? px + 66 : 0, ex: px + 36 };
+    return { n: r.n, c: r.c, y: L, x0: nodes.length ? cols[nodes[0]].x - 36 : px, pruned: r.pruned, d, nodes, nx: more ? px + 66 : 0, ex: px + 36 };
   });
   const years = []; cols.forEach(c => { const y = years[years.length - 1]; if (y && y.y === c.yr) y.x1 = c.x; else years.push({ y: c.yr, x0: c.x, x1: c.x }); });
   const w = Math.max(cols.length ? cols[cols.length - 1].x : 230, ...rows.map(r => r.nx)) + 140;
@@ -8707,32 +8735,35 @@ function openMap() {
   pushNav("map"); mapFit();
   mb.focus({ preventScroll: true }); mapGrow();
 }
-// lines draw on from where they stopped the last time you looked; new stops and titles fade in as the lines reach them.
-// First the view moves to where the new drawing starts, so you see it happen
+// what's new since you last looked draws on from where each line stopped, all of it together: one edge runs along the map at an even pace, and every stop
+// and title comes up as it gets there. (Each line used to draw along its own length, so the long ones tore across the screen in a few frames and the short
+// ones crept.) First the view moves to where the new drawing starts, so you see it happen. The clock only counts what was drawn, so a busy phone can't make it jump
+let mapDraw = 0;
 function mapGrow() {
-  const svg = document.querySelector("#mapView svg"); if (!svg) return;
+  const svg = document.querySelector("#mapView svg"), run = ++mapDraw; if (!svg) return;
   const was = state.pathT = state.pathT || {}; Object.keys(was).forEach(t => { if (!atlSeenT(t)) delete was[t]; });   // un-watched titles draw on again later
-  const im = MAP.cols.findIndex(c => c.t === "Iron Man"), isNew = ci => !was[MAP.cols[ci].t], firstNew = MAP.cols.findIndex((c, ci) => isNew(ci) && ci >= im);
-  if (firstNew >= 0 && !REDUCED) {
-    const v = document.getElementById("mapView"), W = v.clientWidth, x = firstNew ? MAP.cols[firstNew - 1].x : MAP.cols[0].x - 36;
-    const to = Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - x * MV.s)), from = MV.tx, dur = Math.min(900, 450 + Math.abs(to - from) * .2);
-    // the clock starts on the first frame actually drawn: a big batch makes building the map one long frame, and starting earlier skipped the pan ahead
-    let t0 = null;
-    if (Math.abs(to - from) > 4) { const step = now => { if (t0 === null) t0 = now; const k = Math.min(1, (now - t0) / dur); MV.tx = from + (to - from) * easeIO(k); mapApply(); if (k < 1 && mapOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  }
-  let k = 0; const LEAD = firstNew >= 0 ? 500 : 0, held = [], hold = a => { a.pause(); held.push(a); };   // every draw waits for the first frame, like the pan
-  MAP.rows.forEach((r, ri) => {
-    const g = svg.querySelector(`.lane[data-r="${ri}"]`), line = g && g.querySelector(".lline"), nxt = g && g.querySelector(".lnext"); if (!line) return;
-    const first = r.nodes.findIndex(isNew); if (first < 0 || REDUCED) return;
-    const tmp = document.createElementNS("http://www.w3.org/2000/svg", "path"); tmp.setAttribute("d", first ? r.dk[first - 1] : "M0,0"); svg.appendChild(tmp);
-    const Lp = first ? tmp.getTotalLength() : 0, Lf = line.getTotalLength(); tmp.remove();
-    const delay = LEAD + 250 + k++ * 45, dash = r.pruned ? null : `${Lf} ${Lf}`;
-    if (dash) { line.style.strokeDasharray = dash; const a = line.animate([{ strokeDashoffset: Lf - Lp }, { strokeDashoffset: 0 }], { duration: 1100, delay, easing: "cubic-bezier(.45,0,.2,1)", fill: "backwards" }); a.onfinish = () => { line.style.strokeDasharray = ""; }; hold(a); }
-    if (nxt) hold(nxt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: delay + 1000, fill: "backwards" }));
-  });
-  if (!REDUCED) svg.querySelectorAll(".nd, .ttl").forEach(x => { if (isNew(+x.dataset.c)) hold(x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: LEAD + 900, fill: "backwards" })); });
-  if (held.length) requestAnimationFrame(() => held.forEach(a => a.play()));
+  const fresh = new Set(MAP.cols.map((c, ci) => was[c.t] ? -1 : ci).filter(ci => ci >= 0)), im = MAP.cols.findIndex(c => c.t === "Iron Man"), first = MAP.cols.findIndex((c, ci) => fresh.has(ci) && ci >= im);
   MAP.cols.forEach(c => { was[c.t] = 1; }); state.pathSeenOnce = 1; persist();
+  if (!fresh.size || REDUCED) return;
+  const W = document.getElementById("mapView").clientWidth, from = MV.tx, to = first < 0 ? from : Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - (first ? MAP.cols[first - 1].x : MAP.cols[0].x - 36) * MV.s)), pan = Math.abs(to - from) > 4 ? Math.min(900, 450 + Math.abs(to - from) * .2) : 0;
+  const NS = "http://www.w3.org/2000/svg", defs = svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild), edges = new Map(), cut = [], wait = [];
+  const edge = x => { if (!edges.has(x)) { const c = defs.appendChild(document.createElementNS(NS, "clipPath")), q = c.appendChild(document.createElementNS(NS, "rect")); c.id = "mapEdge" + edges.size; q.setAttribute("x", -60); q.setAttribute("y", -60); q.setAttribute("height", MAP.h + 120); q.setAttribute("width", x + 60); edges.set(x, q); } return `url(#mapEdge${[...edges.keys()].indexOf(x)})`; };
+  const hold = (el, x) => { el.style.opacity = 0; wait.push([x, el]); };
+  MAP.rows.forEach((r, ri) => {
+    const g = svg.querySelector(`.lane[data-r="${ri}"]`), line = g && g.querySelector(".lline"), nxt = g && g.querySelector(".lnext"), j = r.nodes.findIndex(ci => fresh.has(ci)); if (!line || j < 0) return;
+    line.setAttribute("clip-path", edge(j ? MAP.cols[r.nodes[j - 1]].x : r.x0 - 4)); cut.push(line); if (nxt) hold(nxt, r.ex);
+  });
+  svg.querySelectorAll(".nd, .ttl").forEach(el => { if (fresh.has(+el.dataset.c)) hold(el, MAP.cols[+el.dataset.c].x); });
+  wait.sort((a, b) => a[0] - b[0]);
+  const x0 = Math.max(Math.min(...edges.keys()), -to / MV.s), x1 = Math.max(x0 + 1, Math.min(MAP.w, (W - to) / MV.s)), dur = Math.max(650, Math.min(1900, (x1 - x0) * MV.s * 5)), START = pan ? pan - 120 : 200;
+  const show = x => { while (wait.length && wait[0][0] <= x) { const el = wait.shift()[1]; el.style.opacity = ""; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" }); } };
+  let t = 0, last = null; const step = now => {
+    if (run !== mapDraw || !svg.isConnected) return;
+    t += last === null ? 0 : Math.min(40, now - last); last = now; if (pan && t < pan + 40) { MV.tx = from + (to - from) * easeIO(t / pan); mapApply(); }
+    const k = clamp01((t - START) / dur), x = x0 + (x1 - x0) * (.5 - .5 * Math.cos(Math.PI * k)); if (k > 0) { edges.forEach((q, s) => q.setAttribute("width", Math.max(s, x) + 60)); show(x); }
+    if (k < 1 && mapOpen) { requestAnimationFrame(step); return; }
+    cut.forEach(l => l.removeAttribute("clip-path")); defs.remove(); show(1e9);
+  }; requestAnimationFrame(step);
 }
 function closeMap(fromHistory) {
   if (!fromHistory && navAt("map")) { navBack(); return; }
@@ -8858,9 +8889,12 @@ function showGate() {
   gateClock(gateFrame, () => ready);
 }
 // the opening's clock moves on only with frames that were really drawn: a phone still busy starting up makes it wait, it never makes it skip. Only while the emblem is being drawn on a first start: after that, and on every launch after it, it keeps real time, so a slow phone isn't kept waiting (owner, 28 December 2026: "The initial drawing of the shiled logo ... skips and spazzes")
-function gateClock(frame, ready) {
-  const g = document.getElementById("gate"), run = GATE.run; let last = 0, calm = 0; const loop = now => { if (GATE.run !== run || g.hidden) return; const d = last ? now - last : 0; last = now; if (d > 0 && d < 60) calm++; else calm = 0;
-    if (GATE.t > 0 || !ready || (ready() && (calm > 2 || now - GATE.at > 2500))) GATE.t += Math.max(1, ready && GATE.tap == null && GATE.t < 2600 ? Math.min(40, d) : d); frame(GATE.t); requestAnimationFrame(loop); }; GATE.at = performance.now(); requestAnimationFrame(loop);
+function gateClock(frame, ready) {   // it holds on its first frame, the phone's own launch picture, until the app has stopped loading; from there one slow frame can only make it a little longer, never skip a piece of it
+  const g = document.getElementById("gate"), run = GATE.run; let last = GATE.at = performance.now(), calm = 0, dots = false;
+  const loop = now => { if (GATE.run !== run || g.hidden) return; const d = Math.max(0, now - last); last = Math.max(last, now); if (d < 60 && document.readyState !== "loading") calm++; else calm = 0;
+    if (!GATE.t && !ready && !dots && calm > 2) { dots = true; calm = 0; clearTimeout(dotsT); newDots(); }   // counting what's new is the last slow job, so it's done here
+    if (GATE.t > 0 || (!ready || ready()) && (calm > 2 || now - GATE.at > (ready ? 2500 : 1200))) GATE.t += Math.max(1, Math.min(ready && GATE.tap == null && GATE.t < 2600 ? 40 : 120, d));
+    frame(GATE.t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 // the eagle, from the app's own traced S.H.I.E.L.D. emblem, and the length of its outline so it can be drawn in
 const GATE_EP = new Path2D(EMBLEMS.eagle.l[1].d), GATE_LN = (() => {   // each of its outlines on its own, with its length and when it's drawn (from, to, out of 1): the ring first, then the eagle, then the feathers in pairs from the top down
@@ -12889,7 +12923,8 @@ function everybodyHome(X0, Y0, pid, { view, stage }) {
   const L1 = wins.filter(seen1).sort((a, b) => a.d - b.d); const pick = (L1.length > n && n > L1.length * .5 ? L1.map((w, i) => [w, i < 40 ? -1 : rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]) : L1).slice(0, n); if (!pick.some(w => w.i === held)) pick[pick.length - 1] = L1[0]; const far = Math.max(...pick.map(w => w.d)) || 1;
   pick.sort((a, b) => a.d - b.d); pick.forEach((w, i) => { const u = i / pick.length, o = w.i * 4; w.u = u; LT[o] = 235; LT[o + 1] = Math.round(240 * clamp01(1 - Math.pow(u, .42) + (rnd() - .5) * .03)); LT[o + 2] = w.i === held ? 96 : rnd() * 255; LT[o + 3] = 0; });
   // the badges in the windows near yours: the neighbors on the page
-  const at = document.createElement("canvas"), q = at.getContext("2d"), CW = 128; at.width = at.height = 1024; const ANT = "'Anton','Impact',sans-serif"; const disc = (o, j) => { const x = (j % 8 + .5) * CW, y = ((j / 8 | 0) + .5) * CW, r = CW * .465, em = o && o.em && EMBLEMS[o.em] && embOpen(o.em) ? o.em : null; q.clearRect(x - CW / 2, y - CW / 2, CW, CW); q.fillStyle = "#15233C"; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); if (em) q.drawImage(embPic(em, 88), x - 44, y - 44); else { q.fillStyle = "#EAF2FF"; q.font = `52px ${ANT}`; q.textAlign = "center"; q.fillText(o ? cpInit(cpName(o)) : "", x, y + 20); } q.strokeStyle = "#5AA2FF"; q.lineWidth = CW * .045; q.beginPath(); q.arc(x, y, r - CW * .022, 0, 7); q.stroke(); };
+  const at = document.createElement("canvas"), q = at.getContext("2d"), CW = 128; at.width = at.height = 1024; const ANT = "'Anton','Impact',sans-serif", BS = window.fxBadge && fxBadge() || { bg: "#15233C", ring: "#5AA2FF", ink: "#EAF2FF", font: `52px ${ANT}` };   // as they are on the page, whatever it's wearing
+  const disc = (o, j) => { const x = (j % 8 + .5) * CW, y = ((j / 8 | 0) + .5) * CW, r = CW * .465, em = o && o.em && EMBLEMS[o.em] && embOpen(o.em) ? o.em : null; q.clearRect(x - CW / 2, y - CW / 2, CW, CW); q.fillStyle = BS.bg; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); if (em) q.drawImage(embPic(em, 88), x - 44, y - 44); else { q.fillStyle = BS.ink; q.font = BS.font; q.textAlign = "center"; q.fillText(o ? cpInit(cpName(o)) : "", x, y + 20); } q.strokeStyle = BS.ring; q.lineWidth = CW * .045; q.beginPath(); q.arc(x, y, r - CW * .022, 0, 7); q.stroke(); };
   if (me >= 0) disc(of(me), 0); q.drawImage(embPic("avengers", 256), 768, 768); const near = pick.filter(w => w.f === B[0].i[0] && w.i !== held && Math.abs(w.c - mc) < 6 && Math.abs(w.r - row) < 4).sort((a, b) => a.d - b.d).slice(0, 46), todo = []; near.forEach((w, i) => { const c = me < 0 ? i : me + (i % 2 ? -1 : 1) * (1 + (i >> 1)), o = of(c) || of(((c % cards.length) + cards.length) % cards.length); if (!o) return; const j = i + 1; if (j % 8 > 5 && j >= 48) return; LT[w.i * 4 + 3] = j; todo.push([o, j]); });
   sheetOf = host; const sh = pageSheet(innerWidth, innerHeight, Math.min(2, window.devicePixelRatio || 1), false); sheetOf = null; m.use(); K.tex(0, NOISE(), true); K.tex(1, sh); const LTX = K.tex(2, LT, true); const CT = K.tex(3, at); ["N", "P", "L", "C"].forEach((s, i) => gl.uniform1i(m.u(s), i));
   const f4 = (s, L) => gl.uniform4fv(m.u(s), new Float32Array(L.flat())); f4("Ba[0]", B.map(b => b.a)); f4("Bs[0]", B.map(b => b.s)); f4("Bi[0]", B.map(b => [...b.i, b.kind])); f4("Wa[0]", WL.map(w => [...w.a, ...w.b])); const f2 = (s, L) => gl.uniform2fv(m.u(s), new Float32Array(L.flat())); f2("Wi[0]", WL.map(w => [w.i, w.c])); f2("La[0]", LAMPS); f2("Fi[0]", FIRS);
@@ -12916,44 +12951,47 @@ function everybodyHome(X0, Y0, pid, { view, stage }) {
    tears round it and it goes up with its rock under it; it hangs there over Europe, starts to come down, and lightning from above and a beam from below meet in it.
    What falls leaves a lake on the map, and the map lies flat again where you had it ---------- */
 const SKCAM = `uniform vec2 R,Cc,Nf; uniform vec3 Ro,Fw,Rt,Up; uniform float Fc; vec4 cam(vec3 p){ vec3 d=p-Ro; float z=dot(d,Fw); return vec4((dot(d,Rt)*Fc+Cc.x*z)/(R.x*.5),(dot(d,Up)*Fc-Cc.y*z)/(R.y*.5),z*Nf.x+Nf.y,z); }`;
+// Lo: 0 the whole picture; for a theme that turns the drawing to ink, 1 is the drawing alone and 2 is only what's light in it (the storm, the beam, what holds the rock up), which keeps its own colors on a canvas over the first
 const SKBV = `precision highp float; attribute vec3 p,m; attribute vec4 e; attribute vec2 k; uniform mat3 M; uniform vec3 O,Cn; uniform float Gr; ${SKCAM} varying vec3 q,w,nm; varying vec4 ed; varying vec2 kk; varying float gw;
   void main(){ vec3 a=p; float g=smoothstep(0.,.34,Gr*1.45-length(p.xz)-.10); if(k.x>1.5) a.y=a.y*g+.004*(1.-g); gw=k.x>1.5?g:(Gr*1.45-length(p.xz)); q=p; w=M*(a-Cn)+Cn+O; nm=M*m; ed=e; kk=k; gl_Position=cam(w); }`;
-const SKBF = `precision highp float; varying vec3 q,w,nm; varying vec4 ed; varying vec2 kk; varying float gw; uniform vec3 Ro; uniform float Fc,Fl,Cr,Core,Ab,Be,Hot,Ds,T,Sq; uniform sampler2D N,G; ${GLNOISE}
-  void main(){ float z=length(w-Ro), px=z/Fc, e=min(min(ed.x,ed.y),min(ed.z,ed.w)), ln=1.-smoothstep(px*.35,px*1.5,e); if(kk.x>1.5?gw<.012:gw<0.) discard; vec3 m=normalize(nm)*mix(1.,-1.,Fl), V=normalize(Ro-w);
+const SKBF = `precision highp float; varying vec3 q,w,nm; varying vec4 ed; varying vec2 kk; varying float gw; uniform vec3 Ro; uniform float Fc,Fl,Cr,Core,Ab,Be,Hot,Ds,T,Sq,Lo; uniform sampler2D N,G; ${GLNOISE}
+  void main(){ vec3 li=vec3(0.); float z=length(w-Ro), px=z/Fc, e=min(min(ed.x,ed.y),min(ed.z,ed.w)), ln=1.-smoothstep(px*.35,px*1.5,e); if(kk.x>1.5?gw<.012:gw<0.) discard; vec3 m=normalize(nm)*mix(1.,-1.,Fl), V=normalize(Ro-w);
     if(kk.x>.5&&kk.x<1.5&&kk.y>8.&&Hot<.001) discard; if(Ds>0.){ vec3 c=floor(q*30.); if(n(c.xy*7.3+c.z*3.1)*.75+.25*n(q.xz*3.)<Ds) discard; }
     float up=clamp(m.y*.5+.5,0.,1.), key=max(dot(m,normalize(vec3(-.45,.62,.55))),0.), fr=pow(1.-abs(dot(m,V)),2.5); vec3 L=vec3(.49,.78,1.), c;
     if(kk.x<.5){ vec4 g=texture2D(G,q.xz/10.+.5); c=vec3(.050,.115,.205)*(.8+.5*key)+L*g.r*.62+L*exp(-gw*26.)*.45; }
     else if(kk.x<1.5){ float a=atan(q.x,q.z), st=n(vec2(a*9.,q.y*2.4))*.55+n(vec2(a*31.,q.y*5.+4.))*.45, y=q.y*9.+(n(q.xz*4.)-.5)*1.6, ct=abs(fract(y)-.5), cw=clamp(px*9.*.9,.02,.5), gr=n(q.xy*16.+q.z*9.)*.6+n(q.zy*34.)*.4; c=vec3(.046,.112,.200)*(.20+1.55*key+.30*up)*(.35+.85*st+.55*gr); c+=L*(smoothstep(cw,cw*.25,ct)*(.10+.26*key)+ln*.045+smoothstep(.05,.0,abs(st-.52))*.10*key+fr*.09);
-      float cl=1.-smoothstep(.0,.085,abs(n(q.xz*2.6+q.y*1.3)-.5)), dp=smoothstep(-.28,-.80,q.y); c+=(vec3(.42,.78,1.)*cl*cl*1.25+vec3(.06,.22,.42)*dp)*dp*Core*(.8+.2*n(vec2(T*5.,q.x*3.)))*(1.-Fl); if(Fl>.5) c=c*.62+vec3(.10,.30,.50)*Core*smoothstep(-.1,-.9,q.y)*.8; }
+      float cl=1.-smoothstep(.0,.085,abs(n(q.xz*2.6+q.y*1.3)-.5)), dp=smoothstep(-.28,-.80,q.y); li+=(vec3(.42,.78,1.)*cl*cl*1.25+vec3(.06,.22,.42)*dp)*dp*Core*(.8+.2*n(vec2(T*5.,q.x*3.)))*(1.-Fl); if(Fl>.5){ c*=.62; li+=vec3(.10,.30,.50)*Core*smoothstep(-.1,-.9,q.y)*.8; } }
     else { float wl=step(kk.x,2.5); vec2 f=vec2(ed.x,ed.z)/vec2(.019,.021), i=floor(f), h=fract(f); float wn=wl*step(.28,h.x)*step(.34,h.y)*step(.50,n(i*3.7+floor(q.xz*17.)*5.1))*smoothstep(.0075,.0028,px); c=vec3(.062,.150,.262)*(.40+1.05*key+.35*up)*(1.+.25*(1.-wl)); c+=vec3(.75,.92,1.)*wn*.42; c+=L*ln*(.62+.38*key); c+=L*fr*.10; c*=.62+.38*smoothstep(0.,.07,q.y); c=mix(vec3(.050,.115,.205),c,smoothstep(.012,.30,gw)); }
     // the fault lines, running out from the church
-    float r=length(q.xz), run=smoothstep(.0,.22,Cr*1.5-r), wd=.005+.009*smoothstep(.0,.6,Cr*1.5-r); float ck=run*(exp(-kk.y/wd)+.30*exp(-kk.y/(wd*3.2)))*(kk.y<8.?1.:0.); c+=vec3(.62,.90,1.)*ck*(kk.x<1.5?1.8:.30)*(1.-Hot*.4);
+    float r=length(q.xz), run=smoothstep(.0,.22,Cr*1.5-r), wd=.005+.009*smoothstep(.0,.6,Cr*1.5-r); float ck=run*(exp(-kk.y/wd)+.30*exp(-kk.y/(wd*3.2)))*(kk.y<8.?1.:0.); li+=vec3(.62,.90,1.)*ck*(kk.x<1.5?1.8:.30)*(1.-Hot*.4);
     // what hits it: the storm from above, the beam from below
-    c+=vec3(.55,.80,1.)*Ab*(.10+.90*max(m.y,0.)+.35*fr)*exp(-r*1.15)*.95; c+=vec3(1.,.66,.28)*Be*max(-m.y*.9+.12,0.)*exp(-r*2.6)*1.25*smoothstep(-.35,-.85,q.y);
-    c=mix(c,c*vec3(1.25,.80,.62)+vec3(1.,.46,.14)*(ln*(kk.x<1.5?.16:.55)+exp(-kk.y/.012)*1.1+(kk.y>8.?.34*smoothstep(-.45,.0,q.y)*(.4+n(q.xy*22.+q.z*17.)):0.)),Hot); c*=.95+.05*sin(gl_FragCoord.y*2.1/Sq); gl_FragColor=vec4(min(c,1.),1.); }`;
+    li+=vec3(.55,.80,1.)*Ab*(.10+.90*max(m.y,0.)+.35*fr)*exp(-r*1.15)*.95; li+=vec3(1.,.66,.28)*Be*max(-m.y*.9+.12,0.)*exp(-r*2.6)*1.25*smoothstep(-.35,-.85,q.y);
+    vec3 hc=vec3(1.,.46,.14)*(ln*(kk.x<1.5?.16:.55)+exp(-kk.y/.012)*1.1+(kk.y>8.?.34*smoothstep(-.45,.0,q.y)*(.4+n(q.xy*22.+q.z*17.)):0.));
+    if(Lo>1.5){ li=min(li+hc*Hot,1.); gl_FragColor=vec4(li,max(li.r,max(li.g,li.b))); return; } if(Lo<.5){ c+=li; c=mix(c,c*vec3(1.25,.80,.62)+hc,Hot); }
+    c*=.95+.05*sin(gl_FragCoord.y*2.1/Sq); gl_FragColor=vec4(min(c,1.),1.); }`;
 const SKGV = `precision highp float; attribute vec2 a; uniform float Ex,Yy; ${SKCAM} varying vec2 g; varying float z; void main(){ g=a*Ex; vec4 c=cam(vec3(g.x,Yy,g.y)); z=c.w; gl_Position=c; }`;
-const SKGF = `precision highp float; varying vec2 g; varying float z; uniform float Ga,Hl,Sh,Lt,Rg,Wt,T,Li,Ru; uniform vec4 Sp[8]; uniform sampler2D N,G,M1,M2; ${GLNOISE}
+const SKGF = `precision highp float; varying vec2 g; varying float z; uniform float Ga,Hl,Sh,Lt,Rg,Wt,T,Li,Ru,Lo; uniform vec4 Sp[8]; uniform sampler2D N,G,M1,M2; ${GLNOISE}
   void main(){ float r=length(g); vec2 uv=g/10.+.5; vec4 t=texture2D(G,uv); float in0=step(abs(g.x),4.98)*step(abs(g.y),4.98), ef=in0*smoothstep(2.0,1.02,r); vec3 L=vec3(.49,.78,1.);
     float an=atan(g.x,g.y), dA=length(g-vec2(sin(an),cos(an)));
-    if(Wt>1.5){ float d=r-Ru, a=exp(-d*d*(d>0.?420.:22.))*.85*Sh; a+=exp(-d*d*900.)*.7*Sh; gl_FragColor=vec4(vec3(.62,.88,1.)*a*(.7+.5*n(vec2(an*7.,r*3.))),0.); return; } if(Wt>.5){ if(t.g<.5) discard; float a=fbm(g*2.2+vec2(T*.35,0.))+fbm(g*4.7-vec2(0.,T*.45)), wv=0.; for(int i=0;i<8;i++){ float d=length(g-Sp[i].xy); wv+=Sp[i].w*sin(d*34.-Sp[i].z*26.)*exp(-abs(d-Sp[i].z*.75)*7.); } vec3 c=mix(vec3(.050,.170,.290)*(.6+.5*a),vec3(.043,.063,.098),.62)+L*(.07*smoothstep(1.05,1.5,a)+.16*max(wv,0.)); float sh=smoothstep(.5,.62,t.g)*(1.-smoothstep(.70,1.,t.g)); c+=L*sh*.9; gl_FragColor=vec4(min(c,1.),1.)*Li; return; }
+    if(Wt>1.5){ float d=r-Ru, a=exp(-d*d*(d>0.?420.:22.))*.85*Sh; a+=exp(-d*d*900.)*.7*Sh; gl_FragColor=vec4(vec3(.62,.88,1.)*a*(.7+.5*n(vec2(an*7.,r*3.))),Lo>1.5?min(a,1.):0.); return; } if(Wt>.5){ if(t.g<.5) discard; if(Lo>1.5){ gl_FragColor=vec4(0.); return; } float a=fbm(g*2.2+vec2(T*.35,0.))+fbm(g*4.7-vec2(0.,T*.45)), wv=0.; for(int i=0;i<8;i++){ float d=length(g-Sp[i].xy); wv+=Sp[i].w*sin(d*34.-Sp[i].z*26.)*exp(-abs(d-Sp[i].z*.75)*7.); } vec3 c=mix(vec3(.050,.170,.290)*(.6+.5*a),vec3(.043,.063,.098),.62)+L*(.07*smoothstep(1.05,1.5,a)+.16*max(wv,0.)); float sh=smoothstep(.5,.62,t.g)*(1.-smoothstep(.70,1.,t.g)); c+=L*sh*.9; gl_FragColor=vec4(min(c,1.),1.)*Li; return; }
     if(t.g*in0>.5&&Hl>.5) discard;
     vec3 bg=vec3(.043,.063,.098), c=mix(texture2D(M2,g/44.+.5).rgb,texture2D(M1,g/12.+.5).rgb,smoothstep(5.9,5.2,max(abs(g.x),abs(g.y)))); c=mix(bg,bg+(c-bg)*1.15,smoothstep(21.5,9.,r)); c+=vec3(.012,.034,.066)*exp(-r*r*.05)*Li;
     c=mix(c,c+vec3(.0,.055,.115),t.b*ef*Li*Ga); c+=L*t.r*ef*Li*Ga*.55;
     // the ring that's torn round it, running both ways to meet itself; what the city keeps off the ground, and what it throws down on it
-    float rm=in0*(1.-smoothstep(0.,.5,abs(t.g-.5)))*step(r,1.4), rr=in0*exp(-abs(dA)*16.)*step(r,1.5), go=smoothstep(0.,.05,Ru-abs(an)/3.1416); c+=vec3(.62,.90,1.)*(rm*1.1+rr*.20)*go*Rg;
-    c*=1.-Sh*.72*exp(-r*r*.62); c+=vec3(.16,.42,.72)*Lt*exp(-r*r*.42)*(.55+.45*n(g*3.+T*.4));
+    float rm=in0*(1.-smoothstep(0.,.5,abs(t.g-.5)))*step(r,1.4), rr=in0*exp(-abs(dA)*16.)*step(r,1.5), go=smoothstep(0.,.05,Ru-abs(an)/3.1416); vec3 gr=vec3(.62,.90,1.)*(rm*1.1+rr*.20)*go*Rg, gl=vec3(.16,.42,.72)*Lt*exp(-r*r*.42)*(.55+.45*n(g*3.+T*.4)); if(Lo>1.5){ gl=min(gr+gl,1.)*Li; gl_FragColor=vec4(gl,max(gl.r,max(gl.g,gl.b))); return; } if(Lo<.5) c+=gr; else gl*=0.;
+    c*=1.-Sh*.72*exp(-r*r*.62); c+=gl;
     for(int i=0;i<8;i++){ float d=length(g-Sp[i].xy), R0=Sp[i].z*.9; c+=vec3(.75,.88,1.)*Sp[i].w*(exp(-abs(d-R0)*16.)*.75+exp(-d*7.)*.5*(1.-Sp[i].z)); }
     gl_FragColor=vec4(min(c,1.)*Li,Li); }`;
 const SKPV = `precision highp float; attribute vec3 p; attribute vec4 c,k; uniform float Dp; ${SKCAM} varying vec4 co,kk; void main(){ co=c; kk=k; gl_Position=cam(p); gl_PointSize=min(clamp(k.x*Fc/gl_Position.w,1.2,400.)*Dp,1000.); }`;
-const SKPF = `precision highp float; varying vec4 co,kk; uniform float T; uniform sampler2D N; ${GLNOISE}
-  void main(){ vec2 u=gl_PointCoord*2.-1.; float r=length(u);
+const SKPF = `precision highp float; varying vec4 co,kk; uniform float T,Lo; uniform sampler2D N; ${GLNOISE}
+  void main(){ vec2 u=gl_PointCoord*2.-1.; float r=length(u), lt=Lo>1.5?max(co.r,max(co.g,co.b)):0.; if(Lo>.5&&(Lo>1.5)!=(kk.y>1.5)) discard;
     if(kk.y<.5){ float f=fbm(u*1.3+kk.w*17.+vec2(0.,T*.12)), a=smoothstep(1.,.05,r+(f-.5)*1.1)*co.a; gl_FragColor=vec4(co.rgb*(.55+.8*f)*a,a); }
     else if(kk.y<1.5){ float c=cos(kk.z), s=sin(kk.z); vec2 v=abs(mat2(c,s,-s,c)*u); float a=step(max(v.x,v.y),.62)*co.a; gl_FragColor=vec4(co.rgb*a,a*.5); }
-    else if(kk.y<2.5){ float c=cos(kk.z), s=sin(kk.z); vec2 v=mat2(c,s,-s,c)*u; float b=smoothstep(.05,-.03,max(abs(v.y)-(.72-v.x)*.23,(-.52-v.x)*.6+.10-abs(v.y)*.35)); b*=step(-.62,v.x); float g=exp(-r*r*5.); gl_FragColor=vec4((vec3(1.,.42,.34)*b+vec3(1.,.16,.10)*g*.42)*co.a,b*co.a); }
-    else if(kk.y<3.5){ float a=exp(-r*r*4.2)-.015; a=max(a,0.)*co.a; gl_FragColor=vec4(co.rgb*a,0.); }
-    else { float a=exp(-abs(r-.86)*(18.))*co.a*step(r,1.); gl_FragColor=vec4(co.rgb*a,0.); } }`;
+    else if(kk.y<2.5){ float c=cos(kk.z), s=sin(kk.z); vec2 v=mat2(c,s,-s,c)*u; float b=smoothstep(.05,-.03,max(abs(v.y)-(.72-v.x)*.23,(-.52-v.x)*.6+.10-abs(v.y)*.35)); b*=step(-.62,v.x); float g=exp(-r*r*5.); gl_FragColor=Lo>1.5?vec4(.66,.08,.05,1.)*b*co.a:vec4((vec3(1.,.42,.34)*b+vec3(1.,.16,.10)*g*.42)*co.a,b*co.a); }
+    else if(kk.y<3.5){ float a=exp(-r*r*4.2)-.015; a=max(a,0.)*co.a; gl_FragColor=vec4(co.rgb*a,a*lt); }
+    else { float a=exp(-abs(r-.86)*(18.))*co.a*step(r,1.); gl_FragColor=vec4(co.rgb*a,a*lt); } }`;
 const SKRV = `precision highp float; attribute vec4 a; attribute vec4 c; uniform vec2 R; varying vec4 k; varying float u; void main(){ u=a.z; k=vec4(c.rgb,a.w); gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0.,1.); }`;
-const SKRF = `precision highp float; varying vec4 k; varying float u; void main(){ float g=exp(-u*u*5.)*.55+exp(-u*u*46.); gl_FragColor=vec4(k.rgb*g*k.a+vec3(1.)*exp(-u*u*150.)*k.a*.8,0.); }`;
+const SKRF = `precision highp float; varying vec4 k; varying float u; uniform float Lo; void main(){ float g=exp(-u*u*5.)*.55+exp(-u*u*46.), w=exp(-u*u*150.)*.8; gl_FragColor=vec4(k.rgb*g*k.a+vec3(1.)*w*k.a,Lo>1.5?min(1.,(g*1.15+w)*k.a):0.); }`;
 // Novi Grad: the streets inside the bend of the river, the blocks standing on them, the rock it tears out with, and the pieces it breaks into. Made once
 function skCity() {
   if (skCity.c) return skCity.c; let sd = 2015; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, NN = NOISE(), nz = (x, y, k = 0) => { const at = (i, j) => NN[((j & 255) * 256 + (i & 255)) * 4 + k] / 255, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(at(i, j), at(i + 1, j), a), lerp(at(i, j + 1), at(i + 1, j + 1), a), b) - .5; };
@@ -12996,7 +13034,7 @@ function atlSokovia(map) {
   const p = atlPinAt(map, "sokovia"); if (!p || atlFxOn) return; if (REDUCED) { found("sokovia"); return; }
   const W = innerWidth, dk = document.getElementById("dock").getBoundingClientRect(), H = dk.width > dk.height && dk.height ? Math.round(dk.top) : innerHeight, q = Math.min(2, devicePixelRatio || 1), K = glKit(W * q, H * q, null, null, { antialias: true, depth: true }); if (!K) { found("sokovia"); return; }
   const gl = K.gl, PB = K.prog(SKBV, SKBF), PG = K.prog(SKGV, SKGF), PP = K.prog(SKPV, SKPF), PR = K.prog(SKRV, SKRF); if (!PB || !PG || !PP || !PR) { K.free(); found("sokovia"); return; } atlFxOn = true; haptic([14, 30, 14]);
-  const mr = map.getBoundingClientRect(), A = [p.sx + mr.left, p.sy + mr.top], { cv, g } = fxCanvas(64), lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
+  const mr = map.getBoundingClientRect(), A = [p.sx + mr.left, p.sy + mr.top], { cv, g } = fxCanvas(64), LT = window.fxInk ? fxCanvas(65) : null, lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); if (LT) LT.cv.dataset.light = 1;
   const C = skCity(), XC = dk.height > dk.width ? dk.left > W / 2 ? dk.left / 2 : (pageL() + W) / 2 : W / 2, S = (H > W ? Math.min(W * .40, H * .235) : H * .285) * .74, k0 = atlT.k, k1 = Math.max(k0, S * .86 / 10), UD = S * .86 / k1, F = Math.max(W, H) * 1.45, wx = p.x, wy = p.y, E = easeIO, seg = (t, a, b) => clamp01((t - a) / (b - a)); let sd = 77; const Rn = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const DIVE = 1000, RING = 1650, LIFT = 2150, HANG = 3950, DROP = 4300, HIT = 4580, BREAK = 5020, BACK = 6250, T = 7450;
   const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (d) gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; }, vb = buf(C.v), cb = buf(C.crater), qb = buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])), pb = buf(), rb = buf(); K.tex(0, NOISE(), true); K.tex(1, C.map);
@@ -13024,10 +13062,10 @@ function atlSokovia(map) {
     const cx = lerp(A[0], XC, op) + Math.sin(t * .097) * sh, cy = lerp(A[1], H * c[5], op) + Math.cos(t * .113) * sh, clip = [lerp(mr.left, 0, op), lerp(mr.top, 0, op), lerp(mr.width, W, op), lerp(mr.height, H, op)], pi = c[2] * Math.PI / 180, yw = c[3] * Math.PI / 180, sp = Math.sin(pi), cp = Math.cos(pi), sy = Math.sin(yw), cyw = Math.cos(yw), d = F / s;
     St = { clip, Fw: [sy * cp, -sp, -cyw * cp], Rt: [cyw, 0, sy], Up: [sy * sp, cp, -cyw * sp], cc: [cx - W / 2, cy - H / 2] }; St.Ro = [0, c[4], 0].map((x, i) => x - St.Fw[i] * d); const nr = Math.max(.3, d - 9), fr = d + 46; St.nf = [(fr + nr) / (fr - nr), -2 * fr * nr / (fr - nr)];
     const pr = P => { const D = P.map((x, i) => x - St.Ro[i]), z = D.reduce((a, x, i) => a + x * St.Fw[i], 0); return [cx + D.reduce((a, x, i) => a + x * St.Rt[i], 0) * F / z, cy - D.reduce((a, x, i) => a + x * St.Up[i], 0) * F / z, F / z]; };
-    const set = P => { P.use(); gl.uniform2f(P.u("R"), W, H); gl.uniform2f(P.u("Cc"), ...St.cc); gl.uniform2f(P.u("Nf"), ...St.nf); gl.uniform3f(P.u("Ro"), ...St.Ro); gl.uniform3f(P.u("Fw"), ...St.Fw); gl.uniform3f(P.u("Rt"), ...St.Rt); gl.uniform3f(P.u("Up"), ...St.Up); gl.uniform1f(P.u("Fc"), F); gl.uniform1f(P.u("T"), t / 1000); gl.uniform1i(P.u("N"), 0); };
+    const set = P => { P.use(); gl.uniform2f(P.u("R"), W, H); gl.uniform2f(P.u("Cc"), ...St.cc); gl.uniform2f(P.u("Nf"), ...St.nf); gl.uniform3f(P.u("Ro"), ...St.Ro); gl.uniform3f(P.u("Fw"), ...St.Fw); gl.uniform3f(P.u("Rt"), ...St.Rt); gl.uniform3f(P.u("Up"), ...St.Up); gl.uniform1f(P.u("Fc"), F); gl.uniform1f(P.u("T"), t / 1000); gl.uniform1i(P.u("N"), 0); gl.uniform1f(P.u("Lo"), Lo); }; let Lo = LT ? 1 : 0;
     const y = hy(t), broke = t > BREAK, li = seg(90 - c[2], .4, 6), ab = seg(t, HIT, HIT + 60) * (1 - seg(t, BREAK, BREAK + 260)), ck = seg(t, HIT + 60, BREAK + 40), core = seg(t, LIFT - 300, LIFT + 700) * (t > DROP ? .35 + .65 * Math.exp(-(t - DROP) / 120) : 1), lake = seg(t, BREAK + 620, BREAK + 1350);
     gl.viewport(0, 0, K.cv.width, K.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (li > 0) {
+    const solid = () => { if (li > 0) {
       const GF = [["a", 2]], ground = (wt, ex, yy) => { set(PG); bind(PG, qb, GF); const u = (n, v) => gl.uniform1f(PG.u(n), v), gr = E(seg(t, DIVE - 150, RING - 100)) * (1 - seg(t, BACK, BACK + 300)); gl.uniform1i(PG.u("G"), 1); gl.uniform1i(PG.u("M1"), 2); gl.uniform1i(PG.u("M2"), 3); u("Ex", ex); u("Yy", yy); u("Wt", wt); u("Ga", gr); u("Hl", y > .001 || broke ? 1 : 0); u("Sh", broke ? (1 - seg(t, BREAK, BREAK + 400)) * .4 : .9 * seg(y, 0, .5) / (1 + y * .55)); u("Lt", broke ? 0 : core * seg(y, .1, .8) * .55 + ab * .35); u("Rg", (1 - seg(t, LIFT + 300, LIFT + 1100)) + .75 * lake); u("Ru", t < RING ? -1 : 1.05 * E(seg(t, RING, LIFT - 60))); u("Li", li); const sv = new Float32Array(32); splash.slice(-8).forEach((o, i) => { const a = (t - o.t) / 650; if (a < 1) sv.set([o.x, o.z, a, Math.pow(1 - a, 1.6) * o.s], i * 4); }); gl.uniform4fv(PG.u("Sp[0]"), sv); gl.drawArrays(gl.TRIANGLES, 0, 6); };
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 8); ground(0, 60, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
       const BF = [["p", 3], ["m", 3], ["e", 4], ["k", 2]]; set(PB); gl.uniform1i(PB.u("G"), 1); const b = (n, v) => gl.uniform1f(PB.u(n), v); b("Gr", E(seg(t, DIVE - 100, RING + 50))); b("Sq", q); b("Ab", ab); b("Be", ab); b("Core", core); b("Cr", ck); b("Hot", 0); b("Ds", 0);
@@ -13035,9 +13073,9 @@ function atlSokovia(map) {
       bind(PB, vb, BF); b("Fl", 0); b("Cr", ck); b("Core", core); b("Ab", ab); b("Be", ab);
       C.pcs.forEach((o, i) => { if (o.d) return; const u = Math.max(0, t - o.at) / 1000; let O = [0, y, 0], M = I3; if (broke) { const y1 = hy(BREAK); O = [o.v[0] * u, y1 + o.v[1] * u - grav * u * u / 2, o.v[2] * u]; const f = Math.min(1, u * 2.2) * u; M = mat(o.w[0] * f, o.w[1] * f, o.w[2] * f); b("Hot", .01 + seg(u, 0, .1) * (1 - .75 * seg(u, .3, 1.0))); b("Ds", .72 * seg(u, .42, 1.15));
           if (O[1] + o.c[1] < -.05) { o.d = 1; const X = o.c[0] + O[0], Z = o.c[2] + O[2]; splash.push({ x: X, z: Z, t, s: .5 }); burst(12, t, () => { const a = Rn() * 6.28, v = .3 + Rn() * .9; return { x: X, y: .02, z: Z, vx: Math.cos(a) * v, vy: .8 + Rn() * 1.5, vz: Math.sin(a) * v, l: 500 + Rn() * 400 }; }); puffs.push({ x: X, y: .1, z: Z, vx: (Rn() - .5) * .3, vy: .25, r: .42, t, l: 900, a: .34 }); if (stage < 4) { stage = 4; haptic([70, 40, 120]); } return; }
-          if (u > 0 && Rn() < dt * 14) burst(1, t, () => ({ x: o.c[0] + O[0] + (Rn() - .5) * .3, y: o.c[1] + O[1] + (Rn() - .5) * .3, z: o.c[2] + O[2] + (Rn() - .5) * .3, vx: o.v[0] * .4, vy: 0, vz: o.v[2] * .4, c: [1, .62, .30], l: 420, s: .02 })); }
+          if (u > 0 && Lo < 2 && Rn() < dt * 14) burst(1, t, () => ({ x: o.c[0] + O[0] + (Rn() - .5) * .3, y: o.c[1] + O[1] + (Rn() - .5) * .3, z: o.c[2] + O[2] + (Rn() - .5) * .3, vx: o.v[0] * .4, vy: 0, vz: o.v[2] * .4, c: [1, .62, .30], l: 420, s: .02 })); }
         gl.uniformMatrix3fv(PB.u("M"), false, M); gl.uniform3f(PB.u("O"), ...O); gl.uniform3f(PB.u("Cn"), ...(broke ? o.c : [0, 0, 0])); gl.drawArrays(gl.TRIANGLES, o.from, o.n); });
-    }
+    } }; solid();
     // what's in the air: dust off the tear, rubble off the rock, his drones, light
     const V = [], pt = (P, col, a, size, type, ang = 0, sd = 0) => V.push(...P, ...col, a, size, type, ang, sd);
     if (stage < 1 && t > RING) { stage = 1; haptic([20, 30, 20, 30, 40]); }
@@ -13052,18 +13090,19 @@ function atlSokovia(map) {
     if (!broke && core > 0 && y > .05) { pt([0, y - .62, 0], [.22, .55, .95], .42 * core, 2.1, 3); }
     const tip = [C.tip[0], y + C.tip[1], C.tip[2]], base = [.02, y - .93, .05]; if (ab > 0) { pt(tip, [.55, .82, 1], .85 * ab, 1.15, 3); pt(base, [1, .74, .38], .85 * ab, 1.2, 3); }
     if (broke) { const u = (t - BREAK) / 1000, yb = hy(BREAK) - .15; if (u < .6) pt([0, yb, 0], [.62, .86, 1], .80 * Math.pow(1 - u / .6, 1.6), 2.6 + u * 2, 3); }
-    if (V.length) { set(PP); gl.uniform1f(PP.u("Dp"), q); bind(PP, pb, [["p", 3], ["c", 4], ["k", 4]]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STREAM_DRAW); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, V.length / 11); gl.depthMask(true); }
-    if (broke && t < BREAK + 900) { const u = (t - BREAK) / 900; set(PG); bind(PG, qb, [["a", 2]]); gl.uniform1i(PG.u("G"), 1); gl.uniform1f(PG.u("Ex"), 7); gl.uniform1f(PG.u("Yy"), hy(BREAK) - .1); gl.uniform1f(PG.u("Wt"), 2); gl.uniform1f(PG.u("Ru"), .4 + 5.6 * (1 - Math.pow(1 - u, 2.2))); gl.uniform1f(PG.u("Sh"), Math.pow(1 - u, 1.5)); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); }
-    if (ab > 0 && t < BREAK + 200) {   // the storm into the spire, the beam into the root of it
+    const light = () => { if (V.length) { set(PP); gl.uniform1f(PP.u("Dp"), q); bind(PP, pb, [["p", 3], ["c", 4], ["k", 4]]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STREAM_DRAW); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, V.length / 11); gl.depthMask(true); }
+    if (Lo !== 1 && broke && t < BREAK + 900) { const u = (t - BREAK) / 900; set(PG); bind(PG, qb, [["a", 2]]); gl.uniform1i(PG.u("G"), 1); gl.uniform1f(PG.u("Ex"), 7); gl.uniform1f(PG.u("Yy"), hy(BREAK) - .1); gl.uniform1f(PG.u("Wt"), 2); gl.uniform1f(PG.u("Ru"), .4 + 5.6 * (1 - Math.pow(1 - u, 2.2))); gl.uniform1f(PG.u("Sh"), Math.pow(1 - u, 1.5)); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); }
+    if (Lo !== 1 && ab > 0 && t < BREAK + 200) {   // the storm into the spire, the beam into the root of it
       const Q = [], rib = (L, w, col, a, w1 = w) => { const n = L.length, D = L.map((_, i) => { const A = L[Math.max(0, i - 1)], B = L[Math.min(n - 1, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [-(B[1] - A[1]) / l, (B[0] - A[0]) / l]; }), v = (i, s) => { const z = lerp(w, w1, i / (n - 1)); Q.push(L[i][0] + D[i][0] * s * z, L[i][1] + D[i][1] * s * z, s, a * (w1 < w ? 1 - i / n * .6 : 1), ...col, 1); }; for (let i = 0; i < n - 1; i++) { v(i, -1); v(i, 1); v(i + 1, 1); v(i, -1); v(i + 1, 1); v(i + 1, -1); } };
       const P0 = pr(tip), P1 = pr(base), sc = P0[2] / 160, jag = (A, B, n, am, seed) => { const h = i => { const r = Math.sin(seed * 91.7 + i * 57.31) * 43758.5; return r - Math.floor(r) - .5; }; let L = [A, B], z = am, q0 = 1; for (let o = 0; o < n; o++) { const M = [L[0]]; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = h(q0++) * z; M.push([(a[0] + b[0]) / 2 - (b[1] - a[1]) / l * e, (a[1] + b[1]) / 2 + (b[0] - a[0]) / l * e], b); } L = M; z *= .56; } return L; }, sk = 1 + Math.floor((t - HIT) / 110), ex = seg(t, HIT, HIT + 55);
       const top = [P0[0] - W * .16, -30], L = jag(top, P0, 6, 120 * sc, sk * .37), n = L.length, N1 = Math.max(2, Math.ceil(n * ex)); rib(L.slice(0, N1), 11 * sc, [.50, .78, 1], ab); [[.16, -110, 150, 3, 1], [.30, 120, 130, 5, 1], [.46, -84, 90, 7, .8], [.60, 90, 76, 9, .8], [.74, -56, 44, 11, .6]].forEach(([f, dx, dy, s, z]) => { const i = Math.round(f * n); if (i < N1) { const M = jag(L[i], [L[i][0] + dx * sc, L[i][1] + dy * sc], 4, 46 * sc, sk + s); rib(M, 7 * sc * z, [.45, .74, 1], ab * .75, 2 * sc); const m = M[9], M2 = jag(m, [m[0] + dx * .30 * sc, m[1] + dy * .75 * sc], 3, 24 * sc, sk + s * 2); rib(M2, 4 * sc * z, [.45, .74, 1], ab * .5, 1.4 * sc); } });
       const org = [P1[0] + 26 * sc, H + 40], be = seg(t, HIT - 0, HIT + 90), B2 = [lerp(org[0], P1[0], be), lerp(org[1], P1[1], be)]; rib([org, B2], (26 + Math.sin(t * .09) * 3) * sc, [1, .70, .30], ab); 
-      PR.use(); gl.uniform2f(PR.u("R"), W, H); bind(PR, rb, [["a", 4], ["c", 4]]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Q), gl.STREAM_DRAW); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, Q.length / 8); }
+      PR.use(); gl.uniform2f(PR.u("R"), W, H); gl.uniform1f(PR.u("Lo"), Lo); bind(PR, rb, [["a", 4], ["c", 4]]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Q), gl.STREAM_DRAW); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, Q.length / 8); } }; light();
     // one picture: the map under it, the city on it, shown through however much of the screen the Atlas has opened to
     g.clearRect(0, 0, W, innerHeight); g.save(); const fa = Math.min(1, t / 140) * (1 - seg(t, T - 150, T)); g.globalAlpha = 1; g.beginPath(); g.rect(...clip); g.clip(); if (li < 1) draw2(t, k, cx, cy, li); if (li > 0) g.drawImage(K.cv, 0, 0, W, H); g.restore();
+    if (LT) { LT.g.clearRect(0, 0, W, innerHeight); if (li > 0 && t > DIVE - 200 && t < BACK + 400) { Lo = 2; gl.clear(gl.COLOR_BUFFER_BIT); solid(); light(); LT.g.save(); LT.g.beginPath(); LT.g.rect(...clip); LT.g.clip(); LT.g.drawImage(K.cv, 0, 0, W, H); LT.g.restore(); Lo = 1; } LT.cv.style.opacity = fa; }
     if (op < 1 && op > 0) { g.strokeStyle = "rgba(125,198,255,.55)"; g.lineWidth = 1; g.beginPath(); [clip[1] - .5, clip[1] + clip[3] + .5].forEach(yy => { g.moveTo(clip[0], yy); g.lineTo(clip[0] + clip[2], yy); }); g.globalAlpha = Math.sin(op * Math.PI); g.stroke(); g.globalAlpha = 1; } cv.style.opacity = fa;
-  }, () => { [cv, lock].forEach(o => o.remove()); K.free(); atlFxOn = false; found("sokovia"); });
+  }, () => { [cv, lock, LT && LT.cv].forEach(o => o && o.remove()); K.free(); atlFxOn = false; found("sokovia"); });
 }
 // the map you're looking at, painted anywhere at any size: k pixels to a map unit, its corner at ox, oy, lines lw wide
 function atlPaint(x, k, ox, oy, lw, f = 1) {
@@ -16275,10 +16314,10 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     }, clean);
   }
 
-  /* ---------- Damage Control's page: You break it (owner, 27 December 2026: "It does need an egg though"). Hold anywhere and the page gives way under your finger: it cracks, and
+  /* ---------- the field reports' page: Department of Damage Control (owner, 27 December 2026: "It does need an egg though"). Hold anywhere and the page gives way under your finger: it cracks, and
      everything on it comes off and lands in a heap. Then Damage Control turns up, three of the white Stark drones they fly in Ms. Marvel, with the three green lasers they carry (drawn from
-     Josh Nizzi's designs for Far From Home): they go over the wreck, put every piece back where it was, weld the cracks shut, and write you up. The report is a real one, with the next
-     number in their register ---------- */
+     Josh Nizzi's designs for Far From Home): they go over the wreck, put every piece back where it was, weld the cracks shut, and go (owner, 29 December 2026: "cut the beat where it
+     reveals the incident report for this page") ---------- */
   const DRONE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R; uniform vec3 A; uniform float G;
   float h2(vec2 i){ return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453); } float n1(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
   mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
@@ -16371,13 +16410,13 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     return { B, add(b) { let ar = 0, I = 0; b.V.forEach((p, i) => { const q = b.V[(i + 1) % b.V.length], c = Math.abs(cr(p, q)); ar += c / 2; I += c * (p[0] * p[0] + p[0] * q[0] + q[0] * q[0] + p[1] * p[1] + p[1] * q[1] + q[1] * q[1]) / 12; }); b.im = 1 / ar; b.ii = 1 / Math.max(I, ar * 30); b.r = Math.max(...b.V.map(p => Math.hypot(...p))); b.sl = 0; world(b); B.push(b); },
       take(b) { const i = B.indexOf(b); if (i >= 0) B.splice(i, 1); B.forEach(q => { if (q.g === b.g && Math.abs(q.x - b.x) < q.r + b.r + 20) q.sl = 0; }); }, go(dt) { let n = Math.max(1, Math.min(6, Math.round(dt * 120))); const h = Math.min(dt / n, 1 / 90); while (n--) step(h); } };
   }
-  function breakIt(X, Y) {
+  function breakIt(X, Y) { const DCW = window.fxRubble && fxRubble();   // a theme breaks its own materials
     const V0 = view(), X0 = V0.l, W = V0.r, PW = W - X0, H = V0.b, dp = Math.min(2, window.devicePixelRatio || 1), U = Math.min(1.25, Math.max(.8, Math.min(W, H) / 432)), DK = 2, KD = glKit(3 * 190 * U * DK, 330 * U * .8 * DK, FXVERT, DRONE_FRAG); if (!KD) { found("cleanup"); return; }
     const end = stage(), seg = (t, a, b) => cl((t - a) / (b - a)), SM = x => (x = cl(x), x * x * x * (x * (6 * x - 15) + 10)), oE = x => 1 - Math.pow(1 - cl(x), 3);
     /* ---- the page as it stands, the same page with nothing on it, and every piece cut out of the one so it leaves the other */
     sheetOf = cp; const full = pageSheet(innerWidth, innerHeight, dp, false), bare = pageSheet(innerWidth, innerHeight, dp, false, null, "bare"); sheetOf = null;
     const base = document.createElement("canvas"); base.width = full.width; base.height = full.height; const bq = base.getContext("2d"); bq.drawImage(full, 0, 0);
-    const patch = (src, P, m) => { bq.save(); bq.setTransform(dp, 0, 0, dp, 0, 0); bq.beginPath(); if (P.rect) bq.rect(P.rect[0], P.rect[1], P.rect[2], P.rect[3]); else { const cx = P.x, cy = P.y; P.V.forEach(([x, y], i) => { const l = Math.hypot(x, y) || 1; bq[i ? "lineTo" : "moveTo"](cx + x + x / l * m, cy + y + y / l * m); }); bq.closePath(); } bq.clip(); bq.setTransform(1, 0, 0, 1, 0, 0); bq.drawImage(src, 0, 0); bq.restore(); };
+    const patch = (src, P, m, q = bq) => { q.save(); q.setTransform(dp, 0, 0, dp, 0, 0); q.beginPath(); if (P.rect) q.rect(P.rect[0], P.rect[1], P.rect[2], P.rect[3]); else { const cx = P.x, cy = P.y; P.V.forEach(([x, y], i) => { const l = Math.hypot(x, y) || 1; q[i ? "lineTo" : "moveTo"](cx + x + x / l * m, cy + y + y / l * m); }); q.closePath(); } q.clip(); q.setTransform(1, 0, 0, 1, 0, 0); q.drawImage(src, 0, 0); q.restore(); if (P.bits) P.bits.forEach(b => patch(src, { rect: b }, 0, q)); };
     const pcs = [], strays = [], far = (x, y) => Math.hypot(x - X, y - Y), vis = r => r.width > 1 && r.height > 1 && r.bottom > 4 && r.top < H - 4 && r.right > X0 + 4 && r.left < W - 4;
     const centre = P => { let a = 0, x = 0, y = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], c = p[0] * q[1] - p[1] * q[0]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; }); return [x / (3 * a), y / (3 * a), Math.abs(a / 2)]; };
     // the part of an outline on one side of a line
@@ -16385,7 +16424,7 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     // one piece: P its outline on the page, th how thick it is. box: cut out as it is; otherwise only the letters, lifted off the paper
     const cut = (P, th, box, rad, r0, o = {}) => { [[0, 0, 0, -1], [0, H, 0, 1], [X0, 0, -1, 0], [W, 0, 1, 0]].forEach(([x, y, nx, ny]) => { if (P.length > 2) P = side(P, x, y, nx, ny); }); if (P.length < 3) return; const [cx, cy, ar] = centre(P); if (ar < 12) return; const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1, w = Math.ceil(Math.max(...xs)) + 1 - x0, h = Math.ceil(Math.max(...ys)) + 1 - y0, [c, q] = sheet(w, h, dp), V = P.map(p => [p[0] - cx, p[1] - cy]);
       q.translate(-x0, -y0); if (box) { q.beginPath(); q.roundRect ? q.roundRect(r0.left, r0.top, r0.width, r0.height, rad) : q.rect(r0.left, r0.top, r0.width, r0.height); q.clip(); q.beginPath(); P.forEach((p, i) => q[i ? "lineTo" : "moveTo"](...p)); q.closePath(); q.clip(); q.drawImage(full, 0, 0, innerWidth, innerHeight); }
-      else { const a = Math.round(x0 * dp), b = Math.round(y0 * dp), F = full.getContext("2d").getImageData(a, b, c.width, c.height), E = bare.getContext("2d").getImageData(a, b, c.width, c.height), f = F.data, e = E.data; for (let i = 0; i < f.length; i += 4) { let al = 0; for (let j = 0; j < 3; j++) { const d = f[i + j] - e[i + j]; al = Math.max(al, d > 0 ? d / (255 - e[i + j]) : d < 0 ? -d / e[i + j] : 0); } if (al < .02) { f[i + 3] = 0; continue; } al = Math.min(1, al * 1.0); for (let j = 0; j < 3; j++) f[i + j] = (f[i + j] - e[i + j] * (1 - al)) / al; f[i + 3] = al * 255; } c.getContext("2d").putImageData(F, 0, 0); }
+      else { const a = Math.round(x0 * dp), b = Math.round(y0 * dp), F = (o.src || full).getContext("2d").getImageData(a, b, c.width, c.height), E = bare.getContext("2d").getImageData(a, b, c.width, c.height), f = F.data, e = E.data; for (let i = 0; i < f.length; i += 4) { let al = 0; for (let j = 0; j < 3; j++) { const d = f[i + j] - e[i + j]; al = Math.max(al, d > 0 ? d / (255 - e[i + j]) : d < 0 ? -d / e[i + j] : 0); } if (al < .02) { f[i + 3] = 0; continue; } al = Math.min(1, al * 1.0); for (let j = 0; j < 3; j++) f[i + j] = (f[i + j] - e[i + j] * (1 - al)) / al; f[i + 3] = al * 255; } c.getContext("2d").putImageData(F, 0, 0); }
       const m = 14, [sc, sq] = sheet(w + 2 * m, h + 2 * m, 1); sq.shadowColor = "rgba(0,0,0,.9)"; sq.shadowBlur = 11; sq.shadowOffsetX = 999; if (box) { sq.beginPath(); V.forEach((p, i) => sq[i ? "lineTo" : "moveTo"](p[0] + cx - x0 + m - 999, p[1] + cy - y0 + m)); sq.fill(); } else sq.drawImage(c, m - 999, m, w, h);
       const p = { V, x: cx, y: cy, a: 0, hx: cx, hy: cy, ox: x0 - cx, oy: y0 - cy, sw: w, sh: h, c, sc, m, th, box, ar, tx: 0, ty: 0, vtx: 0, vty: 0, z: 0, vz: 0, st: 0, ...o }; if (!box) p.rect = o.rect || [x0, y0 - 6, w, h + 12]; pcs.push(p); return p; };
     const R4 = r => [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]], RR = (r, q, n) => { const o = []; [[r.right - q, r.top + q, -1.5708], [r.right - q, r.bottom - q, 0], [r.left + q, r.bottom - q, 1.5708], [r.left + q, r.top + q, 3.1416]].forEach(([x, y, a]) => { for (let i = 0; i <= n; i++) o.push([x + Math.cos(a + i / n * 1.5708) * q, y + Math.sin(a + i / n * 1.5708) * q]); }); return o; }, slice = (P, x, y, nx, ny) => [side(P, x, y, nx, ny), side(P, x, y, -nx, -ny)].filter(q => q.length > 2 && centre(q)[2] > 60);
@@ -16401,17 +16440,22 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     // the reports break: the one under your finger into a handful, the others in two or three
     v.querySelectorAll(".dc-row, .cp-card").forEach(e => { const r = shift(e.getBoundingClientRect()); if (!vis(r)) return; const mine = Y > r.top - 6 && Y < r.bottom + 6; let L = [RR(r, radOf(e), 2)]; const cutBy = (x, y, a) => { L = L.flatMap(P => slice(P, x, y, Math.cos(a), Math.sin(a))); };
       if (mine) [.25, 1.25, 2.3].forEach(a => cutBy(Math.max(r.left + 20, Math.min(r.right - 20, X)), Math.max(r.top + 14, Math.min(r.bottom - 14, Y)), a + rnd(-.18, .18))); else { cutBy(r.left + r.width * rnd(.28, .42), r.top + r.height * .5, rnd(-.5, .5)); if (Math.random() < .75) cutBy(r.left + r.width * rnd(.62, .78), r.top + r.height * .5, rnd(-.5, .5)); } L.forEach(P => cut(P, 7, true, radOf(e), r, { card: 1 })); });
-    /* ---- the report they'll file on you: one of their own rows, with the next number in this register */
-    const rep = (() => { const no = Object.values(DC_NO).filter(n => n.startsWith(DC_TAB[repUni] || "ST")).sort().pop() || "ST-000", nx = no.slice(0, 3) + String(+no.slice(3) + 1).padStart(3, "0"), who = state.codename ? asAgent(state.codename) : "", w = document.createElement("div"); w.style.cssText = `position:fixed;left:16px;top:20px;width:${Math.min(400, PW - 32)}px;z-index:-1`; w.innerHTML = `<div class="dc-row" style="margin:0"><span class="no">Case<br>${nx}</span><span><b>The Fall of This Page</b><small>${who ? "This datapad, " + esc(who) : "This datapad"}</small></span><em>Rogue agent</em></div>`; v.appendChild(w); const e = w.firstElementChild, r = e.getBoundingClientRect(), [c, q] = sheet(r.width, r.height, dp * 1.25); q.translate(-r.left, -r.top); paint(q, e); const cs = getComputedStyle(e); q.beginPath(); q.roundRect ? q.roundRect(r.left, r.top, r.width, r.height, 10) : q.rect(r.left, r.top, r.width, r.height); q.clip(); q.fillStyle = "#6DBB8A"; q.fillRect(r.left, r.top, 4, r.height); w.remove(); return { c, w: r.width, h: r.height }; })();
+    // whatever's still up once all of that is gone (the line under the tabs, an arrow, the edge of a button): a sliver goes with the piece it belongs to, the rest comes down by itself (owner, 30 December 2026: "The damage control had a leftover line that didn't fall")
+    { const lo = document.createElement("canvas"); lo.width = full.width; lo.height = full.height; const lq = lo.getContext("2d"); lq.drawImage(full, 0, 0); pcs.concat(strays, whole || []).forEach(p => patch(bare, p, 1.2, lq));
+      const w = Math.floor(W), h = Math.floor(H), x0 = Math.ceil(X0), px = c => { const [, q] = sheet(w, h, 1); q.drawImage(c, 0, 0, innerWidth, innerHeight); return q.getImageData(0, 0, w, h).data; }, A = px(lo), B = px(bare), M = new Uint8Array(w * h), box = p => [p.hx + p.ox, p.hy + p.oy, p.hx + p.ox + p.sw, p.hy + p.oy + p.sh];
+      for (let y = 0; y < h; y++) for (let x = x0; x < w; x++) { const i = (y * w + x) * 4; if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 15) M[y * w + x] = 1; }
+      const own = pcs.slice(); for (let k = 0; k < M.length; k++) { if (M[k] !== 1) continue; M[k] = 2; const Q = [k]; let l = w, t = h, r = 0, b = 0; while (Q.length) { const c = Q.pop(), cx = c % w, cy = c / w | 0; l = Math.min(l, cx); r = Math.max(r, cx); t = Math.min(t, cy); b = Math.max(b, cy); for (let y = Math.max(0, cy - 3); y <= Math.min(h - 1, cy + 3); y++) for (let x = Math.max(x0, cx - 3); x <= Math.min(w - 1, cx + 3); x++) if (M[y * w + x] === 1) { M[y * w + x] = 2; Q.push(y * w + x); } }
+        const R = [l - 1, t - 1, r - l + 3, b - t + 3], near = own.map(p => { const c = box(p); return [Math.max(c[0] - l, r + 1 - c[2], c[1] - t, b + 1 - c[3]), p]; }).sort((a, b) => a[0] - b[0])[0], big = r - l > 38 || r - l > 3 && b - t > 3;
+        if (near && (near[0] < 5 || !big)) { (near[1].bits = near[1].bits || []).push(R); continue; } cut([[R[0], R[1]], [R[0] + R[2], R[1]], [R[0] + R[2], R[1] + R[3]], [R[0], R[1] + R[3]]], 1, false, 0, null, { rect: R, src: lo, V2: b - t < 8 && r - l > 38 ? 1 : 0, late: 1 }); } }
     /* ---- the cracks: out from the finger, forking, with a ring or two between them where it caved in */
     const cracks = [], ray = (x, y, a, L, w, d0, dep) => { const P = [[x, y, d0]]; let l = 0; while (l < L) { const s = rnd(9, 24); a += rnd(-.42, .42); x += Math.cos(a) * s; y += Math.sin(a) * s; l += s; P.push([x, y, d0 + l]); if (dep < 2 && l > 26 && Math.random() < .30) ray(x, y, a + (Math.random() < .5 ? -1 : 1) * rnd(.45, 1), (L - l) * rnd(.35, .7), w * .6, d0 + l, dep + 1); } cracks.push({ P, w, L: d0 + l, d0, main: !dep }); };
     const N = 9, a0 = rnd(0, 6), hub = []; for (let i = 0; i < N; i++) { const a = a0 + i / N * 6.283 + rnd(-.2, .2), r = rnd(9, 16) * U; hub.push([X + Math.cos(a) * r, Y + Math.sin(a) * r, a]); ray(X + Math.cos(a) * r * .7, Y + Math.sin(a) * r * .7, a, rnd(90, 260) * U, 2.6, 0, 0); } [34, 66].forEach((r, k) => { for (let i = 0; i < N; i++) if (Math.random() < .72 - k * .25) { const a = hub[i][2], b = hub[(i + 1) % N][2] + (i === N - 1 ? 6.283 : 0), r1 = r * U * rnd(.8, 1.15), r2 = r * U * rnd(.8, 1.15); cracks.push({ P: [[X + Math.cos(a) * r1, Y + Math.sin(a) * r1, r], [X + Math.cos((a + b) / 2) * (r1 + r2) * .46, Y + Math.sin((a + b) / 2) * (r1 + r2) * .46, r + 8], [X + Math.cos(b) * r2, Y + Math.sin(b) * r2, r + 16]], w: 1.2, L: r + 16, d0: r }); } });
     const LMAX = Math.max(...cracks.map(c => c.L)), crumbs = Array.from({ length: 80 }, () => { const c = cracks[Math.random() * cracks.length | 0], p = c.P[Math.random() * c.P.length | 0], a = rnd(0, 6.3); return { x: p[0], y: p[1], hx: p[0], hy: p[1], d: p[2], vx: Math.cos(a) * rnd(40, 330), vy: Math.sin(a) * rnd(40, 260) - 170, a, w: rnd(-14, 14), r: rnd(1.1, 3.4), fl: H - rnd(1, 26), k: rnd(.35, .8), s: 0 }; });
     /* ---- the clock */
-    const { cv, g } = fxCanvas(98), PF = puffSprite("150,170,196"), GR = puffSprite("108,246,78"), WH = puffSprite("232,255,218"), dust = [], welds = [];
+    const { cv, g } = fxCanvas(98), PF = puffSprite(DCW ? DCW.dust : "150,170,196"), GR = puffSprite("108,246,78"), WH = puffSprite("232,255,218"), dust = [], welds = [];
     const RB = rubble(W, H, (c, v0) => { const b = c.b; if (c.a.im !== 0 || !b.box || (b.dusty || 0) > 2) return; b.dusty = (b.dusty || 0) + 1; for (let i = 0; i < 3; i++) dust.push({ x: c.p[0] + rnd(-14, 14), y: H - 3, vx: rnd(-90, 90), vy: -rnd(8, 70), r: rnd(10, 24), t: 0, l: rnd(.7, 1.5), k: Math.min(1, v0 / 900) }); if (now > thud) { thud = now + 90; haptic(Math.min(26, v0 / 40)); } });
     let now = 0, thud = 0, got = false, done = false, phase = 0, t2 = 1e9, slow = 0, gk = DK, fr = 0; const straggler = title.length > 4 ? title[title.length - 1] : null, LAST = 1980;
-    pcs.forEach((p, i) => { p.t0 = 50 + far(p.hx, p.hy) / 2.1 + rnd(0, 70); p.g = p.card ? i % 2 : p.box && p.ar > 6000 ? 0 : 1; if (p.V2) p.g = 2; });
+    pcs.forEach((p, i) => { p.t0 = 50 + far(p.hx, p.hy) / 2.1 + rnd(0, 70); if (p.late) p.t0 += 150; p.g = p.card ? i % 2 : p.box && p.ar > 6000 ? 0 : 1; if (p.V2) p.g = 2; });
     const loose = p => { p.st = 1; patch(bare, p, 1.2); const d = Math.max(30, far(p.hx, p.hy)), k = Math.pow(Math.max(.12, 1 - d / (H * 1.1)), 1.4), ux = (p.hx - X) / d, uy = (p.hy - Y) / d; p.vx = ux * 620 * k + rnd(-60, 60); p.vy = uy * 420 * k - rnd(60, 240); p.w = (rnd(-1, 1) + ux * uy) * (p.ar > 9000 ? 2.2 : 5); p.vz = 260 + 620 * k; p.vtx = rnd(-7, 7); p.vty = rnd(-7, 7); RB.add(p); };
     haptic([40, 20, 70]);
     /* ---- the drones. Each leans into where it's going; the three lamps under it are where its lasers start */
@@ -16422,7 +16466,7 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     const outline = (p, q) => { q.beginPath(); p.V.forEach(([x, y], i) => q[i ? "lineTo" : "moveTo"](x, y)); q.closePath(); };
     // a loose piece: turned, tipped a little toward or away from you, as thick as it is, with its shadow on the page behind
     const put = (p, lit) => { const z = Math.max(0, p.z), sc = 1 + z / 900, kx = Math.cos(p.ty) * sc, ky = Math.cos(p.tx) * sc, dx = Math.sin(p.ty) * p.th, dy = Math.sin(p.tx) * p.th + p.th * .42; g.save(); g.translate(p.x + 3 + z * .16, p.y + 6 + z * .34); g.scale(kx, ky); g.rotate(p.a); g.globalAlpha = p.box ? .62 : .5; g.drawImage(p.sc, p.ox - p.m, p.oy - p.m, p.sw + 2 * p.m, p.sh + 2 * p.m); g.restore();
-      if (p.box) { const sd = p.side || ["#1B2B2E", "#3E5F58"]; g.fillStyle = sd[0]; for (let i = Math.ceil(p.th / 1.2); i > 0; i--) { const u = i * 1.2 / p.th; g.save(); g.translate(p.x + dx * u, p.y + dy * u); g.scale(kx, ky); g.rotate(p.a); if (i === 1) g.fillStyle = sd[1]; outline(p, g); g.fill(); g.restore(); } } else { g.save(); g.globalAlpha = .35; g.translate(p.x + dx * .6, p.y + dy * .6); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); g.restore(); }
+      if (p.box) { const sd = DCW ? DCW.side : p.side || ["#1B2B2E", "#3E5F58"]; g.fillStyle = sd[0]; for (let i = Math.ceil(p.th / 1.2); i > 0; i--) { const u = i * 1.2 / p.th; g.save(); g.translate(p.x + dx * u, p.y + dy * u); g.scale(kx, ky); g.rotate(p.a); if (i === 1) g.fillStyle = sd[1]; outline(p, g); g.fill(); g.restore(); } } else { g.save(); g.globalAlpha = .35; g.translate(p.x + dx * .6, p.y + dy * .6); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); g.restore(); }
       g.save(); g.translate(p.x, p.y); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); if (p.box) { const s = Math.sin(p.tx) * .55 - Math.sin(p.ty) * .4 - Math.sin(p.a) * .10; outline(p, g); g.fillStyle = s > 0 ? `rgba(200,225,255,${Math.min(.35, s * .4)})` : `rgba(0,0,0,${Math.min(.5, -s * .6)})`; g.fill(); g.lineWidth = 1; g.strokeStyle = "rgba(190,215,230,.20)"; g.stroke(); } if (lit) { g.globalCompositeOperation = "lighter"; if (p.box) { outline(p, g); g.lineWidth = 1.5; g.strokeStyle = `rgba(122,250,96,${.62 * lit})`; g.stroke(); g.fillStyle = `rgba(80,215,70,${.08 * lit})`; g.fill(); } else halo(p, .42 * lit); } g.restore(); };
     const drawCracks = (grow, shut) => { if (grow <= 0 || shut >= 1) return; const lim = LMAX * (1 - shut), run = (c, f) => { const L = Math.min(c.d0 + (c.L - c.d0) * 1, LMAX * grow, lim); if (L <= c.d0) return null; f.beginPath(); f.moveTo(c.P[0][0], c.P[0][1]); let e = c.P[0]; for (let i = 1; i < c.P.length; i++) { const p = c.P[i], q = c.P[i - 1]; if (p[2] <= L) { f.lineTo(p[0], p[1]); e = p; } else { const k = (L - q[2]) / (p[2] - q[2]); e = [q[0] + (p[0] - q[0]) * k, q[1] + (p[1] - q[1]) * k]; f.lineTo(...e); break; } } return [e, L >= c.L]; };
       g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.save(); g.translate(.9, 1.1); g.strokeStyle = "rgba(140,175,205,.30)"; cracks.forEach(c => { g.lineWidth = c.w * U; if (run(c, g)) g.stroke(); }); g.restore(); g.strokeStyle = "#010307"; cracks.forEach(c => { g.lineWidth = c.w * U; if (run(c, g)) g.stroke(); });
@@ -16436,9 +16480,9 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
       if (RB.B.length) RB.go(dt); pcs.forEach(p => { if (p.st !== 1) return; p.z += p.vz * dt; p.vz -= 3300 * dt; if (p.z < 0) { p.z = 0; p.vz = 0; } const k = p.sl > 4 || p.z <= 0 ? 90 : 14, f = p.z <= 0 ? 13 : 2; p.vtx += (-p.tx * k - p.vtx * f) * dt; p.vty += (-p.ty * k - p.vty * f) * dt; p.tx += p.vtx * dt; p.ty += p.vty * dt; });
       g.clearRect(0, 0, innerWidth, innerHeight); g.save(); g.beginPath(); g.rect(X0, 0, PW, H); g.clip(); g.drawImage(base, 0, 0, innerWidth, innerHeight); drawCracks(oE(t / 230), shut);
       /* they come in, look it over, and get on with it */
-      const E2 = t - t2, wr = E2 > 0, OUTT = 4250, away = wr ? Math.max(0, E2 - OUTT + 750) / 1000 : 0; D.forEach(d => { const T0 = IN + [0, 170, 300][d.i], on = t > T0; let tx = d.home[0], ty = d.home[1]; if (!on) return; if (t < PICK) tx += Math.sin((t - SCAN) / 260 + d.ph) * 10 * seg(t, SCAN, SCAN + 100); else if (!wr) { const js = d.beams.map(b => b.job).filter(Boolean); if (js.length) { const mx = js.reduce((s, j) => s + j.L[0].hx, 0) / js.length; tx = mix(d.home[0], mx, .42); } ty = d.home[1] - H * .10 * (1 - left / pcs.length); } else if (!d.i) { tx = X0 + PW / 2; ty = H * .335; } else { tx = X0 + PW * (d.i === 1 ? .15 : .85); ty = H * .155; }
-        if (away) ty -= 2600 * away * away; const K = away ? 60 : 26, F = away ? 14 : 8.4; d.vx += ((tx - d.x) * K - d.vx * F) * dt; d.vy += ((ty - d.y) * K - d.vy * F) * dt; d.x += d.vx * dt; d.y += d.vy * dt; const big = !d.i && wr ? SM(seg(E2, 0, 650)) : 0; d.big = big; d.cw = 190 * U * d.s * (1 + .42 * big * (d.i ? 0 : 1)) * (1 - .10 * (d.i ? SM(seg(E2, 0, 650)) : 0)); d.sy = d.y + Math.sin(t / 430 + d.ph) * 3.5;
-        const look = big; d.yaw += ((cl(Math.abs(d.vx) / 500) * Math.sign(-d.vx) * .55 + (d.i ? (d.i === 1 ? -.30 : .30) * (1 - .2 * look) : 0) + Math.sin(t / 900 + d.ph) * .05) - d.yaw) * Math.min(1, dt * 7); d.nod += ((mix(.36, .10, look) + d.vy / 1500 + (away ? .5 * Math.min(1, away * 2) : 0)) - d.nod) * Math.min(1, dt * 7); d.tip += (Math.max(-.5, Math.min(.5, d.vx / 900)) - d.tip) * Math.min(1, dt * 8); });
+      const wr = t > t2; D.forEach(d => { const away = wr ? Math.max(0, t - t2 - 260 - [0, 110, 200][d.i]) / 1000 : 0; const T0 = IN + [0, 170, 300][d.i], on = t > T0; let tx = d.home[0], ty = d.home[1]; if (!on) return; if (t < PICK) tx += Math.sin((t - SCAN) / 260 + d.ph) * 10 * seg(t, SCAN, SCAN + 100); else if (!wr) { const js = d.beams.map(b => b.job).filter(Boolean); if (js.length) { const mx = js.reduce((s, j) => s + j.L[0].hx, 0) / js.length; tx = mix(d.home[0], mx, .42); } ty = d.home[1] - H * .10 * (1 - left / pcs.length); } else ty = d.home[1] - H * .10;
+        if (away) ty -= 2600 * away * away; const K = away ? 60 : 26, F = away ? 14 : 8.4; d.vx += ((tx - d.x) * K - d.vx * F) * dt; d.vy += ((ty - d.y) * K - d.vy * F) * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.cw = 190 * U * d.s; d.sy = d.y + Math.sin(t / 430 + d.ph) * 3.5;
+        d.yaw += ((cl(Math.abs(d.vx) / 500) * Math.sign(-d.vx) * .55 + (d.i ? (d.i === 1 ? -.30 : .30) : 0) + Math.sin(t / 900 + d.ph) * .05) - d.yaw) * Math.min(1, dt * 7); d.nod += ((.36 + d.vy / 1500 + (away ? .5 * Math.min(1, away * 2) : 0)) - d.nod) * Math.min(1, dt * 7); d.tip += (Math.max(-.5, Math.min(.5, d.vx / 900)) - d.tip) * Math.min(1, dt * 8); });
       if (t > PICK && !queue) { queue = pcs.slice().sort((a, b) => a.y - b.y); RB.B.forEach(b => { b.dusty = 9; }); }
       if (queue) { D.forEach(d => d.beams.forEach(b => { if (b.job || !queue.length || t < PICK + b.j * 90 + d.i * 60) return; let bi = 0, bs = 1e9; for (let i = 0; i < Math.min(queue.length, 9); i++) { const p = queue[i], s = Math.abs(p.x - d.x) * .5 + Math.abs(p.hx - d.x) * .3 + i * 26; if (s < bs) { bs = s; bi = i; } } const L = queue.splice(bi, 1); if (!L[0].box) for (let i = 0; i < queue.length && L.length < 3; i++) if (!queue[i].box && Math.hypot(queue[i].x - L[0].x, queue[i].y - L[0].y) < 90) L.push(...queue.splice(i--, 1)); L.forEach((p, i) => { RB.take(p); p.st = 2; p.f = [p.x, p.y, Math.atan2(Math.sin(p.a), Math.cos(p.a)), p.tx, p.ty]; p.d0 = t + i * 55; p.dl = 430 + Math.min(320, Math.hypot(p.x - p.hx, p.y - p.hy) * .42); p.wob = rnd(-1, 1); }); b.job = { L, t0: t }; }));
         D.forEach(d => d.beams.forEach(b => { const j = b.job; if (!j) return; j.L = j.L.filter(p => { const u = (t - p.d0) / p.dl; if (u >= 1) { p.st = 3; p.x = p.hx; p.y = p.hy; p.a = 0; patch(full, p, 1.2); welds.push({ p, t }); left--; if (!left) { bq.setTransform(1, 0, 0, 1, 0, 0); bq.drawImage(full, 0, 0); } if (left % 4 === 0) haptic(6); return false; } const e = SM(Math.max(0, u)), n = Math.sin(Math.PI * cl(u)); p.x = mix(p.f[0], p.hx, e); p.y = mix(p.f[1], p.hy, e) - n * 26; p.a = p.f[2] * (1 - e) + p.wob * .10 * n; p.tx = p.f[3] * (1 - e) + .35 * n * p.wob; p.ty = p.f[4] * (1 - e) - .30 * n * p.wob; p.z = 60 * n; return true; }); if (!j.L.length) b.job = null; }));
@@ -16451,19 +16495,14 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
       // green light on the top edge before you see them, and under each of them while they work
       const glow = seg(t, IN - 260, IN + 200) * (1 - seg(t, IN + 500, IN + 1000)); if (glow > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = .34 * glow; g.drawImage(GR, X0 + PW * .1, -150 * U, PW * .8, 300 * U); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
       pcs.forEach(p => { if (p.st === 2) put(p, Math.min(1, (t - p.d0) / 90)); }); for (let i = welds.length - 1; i >= 0; i--) { const w = welds[i], u = (t - w.t) / 340; if (u >= 1) { welds.splice(i, 1); continue; } g.save(); g.globalCompositeOperation = "lighter"; g.translate(w.p.hx, w.p.hy); if (w.p.box) { outline(w.p, g); g.lineWidth = 1.4; g.strokeStyle = `rgba(122,250,96,${.7 * (1 - u) * (1 - u)})`; g.stroke(); } else halo(w.p, .4 * (1 - u) * (1 - u)); g.restore(); }
-      if (wr) { g.globalAlpha = .58 * SM(seg(E2, 0, 600)) * (1 - SM(seg(E2, OUTT - 550, OUTT + 50))); g.fillStyle = "#050912"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-      /* the report */
-      const d0 = D[0], WR0 = 720, WR1 = 1500, cy = H * .335 + 158 * U + rep.h / 2, wy = away ? d0.y - H * .335 : 0, rk = seg(E2, WR0, WR1), rx = X0 + PW / 2 - rep.w / 2, ry = cy - rep.h / 2 + wy + (rk > 0 ? Math.sin(t / 520) * 1.6 : 0);
-      if (rk > 0) { const xx = rep.w * rk; g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 26; g.shadowOffsetY = 12; if (rk >= 1) { g.fillStyle = "#0E1524"; g.beginPath(); g.roundRect ? g.roundRect(rx + 1, ry + 1, rep.w - 2, rep.h - 2, 10) : g.rect(rx, ry, rep.w, rep.h); g.fill(); } g.restore(); g.save(); g.beginPath(); g.rect(rx - 2, ry - 2, xx + 2, rep.h + 4); g.clip(); g.drawImage(rep.c, rx, ry, rep.w, rep.h); g.restore(); if (rk < 1) { g.save(); g.globalCompositeOperation = "lighter"; const z = g.createLinearGradient(rx + xx - 46, 0, rx + xx, 0); z.addColorStop(0, "rgba(104,248,80,0)"); z.addColorStop(1, "rgba(104,248,80,.42)"); g.fillStyle = z; g.fillRect(rx + xx - Math.min(46, xx), ry, Math.min(46, xx), rep.h); g.restore(); } }
       /* the drones over everything, each with a soft shadow on the page; then the lasers */
       const gl = KD.gl; D.forEach(d => { if (!d.cw || d.sy < -d.cw) return; g.globalAlpha = .55; g.drawImage(SHD, d.x - d.cw * .55 + 8, d.sy - d.cw * .30 + 34 * U, d.cw * 1.1, d.cw * .72); g.globalAlpha = 1; });
       const cells = []; let cx = 0; gl.clearColor(0, 0, 0, 0); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); D.forEach(d => { if (!d.cw || d.sy < -d.cw * .6) return; const w = Math.min(Math.round(d.cw * gk), KD.cv.width - cx), h = Math.min(Math.round(w * .84), KD.cv.height); gl.viewport(cx, 0, w, h); gl.uniform2f(KD.main.u("R"), w, h); gl.uniform3f(KD.main.u("A"), d.yaw, d.nod, d.tip); gl.uniform1f(KD.main.u("G"), .55 + .45 * seg(t, SCAN - 200, SCAN)); gl.enable(gl.SCISSOR_TEST); gl.scissor(cx, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); cells.push([d, cx, w, h]); cx += w; });
-      cells.sort((a, b) => a[0].big - b[0].big).forEach(([d, x, w, h]) => { const cw = d.cw, ch = cw * h / w; g.drawImage(KD.cv, x, KD.cv.height - h, w, h, d.x - cw / 2, d.sy - ch / 2, cw, ch); });
+      cells.reverse().forEach(([d, x, w, h]) => { const cw = d.cw, ch = cw * h / w; g.drawImage(KD.cv, x, KD.cv.height - h, w, h, d.x - cw / 2, d.sy - ch / 2, cw, ch); });
       const top = x => { let y = H; RB.B.forEach(b => { if (Math.abs(b.x - x) < b.r) y = Math.min(y, b.y - Math.min(b.r, 30)); }); return Math.min(y + 14, H - 4); };
       D.forEach(d => { if (!d.cw) return; d.beams.forEach(b => { const a = lamp(d, b.j); if (t > SCAN && t < PICK + 60 && !b.job) { const k = seg(t, SCAN, SCAN + 80) * (1 - seg(t, PICK - 40, PICK + 60)), u = SM(seg(t, SCAN, PICK)), x = d.home[0] + ((b.j === 0 ? 0 : b.j === 1 ? -1 : 1) * .10 + (d.i === 0 ? -.16 + .32 * u : (d.i === 1 ? -.12 + .24 * u : .12 - .24 * u))) * PW; beam(a, [x, top(x)], k); } if (b.job) { const p = b.job.L[0]; beam(a, [p.x, p.y], Math.min(1, (t - b.job.t0) / 70)); } }); });
-      if (wr && d0.cw) { const u = rk, k = seg(E2, WR0 - 90, WR0) * (1 - seg(E2, WR1, WR1 + 120)); if (k > 0) { const x = rx + rep.w * u; [0, 1, 2].forEach(j => beam(lamp(d0, j), [x, ry + rep.h * (j === 0 ? .5 : j === 1 ? .08 : .92)], k)); } const h = seg(E2, OUTT - 950, OUTT - 820); if (h > 0) [0, 1, 2].forEach(j => beam(lamp(d0, j), [rx + rep.w * [.5, .06, .94][j], ry + 3], h)); }
-      g.restore(); if (E2 > WR1 && !got) { got = true; haptic([10, 40, 18]); }
-      if (away && d0.y < -rep.h - 260 * U) return true;
+      g.restore(); if (wr && !got) { got = true; haptic([10, 40, 18]); }
+      if (wr && D.every(d => d.sy < -d.cw)) return true;
     }, clean);
   }
   const SHD = puffSprite("0,3,8");

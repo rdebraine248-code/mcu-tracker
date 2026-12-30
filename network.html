@@ -293,19 +293,24 @@ function patch(name, L, loose, bare) { const n = L.length, sp = S * (!loose ? 1 
   if (!bare) for (let x = -lw / 2; x <= lw / 2; x += S * .4) z.pts.push([x, z.ly, S * .34]);   /* clear of the names of the people above */
   return z; }
 // packing: each patch takes the first spot, ring by ring out from the middle, where it stays clear of everything already down
-function packer(GAP) { const CELL = S * 2, grid = new Map(), k = (x, y) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
+const RINGS = [];   // each ring's spots as directions, worked out once: the ring a patch tries is the same ring turned
+function packer(GAP) { const CELL = S * 2, W = 256, head = new Int32Array(W * W).fill(-1), nx = [], px = [], py = [], pr = []; let big = 0;   // what's down, by square of the floor (a far square may share a list: measuring settles it)
   // a coarse map of spots no patch's middle can take, so most of the spots tried are turned down without measuring anything
-  const CS = S * .35, OFF = 7000, DIM = Math.ceil(2 * OFF / CS), blk = new Uint8Array(DIM * DIM), at = (x, y) => Math.floor((y + OFF) / CS) * DIM + Math.floor((x + OFF) / CS);
-  const add = (X, Y, r) => { const q = k(X, Y); (grid.get(q) || grid.set(q, []).get(q)).push([X, Y, r]);
+  const CS = S * .35, OFF = 7000, DIM = Math.ceil(2 * OFF / CS), blk = new Uint8Array(DIM * DIM), at = (x, y) => Math.floor((y + OFF) / CS) * DIM + Math.floor((x + OFF) / CS), full = [];   // full: the rings with no such spot left on them
+  const add = (X, Y, r) => { const q = (Math.floor(X / CELL) & 255) * W + (Math.floor(Y / CELL) & 255); nx.push(head[q]); head[q] = px.length; px.push(X); py.push(Y); pr.push(r); if (r > big) big = r;
     const R = r + S * .5 + GAP - CS * .75 - S * .15; if (R <= 0) return;
     for (let gy = Math.floor((Y - R + OFF) / CS); gy <= Math.floor((Y + R + OFF) / CS); gy++) for (let gx = Math.floor((X - R + OFF) / CS); gx <= Math.floor((X + R + OFF) / CS); gx++) {
       const cx = gx * CS - OFF + CS / 2, cy = gy * CS - OFF + CS / 2; if (gx >= 0 && gy >= 0 && gx < DIM && gy < DIM && Math.hypot(cx - X, cy - Y) < R) blk[gy * DIM + gx] = 1; } };
-  const fits = (z, ox, oy) => z.pts.every(([x, y, r]) => { const X = ox + x, Y = oy + y, cx = Math.floor(X / CELL), cy = Math.floor(Y / CELL);
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, rr] of grid.get((cx + i) * 4096 + cy + j) || []) if (Math.hypot(a - X, b - Y) < r + rr + GAP) return false;
-    return true; });
+  // one point of a patch against what's down near it: only the squares it can reach
+  const hits = (X, Y, r) => { const m = r + GAP, e = m + big + .01, x0 = Math.floor((X - e) / CELL), x1 = Math.floor((X + e) / CELL), y0 = Math.floor((Y - e) / CELL), y1 = Math.floor((Y + e) / CELL);
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let n = head[(i & 255) * W + (j & 255)]; n >= 0; n = nx[n]) { const dx = px[n] - X, dy = py[n] - Y, d = m + pr[n]; if (dx * dx + dy * dy < d * d) return true; }
+    return false; };
+  // the point that got in the way last time is asked first: it's usually the one again
+  const fits = (z, ox, oy) => { const P = z.pts, L = P.length, w = z.way || 0; if (w < L && hits(ox + P[w][0], oy + P[w][1], P[w][2])) return false; for (let i = 0; i < L; i++) if (i !== w && hits(ox + P[i][0], oy + P[i][1], P[i][2])) { z.way = i; return false; } return true; };
   return { add, fits, place(z, zi, first) { let spot = [0, 0];
-    if (!first) find: for (let R = S * .35; ; R += S * .35) { const n = Math.max(8, Math.round(R * 6.2832 / (S * .35))), a0 = zi * 2.4;
-      for (let m = 0; m < n; m++) { const a = a0 + m / n * 6.2832, x = R * Math.cos(a), y = R * Math.sin(a) * .92; if (blk[at(x, y)]) continue; if (fits(z, x, y)) { spot = [x, y]; break find; } } }
+    if (!first) find: for (let k = 1, R = S * .35; ; k++, R += S * .35) { if (full[k]) continue; const n = Math.max(8, Math.round(R * 6.2832 / (S * .35))), a0 = zi * 2.4, ca = Math.cos(a0), sa = Math.sin(a0), T = RINGS[k] || (RINGS[k] = Float64Array.from({ length: 2 * n }, (_, i) => (i & 1 ? Math.sin : Math.cos)((i >> 1) / n * 6.2832))), Ry = R * .92; let shut = 1;
+      for (let m = 0; m < n; m++) { const u = T[2 * m], v = T[2 * m + 1], c = ((Ry * (sa * u + ca * v) + OFF) / CS | 0) * DIM + ((R * (ca * u - sa * v) + OFF) / CS | 0); if (blk[c]) { if (shut && !(blk[c - 1] && blk[c + 1] && blk[c - DIM - 1] && blk[c - DIM] && blk[c - DIM + 1] && blk[c + DIM - 1] && blk[c + DIM] && blk[c + DIM + 1])) shut = 0; continue; } shut = 0; const a = a0 + m / n * 6.2832, x = R * Math.cos(a), y = R * Math.sin(a) * .92; if (blk[at(x, y)]) continue; if (fits(z, x, y)) { spot = [x, y]; break find; } }
+      if (shut) full[k] = 1; }   // every square the ring passes through is taken: nobody after tries it again
     z.x = spot[0]; z.y = spot[1]; z.pts.forEach(([x, y, r]) => add(z.x + x, z.y + y, r)); } }; }
 // relationships: every connection explicit, with its kind, what it is, and the title it's shown in; and a circle (a family, a school,
 // a town) for anyone with no crew, so they stand with their people instead of alone
@@ -516,16 +521,17 @@ function frame(t) {
   if (e < 1) G.forEach(z => { const c = gv.get(z), n = z.L.length; if (c.x < -c.r || c.x > W + c.r || c.y < -c.r || c.y > H + c.r) return;
     // a group that is all newcomers is new itself: it pops in, a little past full size and back, as a person does, at the moment its first
     // person would (owner, 6 November 2026: "new groups should pop in and existing groups should glow"); a group you already knew glows
-    const gp = n && z.L.every(p => p.popAt) ? Math.min(...z.L.map(p => p.popAt)) : 0; let gs = 1;
-    if (gp) { const k = (t - gp) / 420; if (k < 0) return; if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
+    const gp = n && z.L.every(p => p.popAt) ? Math.min(...z.L.map(p => p.popAt)) : 0; let gs = 1, gate = 0;   // gate: a theme's own opening, which they're seen through as it grows, in the same time (HUES.open)
+    if (gp) { const k = (t - gp) / 420; if (k < 0) return; if (k < 1 && HUES.open) gate = HUES.open(k, c.r); else if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
     if (gs !== 1) { g.save(); g.translate(c.x, c.y); g.scale(gs, gs); g.translate(-c.x, -c.y); }
     const dim = GAME ? (z.L.some(p => lit.has(p.i)) ? 1 : .18) : link && !z.L.includes(link) ? .45 : 1; g.globalAlpha = (1 - e) * dim;   // in Six Degrees, only the groups holding someone lit (owner)
     // someone new joined the group: zoomed out you can't see them pop in, so the group does (owner, November 2026): a little swell, and the
     // blue ring the newcomers get, once for each wave arriving
     const nw = z.L.reduce((m, p) => p.inAt && t >= p.popAt && t - p.popAt < 2600 && (!m || p.popAt < m) ? p.popAt : m, 0), nk = nw ? (t - nw) / 2600 : 1;
-    const sw = nw && !gp && nk < .2 ? 1 + Math.sin(nk / .2 * Math.PI) * .12 : 1, cr = c.r * sw;   // the swell is for a group you knew; a new one pops
+    const sw = nw && !gp && nk < .2 && !HUES.open ? 1 + Math.sin(nk / .2 * Math.PI) * .12 : 1, cr = c.r * sw;   // the swell is for a group you knew; a new one pops
+    if (gate) { g.save(); g.beginPath(); g.arc(c.x, c.y, gate, 0, 6.2832); g.clip(); }
     g.beginPath(); g.arc(c.x, c.y, cr, 0, 6.2832); g.fillStyle = HUES.c; g.fill(); if (HUES.on) HUES.on(g, c.x, c.y, cr, 'crew');
-    if (nw) { const a0 = g.globalAlpha; g.globalAlpha = a0 * (1 - nk); g.beginPath(); g.arc(c.x, c.y, cr + 4 + nk * 18, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 3; g.stroke(); g.globalAlpha = a0; }
+    if (nw && !HUES.fresh) { const a0 = g.globalAlpha; g.globalAlpha = a0 * (1 - nk); g.beginPath(); g.arc(c.x, c.y, cr + 4 + nk * 18, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 3; g.stroke(); g.globalAlpha = a0; }
     g.lineWidth = Math.max(1.6, Math.min(4, c.r / 18)); g.beginPath(); g.arc(c.x, c.y, c.r, 0, 6.2832); g.strokeStyle = sel ? KC[z.rel] : z.col || NOCREW; g.stroke();
     if (c.r >= 15) { const fz = Math.max(9, Math.min(19, c.r * .27)); g.font = `400 ${fz}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       const L = wrap(z.name.toUpperCase(), c.r * 1.6, c.r > 40 ? 3 : 2), lh = fz * 1.08, y0 = c.y - (L.length * lh) / 2 - fz * .3;
@@ -533,6 +539,7 @@ function frame(t) {
       g.font = `${Math.max(8, fz * .62)}px 'Share Tech Mono', monospace`; g.fillStyle = sel ? KC[z.rel] : z.col || HUES.cs;
       g.fillText(n + (n > 1 ? ' PEOPLE' : ' PERSON'), c.x, y0 + lh * L.length + fz * .45); }
     else if (c.r >= 8) { g.fillStyle = HUES.cs; g.font = `${Math.round(c.r * .9)}px 'Share Tech Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, c.x, c.y + 1); }
+    if (gate) g.restore(); if (nw && HUES.fresh) HUES.fresh(g, c.x, c.y, c.r, nk, (1 - e) * dim, n);
     g.textBaseline = 'alphabetic'; g.globalAlpha = 1; if (gs !== 1) g.restore(); });
   // Six Degrees: the last link's connections, faint; the shortest chain when shown, white; your chain, gold
   if (GAME) { const th = (L, col, w, al, dash) => { g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al; g.setLineDash(dash || []); g.beginPath();
@@ -545,18 +552,20 @@ function frame(t) {
   for (const i of order) { const p = N[i], q = pos[i], key = p === sel || p === link || !!(gameMem && gameMem.has(i)), fade = key || !groupOf(p) ? 1 : e; if (fade <= .02 || !(p.vis || p.guest) || PAIR && PAIR.hide.has(i)) continue;
     let r = 21 * Math.max(q.s, key ? .7 : 0) * (key ? 1.12 : 1); if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30) continue;
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
-    let pop = 1; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
+    let pop = 1, gate = 0; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1 && HUES.open && r > 9) { gate = HUES.open(k, r); pop = .999; } else if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } const r1 = r; r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
     const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
     // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them the app's dust draws them over it
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
     if (p.dz && (p.dz.gone || p.dz.back || t >= p.dz.t0)) { g.globalAlpha = 1; if (!dzOn(p, t)) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
       if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]); continue; }
+    if (gate) { g.save(); g.beginPath(); g.arc(q.x, q.y, gate, 0, 6.2832); g.clip(); }
     g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fillStyle = HUES.p; g.fill(); if (HUES.on) HUES.on(g, q.x, q.y, r, 'person');
     const gk = GAME && (p.i === GAME.a || p.i === GAME.b || GAME.ch.includes(p.i)); g.lineWidth = key || gk ? 3 : 2; g.strokeStyle = key || gk ? HUES.g : ringOf(p); g.stroke();
     if (GAME && p.i === GAME.b && !GAME.done) { const k = (t % 1600) / 1600; g.globalAlpha = (1 - k) * .9; g.beginPath(); g.arc(q.x, q.y, r + 4 + k * 14, 0, 6.2832); g.strokeStyle = HUES.g; g.lineWidth = 2; g.stroke(); g.globalAlpha = dim * fade; }   // the one to reach
     if (sel && wk(p) !== wk(sel) && !key) { g.setLineDash([3, 3]); g.beginPath(); g.arc(q.x, q.y, r + 5, 0, 6.2832); g.strokeStyle = HUES.far; g.lineWidth = 1.4; g.stroke(); g.setLineDash([]); }   // from another universe
     if (r > 9) { g.fillStyle = HUES.pi; g.font = `400 ${Math.round(r * .78)}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.n), q.x, q.y + 1); }
-    if (p.inAt && t - p.inAt < 2600) { const k = (t - p.inAt) / 2600; g.globalAlpha = (1 - k) * fade; g.beginPath(); g.arc(q.x, q.y, r + 4 + k * 10, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 2.5;   /* blue, like the app's new dots (owner) */ g.stroke(); g.globalAlpha = dim * fade; }   // just walked in
+    if (gate) g.restore();
+    if (HUES.fresh) { if (p.inAt && t - p.inAt < 2450) { HUES.fresh(g, q.x, q.y, r1, (t - p.inAt + 150) / 2600, fade, p.i); g.globalAlpha = dim * fade; } } else if (p.inAt && t - p.inAt < 2600) { const k = (t - p.inAt) / 2600; g.globalAlpha = (1 - k) * fade; g.beginPath(); g.arc(q.x, q.y, r + 4 + k * 10, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 2.5;   /* blue, like the app's new dots (owner) */ g.stroke(); g.globalAlpha = dim * fade; }   // just walked in
     if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]);
     g.globalAlpha = 1; }
   // a name is written only where it lands clear of everyone else and of the names already down, the one locked on and the best-connected first
@@ -923,15 +932,15 @@ function applyCut(v, quiet) {
       // reserved to people that are somewhat connected to the groups around them"; not the crews pulled apart): each loner tied to a crew
       // takes the free single spot nearest it, the closest pairs first, and those tied to no crew here fill what's left as they were
       { const one = ZZ.filter(z => z.L.length === 1), crewOf = new Map(); ZZ.forEach(z => { if (z.L.length > 1) z.L.forEach(p => crewOf.set(p, z)); });
-        const slots = one.map(z => [z.x, z.y]), pairs = [], Q = packer(S * .07);   // Q: the room without its loners, then each as they're set down
+        const slots = one.map(z => [z.x, z.y]), m = slots.length, near = new Float64Array(m * m), pairs = [], Q = packer(S * .07);   // Q: the room without its loners, then each as they're set down
         ZZ.forEach(z => { if (z.L.length > 1) z.pts.forEach(([x, y, r]) => Q.add(z.x + x, z.y + y, r)); });
         one.forEach((z, a) => { const w = new Map(); z.L[0].R.forEach(r => { const c = crewOf.get(N[r.j]); if (c) w.set(c, (w.get(c) || 0) + 1); });
           let c = null, k = 0; w.forEach((n, x) => { if (n > k) { k = n; c = x; } }); if (!c) return;
-          slots.forEach(([x, y], b) => pairs.push([Math.hypot(x - c.x, y - c.y) - k * S * .01, a, b])); });
-        pairs.sort((u, v) => u[0] - v[0]); const at = new Map(), used = new Set();
+          for (let b = 0; b < m; b++) { near[a * m + b] = Math.hypot(slots[b][0] - c.x, slots[b][1] - c.y) - k * S * .01; pairs.push(a * m + b); } });
+        pairs.sort((u, v) => near[u] - near[v]); const at = new Map(), used = new Set();
         const set = (a, b) => { const z = one[a]; z.x = slots[b][0]; z.y = slots[b][1]; z.pts.forEach(([x, y, r]) => Q.add(z.x + x, z.y + y, r)); at.set(a, b); used.add(b); };
         // a loner takes a spot only where all of them, name and all, fits with the usual gap: a longer name never crowds its neighbours
-        for (const [, a, b] of pairs) if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) set(a, b);
+        for (const q of pairs) { const a = q / m | 0, b = q % m; if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) set(a, b); }
         one.forEach((z, a) => { if (at.has(a)) return; let b = slots.findIndex((s, i) => !used.has(i) && Q.fits(z, s[0], s[1]));
           if (b >= 0) set(a, b); else { Q.place(z, a + 1, false); at.set(a, -1); } }); }   // no spot fits: the next free one out, as packed
       const pts = []; ZZ.forEach(z => z.pts.forEach(([x, y, r]) => pts.push([z.x + x, z.y + y, r])));
