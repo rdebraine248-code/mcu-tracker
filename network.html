@@ -522,14 +522,14 @@ function frame(t) {
     // a group that is all newcomers is new itself: it pops in, a little past full size and back, as a person does, at the moment its first
     // person would (owner, 6 November 2026: "new groups should pop in and existing groups should glow"); a group you already knew glows
     const gp = n && z.L.every(p => p.popAt) ? Math.min(...z.L.map(p => p.popAt)) : 0; let gs = 1, gate = 0;   // gate: a theme's own opening, which they're seen through as it grows, in the same time (HUES.open)
-    if (gp) { const k = (t - gp) / 420; if (k < 0) return; if (k < 1 && HUES.open) gate = HUES.open(k, c.r); else if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
+    if (gp) { const k = (t - gp) / (HUES.span || 420); if (k < 0) return; if (k < 1 && HUES.open) gate = HUES.open(k, c.r); else if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
     if (gs !== 1) { g.save(); g.translate(c.x, c.y); g.scale(gs, gs); g.translate(-c.x, -c.y); }
     const dim = GAME ? (z.L.some(p => lit.has(p.i)) ? 1 : .18) : link && !z.L.includes(link) ? .45 : 1; g.globalAlpha = (1 - e) * dim;   // in Six Degrees, only the groups holding someone lit (owner)
     // someone new joined the group: zoomed out you can't see them pop in, so the group does (owner, November 2026): a little swell, and the
     // blue ring the newcomers get, once for each wave arriving
     const nw = z.L.reduce((m, p) => p.inAt && t >= p.popAt && t - p.popAt < 2600 && (!m || p.popAt < m) ? p.popAt : m, 0), nk = nw ? (t - nw) / 2600 : 1;
     const sw = nw && !gp && nk < .2 && !HUES.open ? 1 + Math.sin(nk / .2 * Math.PI) * .12 : 1, cr = c.r * sw;   // the swell is for a group you knew; a new one pops
-    if (gate) { g.save(); g.beginPath(); g.arc(c.x, c.y, gate, 0, 6.2832); g.clip(); }
+    if (gate) openTo(g, c.x, c.y, gate);
     g.beginPath(); g.arc(c.x, c.y, cr, 0, 6.2832); g.fillStyle = HUES.c; g.fill(); if (HUES.on) HUES.on(g, c.x, c.y, cr, 'crew');
     if (nw && !HUES.fresh) { const a0 = g.globalAlpha; g.globalAlpha = a0 * (1 - nk); g.beginPath(); g.arc(c.x, c.y, cr + 4 + nk * 18, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 3; g.stroke(); g.globalAlpha = a0; }
     g.lineWidth = Math.max(1.6, Math.min(4, c.r / 18)); g.beginPath(); g.arc(c.x, c.y, c.r, 0, 6.2832); g.strokeStyle = sel ? KC[z.rel] : z.col || NOCREW; g.stroke();
@@ -539,7 +539,7 @@ function frame(t) {
       g.font = `${Math.max(8, fz * .62)}px 'Share Tech Mono', monospace`; g.fillStyle = sel ? KC[z.rel] : z.col || HUES.cs;
       g.fillText(n + (n > 1 ? ' PEOPLE' : ' PERSON'), c.x, y0 + lh * L.length + fz * .45); }
     else if (c.r >= 8) { g.fillStyle = HUES.cs; g.font = `${Math.round(c.r * .9)}px 'Share Tech Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, c.x, c.y + 1); }
-    if (gate) g.restore(); if (nw && HUES.fresh) HUES.fresh(g, c.x, c.y, c.r, nk, (1 - e) * dim, n);
+    if (gate) g.restore(); if (nw && HUES.fresh) HUES.fresh(g, c.x, c.y, c.r, nk, (1 - e) * dim, n, !gp);
     g.textBaseline = 'alphabetic'; g.globalAlpha = 1; if (gs !== 1) g.restore(); });
   // Six Degrees: the last link's connections, faint; the shortest chain when shown, white; your chain, gold
   if (GAME) { const th = (L, col, w, al, dash) => { g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al; g.setLineDash(dash || []); g.beginPath();
@@ -552,13 +552,13 @@ function frame(t) {
   for (const i of order) { const p = N[i], q = pos[i], key = p === sel || p === link || !!(gameMem && gameMem.has(i)), fade = key || !groupOf(p) ? 1 : e; if (fade <= .02 || !(p.vis || p.guest) || PAIR && PAIR.hide.has(i)) continue;
     let r = 21 * Math.max(q.s, key ? .7 : 0) * (key ? 1.12 : 1); if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30) continue;
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
-    let pop = 1, gate = 0; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1 && HUES.open && r > 9) { gate = HUES.open(k, r); pop = .999; } else if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } const r1 = r; r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
+    let pop = 1, gate = 0; if (p.popAt) { const k = (t - p.popAt) / (HUES.span || 420); if (k < 0) continue; if (k < 1 && HUES.open && (r > 9 || HUES.span)) { gate = HUES.open(k, r); pop = .999; } else if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else { p.popAt = 0; if (HUES.span) p.nf = t; } } const r1 = r; r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
     const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
     // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them the app's dust draws them over it
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
     if (p.dz && (p.dz.gone || p.dz.back || t >= p.dz.t0)) { g.globalAlpha = 1; if (!dzOn(p, t)) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
       if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]); continue; }
-    if (gate) { g.save(); g.beginPath(); g.arc(q.x, q.y, gate, 0, 6.2832); g.clip(); }
+    if (gate) openTo(g, q.x, q.y, gate);
     g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fillStyle = HUES.p; g.fill(); if (HUES.on) HUES.on(g, q.x, q.y, r, 'person');
     const gk = GAME && (p.i === GAME.a || p.i === GAME.b || GAME.ch.includes(p.i)); g.lineWidth = key || gk ? 3 : 2; g.strokeStyle = key || gk ? HUES.g : ringOf(p); g.stroke();
     if (GAME && p.i === GAME.b && !GAME.done) { const k = (t % 1600) / 1600; g.globalAlpha = (1 - k) * .9; g.beginPath(); g.arc(q.x, q.y, r + 4 + k * 14, 0, 6.2832); g.strokeStyle = HUES.g; g.lineWidth = 2; g.stroke(); g.globalAlpha = dim * fade; }   // the one to reach
@@ -574,7 +574,8 @@ function frame(t) {
     { const bw = Math.max(...L.map(l => g.measureText(l).width)) / 2 + 2, x0 = q.x - bw, x1 = q.x + bw, y0 = q.y + r + 1, y1 = y0 + L.length * (fz + 1) + 1;
       if (!key && (taken.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b) || rings.some(([cx, cy, cr, o]) => o !== p && cx + cr * .42 > x0 && cx - cr * .42 < x1 && cy + cr * .42 > y0 && cy - cr * .42 < y1))) continue;
       taken.push([x0, y0, x1, y1]); } if (dzOn(p, t)) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = HUES.bg; g.fillStyle = key ? HUES.n1 : HUES.n2;
-      L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); });
+      if (p.nf) { const k = (t - p.nf) / 280; if (k < 1) g.globalAlpha = Math.max(0, k); else p.nf = 0; }   // after a theme's own opening, the name comes up last
+      L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); }); g.globalAlpha = 1;
       // another version of someone says which one: where they're from
       if (p.cl && sel && (wk(p) !== wk(sel) || sel.V.includes(p.i))) { const vt = earthOf(p) && earthOf(p) !== earthOf(sel) ? earthOf(p) : p.u !== sel.u ? UL[p.u] : vtag(p), y = q.y + r + 2 + L.length * (fz + 1) + 1, f0 = g.fillStyle; g.font = `${Math.max(8, fz - 2)}px 'Share Tech Mono', monospace`; g.fillStyle = HUES.n3;
         g.strokeText(vt, q.x, y); g.fillText(vt, q.x, y); g.fillStyle = f0; } }
@@ -630,10 +631,10 @@ const onScreen = p => { const q = lens(p, performance.now()); return q.x > 0 && 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // who can be lost: everyone you've met, in every universe you've opened (by file id), and the files merged into another's bubble
 // and, for the Snap's report, each one's name, universe, the group they stand in now and how connected they are
-self.netPool = () => { const L = N.filter(p => uniOk(p.u) && p.A0.some(j => seen(j)));
+self.netPool = () => { setOut(); const L = N.filter(p => uniOk(p.u) && p.A0.some(j => seen(j)));
   return { ids: L.map(p => p.id), merged: DATA.merged || {}, info: Object.fromEntries(L.map(p => [p.id, [p.n, p.u, crewName(p.g), p.d, worldOf(p)]])) }; };   // and their Earth
 // quietly: who's lost, with nothing played (the Snap played somewhere else in the app, or the app just opened)
-self.netSnapIds = ids => { SNAPS = new Set(ids || []); if (seenKey === null) return; applyCut(CUT, true); if (!sel) N.forEach(p => { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.go = 0; p.inAt = 0; }); };
+self.netSnapIds = ids => { setOut(); SNAPS = new Set(ids || []); if (seenKey === null) return; applyCut(CUT, true); if (!sel) N.forEach(p => { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.go = 0; p.inAt = 0; }); };
 // played here: a tab where it touches someone you've met, picked at random, then in close on a random busy group of it
 self.netSnapPlay = async (ids, back) => { const NEW = new Set(ids || []), OLD = SNAPS, hit = p => back ? OLD.has(p.id) && !NEW.has(p.id) : NEW.has(p.id) && !OLD.has(p.id);
   if (sel) home(); link = null;
@@ -660,7 +661,7 @@ self.netSnapPlay = async (ids, back) => { const NEW = new Set(ids || []), OLD = 
   return true; };
 let LIVE = !EMB, looping = LIVE; if (LIVE) requestAnimationFrame(frame);
 new ResizeObserver(() => document.documentElement.style.setProperty('--hb', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));   // the empty floor's middle sits below the header
-self.netShow = v => { LIVE = v; restWake(); if (v) { size(); if (needFit) fitRoom(); reveal(); if (!looping) { looping = true; requestAnimationFrame(frame); } } };
+self.netShow = v => { if (v) setOut(); LIVE = v; restWake(); if (v) { size(); if (needFit) fitRoom(); reveal(); if (!looping) { looping = true; requestAnimationFrame(frame); } } };
 // who you've seen here, as the app remembers it: the ones you haven't yet light the dock and pop in, nearest first, when you open it
 let KNOWN = null;
 // everyone new in every universe you've opened up (the dock's dot counts them all; owner, November 2026: a whole Spider-Verse watched lit
@@ -669,10 +670,12 @@ const fresh = () => KNOWN ? N.filter(p => p.A.length > 0 && uniOk(p.u) && !KNOWN
 const freshHere = () => fresh().filter(p => p.vis);
 // what's left lights the dock, and the tab of each universe that still has someone new in it
 const freshTell = () => { if (parent.netFresh) parent.netFresh(fresh().length); uniTabs(); };
+// a theme's own opening: how wide the hole they're seen through is, or [across, up], how far open they are themselves
+function openTo(g, x, y, o) { g.save(); if (o.length) { g.translate(x, y); g.scale(o[0], o[1]); g.translate(-x, -y); } else { g.beginPath(); g.arc(x, y, o, 0, 6.2832); g.clip(); } }
 function reveal() { if (!EMB || !KNOWN) return; const F = freshHere(); if (!F.length) return; const t = performance.now();
   const step = Math.min(40, 2000 / F.length);   // each one on its own, nearest first, the whole lot within two seconds (owner: some came one by one, then the rest all at once)
   F.sort((a, b) => Math.hypot(a.hx - cam.x, a.hy - cam.y) - Math.hypot(b.hx - cam.x, b.hy - cam.y)).forEach((p, i) => { p.popAt = t + 250 + i * step; p.inAt = p.popAt + 150; KNOWN.add(p.id); });
-  { const FS = new Set(F); DIST.forEach(d => { if (d.L.length && d.L.every(p => FS.has(p))) EPOP[d.name] = [Math.min(...d.L.map(p => p.popAt)), Math.max(...d.L.map(p => p.popAt)) + 420]; }); }   // an Earth that is all newcomers is new itself
+  { const FS = new Set(F); DIST.forEach(d => { if (d.L.length && d.L.every(p => FS.has(p))) EPOP[d.name] = [Math.min(...d.L.map(p => p.popAt)), Math.max(...d.L.map(p => p.popAt)) + (HUES.span || 420)]; }); }   // an Earth that is all newcomers is new itself
   if (parent.netKnow) parent.netKnow(F.map(p => p.id)); freshTell(); }
 self.netKnowAll = () => { const F = fresh(); F.forEach(p => KNOWN.add(p.id)); if (parent.netKnow) parent.netKnow(F.map(p => p.id)); freshTell(); };
 
@@ -865,7 +868,7 @@ function home(quiet) { if (!quiet && mapOn) { mapOn = false; $('mBack').hidden =
 function tell() { if (EMB && parent.netCard) parent.netCard(!!(sel || mapOn) || !$('ssheet').hidden || !$('dsheet').hidden); }
 // the Network closed: it opens fresh next time, like every other page (owner, November 2026: "needs to come back to center or starting
 // position when I leave the page"): no one locked on, the search shut, the Sacred Timeline's room, centred and zoomed out
-self.netHome = () => { $('ssheet').hidden = true; $('dsheet').hidden = true; if (sel || mapOn) home(); if (UNI !== 'mcu' && uniOk('mcu')) setUni('mcu'); glide = null; vel = { x: 0, y: 0 }; needFit = true; };   // centred when it's next shown, once its header can be measured
+self.netHome = () => { setOut(); $('ssheet').hidden = true; $('dsheet').hidden = true; if (sel || mapOn) home(); if (UNI !== 'mcu' && uniOk('mcu')) setUni('mcu'); glide = null; vel = { x: 0, y: 0 }; needFit = true; };   // centred when it's next shown, once its header can be measured
 self.netBack = () => { if (!$('ssheet').hidden) $('ssheet').hidden = true; else if (!$('dsheet').hidden) $('dsheet').hidden = true; else if (mapOn) $('mBack').click(); else if (link) showOne(); else if (sel) home(); tell(); };
 const say = (m, ms) => { toast.textContent = m; toast.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => toast.style.opacity = 0, ms || 2200); };
 $('cProf').onclick = () => { if (EMB && sel && parent.netProf) parent.netProf(sel.id); };
@@ -885,7 +888,8 @@ cutEl.innerHTML = STEPS.map((v, k) => `<option value="${k}">${stepName(v)}</opti
 let CUT = Infinity;
 let SEENF = window.parent !== window ? () => false : null;   // set by the app: is this title watched? Inside the app, nothing until it says
 if (window.parent !== window) document.documentElement.classList.add('wait');
-const seen = t => SEENF ? SEENF(TT[t]) : ORD[t] <= CUT;
+let SV = null;   // what the app last said of every title, so it's asked once a title, not once for everyone in it
+const seen = t => SV ? SV[t] : SEENF ? SEENF(TT[t]) : ORD[t] <= CUT;
 // the crew someone is in as of what you've seen: the one they end up in once you've seen them join it, otherwise the latest one you've
 // seen them in, otherwise none
 // a group step counts once its own title is watched (not just anything later in the story, which could give a change away), and the
@@ -896,7 +900,16 @@ const crewSeen = ([, o, t]) => o < 0 || (SEENF && t >= 0 ? SEENF(DATA.titles[t])
 // order, no later than the latest title you've seen them in. Nothing after that shows. The files' Teams rows follow the same rule
 const crewNow = p => { const last = p.A.reduce((m, j) => Math.max(m, ORD[j]), -Infinity), L = p.S.filter(s => crewSeen(s) || (s[1] >= 0 && s[1] <= last)), c = L.length ? L[L.length - 1][0] : UK('Independent', p.u); return (String(c).split('\u2063')[0] === 'Independent' && p.circ && circNow(p)) || c; };
 const joined = (p, c) => p.T.some(([d, w]) => d === c && (w < 0 ? p.vis : seen(w)));
-function applyCut(v, quiet) {
+// who's in the room and where they stand. While the Network's out of sight (a title ticked on your list) it's worked out in small turns, a few milliseconds
+// each, so nothing on the page in front of it stops for it (owner, 30 December 2026: "when I check off a title is spazzes in a one two beat"); whatever is left is done at once when it's needed
+let EP = new Map(); const epOn = t => { let v = EP.get(t); if (v === undefined) EP.set(t, v = !!SEENF(t)); return v; };
+const eps = p => { const L = new Set(labs(p.A0)), S = new Set(); p.R0.forEach(r => r.S.forEach(x => { if (/#\d+$/.test(x.t) && L.has(lab(x.t))) S.add(x.t); })); return [...S]; };   // which episodes count for them never changes, so it's looked up once
+const epSeen = p => { const S = new Set(); if (SEENF) (p.LS || (p.LS = eps(p))).forEach(t => { if (epOn(t)) S.add(lab(t)); }); return S; };
+const titlesOf = p => { const es = epSeen(p); return p.A0.filter(j => seen(j) || es.has(LAB[j])); };
+let OWE = null; const setOut = () => { if (!OWE) return; const o = OWE; OWE = null; while (!o.g.next().done); o.then(); };
+const turns = () => { const o = OWE, go = () => { if (OWE !== o) return; const t = performance.now(); while (performance.now() - t < 4) if (o.g.next().done) { OWE = null; o.then(); return; } setTimeout(go, 24); }; setTimeout(go, 700); };
+function applyCut(v, quiet) { const o = OWE; OWE = null; const g = cutting(v, quiet); while (!g.next().done); if (o) o.then(); }
+function* cutting(v, quiet) {
   CUT = v; const t = performance.now();
   let near = null, nd = 1e9; N.forEach(p => { if (!p.vis) return; const d = Math.hypot(p.hx - cam.x, p.hy - cam.y); if (d < nd) { nd = d; near = p; } });
   const off = near ? [cam.x - near.hx, cam.y - near.hy] : [0, 0];
@@ -904,16 +917,15 @@ function applyCut(v, quiet) {
   // met in an episode you've ticked, in a season that's on their own file: a tie that only mentions them there (Thor, in Agents of
   // S.H.I.E.L.D. season 1) doesn't bring them into the room
   // the seasons of theirs you've reached an episode of they're in (owner: met in Agent Carter S1's first episode, yet "in 0 titles")
-  const epSeen = p => { const S = new Set(); if (SEENF) p.R0.forEach(r => r.S.forEach(x => { if (/#\d+$/.test(x.t) && (p.LS || (p.LS = new Set(labs(p.A0)))).has(lab(x.t)) && SEENF(x.t)) S.add(lab(x.t)); })); return S; };
   WORLD = null;   // one room per universe, its Earths as districts in it
-  N.forEach(p => { const was = p.vis; const es = epSeen(p); p.A = p.A0.filter(j => seen(j) || es.has(LAB[j])); p.vis = p.A.length > 0 && p.u === UNI && (!WORLD || wk(p) === WORLD) && !SNAPS.has(p.id); p.arrive = p.vis && !was; });
-  N.forEach(p => { p.F = p.vis ? p.F0.filter(j => N[j].vis && ((p.Fw[j] || []).length ? p.Fw[j].some(seen) : true)) : [];
+  let k0 = 0; for (const p of N) { if (!(++k0 & 63)) yield; const was = p.vis; p.A = titlesOf(p); p.vis = p.A.length > 0 && p.u === UNI && (!WORLD || wk(p) === WORLD) && !SNAPS.has(p.id); p.arrive = p.vis && !was; }
+  for (const p of N) { if (!(++k0 & 63)) yield; p.F = p.vis ? p.F0.filter(j => N[j].vis && ((p.Fw[j] || []).length ? p.Fw[j].some(seen) : true)) : [];
     p.M = p.vis ? p.M0.filter(j => N[j].vis && p.T.some(([c]) => joined(p, c) && joined(N[j], c))) : [];
     p.R = p.vis ? p.R0.map(cutTie).filter(r => r && (N[r.j].vis || wk(N[r.j]) !== wk(p) && N[r.j].A0.some(seen))) : [];
-    p.V = p.vis ? p.V0.filter(j => N[j].A0.some(seen)) : []; });
+    p.V = p.vis ? p.V0.filter(j => N[j].A0.some(seen)) : []; } yield;
   const full = false, keep = sel && sel.vis ? sel : null; if (busy() && !keep) home();
   // everyone stands with the crew they're in as of what you've seen, so the crews form and change as the story goes
-  N.forEach(p => { p.g = crewNow(p); });
+  for (const p of N) { if (!(++k0 & 63)) yield; p.g = crewNow(p); }
   N.forEach(p => { if (p.NS) p.n = nameNow(p); });   // the name as of what's watched
   if (full) { Z = Z0; Z.forEach(z => { z.L = z.L0.filter(p => p.vis); z.x = z.bx; z.y = z.by; z.cells = z.bcells; z.ly = z.bly; }); }
   else { // each Earth is a district of the room (owner, November 2026): its crews packed together, then the districts packed apart, the
@@ -926,8 +938,8 @@ function applyCut(v, quiet) {
     // Sacred Timeline tab took a beat each time; packing its crews took about a second and a half)
     const lk = UNI + '|' + (WORLD || ''), sig = [...Wd].map(([w, by]) => w + '\u0001' + [...by].map(([k, L]) => k + '\u0002' + L.map(p => p.i).join(',')).join('\u0003')).join('\u0004'), got = LAY.get(lk);
     if (got && got.sig === sig) { Z = got.Z; DIST = got.DIST; } else {
-    const D = [...Wd].map(([w, by]) => { const ZZ = [...by].sort((a, b) => ZFIRST(b[0]) - ZFIRST(a[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([name, L]) => patch(name, L.sort((a, b) => b.d - a.d), true));
-      const P = packer(S * .07); ZZ.forEach((z, zi) => P.place(z, zi, !zi));
+    const D = []; for (const [w, by] of Wd) { const ZZ = []; for (const [name, L] of [...by].sort((a, b) => ZFIRST(b[0]) - ZFIRST(a[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0]))) { ZZ.push(patch(name, L.sort((a, b) => b.d - a.d), true)); yield; }
+      const P = packer(S * .07); for (let zi = 0; zi < ZZ.length; zi++) { P.place(ZZ[zi], zi, !zi); yield; }
       // the room stays as packed; only who stands in the single spots changes (owner, 16 November 2026: the spots between crews "should be
       // reserved to people that are somewhat connected to the groups around them"; not the crews pulled apart): each loner tied to a crew
       // takes the free single spot nearest it, the closest pairs first, and those tied to no crew here fill what's left as they were
@@ -940,11 +952,11 @@ function applyCut(v, quiet) {
         pairs.sort((u, v) => near[u] - near[v]); const at = new Map(), used = new Set();
         const set = (a, b) => { const z = one[a]; z.x = slots[b][0]; z.y = slots[b][1]; z.pts.forEach(([x, y, r]) => Q.add(z.x + x, z.y + y, r)); at.set(a, b); used.add(b); };
         // a loner takes a spot only where all of them, name and all, fits with the usual gap: a longer name never crowds its neighbours
-        for (const q of pairs) { const a = q / m | 0, b = q % m; if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) set(a, b); }
-        one.forEach((z, a) => { if (at.has(a)) return; let b = slots.findIndex((s, i) => !used.has(i) && Q.fits(z, s[0], s[1]));
-          if (b >= 0) set(a, b); else { Q.place(z, a + 1, false); at.set(a, -1); } }); }   // no spot fits: the next free one out, as packed
+        for (const q of pairs) { const a = q / m | 0, b = q % m; if (!at.has(a) && !used.has(b) && Q.fits(one[a], slots[b][0], slots[b][1])) { set(a, b); yield; } }
+        for (let a = 0; a < one.length; a++) { const z = one[a]; if (at.has(a)) continue; yield; let b = slots.findIndex((s, i) => !used.has(i) && Q.fits(z, s[0], s[1]));
+          if (b >= 0) set(a, b); else { Q.place(z, a + 1, false); at.set(a, -1); } } }   // no spot fits: the next free one out, as packed
       const pts = []; ZZ.forEach(z => z.pts.forEach(([x, y, r]) => pts.push([z.x + x, z.y + y, r])));
-      return { w, ZZ, pts, n: ZZ.reduce((a, z) => a + z.L.length, 0) }; }).sort((a, b) => b.n - a.n);
+      D.push({ w, ZZ, pts, n: ZZ.reduce((a, z) => a + z.L.length, 0) }); yield; } D.sort((a, b) => b.n - a.n);
     // districts as a honeycomb (owner, November 2026: "too much empty space", "not sensibly placed", "the little Earth by itself looks
     // ridiculous", like the Apple Watch's app grid): the biggest in the middle, everyone pulled toward it and pushed apart to one even gap,
     // so small Earths settle into the hollows between big ones instead of standing alone; a little taller than wide for a phone
@@ -958,14 +970,14 @@ function applyCut(v, quiet) {
     const sep = k => { for (let it = 0; it < k; it++) { let moved = false; for (let a = 0; a < D.length; a++) for (let b = a + 1; b < D.length; b++) { const p = D[a], q = D[b];
       let dx = q.x - p.x, dy = q.y - p.y, dd = Math.hypot(dx, dy) || .01; const need = p.R + q.R + G - dd; if (need <= 0) continue; moved = true; dx /= dd; dy /= dd;
       const wp = a ? q.R * q.R / (p.R * p.R + q.R * q.R) : 0, wq = 1 - wp; p.x -= dx * need * wp; p.y -= dy * need * wp; q.x += dx * need * wq; q.y += dy * need * wq; } if (!moved) return; } };
-    for (let it = 0; it < 240; it++) { D.forEach((d, di) => { if (!di) return; d.x *= .96; d.y *= .975; }); sep(6); }   // settle: pulled in, then pushed back to the gap
-    sep(400);
+    for (let it = 0; it < 240; it++) { D.forEach((d, di) => { if (!di) return; d.x *= .96; d.y *= .975; }); sep(6); if (!(it & 7)) yield; }   // settle: pulled in, then pushed back to the gap
+    sep(400); yield;
     Z = []; D.forEach(d => d.ZZ.forEach(z => { z.x += d.x; z.y += d.y; Z.push(z); }));
     DIST = D.length > 1 ? D.map(d => ({ name: d.w.split('|')[1] || '', L: d.ZZ.flatMap(z => z.L), Rw: d.R - S * .3, x: d.x, y: d.y })) : []; LAY.set(lk, { sig, Z, DIST }); } }
   Z.forEach(z => { z.cx = z.x; z.cy = z.y; z.villains = z.L.filter(p => p.k === 'T').length;
     z.L.forEach((p, k) => { p.z = z; p.hx = z.x + z.cells[k][0]; p.hy = z.y + z.cells[k][1]; if (!keep) { p.tx = p.hx; p.ty = p.hy; }
       if (p.arrive && !quiet && !keep) { p.wx = p.hx + (Math.random() - .5) * 300; p.wy = p.hy + 260; p.go = t + Math.random() * 600; p.inAt = p.go + 300; } }); });
-  fold(Z, 3, p => [p.hx, p.hy], []); crewColors();
+  yield; fold(Z, 3, p => [p.hx, p.hy], []); crewColors();
   if (!keep && !quiet) { const a = near && near.vis ? near : N.filter(p => p.vis).sort((a, b) => Math.hypot(a.hx, a.hy) - Math.hypot(b.hx, b.hy))[0];   // the camera follows whoever it was looking at
     if (a) glide = { t0: t, x0: cam.x, y0: cam.y, x1: a.hx + (a === near ? off[0] : 0), y1: a.hy + (a === near ? off[1] : 0) }; }
   if (keep) { const wasLink = link; gather(keep, t, true); fillCard(keep); if (wasLink && wasLink.vis && gathered.includes(wasLink.i)) showLink(wasLink); }
@@ -983,7 +995,7 @@ if (EMB) document.body.classList.add('emb');
 const FID = id => (Object.entries(DATA.single || {}).find(([, v]) => v === id) || [id])[0];   // Havok's changed-timeline bubble is still his one file
 // a younger self whose own bubble isn't shown yet (Days of Future Past unwatched) is found in their older self's, their shared past
 function findP(id) { let p = N.find(x => x.id === id && (x.vis || !(DATA.age || {})[id])) || N.find(x => x.id === (DATA.age || {})[id]) || N.find(x => x.id === id) || N.find(x => x.id === (DATA.merged || {})[id]);   /* a merged file (young Charles) finds its bubble */ if (!p) { const f = (parent.THREATS || []).find(o => o.id === id); const nm = f && (Array.isArray(f.n) ? f.n[f.n.length - 1][0] : f.n); p = nm && N.find(x => x.n === nm && x.u === 'mcu'); } return p; }
-self.netGo = id => { const p = findP(id);
+self.netGo = id => { setOut(); const p = findP(id);
   if (!p) return; if (!p.A.length) { say('Not met yet'); return; } if (SNAPS.has(p.id)) { say('Subject lost in the snap.'); return; }   // the Snap: their card is gone with them
   if (p.u !== UNI) setWorld(p); lockOn(p); };
 // the app says what's been watched each time the Network opens; when nothing has changed, nothing moves (no re-shuffle, no flash)
@@ -1012,7 +1024,7 @@ const pick12 = L => { if (L.length <= 12) return L; const by = KIND.map(k => L.f
 // a file's preview of someone outside the tab the Network last showed (owner, 16 November 2026: Christine Palmer's in the Beyond tab had
 // no lines; with the Network left on the Sacred Timeline every Beyond file's did the same, and the other way round): their ties as of
 // what you've watched, whatever tab is open
-self.netPreview = id => { const p = findP(id); if (!p) return null; let keep = null;
+self.netPreview = id => { setOut(); const p = findP(id); if (!p) return null; let keep = null;
   if (!p.vis) { const met = q => q.A.length > 0 && !SNAPS.has(q.id); if (!met(p)) return null; keep = p.R; p.R = p.R0.map(cutTie).filter(r => r && met(N[r.j])); }
   try { return npOf(p); } finally { if (keep) p.R = keep; } };
 const npOf = p => {
@@ -1024,13 +1036,14 @@ const npOf = p => {
     me: { n: p.n, i: ini(p.n) }, W: pick12(L).map(([j, k]) => ({ n: N[j].n, i: ini(N[j].n), c: KC[k], k })), K }; };
 self.netSeen = (f, uok, sat, ek, known) => { if (known) KNOWN = new Set(known); try { return seenIn(f, uok, sat, ek); } finally { if (EMB && !LIVE) freshTell(); } };
 function seenIn(f, uok, sat, ek) { if (sat != null) document.documentElement.style.setProperty('--sat', sat + 'px');
-  const key = TT.map(t => f(t) ? 1 : 0).join('') + UNIS.filter(([u]) => u !== 'all').map(([u]) => uok(u) ? 1 : 0).join('') + (ek || '');   /* and the episodes ticked */
-  SEENF = f; UNIOK = uok; document.documentElement.classList.remove('wait'); if (key === seenKey) return; const first = seenKey === null; seenKey = key;
+  const now = TT.map(t => !!f(t)), key = now.map(Number).join('') + UNIS.filter(([u]) => u !== 'all').map(([u]) => uok(u) ? 1 : 0).join('') + (ek || '');   /* and the episodes ticked */
+  SEENF = f; SV = now; UNIOK = uok; document.documentElement.classList.remove('wait'); if (key === seenKey) return; EP = new Map(); const first = seenKey === null; seenKey = key;
   if (!uniOk(UNI)) UNI = 'mcu';
-  let far = -1; TT.forEach((t, i) => { if (f(t) && ORD[i] > far) far = ORD[i]; }); uniTabs(); applyCut(far, true);
+  let far = -1; now.forEach((v, i) => { if (v && ORD[i] > far) far = ORD[i]; }); uniTabs();
   // set out while out of sight: everyone is put straight on their spot, so opening the Network never shows them walking over (the first-open spaz)
-  if (!sel) N.forEach(p => { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.go = 0; p.inAt = 0; });
-  if (first || !sel) fitRoom(); };
+  const then = () => { if (!sel) N.forEach(p => { p.wx = p.tx = p.hx; p.wy = p.ty = p.hy; p.go = 0; p.inAt = 0; });
+    if (first || !sel) fitRoom(); if (EMB && !LIVE) freshTell(); };
+  if (EMB && !LIVE && !sel) { N.forEach(p => { p.A = titlesOf(p); }); /* who's new, now, for the dock's dot; the rest in its own time */ OWE = { g: cutting(far, true), then }; turns(); } else { applyCut(far, true); then(); } };
 function setUni(u) { if (u === UNI) return; UNI = u; WORLD = null; uniTabs(); if (sel) home(); applyCut(CUT); fitRoom();   /* a tab opens with all its Earths in view */ N.forEach(p => { if (p.arrive) { p.arrive = false; p.inAt = 0; p.go = 0; p.wx = p.hx; p.wy = p.hy; } }); if (LIVE) reveal();   /* another universe's newcomers pop in when you go there */ }
 // the Earths you've met in a universe, biggest first: [key, label, how many]
 function worldsOf(u) { const c = new Map(); N.forEach(p => { if (p.u === u && (metP(p) || p.vis)) { const k = wk(p); c.set(k, (c.get(k) || 0) + 1); } });
