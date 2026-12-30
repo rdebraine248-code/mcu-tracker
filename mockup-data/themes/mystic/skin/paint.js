@@ -26,6 +26,7 @@ MYS.paint = (() => {
     const R = { left: r.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(b.left) || 0) + (parseFloat(b.marginLeft) || 0), top: r.top + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(b.top) || 0) + (parseFloat(b.marginTop) || 0), width: W + pw, height: H + ph }; q.save(); q.globalAlpha *= +b.opacity; if (b.mixBlendMode !== "normal") q.globalCompositeOperation = b.mixBlendMode; if (b.filter !== "none" && /blur/.test(b.filter)) q.filter = b.filter; if (b.transform !== "none") { const M = new DOMMatrix(b.transform), x = R.left + R.width / 2, y = R.top + R.height / 2; q.translate(x, y); q.transform(M.a, M.b, M.c, M.d, M.e, M.f); q.translate(-x, -y); }
     if (cs.overflowX !== "visible") { rr(q, r, cs); q.clip(); } ground(q, R, b); q.restore(); }
   window.sheetSkin = (q, e, cs, r, after) => { if (MYS.off()) return false; if (after) { pseudo(q, e, cs, r, "::after"); return; } if (e.tagName === "CANVAS") { if (e.width && e.classList.contains("mycirc")) q.drawImage(e, r.left, r.top, r.width, r.height); return true; }
+    if (/^1px 100%/.test(cs.backgroundSize)) { q.fillStyle = (cs.backgroundImage.match(/rgba?\([^)]+\)/) || ["transparent"])[0]; q.fillRect(r.left + parseFloat(cs.backgroundPosition), r.top, 1, r.height); return true; }   // a ruled line down the margin
     if (cs.backgroundImage !== "none" || cs.borderImageSource !== "none" || seen(cs.backgroundColor)) ground(q, r, cs); pseudo(q, e, cs, r, "::before"); return true; };
   return { pic, ready, ground };
 })();

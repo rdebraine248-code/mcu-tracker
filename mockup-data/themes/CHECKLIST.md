@@ -45,6 +45,14 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **A box can be finished and locked, earned and hidden, empty and full**: photograph each one in every state it has.
 - **Nothing left of the datapad**: the rubber stamp, rounded pills, capitals written into the data (`titleHtml`).
 
+## From the notes on the second Mystic Arts clip
+- **What's new in a log comes in the theme's own way**, never the app's scan line going down (`window.dnewInk`; Mystic Arts: `quill.js`). Same for anything else that wipes downward.
+- **A notification finishes its own exit**: whatever it opened into closes again before it leaves, also the quick ones, the tapped ones and the ones another takes over from. Check with a plain reply, news, news on news, a reply on news, and a tap.
+- **The first start**: the opening, the watch order screen (`.ordpick`), the empty Story page and the first message. All of it, dressed.
+- **Ruled lines made with a background** (`background-size: 1px 100%`) come out as whole colored blocks in the eggs that copy the page: draw them in `sheetSkin`.
+- **Turn the phone in the middle of everything that plays.**
+- **A clip can lie**: something that jumps on film may be the recorder. Measure it live before changing it, and look at it live before saying it's fine.
+
 ## Keeping it quick
 - Animate only small things of their own (a registered custom property that isn't inherited); no CSS filters on every heading; no canvas `blur`.
 - Something drawn with long strokes: one stroke a frame, out of sight, then faded in; a tick draws only what it adds.

@@ -3434,7 +3434,7 @@ function dPlay(el, sc, mark) {
       if (run !== dRun || el.hidden) return;
       if (fast && moves) { el._glide = (el._glide || 0) + 1; sc.scrollTop = to; }
       haptic([10, 40, 10]); cov.classList.add("on");
-      const h = Math.max(20, n.offsetHeight), a = cov.animate([{ top: "0px" }, { top: h + "px" }], { duration: Math.min(1100, 320 + h * 5), easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      const h = Math.max(20, n.offsetHeight), a = window.dnewInk ? dnewInk(n, cov) : cov.animate([{ top: "0px" }, { top: h + "px" }], { duration: Math.min(1100, 320 + h * 5), easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
       cur = { a, fast };
       a.onfinish = () => { cov.remove(); mark(key); persist(); if (cur && cur.fast) next(); else cur = { tm: setTimeout(next, quick ? 380 : 600) }; };
       if (fast) a.finish();
@@ -6212,7 +6212,7 @@ const EGGS = [
   ["civilwar", "Civil War", "Two of them split, and everyone takes a side.", "After Captain America: Civil War, in the Network, open how Steve and Tony are connected, hold their names, then tap the room.", 1],
   ["hela", "The ceiling", "Odin had Asgard's past painted over. Hela knows what's under it.", "In the Atlas Cosmos, hold Asgard.", 1],
   ["breach", "Prisoner transfer", "The Raft only comes up when there's somebody to take back down.", "Hold anywhere on the Raft's page.", 1],
-  ["cleanup", "You break it", "They'll send a crew. They'll also open a case.", "Hold anywhere on the field reports.", 1],
+  ["cleanup", "Department of Damage Control", "They'll send a crew.", "Hold anywhere on the field reports.", 1],
   ["home", "Everybody's home", "Nobody on file here has to sleep somewhere else.", "Hold anywhere on the Avengers Compound's page. The lights stay on until you let go.", 1],
   ["expo", "The Expo model", "Howard left Tony something in a model of the Expo. The fairground is still on the map.", "In the Atlas, open New York and hold Flushing Meadows.", 1],
   ["mandarin", "I'm the Mandarin", "The Mandarin's broadcast isn't what it seems.", "In Comms, hold anywhere on the News page.", 1],
@@ -8629,12 +8629,12 @@ function swipeAway(el, base, live, dismiss, tapAway) {   // tapAway: a tap dismi
 swipeAway(document.getElementById("whih"), (dx, dy) => `translate(${dx}px,${dy}px)`, () => { const w = document.getElementById("whih"); return !w.hidden && w.classList.contains("in"); },
   () => { const w = document.getElementById("whih"); newsStop(true); w.classList.remove("in"); w.hidden = true; });
 // the pop-up pill: swiped away (or tapped, since it sits over the dock), the next one in line (if any) follows straight after
-const toastAway = () => { clearTimeout(toastTimer); const el = document.getElementById("toast");
-  if (el.classList.contains("hud") && el.classList.contains("show")) { const run = ++hudRun; el._closing = true; el.classList.add("pass"); el.getAnimations({ subtree: true }).forEach(a => a.cancel()); const a = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" }); a.onfinish = () => { if (run === hudRun) hudGone(el); }; }
-  else el.classList.remove("show");
+function pillOff(el) { const run = ++hudRun; el._closing = true; el.classList.add("pass"); el.getAnimations({ subtree: true }).forEach(a => a.cancel()); const a = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 150, fill: "forwards" }); a.onfinish = () => { if (run === hudRun) hudGone(el); }; }
+const toastAway = tap => { clearTimeout(toastTimer); const el = document.getElementById("toast");
+  if (el.classList.contains("hud") && el.classList.contains("show")) pillOff(el, tap); else el.classList.remove("show");
   if (sayOwn) { clearTimeout(sayTm); sayOwn = false; sayCur = null; setTimeout(sayNext, 350); } };
 swipeAway(document.getElementById("toast"), (dx, dy) => `translate(calc(-50% + ${dx}px),${dy}px)`, () => document.getElementById("toast").classList.contains("show"), toastAway,
-  () => { const el = document.getElementById("toast"), hf = el._names, go = el._go; toastAway(); if (go) go(); else if (hf) fileAt(hf); });
+  () => { const el = document.getElementById("toast"), hf = el._names, go = el._go; toastAway(true); if (go) go(); else if (hf) fileAt(hf); });
 // the Network: the test build carries it inline, main loads it as its own file ("url:network.html") so the launch page stays small. It follows what you've watched,
 // title by title, and shows a universe once the indexes have revealed it; Open file opens their Compound or Raft file over it
 const NET_SRC = /*NETWORK*/null;
@@ -8652,7 +8652,7 @@ function netSync() { const w = document.getElementById("netFrame").contentWindow
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
-if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
+if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || !document.getElementById("gate").hidden) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
@@ -9282,14 +9282,9 @@ function mapData(hide) {   // every line runs as far as you've watched, anywhere
       else d += (pt === L ? ` L${px + 48},${L}` : ` C${px + 24},${pt} ${px + 24},${L} ${px + 48},${L}`) + ` L${x - 48},${L}` + (t === L ? ` L${x},${L}` : ` C${x - 24},${L} ${x - 24},${t} ${x},${t}`);
       px = x; pt = t;
     });
-    const dk = []; { let dd = "", qx = 0, qt = L; nodes.forEach((ci, j) => { const c = cols[ci], x = c.x, t = c.top + 6 * c.m.indexOf(k);
-      if (!j) dd = `M${x - 36},${L} ` + (t === L ? `L${x},${L}` : `C${x - 18},${L} ${x - 18},${t} ${x},${t}`);
-      else if (x - qx < 96) { const mx = qx + (x - qx) / 2; dd += ` C${mx},${qt} ${mx},${t} ${x},${t}`; }
-      else dd += (qt === L ? ` L${qx + 48},${L}` : ` C${qx + 24},${qt} ${qx + 24},${L} ${qx + 48},${L}`) + ` L${x - 48},${L}` + (t === L ? ` L${x},${L}` : ` C${x - 24},${L} ${x - 24},${t} ${x},${t}`);
-      qx = x; qt = t; dk.push(dd); }); }
     if (nodes.length) d += pt === L ? ` L${px + 36},${L}` : ` C${px + 18},${pt} ${px + 18},${L} ${px + 36},${L}`;
     else { px = 194; d = `M${px},${L} L${px + 36},${L}`; }
-    return { n: r.n, c: r.c, y: L, x0: nodes.length ? cols[nodes[0]].x - 36 : px, pruned: r.pruned, d, dk, nodes, nx: more ? px + 66 : 0, ex: px + 36 };
+    return { n: r.n, c: r.c, y: L, x0: nodes.length ? cols[nodes[0]].x - 36 : px, pruned: r.pruned, d, nodes, nx: more ? px + 66 : 0, ex: px + 36 };
   });
   const years = []; cols.forEach(c => { const y = years[years.length - 1]; if (y && y.y === c.yr) y.x1 = c.x; else years.push({ y: c.yr, x0: c.x, x1: c.x }); });
   const w = Math.max(cols.length ? cols[cols.length - 1].x : 230, ...rows.map(r => r.nx)) + 140;
@@ -9310,32 +9305,35 @@ function openMap() {
   pushNav("map"); mapFit();
   mb.focus({ preventScroll: true }); mapGrow();
 }
-// lines draw on from where they stopped the last time you looked; new stops and titles fade in as the lines reach them.
-// First the view moves to where the new drawing starts, so you see it happen
+// what's new since you last looked draws on from where each line stopped, all of it together: one edge runs along the map at an even pace, and every stop
+// and title comes up as it gets there. (Each line used to draw along its own length, so the long ones tore across the screen in a few frames and the short
+// ones crept.) First the view moves to where the new drawing starts, so you see it happen. The clock only counts what was drawn, so a busy phone can't make it jump
+let mapDraw = 0;
 function mapGrow() {
-  const svg = document.querySelector("#mapView svg"); if (!svg) return;
+  const svg = document.querySelector("#mapView svg"), run = ++mapDraw; if (!svg) return;
   const was = state.pathT = state.pathT || {}; Object.keys(was).forEach(t => { if (!atlSeenT(t)) delete was[t]; });   // un-watched titles draw on again later
-  const im = MAP.cols.findIndex(c => c.t === "Iron Man"), isNew = ci => !was[MAP.cols[ci].t], firstNew = MAP.cols.findIndex((c, ci) => isNew(ci) && ci >= im);
-  if (firstNew >= 0 && !REDUCED) {
-    const v = document.getElementById("mapView"), W = v.clientWidth, x = firstNew ? MAP.cols[firstNew - 1].x : MAP.cols[0].x - 36;
-    const to = Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - x * MV.s)), from = MV.tx, dur = Math.min(900, 450 + Math.abs(to - from) * .2);
-    // the clock starts on the first frame actually drawn: a big batch makes building the map one long frame, and starting earlier skipped the pan ahead
-    let t0 = null;
-    if (Math.abs(to - from) > 4) { const step = now => { if (t0 === null) t0 = now; const k = Math.min(1, (now - t0) / dur); MV.tx = from + (to - from) * easeIO(k); mapApply(); if (k < 1 && mapOpen) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  }
-  let k = 0; const LEAD = firstNew >= 0 ? 500 : 0, held = [], hold = a => { a.pause(); held.push(a); };   // every draw waits for the first frame, like the pan
-  MAP.rows.forEach((r, ri) => {
-    const g = svg.querySelector(`.lane[data-r="${ri}"]`), line = g && g.querySelector(".lline"), nxt = g && g.querySelector(".lnext"); if (!line) return;
-    const first = r.nodes.findIndex(isNew); if (first < 0 || REDUCED) return;
-    const tmp = document.createElementNS("http://www.w3.org/2000/svg", "path"); tmp.setAttribute("d", first ? r.dk[first - 1] : "M0,0"); svg.appendChild(tmp);
-    const Lp = first ? tmp.getTotalLength() : 0, Lf = line.getTotalLength(); tmp.remove();
-    const delay = LEAD + 250 + k++ * 45, dash = r.pruned ? null : `${Lf} ${Lf}`;
-    if (dash) { line.style.strokeDasharray = dash; const a = line.animate([{ strokeDashoffset: Lf - Lp }, { strokeDashoffset: 0 }], { duration: 1100, delay, easing: "cubic-bezier(.45,0,.2,1)", fill: "backwards" }); a.onfinish = () => { line.style.strokeDasharray = ""; }; hold(a); }
-    if (nxt) hold(nxt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: delay + 1000, fill: "backwards" }));
-  });
-  if (!REDUCED) svg.querySelectorAll(".nd, .ttl").forEach(x => { if (isNew(+x.dataset.c)) hold(x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: LEAD + 900, fill: "backwards" })); });
-  if (held.length) requestAnimationFrame(() => held.forEach(a => a.play()));
+  const fresh = new Set(MAP.cols.map((c, ci) => was[c.t] ? -1 : ci).filter(ci => ci >= 0)), im = MAP.cols.findIndex(c => c.t === "Iron Man"), first = MAP.cols.findIndex((c, ci) => fresh.has(ci) && ci >= im);
   MAP.cols.forEach(c => { was[c.t] = 1; }); state.pathSeenOnce = 1; persist();
+  if (!fresh.size || REDUCED) return;
+  const W = document.getElementById("mapView").clientWidth, from = MV.tx, to = first < 0 ? from : Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - (first ? MAP.cols[first - 1].x : MAP.cols[0].x - 36) * MV.s)), pan = Math.abs(to - from) > 4 ? Math.min(900, 450 + Math.abs(to - from) * .2) : 0;
+  const NS = "http://www.w3.org/2000/svg", defs = svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild), edges = new Map(), cut = [], wait = [];
+  const edge = x => { if (!edges.has(x)) { const c = defs.appendChild(document.createElementNS(NS, "clipPath")), q = c.appendChild(document.createElementNS(NS, "rect")); c.id = "mapEdge" + edges.size; q.setAttribute("x", -60); q.setAttribute("y", -60); q.setAttribute("height", MAP.h + 120); q.setAttribute("width", x + 60); edges.set(x, q); } return `url(#mapEdge${[...edges.keys()].indexOf(x)})`; };
+  const hold = (el, x) => { el.style.opacity = 0; wait.push([x, el]); };
+  MAP.rows.forEach((r, ri) => {
+    const g = svg.querySelector(`.lane[data-r="${ri}"]`), line = g && g.querySelector(".lline"), nxt = g && g.querySelector(".lnext"), j = r.nodes.findIndex(ci => fresh.has(ci)); if (!line || j < 0) return;
+    line.setAttribute("clip-path", edge(j ? MAP.cols[r.nodes[j - 1]].x : r.x0 - 4)); cut.push(line); if (nxt) hold(nxt, r.ex);
+  });
+  svg.querySelectorAll(".nd, .ttl").forEach(el => { if (fresh.has(+el.dataset.c)) hold(el, MAP.cols[+el.dataset.c].x); });
+  wait.sort((a, b) => a[0] - b[0]);
+  const x0 = Math.max(Math.min(...edges.keys()), -to / MV.s), x1 = Math.max(x0 + 1, Math.min(MAP.w, (W - to) / MV.s)), dur = Math.max(650, Math.min(1900, (x1 - x0) * MV.s * 5)), START = pan ? pan - 120 : 200;
+  const show = x => { while (wait.length && wait[0][0] <= x) { const el = wait.shift()[1]; el.style.opacity = ""; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" }); } };
+  let t = 0, last = null; const step = now => {
+    if (run !== mapDraw || !svg.isConnected) return;
+    t += last === null ? 0 : Math.min(40, now - last); last = now; if (pan && t < pan + 40) { MV.tx = from + (to - from) * easeIO(t / pan); mapApply(); }
+    const k = clamp01((t - START) / dur), x = x0 + (x1 - x0) * (.5 - .5 * Math.cos(Math.PI * k)); if (k > 0) { edges.forEach((q, s) => q.setAttribute("width", Math.max(s, x) + 60)); show(x); }
+    if (k < 1 && mapOpen) { requestAnimationFrame(step); return; }
+    cut.forEach(l => l.removeAttribute("clip-path")); defs.remove(); show(1e9);
+  }; requestAnimationFrame(step);
 }
 function closeMap(fromHistory) {
   if (!fromHistory && navAt("map")) { navBack(); return; }
@@ -9461,9 +9459,12 @@ function showGate() {
   gateClock(gateFrame, () => ready);
 }
 // the opening's clock moves on only with frames that were really drawn: a phone still busy starting up makes it wait, it never makes it skip. Only while the emblem is being drawn on a first start: after that, and on every launch after it, it keeps real time, so a slow phone isn't kept waiting (owner, 28 December 2026: "The initial drawing of the shiled logo ... skips and spazzes")
-function gateClock(frame, ready) {
-  const g = document.getElementById("gate"), run = GATE.run; let last = 0, calm = 0; const loop = now => { if (GATE.run !== run || g.hidden) return; const d = last ? now - last : 0; last = now; if (d > 0 && d < 60) calm++; else calm = 0;
-    if (GATE.t > 0 || !ready || (ready() && (calm > 2 || now - GATE.at > 2500))) GATE.t += Math.max(1, ready && GATE.tap == null && GATE.t < 2600 ? Math.min(40, d) : d); frame(GATE.t); requestAnimationFrame(loop); }; GATE.at = performance.now(); requestAnimationFrame(loop);
+function gateClock(frame, ready) {   // it holds on its first frame, the phone's own launch picture, until the app has stopped loading; from there one slow frame can only make it a little longer, never skip a piece of it
+  const g = document.getElementById("gate"), run = GATE.run; let last = GATE.at = performance.now(), calm = 0, dots = false;
+  const loop = now => { if (GATE.run !== run || g.hidden) return; const d = Math.max(0, now - last); last = Math.max(last, now); if (d < 60 && document.readyState !== "loading") calm++; else calm = 0;
+    if (!GATE.t && !ready && !dots && calm > 2) { dots = true; calm = 0; clearTimeout(dotsT); newDots(); }   // counting what's new is the last slow job, so it's done here
+    if (GATE.t > 0 || (!ready || ready()) && (calm > 2 || now - GATE.at > (ready ? 2500 : 1200))) GATE.t += Math.max(1, Math.min(ready && GATE.tap == null && GATE.t < 2600 ? 40 : 120, d));
+    frame(GATE.t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 // the eagle, from the app's own traced S.H.I.E.L.D. emblem, and the length of its outline so it can be drawn in
 const GATE_EP = new Path2D(EMBLEMS.eagle.l[1].d), GATE_LN = (() => {   // each of its outlines on its own, with its length and when it's drawn (from, to, out of 1): the ring first, then the eagle, then the feathers in pairs from the top down
@@ -16887,10 +16888,10 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     }, clean);
   }
 
-  /* ---------- Damage Control's page: You break it (owner, 27 December 2026: "It does need an egg though"). Hold anywhere and the page gives way under your finger: it cracks, and
+  /* ---------- the field reports' page: Department of Damage Control (owner, 27 December 2026: "It does need an egg though"). Hold anywhere and the page gives way under your finger: it cracks, and
      everything on it comes off and lands in a heap. Then Damage Control turns up, three of the white Stark drones they fly in Ms. Marvel, with the three green lasers they carry (drawn from
-     Josh Nizzi's designs for Far From Home): they go over the wreck, put every piece back where it was, weld the cracks shut, and write you up. The report is a real one, with the next
-     number in their register ---------- */
+     Josh Nizzi's designs for Far From Home): they go over the wreck, put every piece back where it was, weld the cracks shut, and go (owner, 29 December 2026: "cut the beat where it
+     reveals the incident report for this page") ---------- */
   const DRONE_FRAG = `precision highp float; varying vec2 v; uniform vec2 R; uniform vec3 A; uniform float G;
   float h2(vec2 i){ return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453); } float n1(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }
   mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
@@ -16983,7 +16984,7 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     return { B, add(b) { let ar = 0, I = 0; b.V.forEach((p, i) => { const q = b.V[(i + 1) % b.V.length], c = Math.abs(cr(p, q)); ar += c / 2; I += c * (p[0] * p[0] + p[0] * q[0] + q[0] * q[0] + p[1] * p[1] + p[1] * q[1] + q[1] * q[1]) / 12; }); b.im = 1 / ar; b.ii = 1 / Math.max(I, ar * 30); b.r = Math.max(...b.V.map(p => Math.hypot(...p))); b.sl = 0; world(b); B.push(b); },
       take(b) { const i = B.indexOf(b); if (i >= 0) B.splice(i, 1); B.forEach(q => { if (q.g === b.g && Math.abs(q.x - b.x) < q.r + b.r + 20) q.sl = 0; }); }, go(dt) { let n = Math.max(1, Math.min(6, Math.round(dt * 120))); const h = Math.min(dt / n, 1 / 90); while (n--) step(h); } };
   }
-  function breakIt(X, Y) {
+  function breakIt(X, Y) { const DCW = window.fxRubble && fxRubble();   // a theme breaks its own materials
     const V0 = view(), X0 = V0.l, W = V0.r, PW = W - X0, H = V0.b, dp = Math.min(2, window.devicePixelRatio || 1), U = Math.min(1.25, Math.max(.8, Math.min(W, H) / 432)), DK = 2, KD = glKit(3 * 190 * U * DK, 330 * U * .8 * DK, FXVERT, DRONE_FRAG); if (!KD) { found("cleanup"); return; }
     const end = stage(), seg = (t, a, b) => cl((t - a) / (b - a)), SM = x => (x = cl(x), x * x * x * (x * (6 * x - 15) + 10)), oE = x => 1 - Math.pow(1 - cl(x), 3);
     /* ---- the page as it stands, the same page with nothing on it, and every piece cut out of the one so it leaves the other */
@@ -17013,14 +17014,12 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     // the reports break: the one under your finger into a handful, the others in two or three
     v.querySelectorAll(".dc-row, .cp-card").forEach(e => { const r = shift(e.getBoundingClientRect()); if (!vis(r)) return; const mine = Y > r.top - 6 && Y < r.bottom + 6; let L = [RR(r, radOf(e), 2)]; const cutBy = (x, y, a) => { L = L.flatMap(P => slice(P, x, y, Math.cos(a), Math.sin(a))); };
       if (mine) [.25, 1.25, 2.3].forEach(a => cutBy(Math.max(r.left + 20, Math.min(r.right - 20, X)), Math.max(r.top + 14, Math.min(r.bottom - 14, Y)), a + rnd(-.18, .18))); else { cutBy(r.left + r.width * rnd(.28, .42), r.top + r.height * .5, rnd(-.5, .5)); if (Math.random() < .75) cutBy(r.left + r.width * rnd(.62, .78), r.top + r.height * .5, rnd(-.5, .5)); } L.forEach(P => cut(P, 7, true, radOf(e), r, { card: 1 })); });
-    /* ---- the report they'll file on you: one of their own rows, with the next number in this register */
-    const rep = (() => { const no = Object.values(DC_NO).filter(n => n.startsWith(DC_TAB[repUni] || "ST")).sort().pop() || "ST-000", nx = no.slice(0, 3) + String(+no.slice(3) + 1).padStart(3, "0"), who = state.codename ? asAgent(state.codename) : "", w = document.createElement("div"); w.style.cssText = `position:fixed;left:16px;top:20px;width:${Math.min(400, PW - 32)}px;z-index:-1`; w.innerHTML = `<div class="dc-row" style="margin:0"><span class="no">Case<br>${nx}</span><span><b>The Fall of This Page</b><small>${who ? "This datapad, " + esc(who) : "This datapad"}</small></span><em>Rogue agent</em></div>`; v.appendChild(w); const e = w.firstElementChild, r = e.getBoundingClientRect(), [c, q] = sheet(r.width, r.height, dp * 1.25); q.translate(-r.left, -r.top); paint(q, e); const cs = getComputedStyle(e); q.beginPath(); q.roundRect ? q.roundRect(r.left, r.top, r.width, r.height, 10) : q.rect(r.left, r.top, r.width, r.height); q.clip(); q.fillStyle = "#6DBB8A"; q.fillRect(r.left, r.top, 4, r.height); w.remove(); return { c, w: r.width, h: r.height }; })();
     /* ---- the cracks: out from the finger, forking, with a ring or two between them where it caved in */
     const cracks = [], ray = (x, y, a, L, w, d0, dep) => { const P = [[x, y, d0]]; let l = 0; while (l < L) { const s = rnd(9, 24); a += rnd(-.42, .42); x += Math.cos(a) * s; y += Math.sin(a) * s; l += s; P.push([x, y, d0 + l]); if (dep < 2 && l > 26 && Math.random() < .30) ray(x, y, a + (Math.random() < .5 ? -1 : 1) * rnd(.45, 1), (L - l) * rnd(.35, .7), w * .6, d0 + l, dep + 1); } cracks.push({ P, w, L: d0 + l, d0, main: !dep }); };
     const N = 9, a0 = rnd(0, 6), hub = []; for (let i = 0; i < N; i++) { const a = a0 + i / N * 6.283 + rnd(-.2, .2), r = rnd(9, 16) * U; hub.push([X + Math.cos(a) * r, Y + Math.sin(a) * r, a]); ray(X + Math.cos(a) * r * .7, Y + Math.sin(a) * r * .7, a, rnd(90, 260) * U, 2.6, 0, 0); } [34, 66].forEach((r, k) => { for (let i = 0; i < N; i++) if (Math.random() < .72 - k * .25) { const a = hub[i][2], b = hub[(i + 1) % N][2] + (i === N - 1 ? 6.283 : 0), r1 = r * U * rnd(.8, 1.15), r2 = r * U * rnd(.8, 1.15); cracks.push({ P: [[X + Math.cos(a) * r1, Y + Math.sin(a) * r1, r], [X + Math.cos((a + b) / 2) * (r1 + r2) * .46, Y + Math.sin((a + b) / 2) * (r1 + r2) * .46, r + 8], [X + Math.cos(b) * r2, Y + Math.sin(b) * r2, r + 16]], w: 1.2, L: r + 16, d0: r }); } });
     const LMAX = Math.max(...cracks.map(c => c.L)), crumbs = Array.from({ length: 80 }, () => { const c = cracks[Math.random() * cracks.length | 0], p = c.P[Math.random() * c.P.length | 0], a = rnd(0, 6.3); return { x: p[0], y: p[1], hx: p[0], hy: p[1], d: p[2], vx: Math.cos(a) * rnd(40, 330), vy: Math.sin(a) * rnd(40, 260) - 170, a, w: rnd(-14, 14), r: rnd(1.1, 3.4), fl: H - rnd(1, 26), k: rnd(.35, .8), s: 0 }; });
     /* ---- the clock */
-    const { cv, g } = fxCanvas(98), PF = puffSprite("150,170,196"), GR = puffSprite("108,246,78"), WH = puffSprite("232,255,218"), dust = [], welds = [];
+    const { cv, g } = fxCanvas(98), PF = puffSprite(DCW ? DCW.dust : "150,170,196"), GR = puffSprite("108,246,78"), WH = puffSprite("232,255,218"), dust = [], welds = [];
     const RB = rubble(W, H, (c, v0) => { const b = c.b; if (c.a.im !== 0 || !b.box || (b.dusty || 0) > 2) return; b.dusty = (b.dusty || 0) + 1; for (let i = 0; i < 3; i++) dust.push({ x: c.p[0] + rnd(-14, 14), y: H - 3, vx: rnd(-90, 90), vy: -rnd(8, 70), r: rnd(10, 24), t: 0, l: rnd(.7, 1.5), k: Math.min(1, v0 / 900) }); if (now > thud) { thud = now + 90; haptic(Math.min(26, v0 / 40)); } });
     let now = 0, thud = 0, got = false, done = false, phase = 0, t2 = 1e9, slow = 0, gk = DK, fr = 0; const straggler = title.length > 4 ? title[title.length - 1] : null, LAST = 1980;
     pcs.forEach((p, i) => { p.t0 = 50 + far(p.hx, p.hy) / 2.1 + rnd(0, 70); p.g = p.card ? i % 2 : p.box && p.ar > 6000 ? 0 : 1; if (p.V2) p.g = 2; });
@@ -17034,7 +17033,7 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
     const outline = (p, q) => { q.beginPath(); p.V.forEach(([x, y], i) => q[i ? "lineTo" : "moveTo"](x, y)); q.closePath(); };
     // a loose piece: turned, tipped a little toward or away from you, as thick as it is, with its shadow on the page behind
     const put = (p, lit) => { const z = Math.max(0, p.z), sc = 1 + z / 900, kx = Math.cos(p.ty) * sc, ky = Math.cos(p.tx) * sc, dx = Math.sin(p.ty) * p.th, dy = Math.sin(p.tx) * p.th + p.th * .42; g.save(); g.translate(p.x + 3 + z * .16, p.y + 6 + z * .34); g.scale(kx, ky); g.rotate(p.a); g.globalAlpha = p.box ? .62 : .5; g.drawImage(p.sc, p.ox - p.m, p.oy - p.m, p.sw + 2 * p.m, p.sh + 2 * p.m); g.restore();
-      if (p.box) { const sd = p.side || ["#1B2B2E", "#3E5F58"]; g.fillStyle = sd[0]; for (let i = Math.ceil(p.th / 1.2); i > 0; i--) { const u = i * 1.2 / p.th; g.save(); g.translate(p.x + dx * u, p.y + dy * u); g.scale(kx, ky); g.rotate(p.a); if (i === 1) g.fillStyle = sd[1]; outline(p, g); g.fill(); g.restore(); } } else { g.save(); g.globalAlpha = .35; g.translate(p.x + dx * .6, p.y + dy * .6); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); g.restore(); }
+      if (p.box) { const sd = DCW ? DCW.side : p.side || ["#1B2B2E", "#3E5F58"]; g.fillStyle = sd[0]; for (let i = Math.ceil(p.th / 1.2); i > 0; i--) { const u = i * 1.2 / p.th; g.save(); g.translate(p.x + dx * u, p.y + dy * u); g.scale(kx, ky); g.rotate(p.a); if (i === 1) g.fillStyle = sd[1]; outline(p, g); g.fill(); g.restore(); } } else { g.save(); g.globalAlpha = .35; g.translate(p.x + dx * .6, p.y + dy * .6); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); g.restore(); }
       g.save(); g.translate(p.x, p.y); g.scale(kx, ky); g.rotate(p.a); g.drawImage(p.c, p.ox, p.oy, p.sw, p.sh); if (p.box) { const s = Math.sin(p.tx) * .55 - Math.sin(p.ty) * .4 - Math.sin(p.a) * .10; outline(p, g); g.fillStyle = s > 0 ? `rgba(200,225,255,${Math.min(.35, s * .4)})` : `rgba(0,0,0,${Math.min(.5, -s * .6)})`; g.fill(); g.lineWidth = 1; g.strokeStyle = "rgba(190,215,230,.20)"; g.stroke(); } if (lit) { g.globalCompositeOperation = "lighter"; if (p.box) { outline(p, g); g.lineWidth = 1.5; g.strokeStyle = `rgba(122,250,96,${.62 * lit})`; g.stroke(); g.fillStyle = `rgba(80,215,70,${.08 * lit})`; g.fill(); } else halo(p, .42 * lit); } g.restore(); };
     const drawCracks = (grow, shut) => { if (grow <= 0 || shut >= 1) return; const lim = LMAX * (1 - shut), run = (c, f) => { const L = Math.min(c.d0 + (c.L - c.d0) * 1, LMAX * grow, lim); if (L <= c.d0) return null; f.beginPath(); f.moveTo(c.P[0][0], c.P[0][1]); let e = c.P[0]; for (let i = 1; i < c.P.length; i++) { const p = c.P[i], q = c.P[i - 1]; if (p[2] <= L) { f.lineTo(p[0], p[1]); e = p; } else { const k = (L - q[2]) / (p[2] - q[2]); e = [q[0] + (p[0] - q[0]) * k, q[1] + (p[1] - q[1]) * k]; f.lineTo(...e); break; } } return [e, L >= c.L]; };
       g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.save(); g.translate(.9, 1.1); g.strokeStyle = "rgba(140,175,205,.30)"; cracks.forEach(c => { g.lineWidth = c.w * U; if (run(c, g)) g.stroke(); }); g.restore(); g.strokeStyle = "#010307"; cracks.forEach(c => { g.lineWidth = c.w * U; if (run(c, g)) g.stroke(); });
@@ -17048,9 +17047,9 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
       if (RB.B.length) RB.go(dt); pcs.forEach(p => { if (p.st !== 1) return; p.z += p.vz * dt; p.vz -= 3300 * dt; if (p.z < 0) { p.z = 0; p.vz = 0; } const k = p.sl > 4 || p.z <= 0 ? 90 : 14, f = p.z <= 0 ? 13 : 2; p.vtx += (-p.tx * k - p.vtx * f) * dt; p.vty += (-p.ty * k - p.vty * f) * dt; p.tx += p.vtx * dt; p.ty += p.vty * dt; });
       g.clearRect(0, 0, innerWidth, innerHeight); g.save(); g.beginPath(); g.rect(X0, 0, PW, H); g.clip(); g.drawImage(base, 0, 0, innerWidth, innerHeight); drawCracks(oE(t / 230), shut);
       /* they come in, look it over, and get on with it */
-      const E2 = t - t2, wr = E2 > 0, OUTT = 4250, away = wr ? Math.max(0, E2 - OUTT + 750) / 1000 : 0; D.forEach(d => { const T0 = IN + [0, 170, 300][d.i], on = t > T0; let tx = d.home[0], ty = d.home[1]; if (!on) return; if (t < PICK) tx += Math.sin((t - SCAN) / 260 + d.ph) * 10 * seg(t, SCAN, SCAN + 100); else if (!wr) { const js = d.beams.map(b => b.job).filter(Boolean); if (js.length) { const mx = js.reduce((s, j) => s + j.L[0].hx, 0) / js.length; tx = mix(d.home[0], mx, .42); } ty = d.home[1] - H * .10 * (1 - left / pcs.length); } else if (!d.i) { tx = X0 + PW / 2; ty = H * .335; } else { tx = X0 + PW * (d.i === 1 ? .15 : .85); ty = H * .155; }
-        if (away) ty -= 2600 * away * away; const K = away ? 60 : 26, F = away ? 14 : 8.4; d.vx += ((tx - d.x) * K - d.vx * F) * dt; d.vy += ((ty - d.y) * K - d.vy * F) * dt; d.x += d.vx * dt; d.y += d.vy * dt; const big = !d.i && wr ? SM(seg(E2, 0, 650)) : 0; d.big = big; d.cw = 190 * U * d.s * (1 + .42 * big * (d.i ? 0 : 1)) * (1 - .10 * (d.i ? SM(seg(E2, 0, 650)) : 0)); d.sy = d.y + Math.sin(t / 430 + d.ph) * 3.5;
-        const look = big; d.yaw += ((cl(Math.abs(d.vx) / 500) * Math.sign(-d.vx) * .55 + (d.i ? (d.i === 1 ? -.30 : .30) * (1 - .2 * look) : 0) + Math.sin(t / 900 + d.ph) * .05) - d.yaw) * Math.min(1, dt * 7); d.nod += ((mix(.36, .10, look) + d.vy / 1500 + (away ? .5 * Math.min(1, away * 2) : 0)) - d.nod) * Math.min(1, dt * 7); d.tip += (Math.max(-.5, Math.min(.5, d.vx / 900)) - d.tip) * Math.min(1, dt * 8); });
+      const wr = t > t2; D.forEach(d => { const away = wr ? Math.max(0, t - t2 - 260 - [0, 110, 200][d.i]) / 1000 : 0; const T0 = IN + [0, 170, 300][d.i], on = t > T0; let tx = d.home[0], ty = d.home[1]; if (!on) return; if (t < PICK) tx += Math.sin((t - SCAN) / 260 + d.ph) * 10 * seg(t, SCAN, SCAN + 100); else if (!wr) { const js = d.beams.map(b => b.job).filter(Boolean); if (js.length) { const mx = js.reduce((s, j) => s + j.L[0].hx, 0) / js.length; tx = mix(d.home[0], mx, .42); } ty = d.home[1] - H * .10 * (1 - left / pcs.length); } else ty = d.home[1] - H * .10;
+        if (away) ty -= 2600 * away * away; const K = away ? 60 : 26, F = away ? 14 : 8.4; d.vx += ((tx - d.x) * K - d.vx * F) * dt; d.vy += ((ty - d.y) * K - d.vy * F) * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.cw = 190 * U * d.s; d.sy = d.y + Math.sin(t / 430 + d.ph) * 3.5;
+        d.yaw += ((cl(Math.abs(d.vx) / 500) * Math.sign(-d.vx) * .55 + (d.i ? (d.i === 1 ? -.30 : .30) : 0) + Math.sin(t / 900 + d.ph) * .05) - d.yaw) * Math.min(1, dt * 7); d.nod += ((.36 + d.vy / 1500 + (away ? .5 * Math.min(1, away * 2) : 0)) - d.nod) * Math.min(1, dt * 7); d.tip += (Math.max(-.5, Math.min(.5, d.vx / 900)) - d.tip) * Math.min(1, dt * 8); });
       if (t > PICK && !queue) { queue = pcs.slice().sort((a, b) => a.y - b.y); RB.B.forEach(b => { b.dusty = 9; }); }
       if (queue) { D.forEach(d => d.beams.forEach(b => { if (b.job || !queue.length || t < PICK + b.j * 90 + d.i * 60) return; let bi = 0, bs = 1e9; for (let i = 0; i < Math.min(queue.length, 9); i++) { const p = queue[i], s = Math.abs(p.x - d.x) * .5 + Math.abs(p.hx - d.x) * .3 + i * 26; if (s < bs) { bs = s; bi = i; } } const L = queue.splice(bi, 1); if (!L[0].box) for (let i = 0; i < queue.length && L.length < 3; i++) if (!queue[i].box && Math.hypot(queue[i].x - L[0].x, queue[i].y - L[0].y) < 90) L.push(...queue.splice(i--, 1)); L.forEach((p, i) => { RB.take(p); p.st = 2; p.f = [p.x, p.y, Math.atan2(Math.sin(p.a), Math.cos(p.a)), p.tx, p.ty]; p.d0 = t + i * 55; p.dl = 430 + Math.min(320, Math.hypot(p.x - p.hx, p.y - p.hy) * .42); p.wob = rnd(-1, 1); }); b.job = { L, t0: t }; }));
         D.forEach(d => d.beams.forEach(b => { const j = b.job; if (!j) return; j.L = j.L.filter(p => { const u = (t - p.d0) / p.dl; if (u >= 1) { p.st = 3; p.x = p.hx; p.y = p.hy; p.a = 0; patch(full, p, 1.2); welds.push({ p, t }); left--; if (!left) { bq.setTransform(1, 0, 0, 1, 0, 0); bq.drawImage(full, 0, 0); } if (left % 4 === 0) haptic(6); return false; } const e = SM(Math.max(0, u)), n = Math.sin(Math.PI * cl(u)); p.x = mix(p.f[0], p.hx, e); p.y = mix(p.f[1], p.hy, e) - n * 26; p.a = p.f[2] * (1 - e) + p.wob * .10 * n; p.tx = p.f[3] * (1 - e) + .35 * n * p.wob; p.ty = p.f[4] * (1 - e) - .30 * n * p.wob; p.z = 60 * n; return true; }); if (!j.L.length) b.job = null; }));
@@ -17063,19 +17062,14 @@ Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "n
       // green light on the top edge before you see them, and under each of them while they work
       const glow = seg(t, IN - 260, IN + 200) * (1 - seg(t, IN + 500, IN + 1000)); if (glow > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = .34 * glow; g.drawImage(GR, X0 + PW * .1, -150 * U, PW * .8, 300 * U); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
       pcs.forEach(p => { if (p.st === 2) put(p, Math.min(1, (t - p.d0) / 90)); }); for (let i = welds.length - 1; i >= 0; i--) { const w = welds[i], u = (t - w.t) / 340; if (u >= 1) { welds.splice(i, 1); continue; } g.save(); g.globalCompositeOperation = "lighter"; g.translate(w.p.hx, w.p.hy); if (w.p.box) { outline(w.p, g); g.lineWidth = 1.4; g.strokeStyle = `rgba(122,250,96,${.7 * (1 - u) * (1 - u)})`; g.stroke(); } else halo(w.p, .4 * (1 - u) * (1 - u)); g.restore(); }
-      if (wr) { g.globalAlpha = .58 * SM(seg(E2, 0, 600)) * (1 - SM(seg(E2, OUTT - 550, OUTT + 50))); g.fillStyle = "#050912"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-      /* the report */
-      const d0 = D[0], WR0 = 720, WR1 = 1500, cy = H * .335 + 158 * U + rep.h / 2, wy = away ? d0.y - H * .335 : 0, rk = seg(E2, WR0, WR1), rx = X0 + PW / 2 - rep.w / 2, ry = cy - rep.h / 2 + wy + (rk > 0 ? Math.sin(t / 520) * 1.6 : 0);
-      if (rk > 0) { const xx = rep.w * rk; g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 26; g.shadowOffsetY = 12; if (rk >= 1) { g.fillStyle = "#0E1524"; g.beginPath(); g.roundRect ? g.roundRect(rx + 1, ry + 1, rep.w - 2, rep.h - 2, 10) : g.rect(rx, ry, rep.w, rep.h); g.fill(); } g.restore(); g.save(); g.beginPath(); g.rect(rx - 2, ry - 2, xx + 2, rep.h + 4); g.clip(); g.drawImage(rep.c, rx, ry, rep.w, rep.h); g.restore(); if (rk < 1) { g.save(); g.globalCompositeOperation = "lighter"; const z = g.createLinearGradient(rx + xx - 46, 0, rx + xx, 0); z.addColorStop(0, "rgba(104,248,80,0)"); z.addColorStop(1, "rgba(104,248,80,.42)"); g.fillStyle = z; g.fillRect(rx + xx - Math.min(46, xx), ry, Math.min(46, xx), rep.h); g.restore(); } }
       /* the drones over everything, each with a soft shadow on the page; then the lasers */
       const gl = KD.gl; D.forEach(d => { if (!d.cw || d.sy < -d.cw) return; g.globalAlpha = .55; g.drawImage(SHD, d.x - d.cw * .55 + 8, d.sy - d.cw * .30 + 34 * U, d.cw * 1.1, d.cw * .72); g.globalAlpha = 1; });
       const cells = []; let cx = 0; gl.clearColor(0, 0, 0, 0); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); D.forEach(d => { if (!d.cw || d.sy < -d.cw * .6) return; const w = Math.min(Math.round(d.cw * gk), KD.cv.width - cx), h = Math.min(Math.round(w * .84), KD.cv.height); gl.viewport(cx, 0, w, h); gl.uniform2f(KD.main.u("R"), w, h); gl.uniform3f(KD.main.u("A"), d.yaw, d.nod, d.tip); gl.uniform1f(KD.main.u("G"), .55 + .45 * seg(t, SCAN - 200, SCAN)); gl.enable(gl.SCISSOR_TEST); gl.scissor(cx, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); cells.push([d, cx, w, h]); cx += w; });
-      cells.sort((a, b) => a[0].big - b[0].big).forEach(([d, x, w, h]) => { const cw = d.cw, ch = cw * h / w; g.drawImage(KD.cv, x, KD.cv.height - h, w, h, d.x - cw / 2, d.sy - ch / 2, cw, ch); });
+      cells.reverse().forEach(([d, x, w, h]) => { const cw = d.cw, ch = cw * h / w; g.drawImage(KD.cv, x, KD.cv.height - h, w, h, d.x - cw / 2, d.sy - ch / 2, cw, ch); });
       const top = x => { let y = H; RB.B.forEach(b => { if (Math.abs(b.x - x) < b.r) y = Math.min(y, b.y - Math.min(b.r, 30)); }); return Math.min(y + 14, H - 4); };
       D.forEach(d => { if (!d.cw) return; d.beams.forEach(b => { const a = lamp(d, b.j); if (t > SCAN && t < PICK + 60 && !b.job) { const k = seg(t, SCAN, SCAN + 80) * (1 - seg(t, PICK - 40, PICK + 60)), u = SM(seg(t, SCAN, PICK)), x = d.home[0] + ((b.j === 0 ? 0 : b.j === 1 ? -1 : 1) * .10 + (d.i === 0 ? -.16 + .32 * u : (d.i === 1 ? -.12 + .24 * u : .12 - .24 * u))) * PW; beam(a, [x, top(x)], k); } if (b.job) { const p = b.job.L[0]; beam(a, [p.x, p.y], Math.min(1, (t - b.job.t0) / 70)); } }); });
-      if (wr && d0.cw) { const u = rk, k = seg(E2, WR0 - 90, WR0) * (1 - seg(E2, WR1, WR1 + 120)); if (k > 0) { const x = rx + rep.w * u; [0, 1, 2].forEach(j => beam(lamp(d0, j), [x, ry + rep.h * (j === 0 ? .5 : j === 1 ? .08 : .92)], k)); } const h = seg(E2, OUTT - 950, OUTT - 820); if (h > 0) [0, 1, 2].forEach(j => beam(lamp(d0, j), [rx + rep.w * [.5, .06, .94][j], ry + 3], h)); }
-      g.restore(); if (E2 > WR1 && !got) { got = true; haptic([10, 40, 18]); }
-      if (away && d0.y < -rep.h - 260 * U) return true;
+      g.restore(); if (wr && !got) { got = true; haptic([10, 40, 18]); }
+      if (wr && D.every(d => d.sy < -d.cw)) return true;
     }, clean);
   }
   const SHD = puffSprite("0,3,8");
