@@ -85,7 +85,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Open every character's box, not three of them** (`openPanel` over all of `DATA.chars`): one bad value and the whole emblem goes, without an error.
 - What's written beside a picture gets a width of its own, so no quote runs under it; an egg that lights the words lights only those.
 - Dress `.ratecard` (the strip under a title that's just been checked), the `NEW` tags in all four archives, and the row that's worn in the theme list.
-- Paths draws itself this theme's own way (`GROW` with its own `make`), never another theme's sweep. Watch the lines that drop straight down: no flash.
+- Paths has this theme's own look (`mapHow` in `grow.js`), never another theme's sweep, but the app's one pace: the beat belongs to `mapGrow`, and a theme never sets its own. Watch the lines that drop straight down: no flash.
 - People and animals come from real old art, relit and set in a scene (`mystic/plates/`), never from shapes laid on shapes.
 - `wallof.js` in `all`, `part` and `new`, at 432, 360 and sideways: every box in every state. Then check a title in a box, shut it, and see that box change.
 - Film Paths to the very end of its drawing, and a second past it.
@@ -98,3 +98,5 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Nothing may sit on the emblem in an opened box, the Close button included: `node themes/opened.js DRAFT OUT THEME id,id`.
 - Sealed, unsealing frame by frame, not yet met, 360 px and sideways in one go: `node themes/round.js DRAFT OUT THEME`. Story page speed: `themes/timing-story.js`. Egg copies: `themes/sheet.js` on the story page as well as in a box.
 - A long name goes on two lines (`two: 1`, or `two: 2` for a shorter one) before it touches the picture. On a narrow box the bar gives way first.
+- **The archives count as three designs**: the four covers in the Agent File, the four list pages, an opened record. Put each beside the same page in every other theme; if only the colors differ, it isn't done (owner: "Archives in wakanda is the same as tva but recolored").
+- **The dock is read by someone who doesn't know the lore.** Plain words, at most one from the films if a fan would know it; bold filled icons that say what the page is at a glance (owner: "theyre kind of confusing"). Look at it at real size first.

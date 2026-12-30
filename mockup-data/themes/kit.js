@@ -77,15 +77,9 @@ const SKINKIT = C => {
         const f = Object.getOwnPropertyDescriptor(g, "font") || Object.getOwnPropertyDescriptor(Q, "font"); Object.defineProperty(g, "font", { configurable: true, get() { return f.get.call(g); }, set(v) { f.set.call(g, off() ? v : M.font(v)); } }); } return d0.apply(this, arguments); }; }
 
   /* ---------- Paths: the app's lines, each color within reach of the style sheet; what's new grows with a bright end, the year riding along ---------- */
-  function paths() { const NS = "http://www.w3.org/2000/svg", el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; }, id = K + "Hot";
+  function paths() {
     const b0 = window.buildMap; window.buildMap = function () { const r = b0.apply(this, arguments); document.querySelectorAll("#mapG .lane, #mapG .rname").forEach(e => e.style.setProperty("--c", (MAP.rows[+e.dataset.r] || {}).c || "#FFB24E")); return r; };
-    if (C.grow) { GROW(off, C.grow); return; }
-    const g0 = window.mapGrow; window.mapGrow = function () { g0.apply(this, arguments); if (off() || REDUCED) return; const svg = document.querySelector("#mapView svg"), G = svg && svg.querySelector("#mapG"), R = svg ? [...svg.querySelectorAll('defs clipPath[id^="mapEdge"] rect')] : []; if (!G || !R.length) return;
-      const run = mapDraw, low = Math.min(...R.map(q => +q.getAttribute("width"))), at = () => Math.min(...R.map(q => +q.getAttribute("width"))) - 60, hot = [...G.querySelectorAll('.lline[clip-path*="mapEdge"]')], hw = C.hot || 13;
-      const cp = el("clipPath", { id }), q = el("rect", { y: -60, height: MAP.h + 120, width: hw, x: -99 }), top = el("g", { class: "khot", "clip-path": `url(#${id})` }); cp.appendChild(q); hot.forEach(l => { const c = l.cloneNode(false); c.removeAttribute("clip-path"); c.setAttribute("class", "khl"); top.appendChild(c); });
-      const bar = el("g", { class: "kbar" }), tag = el("text", { x: 0, y: 28, "text-anchor": "middle" }); bar.innerHTML = C.bar(MAP.h); bar.append(tag); G.append(cp, top, bar);   /* its window is its own: the app takes its own ones away the moment a line is done */ bar.style.opacity = 0; let yr = "", on = false;
-      const end = () => { [bar, top].forEach(e => { const a = e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 420, easing: "ease-in", fill: "forwards" }); a.onfinish = () => { e.remove(); if (e === top) cp.remove(); }; }); };
-      const step = () => { if (!svg.isConnected) return; if (run !== mapDraw || !R[0].isConnected) { end(); return; } const x = at(); if (x > low - 60 + .5 || on) { if (!on) { on = true; bar.style.opacity = 1; bar.animate([{ opacity: 0 }, { opacity: 1 }], 260); } bar.setAttribute("transform", `translate(${x} 0)`); q.setAttribute("x", x - hw); const y = MAP.years.find(y => x < y.x1 + 20) || MAP.years[MAP.years.length - 1]; if (y && y.y !== yr) tag.textContent = yr = y.y; } requestAnimationFrame(step); }; requestAnimationFrame(step); }; }
+    GROW(off, C.grow || { tail: C.hot || 13, make: GROW.relay() }); }
 
   /* ---------- the Network is its own page: the theme goes into it ----------
      N: title, KC {kind: color}, CP [crew colors], none, pal {HUES}, on(g, x, y, r, kind), fresh(g, x, y, r, k, al, id, old), open(k) -> [sx, sy], span, back(g, w, h)?, css, faces "style[...]" for its type, font(v), fit (widest name in a circle), label */

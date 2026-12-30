@@ -9293,34 +9293,50 @@ function openMap() {
   pushNav("map"); mapFit();
   mb.focus({ preventScroll: true }); mapGrow();
 }
-// what's new since you last looked draws on from where each line stopped, all of it together: one edge runs along the map at an even pace, and every stop
-// and title comes up as it gets there. (Each line used to draw along its own length, so the long ones tore across the screen in a few frames and the short
-// ones crept.) First the view moves to where the new drawing starts, so you see it happen. The clock only counts what was drawn, so a busy phone can't make it jump
-let mapDraw = 0;
+// what's new since you last looked draws on from where each line stopped. Every line has a tip that travels along it, and they all come in to a stop together, one stop
+// after another on an even beat: about a fifth of a second when there's a lot, a third when there's little (owner, 30 December 2026, of Wakanda's: "The speed at which the
+// paths are drawn in wakanada is great and ahoukd be applied to all themes and app wide"). First the view moves to where the new drawing starts, so you see it happen. The
+// clock only counts what was drawn, so a busy phone can't make it jump. mapHow is a theme's own way of drawing it: { tail, dot, make(V) -> { at, when, stop, each, glow, end, T } }
+let mapDraw = 0, mapHow = null;
+const mapPen = (() => { const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  // a line's points and how far along it each one is, from its own commands
+  const read = d => { const T = d.match(/[MLC]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [], P = []; let i = 0, c = "M", x = 0, y = 0, s = 0; const put = (a, b) => { s += P.length ? Math.hypot(a - x, b - y) : 0; x = a; y = b; P.push([a, b, s]); }, n = () => +T[i++];
+    while (i < T.length) { if (/[A-Z]/i.test(T[i])) c = T[i++]; if (c === "C") { const x0 = x, y0 = y, a = n(), b = n(), e = n(), f = n(), g = n(), h = n(); for (let k = 1; k <= 18; k++) { const t = k / 18, u = 1 - t; put(u * u * u * x0 + 3 * u * u * t * a + 3 * u * t * t * e + t * t * t * g, u * u * u * y0 + 3 * u * u * t * b + 3 * u * t * t * f + t * t * t * h); } } else { put(n(), n()); if (c === "M") c = "L"; } } return P; };
+  const find = (P, v, k) => { let a = 0, b = P.length - 1; if (v <= P[0][k]) return 0; if (v >= P[b][k]) return b; while (b - a > 1) { const m = (a + b) >> 1; if (P[m][k] <= v) a = m; else b = m; } return a + (v - P[a][k]) / ((P[b][k] - P[a][k]) || 1); };
+  const pt = (P, f) => { const a = Math.floor(f), b = Math.min(P.length - 1, a + 1), k = f - a; return [P[a][0] + (P[b][0] - P[a][0]) * k, P[a][1] + (P[b][1] - P[a][1]) * k, P[a][2] + (P[b][2] - P[a][2]) * k]; }, toS = (P, x) => pt(P, find(P, x, 0))[2];
+  const bit = (P, s0, s1) => { const a = find(P, s0, 2), b = find(P, s1, 2), p = pt(P, a), q = pt(P, b); let d = `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`; for (let i = Math.floor(a) + 1; i <= b; i++) d += `L${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`; return d + `L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; };
+  // how much of a line shows; the pruned ones keep their dashes
+  const show = (L, s) => { if (Math.abs(s - L.s) < .05) return; L.s = s; if (L.dash) { let q = "", a = 0; while (a < s) { const w = Math.min(6, s - a); q += `${w.toFixed(1)} 5 `; a += 11; } L.e.setAttribute("stroke-dasharray", (q || "0 5 ") + "0 99999"); } else L.e.setAttribute("stroke-dasharray", `${s.toFixed(1)} 99999`); };
+  // the beat: when each stop is reached, and how far along a line is by then
+  const beat = V => { const { LN, S } = V, n = S.length, q = Math.max(110, Math.min(330, 2500 / (n + 1))), at = new Map(S.map((c, i) => [c, 420 + i * q])), T = 420 + Math.max(0, n - 1) * q + (n ? 380 : 700);
+    LN.forEach(L => { const K = [[0, L.a]]; L.nodes.forEach(([c, s]) => { const t = at.get(c); if (t !== undefined && s > K[K.length - 1][1]) K.push([t, s]); }); if (L.b > K[K.length - 1][1]) K.push([T, L.b]); if (K.length > 1 && K[1][0] - K[0][0] > 900) K[0][0] = K[1][0] - 900; L.K = K; });
+    return { at, T, q, go(L, k) { const K = L.K; let j = 0; while (j < K.length - 2 && k > K[j + 1][0]) j++; if (K.length < 2) return L.a; const u = cl((k - K[j][0]) / (K[j + 1][0] - K[j][0])); return K[j][1] + (K[j + 1][1] - K[j][1]) * (.45 * u + .55 * u * u * (3 - 2 * u)); } }; };
+  return { cl, read, find, pt, toS, bit, show, beat, plain: V => { const B = beat(V); return { T: B.T + 60, at: (L, i, k) => B.go(L, k), when: (c, k) => k >= B.at.get(c) - 10 }; } }; })();
 function mapGrow() {
-  const svg = document.querySelector("#mapView svg"), run = ++mapDraw; if (!svg) return;
+  const NS = "http://www.w3.org/2000/svg", { cl, read, find, pt, toS, bit, show } = mapPen, o = mapHow || {}, el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const svg = document.querySelector("#mapView svg"), G = svg && svg.querySelector("#mapG"), run = ++mapDraw; if (!G) return;
   const was = state.pathT = state.pathT || {}; Object.keys(was).forEach(t => { if (!atlSeenT(t)) delete was[t]; });   // un-watched titles draw on again later
   const fresh = new Set(MAP.cols.map((c, ci) => was[c.t] ? -1 : ci).filter(ci => ci >= 0)), im = MAP.cols.findIndex(c => c.t === "Iron Man"), first = MAP.cols.findIndex((c, ci) => fresh.has(ci) && ci >= im);
   MAP.cols.forEach(c => { was[c.t] = 1; }); state.pathSeenOnce = 1; persist();
   if (!fresh.size || REDUCED) return;
-  const W = document.getElementById("mapView").clientWidth, from = MV.tx, to = first < 0 ? from : Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - (first ? MAP.cols[first - 1].x : MAP.cols[0].x - 36) * MV.s)), pan = Math.abs(to - from) > 4 ? Math.min(900, 450 + Math.abs(to - from) * .2) : 0;
-  const NS = "http://www.w3.org/2000/svg", defs = svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild), edges = new Map(), cut = [], wait = [];
-  const edge = x => { if (!edges.has(x)) { const c = defs.appendChild(document.createElementNS(NS, "clipPath")), q = c.appendChild(document.createElementNS(NS, "rect")); c.id = "mapEdge" + edges.size; q.setAttribute("x", -60); q.setAttribute("y", -60); q.setAttribute("height", MAP.h + 120); q.setAttribute("width", x + 60); edges.set(x, q); } return `url(#mapEdge${[...edges.keys()].indexOf(x)})`; };
-  const hold = (el, x) => { el.style.opacity = 0; wait.push([x, el]); };
-  MAP.rows.forEach((r, ri) => {
-    const g = svg.querySelector(`.lane[data-r="${ri}"]`), line = g && g.querySelector(".lline"), nxt = g && g.querySelector(".lnext"), j = r.nodes.findIndex(ci => fresh.has(ci)); if (!line || j < 0) return;
-    line.setAttribute("clip-path", edge(j ? MAP.cols[r.nodes[j - 1]].x : r.x0 - 4)); cut.push(line); if (nxt) hold(nxt, r.ex);
-  });
-  svg.querySelectorAll(".nd, .ttl").forEach(el => { if (fresh.has(+el.dataset.c)) hold(el, MAP.cols[+el.dataset.c].x); });
-  wait.sort((a, b) => a[0] - b[0]);
-  const x0 = Math.max(Math.min(...edges.keys()), -to / MV.s), x1 = Math.max(x0 + 1, Math.min(MAP.w, (W - to) / MV.s)), dur = Math.max(650, Math.min(1900, (x1 - x0) * MV.s * 5)), START = pan ? pan - 120 : 200;
-  const show = x => { while (wait.length && wait[0][0] <= x) { const el = wait.shift()[1]; el.style.opacity = ""; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" }); } };
+  const W = document.getElementById("mapView").clientWidth, from = MV.tx, to = first < 0 ? from : Math.min(4, Math.max(W - MAP.w * MV.s, W * .3 - (first ? MAP.cols[first - 1].x : MAP.cols[0].x - 36) * MV.s)), pan = Math.abs(to - from) > 4 ? Math.min(900, 450 + Math.abs(to - from) * .2) : 0, x0 = -to / MV.s, x1 = Math.min(MAP.w, (W - to) / MV.s);
+  // only what's in view is drawn as you watch; the rest is there when you get to it
+  const LN = [], hid = [], stops = new Map(), hold = (e, c) => { e.style.opacity = 0; if (c === null) hid.push(e); else (stops.get(c) || stops.set(c, []).get(c)).push(e); };
+  MAP.rows.forEach((r, ri) => { const g = svg.querySelector(`.lane[data-r="${ri}"]`), e = g && g.querySelector(".lline"), nx = g && g.querySelector(".lnext"), j = r.nodes.findIndex(i => fresh.has(i)); if (!e || j < 0) return; const P = read(e.getAttribute("d")); if (P.length < 2) return; const s0 = j ? toS(P, MAP.cols[r.nodes[j - 1]].x) : 0, a = Math.max(s0, toS(P, x0)), b = Math.max(a, toS(P, x1));
+    const L = { e, P, a, b, s: -1, c: r.c, dash: e.getAttribute("stroke-dasharray"), nodes: r.nodes.slice(j).filter(i => MAP.cols[i].x >= x0 && MAP.cols[i].x <= x1).map(i => [i, toS(P, MAP.cols[i].x)]) }; show(L, a); if (nx) hold(nx, null); LN.push(L); });
+  svg.querySelectorAll(".nd, .ttl").forEach(e => { const c = +e.dataset.c; if (!fresh.has(c)) return; const x = MAP.cols[c].x; hold(e, x < x0 || x > x1 ? null : c); });
+  const come = (e, t) => { e.style.opacity = ""; e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: t || 380, easing: "ease-out" }); };
+  const S = [...stops.keys()].sort((a, b) => MAP.cols[a].x - MAP.cols[b].x), lit = new Set(), V = { LN, S, x0, x1, el, G, H: MAP.h, W, come, stops }, M = (o.make || mapPen.plain)(V), START = pan ? pan - 120 : 200, top = o.tail ? el("g", { class: "gwtop" }, G) : null;
+  if (top) LN.forEach(L => { L.t = el("path", { class: "gwt", fill: "none" }, top); L.t.style.setProperty("--c", getComputedStyle(L.e).stroke || L.c); if (o.dot) { L.d = el("g", { class: "gwd" }, top); L.d.innerHTML = o.dot; L.d.style.opacity = 0; } });
+  const done = () => { LN.forEach(L => { L.dash ? L.e.setAttribute("stroke-dasharray", L.dash) : L.e.removeAttribute("stroke-dasharray"); }); hid.forEach(e => come(e)); stops.forEach((E, c) => { if (!lit.has(c)) E.forEach(e => come(e)); }); if (M.end) M.end(); if (top) top.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-in", fill: "forwards" }).onfinish = () => top.remove(); };
   let t = 0, last = null; const step = now => {
-    if (run !== mapDraw || !svg.isConnected) return;
-    t += last === null ? 0 : Math.min(40, now - last); last = now; if (pan && t < pan + 40) { MV.tx = from + (to - from) * easeIO(t / pan); mapApply(); }
-    const k = clamp01((t - START) / dur), x = x0 + (x1 - x0) * (.5 - .5 * Math.cos(Math.PI * k)); if (k > 0) { edges.forEach((q, s) => q.setAttribute("width", Math.max(s, x) + 60)); show(x); }
-    if (k < 1 && mapOpen) { requestAnimationFrame(step); return; }
-    cut.forEach(l => l.removeAttribute("clip-path")); defs.remove(); show(1e9);
+    if (!svg.isConnected) return; if (run !== mapDraw) { if (top) top.remove(); return; }
+    const dt = last === null ? 0 : Math.min(40, now - last); t += dt; last = now; if (pan && t < pan + 40) { MV.tx = from + (to - from) * easeIO(cl(t / pan)); mapApply(); }
+    const k = t - START; if (k > 0) {
+      LN.forEach((L, i) => { const s = Math.max(L.a, Math.min(L.b, M.at(L, i, k, dt))); show(L, s); if (!top) return; const f = L.f = M.glow ? M.glow(L, i, k) : s > L.a + .5 && s < L.b - .5 ? 1 : Math.max(0, (L.f || 0) - dt / 260);
+        if (f > 0 && s > L.a) { L.t.setAttribute("d", bit(L.P, Math.max(L.a, s - o.tail), s)); L.t.style.opacity = f; if (L.d) { const p = pt(L.P, find(L.P, s, 2)); L.d.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`); L.d.style.opacity = f; } } else if (L.t.style.opacity !== "0") { L.t.style.opacity = 0; if (L.d) L.d.style.opacity = 0; } });
+      S.forEach(c => { if (!lit.has(c) && M.when(c, k)) { lit.add(c); if (M.stop) M.stop(stops.get(c), c); else stops.get(c).forEach(e => come(e)); } }); if (M.each) M.each(k, dt); }
+    if (k < M.T && mapOpen) requestAnimationFrame(step); else done();
   }; requestAnimationFrame(step);
 }
 function closeMap(fromHistory) {
