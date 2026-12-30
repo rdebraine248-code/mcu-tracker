@@ -78,3 +78,42 @@ def words(im,gr,to=205,full=120,a=.86):
     return mix(im,np.broadcast_to(lin(hexc(gr)),im.shape),(1-ramp(X,full,to))*a)
 def out(im,name,q=80,d=None):
     im=np.clip(srgb(im),0,1); d=d or f'{HERE}/out'; os.makedirs(d,exist_ok=True); p=f'{d}/{name}.webp'; cv2.imwrite(p,cv2.cvtColor((im*255+.5).astype(np.uint8),cv2.COLOR_RGB2BGR),[cv2.IMWRITE_WEBP_QUALITY,q]); print(name,os.path.getsize(p)); return p
+# ---- what most of the scenes share
+def nrm(l,lo=2,hi=98): a,b=np.percentile(l,(lo,hi)); return np.clip((l-a)/max(1e-3,b-a),0,1)
+def scene(n,x,y,s,w,h,flip=False,rot=0,lo=2,hi=98,x0=130):
+    """an old picture on the plate and how light it is, 0..1, measured where it shows"""
+    P=place(load(n),x,y,s,w,h,flip=flip,rot=rot); l=lum(P); a,b=np.percentile(l[:,x0*Z:],(lo,hi)); return P,np.clip((l-a)/max(1e-3,b-a),0,1)
+def add(im,m,h,a=1.): return im+(m*a)[...,None]*lin(hexc(h))
+def mul(im,m): return im*m[...,None]
+def seg(P,w=1.,soft=0): m=np.zeros((H,W),np.uint8); Q=[(int(round(x*Z*16)),int(round(y*Z*16))) for x,y in P]; [cv2.line(m,a,b,255,max(1,int(round(w*Z))),cv2.LINE_AA,4) for a,b in zip(Q,Q[1:])]; m=m.astype(f)/255; return blur(m,soft) if soft else m
+def ring(x,y,r,w=.8,sy=1.,rot=0,soft=.35):
+    a=np.deg2rad(rot); u=(X-x)*np.cos(a)+(Y-y)*np.sin(a); v=(-(X-x)*np.sin(a)+(Y-y)*np.cos(a))/sy; d=np.abs(np.hypot(u,v)-r); return 1-ramp(d,w/2-soft*.5,w/2+soft)
+def bolt(x0,y0,x1,y1,seed=1,rough=.12,w=1.1,forks=5):
+    """lightning: how white it is and how far its light goes"""
+    r=np.random.default_rng(seed); m=np.zeros((H,W),f)
+    def go(a,b,w,dep):
+        P=[np.array(a,f),np.array(b,f)]; k=rough
+        for _ in range(6):
+            Q=[P[0]]
+            for p,q in zip(P,P[1:]): d=q-p; n=np.array([-d[1],d[0]]); Q+=[p+d*r.uniform(.35,.65)+n*np.clip(r.normal(0,k),-.3,.3),q]
+            P=Q; k*=1.12
+        for i,(p,q) in enumerate(zip(P,P[1:])): cv2.line(m,tuple(int(v*Z*16) for v in p),tuple(int(v*Z*16) for v in q),float(min(1,.35+w)),max(1,int(round(w*Z*(1-.55*i/len(P))))),cv2.LINE_AA,4)
+        if dep>0:
+            for _ in range(forks if dep==2 else 2): i=r.integers(6,len(P)-10); p=P[i]; d=np.array(b,f)-np.array(a,f); L=np.hypot(*d)*r.uniform(.14,.42)*(1 if dep==2 else .6); t=np.arctan2(d[1],d[0])+r.choice([-1,1])*r.uniform(.3,.8); go(p,p+L*np.array([np.cos(t),np.sin(t)]),w*.4,dep-1)
+    go((x0,y0),(x1,y1),w,2); return np.clip(m,0,1),blur(m,1.6)*2.+blur(m,6)*2.4
+def solid(m,area=60000,k=9):
+    """the shape with its holes filled, but not the real gaps"""
+    b=cv2.morphologyEx((m>.5).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((k,k))); cs,hi=cv2.findContours(b,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); [cv2.drawContours(b,cs,i,1,-1) for i,c in enumerate(cs) if hi[0][i][3]>=0 and cv2.contourArea(c)<area]; return np.maximum(m,cv2.GaussianBlur(b.astype(f),(0,0),2))
+def fin(im,n,gr,to=215,full=140,a=1.,g=.03,q=80,st=0): 
+    im=words(im,gr,to,full,a)
+    if st: im=im+(stars(st,abs(hash(n))%97 if False else sum(map(ord,n))%97,(0,0,full+30,132),.7)*(1-ramp(X,full,full+40))*.35)[...,None]
+    return out(im*grain(g),n,q)
+def cutout(n,rect,fg=(),bg=(),it=5):
+    """a thing cut from what's behind it, kept so it's only worked out once"""
+    p=f'{SRC}/cut-{n}.png'; S=load(n)
+    if not os.path.exists(p): cv2.imwrite(p,(cut(S,rect,fg,bg,it)*255).astype(np.uint8))
+    return S,cv2.imread(p,0).astype(f)/255
+def put(S,M,**K): return place(S,**K),np.clip(place(M,fill=0,**K),0,1)
+def run(G):
+    import multiprocessing as mp; N=[k for k in (sys.argv[1:] or G) if k in G]; P=[mp.Process(target=G[k]) for k in N]
+    for i in range(0,len(P),4): [p.start() for p in P[i:i+4]]; [p.join() for p in P[i:i+4]]
