@@ -78,3 +78,12 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - `AUDIT=1 node themes/pages.js OUT ...` lists every rounded corner, blue and foreign letter left on every page. Run it before looking by eye.
 - The Network alone: `tools/net-only.sh` (4 seconds) while drawing; the full rebuild before anything goes live.
 - **Clips for the owner**: the whole screen, one take, no crop, nothing repeated, a plain number if there's a choice.
+
+## From making HYDRA and Wakanda (30 December 2026)
+- **Never take the app's faint mark (`.pwm`) away.** Eggs are tapped on it and measured from it. `opacity:0`, laid over the theme's own emblem, upright and sideways.
+- **Nothing drawn over something that's tapped.** A line, a ring or a band laid on with `::after` needs `pointer-events:none`, or the thing under it is dead in that one spot.
+- **Open every character's box, not three of them** (`openPanel` over all of `DATA.chars`): one bad value and the whole emblem goes, without an error.
+- What's written beside a picture gets a width of its own, so no quote runs under it; an egg that lights the words lights only those.
+- Dress `.ratecard` (the strip under a title that's just been checked), the `NEW` tags in all four archives, and the row that's worn in the theme list.
+- Film Paths to the very end of its drawing, and a second past it.
+- `themes/plan-tour.js` with `themes/film-plan.js` shows a whole theme in one take. Run it rough first (`EV=20`): it finds what pictures of still pages don't.

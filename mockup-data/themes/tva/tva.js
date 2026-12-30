@@ -36,7 +36,7 @@ const TPAD = (() => {
   function head(e, kind) { const locked = kind === "chapter" && !state.unlocked[e.id], sealedC = kind === "char" && charHidden(e), shut = locked ? !available(e) : sealedC && !charGate(e), un = locked || sealedC, hu = kind === "char" && !un && hush(e), q = pctOf(e);
     const name = locked ? e.label + ", locked." : sealedC ? "Classified box." : e.title + (kind === "chapter" ? ", " + e.label : ""), says = locked ? numOf(e) || e.label : charNamed(e) ? boxName(e) : "Extras";
     return `<div class="tile tpt ${kind === "char" ? "tpc1" : "tpr1"}${un ? " un" : ""}${q >= 100 ? " whole" : ""}${hu ? " hush" : ""}" style="--q:${q.toFixed(1)}%" role="button" tabindex="0" data-id="${esc(e.id)}" data-kind="${kind}" aria-label="${esc(name)}"><div ${un ? 'aria-hidden="true"' : ""} style="display:contents"><span class="tpe" aria-hidden="true"></span>${text(e)}</div>
-      ${un ? `<div class="cover"><i class="tps"></i><span class="cv"><span class="clabel">${esc(shut ? e.title : says)}</span><span class="ctap${shut ? " ccl" : ""}">${shut ? "[ Classified ]" : "Unlock"}</span></span></div>` : ""}</div>`; }
+      ${un ? `<div class="cover"><i class="tps"></i><span class="cv"><span class="clabel">${esc(says)}</span><span class="ctap${shut ? " ccl" : ""}">${shut ? "[ Classified ]" : "Unlock"}</span></span></div>` : ""}</div>`; }
   function gild(e) { const t = document.querySelector(`#view .tile.tpt[data-id="${CSS.escape(e.id)}"]`); if (!t) return; const q = pctOf(e); t.style.setProperty("--q", q.toFixed(1) + "%"); t.classList.toggle("whole", q >= 100); }
 
   /* ---------- its words ---------- */
