@@ -79,5 +79,5 @@ const TPAD = (() => {
 })();
 { const C = {}; SKINFX.add({ on: () => !TPAD.off(), ink: ".36 .78 .5 0 0 .17 .4 .25 0 0 .03 .1 .06 0 0 0 0 0 1 0", fire: ".4 .8 .5 0 0 .2 .46 .28 0 0 .05 .14 .08 0 0 0 0 0 1 0",   // the hologram's blue is the tube's amber
   frame(q, W, H) { const L = (c, w, i, a = 1) => { q.globalAlpha = a; q.strokeStyle = c; q.lineWidth = w; q.strokeRect(i + w / 2, i + w / 2, W - 2 * i - w, H - 2 * i - w); }; q.fillStyle = "#8E6A2C"; q.fillRect(0, 0, 2, H); q.fillRect(W - 2, 0, 2, H); q.fillStyle = "#050302"; q.fillRect(2, 0, 3, H); q.fillRect(W - 5, 0, 3, H); q.fillRect(2, 0, W - 4, 4); L("#E8822C", 1.5, 6); L("#E8822C", 1, 9.5, .5); },
-  rubble: { dust: "150,84,30", side: ["#2A1606", "#A65A1C"] }, badge: { bg: "#140A03", ring: "#FF9A2E", ink: "#FFD9A0", font: "400 58px Workbench, monospace" },
+  rubble: { dust: "150,84,30", side: ["#2A1606", "#A65A1C"], lit: "255,190,110", line: "232,130,44" }, lids: 1.6, badge: { bg: "#140A03", ring: "#FF9A2E", ink: "#FFD9A0", font: "400 58px Workbench, monospace" },
   font: v => /Plex Sans|Share Tech|Anton/.test(v) ? C[v] || (C[v] = v.replace(/^.*?([\d.]+)px.*$/, (m, n) => /Anton/.test(m) ? `400 ${n}px Workbench, monospace` : `400 ${(n * 1.18).toFixed(1)}px VT323, monospace`)) : null }); }

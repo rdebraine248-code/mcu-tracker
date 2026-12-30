@@ -142,5 +142,5 @@ const MYS = (() => {
   return { SVGS, short, wear, doff, make: () => { if (!made) make(); }, off, icon, ICON, tool, head, dress, frame, leather, seals, markOf, paintOf, say1, word: t => word(t) ?? t };
 })();
 { const C = {}, A = {}; SKINFX.add({ on: () => !MYS.off(), svgs: MYS.SVGS, canvas: ".mycirc", hot: 1, ink: "-0.124 0.151 -0.757 0 0.830 -0.828 1.783 -1.635 0 0.720 -0.589 1.276 -1.166 0 0.500 0 0 0 1 0", fire: "1.366 -3.166 2.770 0 0.030 -0.028 1.200 -0.238 0 0.015 -0.505 3.534 -2.217 0 0.008 0 0 0 1 0",   // a map is ink on vellum; what stands up out of it is fire
-  rubble: { dust: "146,112,70", side: ["#6B4A28", "#B08A54"] }, badge: { bg: "#3B2313", ring: "#C89A4C", ink: "#F0CE86", font: "700 54px Almendra, serif" },
+  rubble: { dust: "146,112,70", side: ["#6B4A28", "#B08A54"], lit: "255,240,206", line: "120,84,44" }, badge: { bg: "#3B2313", ring: "#C89A4C", ink: "#F0CE86", font: "700 54px Almendra, serif" },
   font: (v, atl) => v.includes("Plex Sans") ? C[v] || (C[v] = v.replace(/^.*?([\d.]+)px.*$/, (m, n) => /^[6-9]00/.test(m) ? `700 ${(n * 1.08).toFixed(1)}px Almendra, serif` : `400 ${(n * 1.14).toFixed(1)}px 'IM Fell DW Pica', serif`)) : atl && /Share Tech|Anton/.test(v) ? A[v] || (A[v] = v.replace(/([\d.]+)px.*$/, (m, n) => /Anton/.test(m) ? `${n}px Almendra, serif` : `${(n * 1.25).toFixed(1)}px 'IM Fell English SC', serif`)) : null }); }

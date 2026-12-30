@@ -1,7 +1,8 @@
 // What the eggs draw, in the theme you're wearing. The ones that draw the Atlas over again in light of their own (Sokovia, New York, Tiamut's hand, the expo) are drawn by the app in the blue of its hologram; a colour
 // map on the egg's own canvas makes them the theme's, so the egg is the same egg. A theme gives, in SKINFX.add:
 //   on()      worn, and not put away            ink, fire   two colour matrices: what's drawn as the map itself, and what stands up out of it (hot: 1 lights what glows in the first)
-//   rubble    { dust, side } what a broken page is made of      badge   { bg, ring, ink, font } everybody's window       font(v)  a canvas font in the theme's type (atl: while an Atlas egg plays)
+//   rubble    { dust, side, lit, line } what a broken page is made of, the light on it and its cracks      lids  how much brighter a dark page is seen through half-shut eyes (Moon Knight)
+//        badge   { bg, ring, ink, font } everybody's window       font(v)  a canvas font in the theme's type (atl: while an Atlas egg plays)
 //   frame(q, W, H)  the edge it puts round the screen, if it has one
 //   canvas    a selector for canvases that belong on the page   svgs    a Set of its drawn pictures' blob addresses
 SKINFX.eggs = (() => { const NS = "http://www.w3.org/2000/svg"; let done = false;
@@ -16,7 +17,7 @@ SKINFX.eggs = (() => { const NS = "http://www.w3.org/2000/svg"; let done = false
     if (o.sheet) { const s0 = o.sheet; o = { ...o, sheet: q => { const k = q.canvas.width / innerWidth, b = bare(k), own = getComputedStyle(o.host || panel).backgroundColor.replace(/\s/g, ""), hex = document.createElement("canvas").getContext("2d"); hex.fillStyle = own; const was = q.fillRect; q.fillRect = (x, y, w, h) => { q.fillStyle === hex.fillStyle ? q.drawImage(b, x * k, y * k, w * k, h * k, x, y, w, h) : was.call(q, x, y, w, h); }; try { s0(q); } finally { delete q.fillRect; } } }; }
     if (frag.includes(INK)) { frag = "uniform sampler2D Vb; " + frag.replace(INK, "-lum(texture2D(Vb,clamp(q/R,0.,1.)).rgb))-.05)*2.4"); const m0 = make; make = x => { x.K.tex(6, bare(1)); x.gl.uniform1i(x.m.u("Vb"), 6); return m0(x); }; }
     return f0(id, T, frag, make, o); }; }
-  function on() { if (done) return; done = true; defs(); pages(); window.fxRubble = () => SKINFX.now()?.rubble || null; window.fxBadge = () => SKINFX.now()?.badge || null;   // everybody's window has the badge they wear on the page (owner: "Everybody's home egg changes the emblems and initials back tj standard")
+  function on() { if (done) return; done = true; defs(); pages(); window.fxRubble = () => SKINFX.now()?.rubble || null; window.fxBadge = () => SKINFX.now()?.badge || null; window.fxLids = () => SKINFX.now()?.lids || 1;   // everybody's window has the badge they wear on the page (owner: "Everybody's home egg changes the emblems and initials back tj standard")
     dress("atlSokovia", "ink"); dress("atlHolo", "fire"); dress("atlTiamut", "fire"); dress("atlExpo", "fire");
     const o = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "font"); Object.defineProperty(CanvasRenderingContext2D.prototype, "font", { get: o.get, configurable: true, set(v) { const S = typeof v === "string" && SKINFX.now(); o.set.call(this, S && S.font && S.font(v, atlFxOn) || v); } }); }
   return { on }; })();
