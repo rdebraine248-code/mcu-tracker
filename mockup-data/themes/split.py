@@ -16,14 +16,14 @@ os.makedirs(OUT,exist_ok=True)
 for f in os.listdir(OUT):
     if re.match(r'(kit|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(js|webp)$',f): os.remove(os.path.join(OUT,f))
 def save(n,ext,b): b=b if isinstance(b,bytes) else b.encode(); f=n+'.'+hashlib.sha256(b).hexdigest()[:12]+ext; open(os.path.join(OUT,f),'wb').write(b); print(f,len(b)); return f
-ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece('wakanda'),'tva':TV.pieces}
+ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece('wakanda'),'tva':TV.pieces,'ff':lambda:P.piece('ff')}
 PACK={'kit':save('kit','.js','\n'.join(r(f) for f in P.KITJS))}; PACK.update({k:save('t-'+k,'.js',pack(f())) for k,f in ALL.items()})
 DOCK={k:save('dock-'+k,'.webp',open(H+'/docks/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}
 s=open(BASE,encoding='utf-8').read(); head='<script>try { '
 if DRAFT:
     B=r('mystic/skin/build.py'); i=B.index("'\''<style>#tbNote") if "'\''<style>#tbNote" in B else B.index("<style>#tbNote"); seed=B[B.index('<style>#tbNote'):B.index("{ const k = JSON.parse(localStorage.getItem(K)).theme;")]
     ones='{ '+', '.join(k+': 1' for k in ALL)+' }'; T='<title>Datapad Test Build</title>'; assert s.count(T)==1
-    s=s.replace(T,'<title>Themes</title><meta name="claude:search" content="A working draft of four themes for a watch tracker: the same app as a red HYDRA datapad, a shelf of old leather-bound spell books, Wakandan black glass and silver, and an amber screen from the TVA.">'+seed.replace('%WEAR%',WEAR).replace('%ONES%',ones)+'} catch (e) {}</script>')
+    s=s.replace(T,'<title>Themes</title><meta name="claude:search" content="A working draft of five themes for a watch tracker: the same app as a red HYDRA datapad, a book of spells, Wakandan black glass and silver, an amber screen from the TVA, and a cream 1960s console with blue picture tubes.">'+seed.replace('%WEAR%',WEAR).replace('%ONES%',ones)+'} catch (e) {}</script>')
     M='const MOCK = true;'; assert s.count(M)==1; s=s.replace(M,'const MOCK = false;'); Z='{ const S = state.stones = state.stones || {}; STONES.forEach(st => { S[st.id] = 1; }); }'; assert s.count(Z)==1; s=s.replace(Z,'if (state.draft === 1) '+Z)
 hook='<script>try { const k = JSON.parse(localStorage.getItem("mcu-watch-tracker-v1") || "{}").theme; if (k && k !== "shield") window.bootSkin = t => { if (!window.skinOn) GATE.t = 0; else THEMES.skin(k).boot(t); }; } catch (e) {}</script>'
 i=s.index('</title>')+8 if not DRAFT else s.index('</script>',s.index('<title>Themes</title>'))+9; s=s[:i]+hook+s[i:]
