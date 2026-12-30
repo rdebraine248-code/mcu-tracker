@@ -11,6 +11,11 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Finish one page, show it, then do the rest.** Not every page half done.
 - **As good as the normal app or it's cut** ("Unless ... we can delivery as good an experience with this theme as the normal one then we shoukd cut it"). Time both, same machine, 4x slowdown, worst frame, before showing.
 - **Real ornament.** Public-domain engravings, scans and type from the right period; drawn-from-scratch flourishes look like clip art.
+- **A box says who it is with the name covered up** ("I don't really know what most of these mean"). The thing they're known by, drawn as the theme would make it: Jessica Jones is a camera, not cracked glass. An abstract pattern that needs explaining is redrawn.
+- **The theme's own power, not just the object** ("pretty on the nose. It's a bow and arrow. It doesn't look really super magical"): in Mystic the bow is written in the air and the arrow is light.
+- **Whole circles, and every mark inside its own** ("the bottom of the A bleeds out of the circle again"): size marks with the app's `EM_FIT` (spells4.js `fit`), centred by their middle, a triangle by its centroid. Draw them on a sheet with that sizing too.
+- **Lightning belongs to Thor.** None on the Thunderbolts ("for the 1000th time"), none on Hulk, no cracks that read as lightning.
+- **Asked to fix one thing, fix that thing** ("I don't know why you changed the whole design ... You just needed to fix it"). The design stays.
 
 ## Every theme has
 1. **Its own opening.** "this goes for all future themes, the app opening animation needs to also be mystic." The very first start (the S.H.I.E.L.D. clearance) stays S.H.I.E.L.D.
