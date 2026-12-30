@@ -4,7 +4,7 @@ H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.path.ins
 r=lambda f: open(os.path.join(H,f),encoding='utf-8').read(); b=lambda f,m: f'data:{m};base64,'+base64.b64encode(open(os.path.join(H,f),'rb').read()).decode()
 def imgs(d): return {f[:-5]:b(os.path.join(d,f),'image/'+f[-4:]) for f in sorted(os.listdir(os.path.join(H,d))) if f.endswith(('.webp','.avif'))}
 def faces(d,L,k): return f'<style data-{k}f>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-style:normal;font-display:block;src:url({b(d+'/faces/'+f,'font/woff2')}) format('woff2')}}" for n,w,f in L)+'</style>\n'
-T={'hydra':dict(const='HYDRA',ground=lambda: '',faces=[],pics='art/pic',js=['mark.js','hydra.js','net.js','boot.js']),
+T={'hydra':dict(const='HYDRA',ground=lambda: '',faces=[],pics='art/pic',js=['mark.js','hydra.js','net.js','boot.js','egg.js']),
  'wakanda':dict(const='WAKANDA',ground=lambda: port('wakanda',"'Nova Cut',Georgia,serif","'Reem Kufi',system-ui,sans-serif",.98,.84,'0'),
   faces=[('Megrim',400,'megrim-latin-400-normal.woff2'),('Nova Cut',400,'nova-cut-latin-400-normal.woff2'),('Reem Kufi',400,'reem-kufi-latin-400-normal.woff2'),('Reem Kufi',600,'reem-kufi-latin-600-normal.woff2')],js=['cloth.js','cloth2.js','dock.js','bead.js','wakanda.js','net.js','boot.js'])}
 def piece(k):
