@@ -2955,9 +2955,9 @@ document.getElementById("view").addEventListener("click", ev => {
       if (r.closest("li").dataset.lane === "main") {   // the Reveal / Hide button moves along to your new next title
         const y = window.scrollY, grew = tlSlide(() => { renderView(); window.scrollTo(0, y); });
         const nr = document.querySelector(`.tl-row[data-tl="${CSS.escape(r.dataset.tl)}"]`); if (nr) { nr.classList.add("just"); nr.focus({ preventScroll: true }); }
-        // and lifts the view so the new next title and Reveal sit clear of the dock and the rating pill
+        // and lifts the view so the new next title and Reveal sit clear of the dock and the rating pill, as long as what you just checked stays in sight: a title checked further back leaves the page where it is
         const fb = on && document.querySelector('.tl-foldbtn[data-tlfold="open"]'), dk = document.getElementById("dock");
-        if (fb) { const by = fb.getBoundingClientRect().bottom + grew, lim = innerHeight - (dk ? dk.offsetHeight : 0) - 110; if (by > lim) window.scrollBy({ top: by - lim, behavior: REDUCED ? "auto" : "smooth" }); }
+        if (fb && nr) { const by = fb.getBoundingClientRect().bottom + grew, lim = innerHeight - (dk ? dk.offsetHeight : 0) - 110; if (by > lim && nr.getBoundingClientRect().top - (by - lim) > 90) window.scrollBy({ top: by - lim, behavior: REDUCED ? "auto" : "smooth" }); }
         if (navigator.vibrate) { try { navigator.vibrate(on ? 20 : 12); } catch (e) {} }
         return; }
       r.setAttribute("aria-pressed", on); epChipSync(r.querySelector(".tl-text"), k, on); r.classList.remove("just"); void r.offsetWidth; r.classList.add("just"); }
