@@ -87,3 +87,11 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Dress `.ratecard` (the strip under a title that's just been checked), the `NEW` tags in all four archives, and the row that's worn in the theme list.
 - Film Paths to the very end of its drawing, and a second past it.
 - `themes/plan-tour.js` with `themes/film-plan.js` shows a whole theme in one take. Run it rough first (`EV=20`): it finds what pictures of still pages don't.
+
+## From the morning after (30 December 2026)
+- **Every box is its own design.** No shared layout with an emblem dropped in, whatever the theme (owner: "My og one had a design or box"). One object for the theme (a poster, a cloth), then 49 of them drawn one by one. Look at all of them cut out of the real app: `node themes/tiles.js DRAFT OUT THEME`.
+- **Check it as claude.ai runs it.** `csp.js` is what the test app's page may do: no `fetch` (not even `data:`), no `eval`. Every tool uses it; a new one must too.
+- **Get to a theme the way the owner does:** from the list, out of another theme. `node themes/switch-check.js DRAFT OUT tva hydra ...`. A page that loads already wearing it hides what a switch breaks.
+- Nothing may sit on the emblem in an opened box, the Close button included: `node themes/opened.js DRAFT OUT THEME id,id`.
+- Sealed, unsealing frame by frame, not yet met, 360 px and sideways in one go: `node themes/round.js DRAFT OUT THEME`. Story page speed: `themes/timing-story.js`. Egg copies: `themes/sheet.js` on the story page as well as in a box.
+- A long name goes on two lines (`two: 1`, or `two: 2` for a shorter one) before it touches the picture. On a narrow box the bar gives way first.

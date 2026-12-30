@@ -15,7 +15,7 @@ const THEMES = (() => {
     p.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(); } else if (e.key === "Tab") { const B = [...p.querySelectorAll("button")], i = B.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === B.length - 1) { e.preventDefault(); B[e.shiftKey ? B.length - 1 : 0].focus(); } } }); }
   // The new one opens out from the dock you chose and takes the page, there and then: no waiting, no page between them (owner, 29 December 2026: "I dont lile thr long loading between themed with that waiting screen in
   // the middle it buggs and spazzes anyways"). The browser holds the page as it was while the other is put on underneath, and shows it through a circle that grows
-  const wear = k => { state.theme = k; persist(); Object.entries(SKIN).forEach(([n, s]) => { if (n !== k) s.doff(); }); if (SKIN[k]) SKIN[k].wear(); const b = document.getElementById("thBtn"); if (b) b.innerHTML = mark[k](); };
+  const wear = k => { state.theme = k; persist(); Object.entries(SKIN).forEach(([n, s]) => { if (n !== k) s.doff(); }); if (SKIN[k]) SKIN[k].wear(); const b = document.getElementById("thBtn"); if (b) b.innerHTML = mark[k](); if (SKIN[k]) setTimeout(() => { if (now() === k) SKINFX.paint.ready(); }, 1500); };
   let busy = false;
   async function go(k, el) { if (busy) return; busy = true; const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, p = document.getElementById("thPick"), end = () => { busy = false; };
     const set = () => { wear(k); if (p) p.remove(); if (from) from.focus({ preventScroll: true }); }; haptic(12);

@@ -1,7 +1,7 @@
 // Start over, first start, the sealed theme, Doctor Strange, the pop-up, the dot, the list, wearing it. node unlock.js HTML OUT ["Title that opens it" theme]
 const fs=require('fs'),{chromium}=require('/opt/node22/lib/node_modules/playwright');
 (async()=>{const [,,H,O,TI='Doctor Strange',TH='mystic']=process.argv;fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O,{recursive:true});const b=await chromium.launch(),c=await b.newContext({viewport:{width:432,height:936},deviceScaleFactor:2,isMobile:true,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
-await c.route('http://t/**',r=>r.request().url().split('?')[0]==='http://t/'?r.fulfill({path:H,contentType:'text/html; charset=utf-8'}):r.fulfill({status:404,body:''}));
+await c.route('http://t/**',r=>r.request().url().split('?')[0]==='http://t/'?r.fulfill({path:H,contentType:'text/html; charset=utf-8',headers:{'content-security-policy':require('/home/user/mcu-tracker/mockup-data/themes/csp.js')}}):r.fulfill({status:404,body:''}));
 const snap=async n=>p.screenshot({path:`${O}/${n}.jpg`,type:'jpeg',quality:90}),st=()=>p.evaluate(()=>({now:THEMES.now(),has:THEMES.has(window.__th),worn:document.documentElement.classList.contains(window.__th),btn:!!document.querySelector('#thBtn.nw'),dock:!!document.querySelector('#dock [data-dock="file"].nw'),pill:document.getElementById('toast').textContent.trim().slice(0,80)}));
 await p.addInitScript(TH=>{window.__th=TH;try{if(!localStorage.getItem('my-draft'))localStorage.setItem('my-draft','part');}catch(e){}},TH);   // as it is right after Start over
 await p.goto('http://t/');await p.waitForTimeout(3000);await snap('0start');
