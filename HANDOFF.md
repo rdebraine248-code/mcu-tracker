@@ -13,7 +13,15 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Where things stand (29 December 2026)
 
-- **main is at `4786f72`, live** (29 December 2026; the owner: "figure it out, fix it, push it"). What's new in it, all from their notes the same day:
+- **main is at `b86c1b3`, live** (30 December 2026). What's new in it: one check for a title in every list (below), the agent number made from when you started (below), paths that draw without a jump, an opening that no longer skips, the Network laid out five times faster, and Damage Control's egg called "Department of Damage Control" without the beat that showed the incident report first. Live files checked against the build. **No theme is in it**: they go live together, "when we have at least one naybe two more done (hydra and wakanda)".
+- **The TVA theme: built on the working branch, being gone through egg by egg (30 December 2026).** `mockup-data/themes/tva/`. It's a TemPad and nothing else ("Tva PAD theme not tva office theme", "Also not loki themed either"). Unlocked by Loki S1. The owner's words on it so far:
+  - Boxes: "Loveee those box designs". Every emblem and scene faces left, into the box. Chapters are scenes, characters are their emblem. "Subjects should be Variants".
+  - Pop-ups: a lit line draws across, opens into the TemPad's window and types itself. A time door was tried for them and turned down: "Prefer your original pill temdoor doesn't fit the pill".
+  - Atlas: a new place's own square is the door: "the square itself is the temp door. So it opens up as it is. Maybe with a slight glow, but there's no like size or design difference". Not a door that turns into a square.
+  - Network: two ways shown; **"Network: 1"**: the person's own circle opens the same way, their name last. Nothing of them may show before it ("the circles and name are seen before the door opens").
+  - Clips: "The recording wasn't great age cut and repeated": whole screen, one clean take of each, no crop, no repeat.
+  - Hawkeye's arrow: "Did the hawkeye arrow look OK?" The page behind it lost its picture, frame and checks as it hit, and so did every egg that copies the page; `themes/paint.js` copies all of it now, and `themes/sheet.js` puts the copy beside the real page to check.
+- Before it, **`4786f72`** (29 December 2026; the owner: "figure it out, fix it, push it"). What's new in it, all from their notes the same day:
   - *Doctor Strange's embers* ("The final sparkles that fall just dissappear, can they either fade out as they fall or fall all the way off screen? Make it less sudden"): they go on falling, cooling as they go, until each has burned out or left the bottom of the screen; the page is already back underneath (`fly` in `strangeRunes`).
   - *The Agent File's dots and holds, and every report's emblem*: under "The Agent File's four indexes" and "Every field report has an emblem" below.
   - *Double tap on Sacred Timeline finds Loki S1 again* ("Why doesnt double tapping sacred timeline bring me down to loki s1 anymore?"): the list folds away after your next title, and Loki S1 was behind the fold; `jumpToNexus` opens it first.

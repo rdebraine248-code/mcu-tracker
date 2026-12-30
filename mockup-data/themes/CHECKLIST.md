@@ -69,3 +69,12 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Name the title that opens it in `themes/switch.js`, dress the sealed box in the list (`.thl`) in this theme's own way, and run `themes/unlock.js`.
 - Watch every egg that takes a page apart to the very end of the fall: nothing may be left hanging, down to a hairline.
 `themes/wear.js OUT group,...` for pictures of every page, `themes/film.js` for the opening and the switch; no page errors; the opening, a notification, Snap and Sokovia on film.
+
+## From making the TVA (30 December 2026)
+- **What the eggs copy.** `themes/paint.js` and `themes/eggs.js` are every theme's now: call `SKINFX.add({ on, ink, fire, hot, rubble, badge, font, canvas, svgs, frame })` once at the end of the theme's script. Then `node themes/sheet.js DRAFT OUT THEME ch-1 cx-hawkeye` and compare each pair (`compare -metric MAE`): under .01 for a box, .025 for Story. Do this **before** watching eggs; one gap shows in thirty of them.
+- **A new thing opens as itself.** The square is the door, the circle is the door. Never a door that turns into something else, and nothing of it seen before it opens.
+- **A picture that takes time to make**: the box that's open goes first; plain ground until it's there, never the stand-in for a hidden name.
+- **The pages that get forgotten**: the archive, the log's report, a field report, Paths, the ID card's back; the small windows (Stones, a question, a rating, the end card, the emblem picker, the Accords' buttons); the "new" lamps; the focus ring; everything sideways (`--dockh`, `--dockw`, and the headings that move).
+- `AUDIT=1 node themes/pages.js OUT ...` lists every rounded corner, blue and foreign letter left on every page. Run it before looking by eye.
+- The Network alone: `tools/net-only.sh` (4 seconds) while drawing; the full rebuild before anything goes live.
+- **Clips for the owner**: the whole screen, one take, no crop, nothing repeated, a plain number if there's a choice.

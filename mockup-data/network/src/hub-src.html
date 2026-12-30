@@ -522,14 +522,14 @@ function frame(t) {
     // a group that is all newcomers is new itself: it pops in, a little past full size and back, as a person does, at the moment its first
     // person would (owner, 6 November 2026: "new groups should pop in and existing groups should glow"); a group you already knew glows
     const gp = n && z.L.every(p => p.popAt) ? Math.min(...z.L.map(p => p.popAt)) : 0; let gs = 1, gate = 0;   // gate: a theme's own opening, which they're seen through as it grows, in the same time (HUES.open)
-    if (gp) { const k = (t - gp) / 420; if (k < 0) return; if (k < 1 && HUES.open) gate = HUES.open(k, c.r); else if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
+    if (gp) { const k = (t - gp) / (HUES.span || 420); if (k < 0) return; if (k < 1 && HUES.open) gate = HUES.open(k, c.r); else if (k < 1) { const cc = 1.7; gs = Math.max(0, 1 + (cc + 1) * Math.pow(k - 1, 3) + cc * Math.pow(k - 1, 2)); } }
     if (gs !== 1) { g.save(); g.translate(c.x, c.y); g.scale(gs, gs); g.translate(-c.x, -c.y); }
     const dim = GAME ? (z.L.some(p => lit.has(p.i)) ? 1 : .18) : link && !z.L.includes(link) ? .45 : 1; g.globalAlpha = (1 - e) * dim;   // in Six Degrees, only the groups holding someone lit (owner)
     // someone new joined the group: zoomed out you can't see them pop in, so the group does (owner, November 2026): a little swell, and the
     // blue ring the newcomers get, once for each wave arriving
     const nw = z.L.reduce((m, p) => p.inAt && t >= p.popAt && t - p.popAt < 2600 && (!m || p.popAt < m) ? p.popAt : m, 0), nk = nw ? (t - nw) / 2600 : 1;
     const sw = nw && !gp && nk < .2 && !HUES.open ? 1 + Math.sin(nk / .2 * Math.PI) * .12 : 1, cr = c.r * sw;   // the swell is for a group you knew; a new one pops
-    if (gate) { g.save(); g.beginPath(); g.arc(c.x, c.y, gate, 0, 6.2832); g.clip(); }
+    if (gate) openTo(g, c.x, c.y, gate);
     g.beginPath(); g.arc(c.x, c.y, cr, 0, 6.2832); g.fillStyle = HUES.c; g.fill(); if (HUES.on) HUES.on(g, c.x, c.y, cr, 'crew');
     if (nw && !HUES.fresh) { const a0 = g.globalAlpha; g.globalAlpha = a0 * (1 - nk); g.beginPath(); g.arc(c.x, c.y, cr + 4 + nk * 18, 0, 6.2832); g.strokeStyle = HUES.nw; g.lineWidth = 3; g.stroke(); g.globalAlpha = a0; }
     g.lineWidth = Math.max(1.6, Math.min(4, c.r / 18)); g.beginPath(); g.arc(c.x, c.y, c.r, 0, 6.2832); g.strokeStyle = sel ? KC[z.rel] : z.col || NOCREW; g.stroke();
@@ -539,7 +539,7 @@ function frame(t) {
       g.font = `${Math.max(8, fz * .62)}px 'Share Tech Mono', monospace`; g.fillStyle = sel ? KC[z.rel] : z.col || HUES.cs;
       g.fillText(n + (n > 1 ? ' PEOPLE' : ' PERSON'), c.x, y0 + lh * L.length + fz * .45); }
     else if (c.r >= 8) { g.fillStyle = HUES.cs; g.font = `${Math.round(c.r * .9)}px 'Share Tech Mono', monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, c.x, c.y + 1); }
-    if (gate) g.restore(); if (nw && HUES.fresh) HUES.fresh(g, c.x, c.y, c.r, nk, (1 - e) * dim, n);
+    if (gate) g.restore(); if (nw && HUES.fresh) HUES.fresh(g, c.x, c.y, c.r, nk, (1 - e) * dim, n, !gp);
     g.textBaseline = 'alphabetic'; g.globalAlpha = 1; if (gs !== 1) g.restore(); });
   // Six Degrees: the last link's connections, faint; the shortest chain when shown, white; your chain, gold
   if (GAME) { const th = (L, col, w, al, dash) => { g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al; g.setLineDash(dash || []); g.beginPath();
@@ -552,13 +552,13 @@ function frame(t) {
   for (const i of order) { const p = N[i], q = pos[i], key = p === sel || p === link || !!(gameMem && gameMem.has(i)), fade = key || !groupOf(p) ? 1 : e; if (fade <= .02 || !(p.vis || p.guest) || PAIR && PAIR.hide.has(i)) continue;
     let r = 21 * Math.max(q.s, key ? .7 : 0) * (key ? 1.12 : 1); if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30) continue;
     // someone new since you last looked pops in, a little past full size and back, the way the app's other pages reveal what's new
-    let pop = 1, gate = 0; if (p.popAt) { const k = (t - p.popAt) / 420; if (k < 0) continue; if (k < 1 && HUES.open && r > 9) { gate = HUES.open(k, r); pop = .999; } else if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else p.popAt = 0; } const r1 = r; r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
+    let pop = 1, gate = 0; if (p.popAt) { const k = (t - p.popAt) / (HUES.span || 420); if (k < 0) continue; if (k < 1 && HUES.open && (r > 9 || HUES.span)) { gate = HUES.open(k, r); pop = .999; } else if (k < 1) { const c = 1.7; pop = 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } else { p.popAt = 0; if (HUES.span) p.nf = t; } } const r1 = r; r *= Math.max(0, pop);   // at the first frame the curve sits a hair under zero, which a circle can't take
     const dim = lit && !lit.has(i) ? .07 : atStop && !atStop.has(i) && !key ? .18 : link && !key && !(MUT && MUT.has(i)) ? .35 : CW ? cwQuiet(p, t) : 1; g.globalAlpha = dim * fade;
     // the Snap: gone to dust, or not back yet, they aren't on the floor; while it happens to them the app's dust draws them over it
     // (dzPaint), the same picture, their name only where the floor would write it, so nothing jumps when they go or come back
     if (p.dz && (p.dz.gone || p.dz.back || t >= p.dz.t0)) { g.globalAlpha = 1; if (!dzOn(p, t)) continue; p.dz.nm = null; dzs.push([p, q, r, dim * fade]);
       if (dim * fade > .3) rings.push([q.x, q.y, r, p]); if (pop >= 1 && ((q.s > .74 && dim === 1 && e > .9) || key)) names.push([p, q, r, key]); continue; }
-    if (gate) { g.save(); g.beginPath(); g.arc(q.x, q.y, gate, 0, 6.2832); g.clip(); }
+    if (gate) openTo(g, q.x, q.y, gate);
     g.beginPath(); g.arc(q.x, q.y, r, 0, 6.2832); g.fillStyle = HUES.p; g.fill(); if (HUES.on) HUES.on(g, q.x, q.y, r, 'person');
     const gk = GAME && (p.i === GAME.a || p.i === GAME.b || GAME.ch.includes(p.i)); g.lineWidth = key || gk ? 3 : 2; g.strokeStyle = key || gk ? HUES.g : ringOf(p); g.stroke();
     if (GAME && p.i === GAME.b && !GAME.done) { const k = (t % 1600) / 1600; g.globalAlpha = (1 - k) * .9; g.beginPath(); g.arc(q.x, q.y, r + 4 + k * 14, 0, 6.2832); g.strokeStyle = HUES.g; g.lineWidth = 2; g.stroke(); g.globalAlpha = dim * fade; }   // the one to reach
@@ -574,7 +574,8 @@ function frame(t) {
     { const bw = Math.max(...L.map(l => g.measureText(l).width)) / 2 + 2, x0 = q.x - bw, x1 = q.x + bw, y0 = q.y + r + 1, y1 = y0 + L.length * (fz + 1) + 1;
       if (!key && (taken.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b) || rings.some(([cx, cy, cr, o]) => o !== p && cx + cr * .42 > x0 && cx - cr * .42 < x1 && cy + cr * .42 > y0 && cy - cr * .42 < y1))) continue;
       taken.push([x0, y0, x1, y1]); } if (dzOn(p, t)) { p.dz.nm = { L, fz }; continue; } g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = HUES.bg; g.fillStyle = key ? HUES.n1 : HUES.n2;
-      L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); });
+      if (p.nf) { const k = (t - p.nf) / 280; if (k < 1) g.globalAlpha = Math.max(0, k); else p.nf = 0; }   // after a theme's own opening, the name comes up last
+      L.forEach((l, k) => { g.strokeText(l, q.x, q.y + r + 2 + k * (fz + 1)); g.fillText(l, q.x, q.y + r + 2 + k * (fz + 1)); }); g.globalAlpha = 1;
       // another version of someone says which one: where they're from
       if (p.cl && sel && (wk(p) !== wk(sel) || sel.V.includes(p.i))) { const vt = earthOf(p) && earthOf(p) !== earthOf(sel) ? earthOf(p) : p.u !== sel.u ? UL[p.u] : vtag(p), y = q.y + r + 2 + L.length * (fz + 1) + 1, f0 = g.fillStyle; g.font = `${Math.max(8, fz - 2)}px 'Share Tech Mono', monospace`; g.fillStyle = HUES.n3;
         g.strokeText(vt, q.x, y); g.fillText(vt, q.x, y); g.fillStyle = f0; } }
@@ -669,10 +670,12 @@ const fresh = () => KNOWN ? N.filter(p => p.A.length > 0 && uniOk(p.u) && !KNOWN
 const freshHere = () => fresh().filter(p => p.vis);
 // what's left lights the dock, and the tab of each universe that still has someone new in it
 const freshTell = () => { if (parent.netFresh) parent.netFresh(fresh().length); uniTabs(); };
+// a theme's own opening: how wide the hole they're seen through is, or [across, up], how far open they are themselves
+function openTo(g, x, y, o) { g.save(); if (o.length) { g.translate(x, y); g.scale(o[0], o[1]); g.translate(-x, -y); } else { g.beginPath(); g.arc(x, y, o, 0, 6.2832); g.clip(); } }
 function reveal() { if (!EMB || !KNOWN) return; const F = freshHere(); if (!F.length) return; const t = performance.now();
   const step = Math.min(40, 2000 / F.length);   // each one on its own, nearest first, the whole lot within two seconds (owner: some came one by one, then the rest all at once)
   F.sort((a, b) => Math.hypot(a.hx - cam.x, a.hy - cam.y) - Math.hypot(b.hx - cam.x, b.hy - cam.y)).forEach((p, i) => { p.popAt = t + 250 + i * step; p.inAt = p.popAt + 150; KNOWN.add(p.id); });
-  { const FS = new Set(F); DIST.forEach(d => { if (d.L.length && d.L.every(p => FS.has(p))) EPOP[d.name] = [Math.min(...d.L.map(p => p.popAt)), Math.max(...d.L.map(p => p.popAt)) + 420]; }); }   // an Earth that is all newcomers is new itself
+  { const FS = new Set(F); DIST.forEach(d => { if (d.L.length && d.L.every(p => FS.has(p))) EPOP[d.name] = [Math.min(...d.L.map(p => p.popAt)), Math.max(...d.L.map(p => p.popAt)) + (HUES.span || 420)]; }); }   // an Earth that is all newcomers is new itself
   if (parent.netKnow) parent.netKnow(F.map(p => p.id)); freshTell(); }
 self.netKnowAll = () => { const F = fresh(); F.forEach(p => KNOWN.add(p.id)); if (parent.netKnow) parent.netKnow(F.map(p => p.id)); freshTell(); };
 
