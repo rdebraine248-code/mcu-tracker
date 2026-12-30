@@ -109,3 +109,4 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Two pictures can't share a name.** A theme's pictures are `--theme-name`; a new `bead` took over the progress beads' own. After adding one, look at the top of the story page too.
 - **Test words in a working picture look real.** The owner sees them (owner, on a pop-up filled with a made-up line: "What is this mission report?").
 - **Close an opened box and watch it land**, in the theme, on a finished chapter: the box is under the page as it folds, and nothing of S.H.I.E.L.D.'s (its "Complete" stamp) is put on it afterwards.
+- **A box's picture belongs to its films.** Ask who a fan would name on seeing it: a throne is Doom's, so it's Secret Wars, not Dark Reign. And see the main picture whole at 360 px and sideways (`node themes/wallof.js DRAFT OUT THEME all 360 780`).
