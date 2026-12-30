@@ -79,6 +79,7 @@ const SKINKIT = C => {
   /* ---------- Paths: the app's lines, each color within reach of the style sheet; what's new grows with a bright end, the year riding along ---------- */
   function paths() { const NS = "http://www.w3.org/2000/svg", el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; }, id = K + "Hot";
     const b0 = window.buildMap; window.buildMap = function () { const r = b0.apply(this, arguments); document.querySelectorAll("#mapG .lane, #mapG .rname").forEach(e => e.style.setProperty("--c", (MAP.rows[+e.dataset.r] || {}).c || "#FFB24E")); return r; };
+    if (C.grow) { GROW(off, C.grow); return; }
     const g0 = window.mapGrow; window.mapGrow = function () { g0.apply(this, arguments); if (off() || REDUCED) return; const svg = document.querySelector("#mapView svg"), G = svg && svg.querySelector("#mapG"), R = svg ? [...svg.querySelectorAll('defs clipPath[id^="mapEdge"] rect')] : []; if (!G || !R.length) return;
       const run = mapDraw, low = Math.min(...R.map(q => +q.getAttribute("width"))), at = () => Math.min(...R.map(q => +q.getAttribute("width"))) - 60, hot = [...G.querySelectorAll('.lline[clip-path*="mapEdge"]')], hw = C.hot || 13;
       const cp = el("clipPath", { id }), q = el("rect", { y: -60, height: MAP.h + 120, width: hw, x: -99 }), top = el("g", { class: "khot", "clip-path": `url(#${id})` }); cp.appendChild(q); hot.forEach(l => { const c = l.cloneNode(false); c.removeAttribute("clip-path"); c.setAttribute("class", "khl"); top.appendChild(c); });
