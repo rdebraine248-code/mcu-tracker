@@ -1,0 +1,10 @@
+// what a character nobody's met looks like: Characters, the Agent File's lists and the picture picker. node lockc.js HTML OUT new|part normal|mystic
+const fs=require('fs'),{chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const [,,H,O,S,TH]=process.argv;fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O,{recursive:true});const b=await chromium.launch(),c=await b.newContext({viewport:{width:432,height:936},deviceScaleFactor:1,isMobile:true,hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await c.route('http://t/**',r=>r.request().url().split('?')[0]==='http://t/'?r.fulfill({path:H,contentType:'text/html; charset=utf-8'}):r.fulfill({status:404,body:''}));
+await p.addInitScript(([S,TH])=>{try{if(!localStorage.getItem('k')){localStorage.setItem('k','1');if(S==='new'){localStorage.setItem('my-draft','new');localStorage.setItem('mcu-watch-tracker-v1',JSON.stringify({entered:1,booted:1,orderPicked:1,checks:{},unlocked:{},theme:TH,themes:{mystic:1},thSeen:{mystic:1}}));}}}catch(e){}},[S,TH]);
+await p.goto('http://t/');await p.waitForFunction(()=>document.querySelector('.tile')&&document.getElementById('gate').hidden,null,{timeout:30000});await p.waitForTimeout(900);
+await p.evaluate(()=>{setInterval(()=>{try{sayQ.length=0;const w=document.getElementById('whih');if(w)w.hidden=true;}catch(e){}},50);state.mode='chars';renderAll();});await p.waitForTimeout(1200);let n=0;const s=async()=>p.screenshot({path:`${O}/${String(n++).padStart(2,'0')}.jpg`,type:'jpeg',quality:85});
+const h=await p.evaluate(()=>document.documentElement.scrollHeight);for(let y=0;y<Math.min(h-200,840*7);y+=820){await p.evaluate(y=>window.scrollTo(0,y),y);await p.waitForTimeout(350);await s();}
+await p.evaluate(()=>{window.scrollTo(0,0);openFile();});await p.waitForTimeout(1300);const F=async()=>{const g=await p.evaluate(()=>document.getElementById('filePanel').scrollHeight);for(let y=0;y<Math.min(g-300,840*5);y+=820){await p.evaluate(y=>{document.getElementById('filePanel').scrollTop=y;},y);await p.waitForTimeout(350);await s();}};await F();
+await b.close();})();

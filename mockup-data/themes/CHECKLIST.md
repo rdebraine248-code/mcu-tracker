@@ -64,6 +64,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - `themes/timing2.js` opens and scrolls every page, `themes/inv.js` says what made the page restyle, `themes/sel.js` which rules cost most.
 
 ## Before showing it
+- Look at Characters from a brand new start (`themes/lockc.js HTML OUT new THEME`): nobody the reader hasn't met may show an emblem, on the page, in their box or in the Agent File. Read every line of the ID card in that state too.
 - Name the title that opens it in `themes/switch.js`, dress the sealed box in the list (`.thl`) in this theme's own way, and run `themes/unlock.js`.
 - Watch every egg that takes a page apart to the very end of the fall: nothing may be left hanging, down to a hairline.
 `themes/wear.js OUT group,...` for pictures of every page, `themes/film.js` for the opening and the switch; no page errors; the opening, a notification, Snap and Sokovia on film.
