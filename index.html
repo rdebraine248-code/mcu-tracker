@@ -13096,7 +13096,7 @@ function endgameCharge() {
    27th: "What's the story?"). In this order. The rule written on the hammer lights, and stays lit: that's the question. Then every title he's in answers it, one after another down the list, and with each one
    the hammer lying on his page gives a little more. The last one lights and it lets go and comes to you, and stops dead. The storm comes down into it. You're worthy, and there's nothing else on the page to
    read when it says so. Then it goes back where it was. With something still to see it strains and doesn't move ---------- */
-const THOR_FRAG = `uniform float Dk,Fl,Am,Dm; uniform vec2 Hd,Sh; uniform vec4 Rw[16]; uniform vec4 Qt;
+const THOR_FRAG = `uniform float Dk,Fl,Am,Dm,Qx; uniform vec2 Hd,Sh; uniform vec4 Rw[16]; uniform vec4 Qt;
   float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); } float ink(vec2 q,float bg){ return clamp((abs(lum(texture2D(P,clamp(q/R,0.,1.)).rgb)-bg)-.02)*2.2,0.,1.); }
   void main(){ vec2 p=v, q=p+Sh; vec3 o=page(q), c=o; if(Dk>.001) So=max(So,min(1.,Dk*3.)); float y=p.y/R.y; vec2 w=p/R.x;
     // the storm: over the top of the page, thinner further down it
@@ -13104,7 +13104,7 @@ const THOR_FRAG = `uniform float Dk,Fl,Am,Dm; uniform vec2 Hd,Sh; uniform vec4 R
     vec3 cl=mix(vec3(.012,.018,.032),vec3(.110,.140,.195),smoothstep(.30,.74,b)*.75+.25*a); float ba=abs(p.x-Hd.x)/R.x, up=smoothstep(Hd.y+R.x*.1,Hd.y-R.x*.25,p.y), hd=length(p-Hd)/R.x; float near=up*exp(-ba*3.4)+exp(-hd*3.6)*.8;
     cl+=vec3(.20,.42,.86)*Fl*(near*1.15+.20)*smoothstep(.25,.75,b)+vec3(.55,.75,1.)*Fl*near*near*.34; cl+=vec3(.10,.19,.36)*Am*smoothstep(.45,.8,fbm(w*2.6+9.+T*.1)); { float qk=q.y>Qt.y-6.&&q.y<Qt.z+8.?0.:1.; c*=1.-.86*Dm*smoothstep(Qt.z,Qt.z+40.,q.y)*qk; } c=mix(c,cl,cv*.94); c+=(o*.9+vec3(.03,.06,.12))*Fl*(near*1.1+.16)*(1.-cv*.7);
     // what it runs along: each title, and the rule
-    float bg=lum(texture2D(P,vec2(8./R.x,clamp(q.y/R.y,0.,1.))).rgb), lv=0.; for(int i=0;i<16;i++){ vec4 z=Rw[i]; if(z.z>0.&&abs(q.y-z.x)<z.y&&q.x>14.&&q.x<R.x-14.) lv=max(lv,z.z*smoothstep(z.w+10.,z.w-60.,q.x)); } if(q.x>Qt.x&&q.x<R.x-Qt.x&&q.y>Qt.y&&q.y<Qt.z) lv=max(lv,Qt.w);
+    float bg=lum(texture2D(P,vec2(8./R.x,clamp(q.y/R.y,0.,1.))).rgb), lv=0.; for(int i=0;i<16;i++){ vec4 z=Rw[i]; if(z.z>0.&&abs(q.y-z.x)<z.y&&q.x>14.&&q.x<R.x-14.) lv=max(lv,z.z*smoothstep(z.w+10.,z.w-60.,q.x)); } if(q.x>Qt.x&&q.x<Qx&&q.y>Qt.y&&q.y<Qt.z) lv=max(lv,Qt.w);
     if(lv>.004){ float k=ink(q,bg), h=0.; float jt=h2(floor(p*2.))*6.28, sw=0.; for(int i=0;i<22;i++){ float f=float(i), r=1.+f*.62, wt=exp(-r*r/70.); h+=ink(q+vec2(cos(f*2.4+jt),sin(f*2.4+jt))*r,bg)*wt; sw+=wt; } h/=sw; float cr=.78+.44*n(vec2(q.x*.06-T*9.,floor(q.y/9.)+T*5.)); c=mix(c,vec3(.84,.94,1.),k*min(1.,lv*1.3)); c+=vec3(.16,.42,1.)*h*lv*1.25*cr; }
     gl_FragColor=vec4(min(c,1.),1.); }`;
 const THORV = `attribute vec3 a; attribute vec3 b; attribute float k; uniform mat3 M; uniform vec3 C; uniform vec2 R; uniform float F; varying vec3 q; varying vec3 m; varying vec3 l; varying vec3 w; varying float kd; void main(){ q=a; l=b; m=M*b; kd=k; vec3 p=M*a+C; w=p; float d=max(.05,(F-p.z)/F); gl_Position=vec4((p.x-R.x*.5)/(R.x*.5),-(p.y-R.y*.5)/(R.y*.5),-p.z/(F*1.6)*d,d); }`;
@@ -13166,6 +13166,7 @@ function worthy(q) {
       const dk = E(seg(t, 60, 900)) * (1 - E(seg(t, HOME - 260, T - 60))), fl = t < BOLT ? 0 : Math.exp(-(t - BOLT) / 150) * .62 + .38 * (1 - E(seg(t, GONE - 420, GONE))) * (.86 + .14 * Math.sin(t * .021)), ch = E(seg(t, BOLT, BOLT + 90)) * (1 - E(seg(t, GONE + 60, HOME))), jolt = spr((t - BOLT) / 1000, 74, 9) * 5;
       set("Dk", dk); set("Fl", fl); set("Am", .35 * bump(t, RUN, OFF, HERE) + .75 * bump(t, HERE, HERE + 200, BOLT + 60)); set("Dm", E(seg(t, OFF + 200, HERE + 60)) * (1 - E(seg(t, GONE + 200, HOME)))); set("Hd", B[0], B[1] - 4 * S1); set("Sh", 0, jolt);
       rv.fill(0); vis.forEach((o, i) => { const z = t - hit[i]; if (z > 0) { rv[i * 4] = o.y; rv[i * 4 + 1] = o.h; rv[i * 4 + 2] = (Math.min(1, z / 50)) * (.55 + .45 * Math.exp(-z / 260)) * (1 - E(seg(t, OFF + 120, HERE - 60))); rv[i * 4 + 3] = o.x0 + (W + 80 - o.x0) * Math.min(1, z / 170); } }); gl.uniform4fv(rows, rv);
+      if (qr) set("Qx", Math.min(W - qr.left + 4, qr.right + 8));   // as wide as the words are allowed to be: a theme may keep a picture beside them
       if (qr) set("Qt", qr.left - 4, qr.top - 3, qr.bottom + 3, .95 * E(seg(t, ASK, ASK + 380)) * (1 - E(seg(t, GONE + 260, HOME + 260))));
       // where it is
       let x, y, s, rx = 0, ry = 0, rz = 0, al = 1;
