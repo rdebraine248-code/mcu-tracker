@@ -48,9 +48,9 @@ def spread(s):
         if any(d):
             if min(d)<0:   # lighter in one column than the heaviest, heavier in the next: only the first difference counts, so make that column equal and leave the rest
                 f=next(j for j in range(3) if d[j]); d=[d[j] if j<=f else max(0,d[j]) for j in range(3)]
-            pad=':not(#z)'*d[0]+'.mystic'*d[1]+':not(z)'*d[2]
-            if '.mystic' not in y: return [s]
-            y=y.replace('.mystic','.mystic'+pad,1)
+            R=re.search(r'\.(?:mystic|tva|hydra|wakanda)(?![\w-])',y)   # the theme's own class on the root takes the padding
+            if not R: return [s]
+            y=y[:R.end()]+':not(#z)'*d[0]+R.group(0)*d[1]+':not(z)'*d[2]+y[R.end():]
         o+=spread(y)
     return o
 def flat(css):

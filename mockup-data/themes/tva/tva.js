@@ -28,7 +28,7 @@ const TPAD = (() => {
     const f = document.getElementById("tpf"); if (on && !f) { const i = document.createElement("i"); i.id = "tpf"; i.setAttribute("aria-hidden", "true"); document.body.appendChild(i); const q = document.createElement("i"); q.id = "tpb"; n.appendChild(q); } else if (!on && f) { f.remove(); const q = document.getElementById("tpb"); if (q) q.remove(); } }
 
   /* ---------- the boxes: files on its screen ---------- */
-  const markOf = e => MYS.markOf(e), numOf = e => e.num ? "Chapter " + e.num : "", nameOf = (e, k) => esc(k === "chapter" ? e.title : boxName(e)), pctOf = e => { const [n, t] = count(e); return t ? n / t * 100 : 0; };
+  const markOf = e => MARKOF[e.id] || charEmb(e), numOf = e => e.num ? "Chapter " + e.num : "", nameOf = (e, k) => esc(k === "chapter" ? e.title : boxName(e)), pctOf = e => { const [n, t] = count(e); return t ? n / t * 100 : 0; };
   const text = e => { const [n, t] = count(e), k = String(e.id).startsWith("cx-") ? "char" : "chapter"; const nm = `<div class="hrow"><h2${charAnon(e) ? ' class="anon"' : ""}>${nameOf(e, k)}</h2></div>`, ct = `<span class="cnt">${n} of ${t}</span>`;
     return k === "chapter" ? `<div class="tbody">${numOf(e) ? `<span class="rub">${numOf(e)}</span>` : ""}${nm}<div class="tpr"><i class="tpy" aria-hidden="true"></i><i class="tpv" aria-hidden="true"></i>${ct}</div></div>` : `<div class="tbody">${nm}<i class="tpp" aria-hidden="true"></i>${ct}</div>`; };
   const HUSH = new Set(), inBox = () => { const p = document.getElementById("panel"); return openEntry && p && !p.hidden; }, hush = e => { if (charAnon(e)) HUSH.add(e.id); else if (!inBox()) HUSH.delete(e.id); return HUSH.has(e.id); };
