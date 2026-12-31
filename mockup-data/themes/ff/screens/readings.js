@@ -1,5 +1,5 @@
 // What's on each screen.
-const E = EMBLEMS, marks = k => E[k].l.map(l => l.d);
+const E = { ...EMBLEMS, mjolnir: HAMMER }, marks = k => E[k].l.map(l => l.d);
 // the ship, nose up, standing on its three engines: x across, y down, one long
 const SHIP = T => (x, y, k, a, col = CR, hot = CO) => { const M = p => [x + (p[0] * cos(a) - p[1] * sin(a)) * k, y + (p[0] * sin(a) + p[1] * cos(a)) * k], hull = t => .078 * Math.pow(sin(PI * Math.pow(t, .82)), .9) * (t < .7 ? 1 : 1 - (t - .7) * .7) + .003, Y = t => -.60 + 1.06 * t, S = s => row(30, t => M([s * hull(t), Y(t)]));
   const leg = s => [[.062, .0], [.168, .15], [.168, .47], [.206, .47], [.206, .12], [.196, .085], [.066, -.075]].map(p => M([s * p[0], p[1]])); T.dark([...S(-1), ...S(1).reverse()]).dark(leg(1)).dark(leg(-1)); for (const s of [-1, 1]) { T.on(col, 2.4).line(leg(s), null, 1); for (const v of [.20, .40]) T.on(col, 1.4, .9).seg(...M([s * .168, v]), ...M([s * .206, v])); }

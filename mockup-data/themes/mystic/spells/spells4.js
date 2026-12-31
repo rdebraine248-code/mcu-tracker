@@ -1,5 +1,5 @@
 // Drawn again after the owner went through them one by one (30 December 2026): whole circles, every mark inside its own, nothing you'd have to ask about.
-const X0 = 842, Y0 = 198, FT = k => (typeof EM_FIT === "undefined" ? {} : EM_FIT)[k] || 1;
+const X0 = 842, Y0 = 198, FT = k => k === "mjolnir" ? .84 : (typeof EM_FIT === "undefined" ? {} : EM_FIT)[k] || 1;
 // an emblem that fits a circle of this size, corners and all
 const fit = (S, k, x, y, r, w, o = {}) => { const z = r / 32.6 * FT(k); D(k).forEach(d => { S.trace(d, x, y, z, w, { wob: .3, ...o }); if (o.fill) S.shape(d, x, y, z, o.fill, { rule: "evenodd", rot: o.rot }); }); return S; };
 const clear = (S, n, x, y, r) => S.L[n] ? S.knock(n, q => { q.beginPath(); q.arc(x, y, r, 0, TAU); q.fill(); }) : S;
