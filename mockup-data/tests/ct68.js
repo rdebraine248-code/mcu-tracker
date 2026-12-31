@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   for (const [W, H, o] of [[384, 832, 'upright'], [832, 384, 'sideways']]) {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true });
-    await ctx.route('**/*', r => { const u = r.request().url(); if (/\/(data|kit|doors|t-[a-z]+)\.[0-9a-f]{12}\.js$/.test(u)) return r.fulfill({ path: path.join(path.dirname(process.argv[2]), u.split('/').pop()), contentType: 'text/javascript' });
+    await ctx.route('**/*', r => { const u = r.request().url(); if (/\/(data|kit|west|doors(?:-[a-z]+)?|t-[a-z]+)\.[0-9a-f]{12}\.js$/.test(u)) return r.fulfill({ path: path.join(path.dirname(process.argv[2]), u.split('/').pop()), contentType: 'text/javascript' });
       if (/\/network\.html/.test(u)) return r.fulfill({ path: path.join(path.dirname(process.argv[2]), 'network.html'), contentType: 'text/html; charset=utf-8' });
       return u === 'http://t/' ? r.fulfill({ body: fs.readFileSync(process.argv[2], 'utf8'), contentType: 'text/html; charset=utf-8' }) : r.continue(); });
     let p; const errs = [];
