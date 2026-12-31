@@ -225,7 +225,7 @@ def lab(s, near=True):
 def lover(s): pass
 LB.over = lover
 for n_ in ('room0', 'room1', 'room2'): SETS[n_] = lambda out, q, n=n_: look(out, q, n, LB, lab, .80, (1.03, 1, .94), bloom=.16)
-SETS['under'] = lambda out, q: rooms.under(out, q, LB, lab, -1.3, 7.02, 2.6, 1.3, .80, (1.03, 1, .94), .16)
+SETS['under'] = lambda out, q: rooms.under(out, q, LB, lab, -1.3, 7.02, 2.6, 2.1, .80, (1.03, 1, .94), .16, .98)
 # ---- the set: silver round it, a black face, a grille down the left, knobs down the right
 TX0, TX1, TY = -.148, .158, .143; WF = .016; GW_, GH_ = .1780, .2289
 @place

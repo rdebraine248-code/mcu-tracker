@@ -156,5 +156,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **The barcode's doors are each theme's own**: doors, last room, what's on the table, and what Deadpool says there. So are his two messages in Comms (`DP_BY`). A new theme needs both.
 - **What's on the table lies on the table.** The camera walks up, tilts over and looks straight down; nothing is brought to the camera. The third picture has to be straight down (HYDRA's wasn't, and its window showed behind the open file).
 - Way out as readable as the way in: about 3 seconds.
+- **A door opens away from its lock** (HYDRA's bars slid through theirs). And a thing from a set that needs explaining out of its film (Shuri's ramp read as a slide) goes; put in what everyone remembers from there.
 - **Anything that opens over a page and waits calls `layerUp`, and `layerOff` when it closes.**
+- **Look at the tilt over the table sideways and on a tablet too** (`doors/tools/ph.sh`): the floor picture (`under`) has to be taken from above anything it would cut through (it left black holes in Reed's lab), and what no picture sees is filled from beside it (the `v.x` flag in `engine.js`), not with a second lamp.
 - A lamp you can see in a render is a white blob: light rooms with spots. A tile of a pattern has to end on a whole row, or its seam is a black line across the roof.
