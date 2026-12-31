@@ -2752,6 +2752,15 @@ function pushNav(kind) {
 }
 function navBack() { if (navBusy) return; navBusy = true; history.back(); setTimeout(() => { navBusy = false; }, 800); }
 function uiClose() { if (navAt("panel")) navBack(); else closePanel(); }
+// anything that opens over a page and waits for you has a step of its own, so the phone's back closes it and nothing under it (owner, 31 December 2026, on the list of themes: "swiping back on my phone doesnt close the page it closes the app").
+// layerUp when it opens, with how it closes; layerOff when it closes any other way, which takes the step back quietly
+const LAYERS = []; let layQuiet = 0;
+function layerUp(kind, shut) { layerOff(kind); try { history.pushState({ mcu: kind }, ""); LAYERS.push({ kind, shut }); } catch (e) {} }
+function layerOff(kind) { const i = LAYERS.findIndex(l => l.kind === kind); if (i < 0) return; LAYERS.splice(i, 1); if (navAt(kind)) { layQuiet++; history.back(); } }
+window.addEventListener("popstate", ev => {
+  if (layQuiet) { layQuiet--; ev.stopImmediatePropagation(); return; }
+  const l = LAYERS[LAYERS.length - 1]; if (l && !navAt(l.kind)) { LAYERS.pop(); navBusy = false; ev.stopImmediatePropagation(); l.shut(); }
+}, true);
 let openWasDone = false, revealChanged = false;
 // Chapter 7 open: its own banner in the background, every strand leaving the one junction and finishing level like the original,
 // four each side of the red (owner, November 2026: "splitting all from one point with 3 or 4 branches on either side all parallel like the
@@ -3669,7 +3678,7 @@ function letIn(strip) {
   // what the reader says goes over the bar code, never on your number: that's printed on the card (owner, 27 December 2026: "it should be written elsewhere because it messes with the reality of the card")
   const word = document.createElement("b"), t0 = performance.now(), quit = () => { word.remove(); idOn = pageFx.on = false; }; word.className = "hf-ok"; word.textContent = "Access\ngranted"; strip.appendChild(word); haptic([10, 30, 10]);
   Promise.race([doorsGet(), new Promise(r => setTimeout(r, 9000, null))]).then(D => setTimeout(() => { const fp = document.getElementById("filePanel"); if (fp.hidden || !strip.isConnected || pageFx.on) return quit(); if (!D) { quit(); toast("No signal."); return; }
-    pageFx.on = true; state.dpn = state.dpn || 0; achHold = Date.now() + 16000; const off = fxTrack(5200, () => run.end()), run = D.play({ n: state.dpn, still: REDUCED, haptic, done: () => { off(); quit(); achHold = 0; if (achPending.length) flushAch(); if (!fxTurning) state.dpn++; found("access"); if (!fxTurning) persist(); } }); }, Math.max(0, 620 - (performance.now() - t0))));
+    pageFx.on = true; state.dpn = state.dpn || 0; achHold = Date.now() + 16000; const off = fxTrack(5200, () => run.end()), run = D.play({ n: state.dpn, still: REDUCED, haptic, done: () => { layerOff("note"); off(); quit(); achHold = 0; if (achPending.length) flushAch(); if (!fxTurning) state.dpn++; found("access"); if (!fxTurning) persist(); } }); layerUp("note", () => run.back()); }, Math.max(0, 620 - (performance.now() - t0))));
 }
 /* ---------- Far From Home: in Comms, hold the Daily Bugle's name. J. Jonah Jameson cuts in: TheDailyBugle.net takes the whole screen, live, sirens at the edges,
    a headline slammed down and his verdict typed out under it, until the feed is cut ---------- */
@@ -5868,10 +5877,10 @@ function openGauntlet() {
   document.getElementById("gCard").innerHTML = `<h2 id="gTitle">Infinity Stones</h2><p class="gsub">${all ? "All six are yours." : STONES.filter(st => have[st.id]).length + " of 6 found"}</p>
     <div class="ggrid">${STONES.map(st => `<div class="gslot"${have[st.id] ? "" : ` data-stone="${st.id}"`}><div class="gem${have[st.id] ? "" : " empty"}" style="${gemVars(st)}"></div><b>${have[st.id] ? st.n : "???"}</b>${have[st.id] ? "" : `<small>${stoneClue(st)}</small>`}</div>`).join("")}</div>
     <div class="gbtns"><button type="button" id="gClose">Close</button>${all ? `<button type="button" class="gsnap" id="gSnap">${snapped ? "Whatever it takes" : "Snap?"}</button>` : ""}</div>`;
-  const g = document.getElementById("gauntlet"); g.hidden = false;
+  const g = document.getElementById("gauntlet"); g.hidden = false; layerUp("stones", closeGauntlet);
   document.getElementById("gClose").focus();
 }
-function closeGauntlet() { document.getElementById("gauntlet").hidden = true; }
+function closeGauntlet() { document.getElementById("gauntlet").hidden = true; layerOff("stones"); }
 // a stone you haven't found stays a mystery: tap it 5 times for the hint, 5 more for the answer (like the Agent File)
 const stoneTaps = {};
 const stoneClue = st => { const n = stoneTaps[st.id] || 0; return n >= 10 ? esc(STONE_HOW[st.id]) : n >= 5 ? esc(st.hint) : ""; };
@@ -15634,7 +15643,7 @@ function keycard() {
   const anim = (n, f, o) => REDUCED ? { finished: Promise.resolve(), onfinish: null } : n.animate(f, { fill: "both", ...o }), later = (f, ms) => setTimeout(() => { if (!el.hidden) f(); }, REDUCED ? 0 : ms); anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); anim(kr, [{ transform: "translateY(-160%)" }, { transform: "none" }], { duration: 560, delay: 120, easing: "cubic-bezier(.2,.85,.25,1)" }); anim(card, [{ transform: "translateY(170%) rotate(5deg)" }, { transform: "none" }], { duration: 560, delay: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
   // turned in front of the door: the door, its ring and the reader are fitted to it again. Turned once it's opening, it's over
   let open7 = false; turnFit.set(el, () => { if (open7) { shut(); return; } size(); $(".l7-g").style.transform = `scale(${fit})`; door(); if (place) { place.free(); place = null; hangar(); } });
-  let won = false, drag = null, done = false, place = null; const shut = () => { el.hidden = true; if (place) { place.free(); place = null; } el.innerHTML = ""; if (won) found("level7"); }, put = (p, dir) => { scan.style.clipPath = dir > 0 ? `inset(0 ${(1 - p) * 100}% 0 0)` : `inset(0 0 0 ${(1 - p) * 100}%)`; }, NEED = () => Math.min(card.offsetWidth * .55, 170); put(0, 1);
+  let won = false, drag = null, done = false, place = null; const shut = () => { el.hidden = true; layerOff("level7"); if (place) { place.free(); place = null; } el.innerHTML = ""; if (won) found("level7"); }, put = (p, dir) => { scan.style.clipPath = dir > 0 ? `inset(0 ${(1 - p) * 100}% 0 0)` : `inset(0 0 0 ${(1 - p) * 100}%)`; }, NEED = () => Math.min(card.offsetWidth * .55, 170); put(0, 1); layerUp("level7", () => shut());
   card.addEventListener("pointerdown", ev => { if (done) return; drag = { x: ev.clientX, dx: 0 }; card.setPointerCapture(ev.pointerId); card.style.transition = "transform .12s ease-out"; card.style.transform = "translate(0,-17px)"; haptic(8); setTimeout(() => { if (drag) card.style.transition = "none"; }, 130); });
   card.addEventListener("pointermove", ev => { if (!drag) return; drag.dx = (ev.clientX - drag.x) / fit; const p = clamp01(Math.abs(drag.dx) / NEED()), dir = Math.sign(drag.dx) || 1; card.style.transform = `translate(${drag.dx}px,-17px) rotate(${drag.dx * .006}deg)`; sh.style.backgroundPosition = `${50 - drag.dx * .28}% 0`; if (p > .06) { led.className = "kr-led amber"; scr.classList.add("rd"); T.textContent = "Reading"; } put(p * .92, dir); });
   const up = () => { if (!drag) return; const d = drag; drag = null; if (Math.abs(d.dx) < NEED()) { card.style.transition = "transform .32s cubic-bezier(.3,.9,.4,1)"; card.style.transform = ""; led.className = "kr-led"; scr.classList.remove("rd"); put(0, Math.sign(d.dx) || 1); T.textContent = "Identification"; N.textContent = Math.abs(d.dx) > 8 ? "All the way through" : "Swipe your card"; return; } done = true; read(Math.sign(d.dx)); }; card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up); el.onclick = ev => { if (!drag && !done && !ev.target.closest(".l7-r,.kcard")) shut(); };
@@ -16109,7 +16118,7 @@ function cxAccords() {
   // in: across the table, stops in front of you, stands up, opens
   const flat = "translate3d(0,-6%,-120px) rotateX(48deg)"; an(ov, [{ backgroundColor: "rgba(4,6,10,0)" }, { backgroundColor: "rgba(4,6,10,.86)" }], { duration: 420 }); an(doc, [{ transform: "translate3d(6%,-150%,-900px) rotateX(58deg) rotateZ(-7deg)", easing: "cubic-bezier(.16,.72,.3,1)" }, { transform: flat + " rotateZ(-2deg)", offset: .52, easing: "ease-in-out" }, { transform: flat + " rotateZ(-2deg)", offset: .60, easing: "cubic-bezier(.4,0,.2,1)" }, { transform: "none" }], { duration: 1350 }); if (!REDUCED) setTimeout(() => haptic([60, 20, 30]), 420);
   if (REDUCED) cover.style.display = "none"; else { an(cover, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-172deg)" }], { duration: 720, delay: 1120, easing: "cubic-bezier(.45,0,.25,1)" }); setTimeout(() => { cover.style.visibility = "hidden"; live = 1; }, 1850); } an(btns, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1650 });
-  const close = () => { document.removeEventListener("keydown", esc1); if (REDUCED) { ov.remove(); return; } an(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: 240 }).onfinish = () => ov.remove(); }, esc1 = e => { if (e.key === "Escape" && !shut) close(); }; document.addEventListener("keydown", esc1);
+  const close = () => { layerOff("accords"); document.removeEventListener("keydown", esc1); if (REDUCED) { ov.remove(); return; } an(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: 240 }).onfinish = () => ov.remove(); }, esc1 = e => { if (e.key === "Escape" && !shut) close(); }; document.addEventListener("keydown", esc1); layerUp("accords", close);
   const over = ms => setTimeout(() => { close(); if (collOpen) renderColl(); cxHandled("sokovia-accords", 300); }, REDUCED ? 600 : ms);
   const sign = () => { shut = 1; btns.style.visibility = "hidden"; state.accords = { v: "signed", sig: cv.toDataURL("image/png") }; persist(); // the seal comes down on it
     const pr = document.createElement("i"); pr.className = "ac-press"; pr.style.cssText = seal.style.cssText; doc.append(pr); an(pr, [{ transform: "translate(0,-190%) scale(2.2)", opacity: 0, easing: "cubic-bezier(.6,0,.9,.5)" }, { transform: "translate(0,0) scale(1.06)", opacity: 1, offset: .42 }, { transform: "translate(0,0) scale(1)", opacity: 1, offset: .62, easing: "cubic-bezier(.2,.6,.3,1)" }, { transform: "translate(0,-150%) scale(2)", opacity: 0 }], { duration: 900 }); setTimeout(() => { haptic([90, 20, 50]); seal.style.opacity = 1; an(doc, [{ transform: "none" }, { transform: "translate3d(0,3px,-26px) rotateX(1.2deg)" }, { transform: "none" }], { duration: 300, easing: "ease-out" }); }, REDUCED ? 0 : 380); over(2100); };

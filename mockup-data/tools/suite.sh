@@ -52,6 +52,8 @@ ct85 boards sideways
 ct86 pill line pages atlas
 ct86 scenes papers
 ct86 endgame gate
+back stones accords level7 sector pick
+back themes close choose late dock doors note
 LIST
 for x in ct88 ct89 smoke feat ct32 ct36 ct37b $(seq -f 'ct%g' 38 78 | grep -vE 'ct(69|74|76)$') ct35 content swtest check; do echo $x; done; ls ${SRC:-out/mainroot} | grep -q "^kit\." && echo swtheme; } | grep -E "${ONLY:-.}" | tr '\n' '\0' | xargs -0 -P ${PAR:-3} -I{} bash -c 't {}'
 echo "DONE, $(grep -c 's FAILED |' "$L/ALL") failed of $(wc -l < "$L/ALL")" >> "$L/ALL"; grep -E "FAILED|DONE" "$L/ALL"
