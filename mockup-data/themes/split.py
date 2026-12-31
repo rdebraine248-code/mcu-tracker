@@ -31,7 +31,7 @@ i=s.index('</title>')+8 if not DRAFT else s.index('</script>',s.index('<title>Th
 way=''
 if DRAFT: B=r('mystic/skin/build.py'); a=B.index("(async () => { if (state.draft === 1)"); b=B.index("  { const k = THEMES.now(), T = %OBJS%[k];"); way=B[a:b]; c=B.index("if (state.draft === 2) {",b); d=B.index("THEMES.start(); })();",c); way+='  '+B[c:d]+'THEMES.launch(); })();'
 else: way='THEMES.launch();'
-add='<style>'+r('story.css')+r('switch.css')+'</style>\n<script>window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THDOORS = '+json.dumps(DOORS)+';</script>\n<script>'+r('story.js')+'</script>\n<script>'+r('switch.js')+'</script>\n<script>'+way+'</script>\n'
+add='<style>'+r('story.css')+r('history/history.css')+r('switch.css')+'</style>\n<script>window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THDOORS = '+json.dumps(DOORS)+';</script>\n<script>'+r('story.js')+'</script>\n<script>'+r('history/globe.js')+'</script>\n<script>'+r('switch.js')+'</script>\n<script>'+way+'</script>\n'
 k=s.rindex('</body>') if '</body>' in s else len(s); s=s[:k]+add+s[k:]
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+s+('' if s.rstrip().endswith('</html>') else '</html>')
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s); print('index.html',len(s.encode()))
