@@ -55,14 +55,16 @@ class Bench:
         G = np.asarray(G, float); n, m = G.shape[:2]
         for i in range(n - 1):
             for j in range(m if wrap else m - 1): p, q, r, t = G[i, j], G[i, (j + 1) % m], G[i + 1, (j + 1) % m], G[i + 1, j]; b.face([np.array((p, q, r))], shade, pale=pale); b.face([np.array((p, r, t))], shade, pale=pale)
-    def lathe(b, D, T=at(), k=1.4, wd=.5, rings=(), kr=.3, longs=0, kl=.3, n=84, shade=.12, rims=None, pale=0., ch=0):   # turned on a wheel round z: D = [(radius, z)...]; every one of those is an edge unless told
+    def lathe(b, D, T=at(), k=1.4, wd=.5, rings=(), kr=.3, longs=0, kl=.3, n=84, shade=.12, rims=None, pale=0., ch=0, sil=True):   # turned on a wheel round z: D = [(radius, z)...]; every one of those is an edge unless told
         D = np.array(D, float); a = np.linspace(0, TAU, n, endpoint=False); C = np.stack([np.cos(a), np.sin(a)], 1); O = lambda q, z: T(np.column_stack([C * q, np.full(n, z)])); G = np.array([O(q, z) for q, z in D]); b.mesh(G, shade, True, pale)
         for i, (q, z) in enumerate(D):
             if q > 1e-4 and (rims is None or i in rims): b.path(O(q, z), k, ch, True, None, wd)
         for q, z in rings: b.path(O(q, z), kr, ch, True)
-        for i in range(len(D) - 1):   # where it turns away from us
+        for i in range(len(D) - 1 if sil else 0):   # where it turns away from us
             p, q = G[i], G[i + 1]; j = (np.arange(n) + 1) % n; N = np.cross(p[j] - p + q[j] - q, q - p); f = np.sum(N * b.view((p + q) / 2), 1) > 0; w = f != np.roll(f, 1); b.line(p[w], q[w], k, ch, None, wd * .6)
         if longs: j = np.linspace(0, n, longs, endpoint=False).astype(int); [b.line(G[i][j], G[i + 1][j], kl, ch) for i in range(len(D) - 1)]
+    def limb(b, r, z, k=1.8, wd=.6, half=False):   # the edge of a ball, exactly, or of the far half of one
+        e = b.view(np.array((0, 0, z), float)); d = np.linalg.norm(e); n = e / d; u = np.cross(n, (0, 1., 0)); u /= np.linalg.norm(u); v = np.cross(n, u); a = np.linspace(0, TAU, 361); q = r * math.sqrt(1 - (r / d) ** 2); P = np.array((0, 0, z)) + n * r * r / d + q * (np.cos(a)[:, None] * u + np.sin(a)[:, None] * v); b.path(P, np.where(P[:, 2] < z + 1e-6, k, 0) if half else k, 0, False, None, wd)
     def tube(b, P, r, k=1.2, n=16, wd=.4, every=0, kr=.4, shade=.12, twist=0, kt=.6, ch=0, caps=True):   # a round thing along a line
         P = np.asarray(P, float); r = np.broadcast_to(np.asarray(r, float), (len(P),)); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9; u = np.cross(T[0], (0, 0, 1.)); u = u if np.linalg.norm(u) > .1 else np.cross(T[0], (0, 1., 0)); U = []
         for t in T: u = u - t * (u @ t); u /= np.linalg.norm(u); U.append(u)
@@ -92,5 +94,7 @@ class Bench:
             if dash: u = np.repeat(np.cumsum(L) - L, n) + t * L[i]; w = w * ((u % sum(dash)) < dash[0])
             x, y = np.clip((X[:, 0] * Z).astype(int), 0, W * Z - 1), np.clip((X[:, 1] * Z).astype(int), 0, H * Z - 1); w = w * (d < far[y, x] + b.eps); O = np.linspace(-wd, wd, max(1, int(wd * 3) + 1)); [s.splat(X + N[i] * o, w / (1 + .45 * (len(O) - 1)), ch) for o in O]
 
-def lay(s, draw, box=(588, 20, 1150, 400), fill=.24, eps=.012, top=False):   # draw it once to see how big it is, then again so that it sits in its place on the glass
-    b = Bench(s); b.dry = []; draw(b); A = np.vstack(b.dry); p, _ = s.pr(A); lo, hi = p.min(0), p.max(0); c = np.array(s.c, float); q = min((box[2] - box[0]) / (hi[0] - lo[0]), (box[3] - box[1]) / (hi[1] - lo[1])); m = (lo + hi) / 2; s.f *= q; s.c = tuple(np.array(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2 if not top else box[1] + (hi[1] - lo[1]) / 2 * q)) - (m - c) * q); b = Bench(s); b.eps = eps; draw(b); b.done(fill); return b
+def lay(s, draw, box=(600, 14, 1150, 370), fill=.24, eps=.012, name=0, over=258):   # draw it once to see how big it is, then again so that it sits in its place on the glass: hard against the right, its top at the top, as big as it goes without running down behind the name
+    b = Bench(s); b.dry = []; draw(b); A = np.vstack(b.dry); p, _ = s.pr(A); lo, hi = p.min(0), p.max(0); c = np.array(s.c, float); q = min((box[2] - box[0]) / (hi[0] - lo[0]), (box[3] - box[1]) / (hi[1] - lo[1])); at_ = lambda q: np.array((box[2] - (hi[0] - lo[0]) * q, box[1])) + (p - lo) * q
+    while q > 5 / max(hi - lo) and (np.any((at_(q)[:, 0] < name) & (at_(q)[:, 1] > over)) or (name < 850 and np.any((at_(q)[:, 0] < 1176 - (320 - (name - 60) / 3) * 3.49) & (at_(q)[:, 1] > over * 1.163)))): q *= .985   # (and the same again for a phone 360 wide, where the picture's smaller and the name isn't)
+    s.f *= q; s.c = tuple(np.array((box[2] - (hi[0] - lo[0]) * q, box[1])) + (c - lo) * q); b = Bench(s); b.eps = eps; draw(b); b.done(fill); return b
