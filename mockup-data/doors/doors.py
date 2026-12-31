@@ -170,7 +170,7 @@ def chamber(out, q):
         z = F + .075 * i; x = -1.05 + r.uniform(-.08, .08)
         while x < 1.0: w = r.uniform(.16, .40); s.box('step', x, min(x + w, 1.08), 6.9 + .17 * i + r.uniform(-.014, .014), 9.4, F, z + .075, .010); x += w + .004
     s.spot((0, 1.9, T - .1), (0, 1.9, F), (11., 10.4, 9.2), 24); s.lamp((0, -.8, .9), (0, 4, -.2), 2.6, 1.6, (.75, .80, .90)); s.lamp((0, 8.2, T - .1), (0, 9.4, F + 1), 1.6, .8, (3.2, 2.6, 1.7))
-    n = 900 if q else 2048; save(f'{out}/chamber.webp', film(s.shoot(('eye', (0, 0, 0), (0, 1, 0), 2 * math.degrees(math.atan(1.2))), n, n, 64 if q else 200), .78, .14, (1.0, 1, .985)), q=84)
+    n = 900 if q else 1600; save(f'{out}/chamber.webp', film(s.shoot(('eye', (0, 0, 0), (0, 1, 0), 2 * math.degrees(math.atan(1.2))), n, n, 64 if q else 90), .78, .14, (1.0, 1, .985)), q=84)
 
 @place
 def plinth(out, q):
