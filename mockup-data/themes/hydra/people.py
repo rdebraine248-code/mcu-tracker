@@ -56,7 +56,7 @@ def avengers(s):   # their jet, from above
     for g in (-.17, .17): t = np.linspace(0, TAU, 40); s.path(np.stack([g + .09 * np.cos(t), .05 + .08 * np.sin(t), np.full(40, -1.14)], 1), 1.4)
     for i in range(26): y0 = s.r.uniform(-1.1, 1.1); x0 = s.r.uniform(-1.9, 1.9); L = s.r.uniform(.4, 1.6); s.seg([(x0, y0, -1.4)], [(x0, y0, -1.4 - L)], .28)
 def ironman(s):   # what he keeps in his chest, taken apart along its own axis: the case, the coils, the core, each one whole and clear of the next (owner, 31 December 2026: "If the components are going to be separated, they need to be separated cleanly")
-    s.cam(-61, 8, 0, (.10, -.02, 9.4), 1200, (CX - 40, H * .47)); n = 220; a = np.linspace(0, TAU, n); C = lambda q, z: np.stack([q * np.cos(a), q * np.sin(a), np.full(n, z)], 1); P = lambda q, t, z: np.stack([q * np.cos(t), q * np.sin(t), np.full(np.shape(t), z)], -1); Z0, Z1, Z2 = -2.12, .02, 1.42
+    s.cam(-61, 8, 0, (.10, -.02, 9.4), 1140, (CX - 62, H * .47)); n = 220; a = np.linspace(0, TAU, n); C = lambda q, z: np.stack([q * np.cos(a), q * np.sin(a), np.full(n, z)], 1); P = lambda q, t, z: np.stack([q * np.cos(t), q * np.sin(t), np.full(np.shape(t), z)], -1); Z0, Z1, Z2 = -2.52, -.13, 1.50
     def drum(q, z0, z1, k, lines, kl):   # a short wall: solid, so what's behind it is hidden, its two rims bright
         for z in np.linspace(z0, z1, 7): s.shut(C(q, z), .0)
         s.path(C(q, z0), k * .5); s.seg(*(P(q, np.arange(lines) * TAU / lines, z) for z in (z0, z1)), kl); s.shut(C(q, z1), .0); s.path(C(q, z1), k)
@@ -329,13 +329,13 @@ def bucky(s):   # the asset
     for y in np.linspace(-.20, .20, 46):
         X = np.linspace(-.21, .21, 130); m = [cv2.pointPolygonTest((S * 1000).astype(np.float32), (float(x * 1000), float(y * 1000)), False) >= 0 for x in X]; Q = wrap(np.stack([X, np.full(130, y)], 1)); s.path(Q, np.where(m, 1.25, 0))
     p = s.pr([o + ax2 * .0 + bx * .23])[0][0]; s.seg2([p + (4, -4), p + (24, -30)], [p + (24, -30), p + (110, -30)], .8, 1); p = s.pr([c + vz * .2])[0][0]; s.ring(p, 27, .9, 1, dash=(30, 15))
-def loki(s):   # what he left behind, and what's inside it
-    s.cam(-24, 5, -34, (.16, -.10, 6), 880, (CX, CY)); O = smooth([(-.07, -.62), (-.10, -.34), (-.22, -.10), (-.27, .20), (-.16, .56), (.10, .92), (.50, 1.22), (.92, 1.36)], 80); I = smooth([(.92, 1.36), (.58, 1.10), (.34, .84), (.20, .56), (.16, .34)], 60); J = smooth([(.16, .34), (.28, .42), (.44, .60), (.56, .84), (.50, .52), (.38, .26), (.22, .04), (.12, -.20), (.09, -.40), (.07, -.62)], 90); P = np.vstack([O, I, J]); d = .055
+def loki(s, C=None):   # what he left behind, and what's inside it
+    s.cam(*(C or (-24, 5, -34, (.16, -.10, 6), 880, (CX, CY)))); O = smooth([(-.07, -.62), (-.10, -.34), (-.22, -.10), (-.27, .20), (-.16, .56), (.10, .92), (.50, 1.22), (.92, 1.36)], 80); I = smooth([(.92, 1.36), (.58, 1.10), (.34, .84), (.20, .56), (.16, .34)], 60); J = smooth([(.16, .34), (.28, .42), (.44, .60), (.56, .84), (.50, .52), (.38, .26), (.22, .04), (.12, -.20), (.09, -.40), (.07, -.62)], 90); P = np.vstack([O, I, J]); d = .055
     s.shut(np.c_[P, np.full(len(P), 0)], .0); [s.path(np.c_[P, np.full(len(P), z)], k, 0, True) for z, k in ((d, 1.9), (-d, .7))]; s.seg(np.c_[P[::6], np.full(len(P[::6]), d)], np.c_[P[::6], np.full(len(P[::6]), -d)], .6)
     for v in (.2, .4): Q = O * (1 - v) + np.vstack([J[::-1], I[::-1]])[np.linspace(0, 149, 80).astype(int)] * v; s.path(np.c_[Q, np.full(80, d + .02)], .7)
     y = np.linspace(-.62, -3.2, 90); tube(s, np.stack([0 * y, y, 0 * y], 1), np.where((np.arange(90) % 22) < 3, .085, .058), 18, .8, .7, 6, .0)
     c = np.array((-.02, .12, d + .03)); a = np.linspace(0, TAU, 60); s.B[2] *= 0; [s.path(c + np.stack([g * .105 * np.cos(a), g * .15 * np.sin(a), 0 * a + .03 * (1 - g)], 1), k, 2) for g, k in ((1, 2.6), (.72, 1.6), (.4, 1.6))]; n = 2600; t = s.r.random(n) * TAU; q = np.sqrt(s.r.random(n)); s.pts(c + np.stack([q * .10 * np.cos(t), q * .145 * np.sin(t), 0 * t], 1), 1.1, 2); [s.path(c + np.stack([g * np.cos(a), g * np.sin(a), 0 * a], 1), k) for g, k in ((.23, .9),)]
-    c0 = s.pr([c])[0][0]; s.lock(c0, 52, .9)
+    c0 = s.pr([c])[0][0]; s.lock(c0, 52 if not C else 40, .9)
     for i in range(90): t = s.r.uniform(0, TAU); q0 = 34 + s.r.gamma(1.3, 14); q1 = q0 + s.r.gamma(1.4, 22); e = np.array((math.cos(t), math.sin(t))); s.seg2([c0 + e * q0], [c0 + e * q1], .5 * math.exp(-q0 / 70), 2)
     return dict(tint=((1., .055, .035), (1., .80, .72), (.12, .42, 1.)))
 def tbolts(s):   # five of them, one vault, and only one way up
@@ -443,7 +443,7 @@ def moon(s):   # the one he answers to
     s.B += q.B
 def werewolf(s):   # the last thing this camera saw
     r = s.r; n = 60000; y = np.round(r.uniform(0, H, n) / 3) * 3; x = r.uniform(0, W, n); s.splat(np.stack([x, y], 1), r.gamma(.7, .30, n)); [s.seg2([(0, v)], [(W, v)], .10) for v in range(0, H, 3)]
-    c = np.array((W * .70, H * .40)); a = r.random(26000) * TAU; q = np.sqrt(r.random(26000)) * 150; P = c + np.stack([q * np.cos(a), q * np.sin(a)], 1); bl = np.sin(P[:, 0] * .035 + 1) * np.sin(P[:, 1] * .05) + .5 * np.sin(P[:, 0] * .09 + P[:, 1] * .07); s.splat(P, .62 + .40 * bl); s.ring(c, 150, .9)
+    c = np.array((W * .734, H * .43)); a = r.random(26000) * TAU; q = np.sqrt(r.random(26000)) * 150; P = c + np.stack([q * np.cos(a), q * np.sin(a)], 1); bl = np.sin(P[:, 0] * .035 + 1) * np.sin(P[:, 1] * .05) + .5 * np.sin(P[:, 0] * .09 + P[:, 1] * .07); s.splat(P, .62 + .40 * bl); s.ring(c, 150, .9)
     for i, (dx, L, w) in enumerate(((-150, .80, 15), (-60, 1.02, 22), (36, .98, 21), (128, .74, 14))):
         A = np.array((W * .80 + dx, H * .5 - 235 * L)); B = np.array((W * .665 + dx, H * .5 + 225 * L)); t = np.linspace(0, 1, 90); M = (A + B) / 2 + (26, 0); C = (1 - t)[:, None] ** 2 * A + 2 * ((1 - t) * t)[:, None] * M + t[:, None] ** 2 * B; d = np.gradient(C, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; nn = np.stack([-d[:, 1], d[:, 0]], 1); ww = w * np.sin(np.pi * np.clip(t, .0, 1)) ** .55 * (.75 + .25 * np.sin(t * 9 + i)); jr = np.repeat(r.normal(0, 1, 30), 3)[:90] * 2.6; E, F = C + nn * (ww + jr)[:, None], C - nn * (ww - jr[::-1])[:, None]; s.shut(np.vstack([E, F[::-1]]), .0, True)
         for P, k in ((E, 2.4), (F, 2.4)): [s.seg2(P[:-1] + (e, 0), P[1:] + (e, 0), k * .5) for e in (-.8, 0, .8)]
@@ -574,5 +574,6 @@ def acoll(s):   # what was taken, in its case
     return dict(tint=((1., .055, .035), (1., .80, .72), (.12, .42, 1.)))
 IDS = dict(arep='a-reports', acp='a-compound', araft='a-raft', acoll='a-coll', avengers='the-avengers', ironman='iron-man', cap='captain-america', thor='thor', widow='black-widow', hawkeye='hawkeye', hulk='hulk', fury='nick-fury', carrier='s-h-i-e-l-d', carol='captain-marvel', antman='ant-man-the-wasp', guardians='guardians-of-the-galaxy', spiderman='spider-man', panther='black-panther-wakanda', strange='doctor-strange-wong', wanda='wanda-vision', bucky='falcon-winter-soldier', loki='loki-the-tva', tbolts='the-thunderbolts', four='the-fantastic-four', daredevil='daredevil', shang='shang-chi-the-ten-rings', champions='the-champions', defenders='the-defenders', punisher='the-punisher', eternals='eternals', moon='moon-knight', werewolf='werewolf-by-night', watcher='the-watcher', sony='the-sony-spider-men', foxmen='the-fox-men', prunedch='pruned-characters', twoearths='incursions')
 if __name__ == '__main__':
+    import files, apart; globals().update({k: getattr(m, k) for m in (files, apart) for k in m.NEW})
     os.makedirs(sys.argv[1], exist_ok=True)
     for i in sys.argv[2:] or IDS: s = Screen(sum(map(ord, i)) % 97); kw = globals()[i](s) or {}; s.out(f'{sys.argv[1]}/{IDS[i] if IDS[i][:2] == "a-" else "cx-" + IDS[i]}.png', **kw); print(i, end=' ', flush=True)
