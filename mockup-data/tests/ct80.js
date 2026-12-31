@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
 
   const egg = async (id, key, on, start, name, calm) => { const p = await boot(); await seen(p); await box(p, id); await sleep(400); const was = await look(p), css = await p.evaluate(() => panel.style.cssText); await start(p); await sleep(400); ok(await p.evaluate(on), name + ' did not start'); ok(await got(p, key, 60), name + ' did not record'); await clean(p, name); await sleep(900); ok(await look(p) === was, name + ' left the box different'); ok(await p.evaluate(() => panel.style.cssText) === css, name + ' left something on the box');
     const c = await boot(1); await seen(c); await box(c, id); await c.evaluate(calm); await sleep(200); ok(await E(c, key), 'with motion off, ' + name + ' did not record'); await clean(c, name + ', motion off'); };
-  const title = p => p.evaluate(() => { const r = document.getElementById('panelTitle').getBoundingClientRect(); return [r.left + 60, Math.max(14, r.top + r.height / 2)]; });
+  const title = p => p.evaluate(() => { const r = document.getElementById('panelTitle').getBoundingClientRect(); return [r.left + Math.min(60, r.width * .6), Math.max(14, r.top + r.height / 2)]; });
   const hold = async (p, q, ms) => { await p.mouse.move(...q); await p.mouse.down(); await sleep(ms); await p.mouse.up(); };
   const ticks = p => p.evaluate(() => JSON.stringify(state.checks));
   const wolf = () => egg('cx-werewolf-by-night', 'werewolf', 'pageFx.on', async p => hold(p, await title(p), 900), 'the Bloodstone', 'wolfEgg()');
