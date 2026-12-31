@@ -109,7 +109,7 @@ def ch5(q):
     from shapely.strtree import STRtree; T = STRtree(B)
     for i in range(60000):   # headlights, nose to tail up the avenues
         p = sg.Point(*UV(r.uniform(-400, 420), r.uniform(-420, 760))[:2]); d = p.distance(B[T.nearest(p)]); ((10.5 < d < 14 and r.random() < .8) or (5.5 < d < 7.6 and r.random() < .07)) and s.m['hot'].add(I1[0] * r.uniform(.6, 1.25) + (p.x, p.y, 1.5), I1[1])
-    L = [(-268, 172), (214, 156), (-262, -34), (205, -58)]
+    L = [(-177, 209), (-243, 53), (111, 176), (221, 83)]
     lit, hot, z = s.shoot((0, 0, 18), 2250, spp=24 if q else 160, key=5.0, sky=.34, scale=.5 if q else 1); im = finish(grade(lit, hot, z, 1.35, .6, (2500, 1300), .02)); k = W / im.shape[1]
     for u, v in L: x, y = s.px(UV(u, v, 18)); im = ring(im, r=22, at=(x * k, y * k))
     return ring(im)

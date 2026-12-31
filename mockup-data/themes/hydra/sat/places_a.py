@@ -21,9 +21,9 @@ def suv(s, k='carA', L=5.2, w=2.05): s.box(k, 0, 0, .42, L, w, .72); s.side('pan
 @place
 def cap(q):
     # the ice where he went down: HYDRA's own flying wing, broken along its spine and half under the snow, and the searchers' lights
-    s = Scene(); common(s); s.mat_('snow', .70, smooth=True); s.mat_('skin', .20, spec=.22, smooth=True); s.mat_('rib', .06, spec=.3); s.mat_('red', .9, emit=2.2); s.mat_('beam', .8, emit=.30); s.mat_('eye', 1, emit=3.4, smooth=True); r = rnd(19); n1, n2, n3 = noise2(71), noise2(72, 6), noise2(73, 7)
-    turn = 210.; tilt = np.radians(-3.); R3 = Rz(turn) @ np.array([[math.cos(tilt), 0, math.sin(tilt)], [0, 1, 0], [-math.sin(tilt), 0, math.cos(tilt)]]); O = np.array([2., 4., 3.6]); w3 = lambda p: np.asarray(p, float) @ R3.T + O
-    half = 92.; ch = lambda t: 17 * (1 - abs(t)) ** .72 + 6.5 + 8 * math.exp(-(t / .07) ** 2); le = lambda t: 12 - 34 * abs(t) ** 1.12   # nose forward, wings swept
+    s = Scene(); common(s); s.mat_('snow', 0.9, smooth=True); s.mat_('skin', 0.22, spec=.22, smooth=True); s.mat_('rib', .12, spec=.3); s.mat_('red', .9, emit=2.2); s.mat_('beam', .8, emit=.30); s.mat_('eye', 1, emit=3.4, smooth=True); r = rnd(19); n1, n2, n3 = noise2(71), noise2(72, 6), noise2(73, 7)
+    turn = 14.0; tilt = np.radians(3.0); R3 = Rz(turn) @ np.array([[math.cos(tilt), 0, math.sin(tilt)], [0, 1, 0], [-math.sin(tilt), 0, math.cos(tilt)]]); O = np.array([2., 4., 3.6]); w3 = lambda p: np.asarray(p, float) @ R3.T + O
+    half = 92.; ch = lambda t: 17 * (1 - abs(t)) ** .72 + 6.5 + 8 * math.exp(-(t / .07) ** 2); le = lambda t: 12 - 22 * abs(t) ** 1.12   # nose forward, wings swept
     def sec(t, k=1., n=40): c, y0 = ch(t), le(t); a = np.linspace(0, 2 * np.pi, n, endpoint=False); u = (1 - np.cos(a)) / 2; th = (.25 * c * (np.sqrt(u) * 1.48 - .63 * u - 1.76 * u ** 2 + 1.42 * u ** 3 - .51 * u ** 4) * 1.05 + 2.3 * math.exp(-(t / .05) ** 2) * np.sin(np.pi * u)) * k; return np.c_[np.full(n, t * half), y0 - c * u, np.where(a < np.pi, th, -th * .7)]
     gap = [(-1, -.66), (-.50, 1)]   # whole pieces; between them only its bones
     for a, b in gap: loft(s, 'skin', w3([sec(t) for t in np.linspace(a, b, 14)]).reshape(14, -1, 3)); [loft(s, 'rib', w3([sec(t - .0016, 1.03), sec(t + .0016, 1.03)]).reshape(2, -1, 3)) for t in np.arange(a + .02, b - .01, .042)]
@@ -32,7 +32,7 @@ def cap(q):
     for t in (-.40, -.24, .20, .34): y1 = le(t) - ch(t); s.tube('rib', w3([(t * half, y1 + 9, 1.8), (t * half, y1 + 1, 1.4), (t * half, y1 - 4, 1.2)]), [1.5, 1.4, .6], 12); [s.tube('rib', w3([(t * half, y1 - 3.6, 1.2), (t * half + 4.4 * math.cos(g), y1 - 4.1, 1.2 + 4.4 * math.sin(g))]), [.5, .2], 4) for g in np.radians([20, 140, 262])]
     dome = lambda f, z: np.c_[3.3 * f * np.cos(np.linspace(0, 6.283, 24, False)), 5.5 + 5.6 * f * np.sin(np.linspace(0, 6.283, 24, False)), np.full(24, z)]; loft(s, 'rib', w3([dome(1, 3.2), dome(1, 5.0)]).reshape(2, -1, 3)); loft(s, 'pane', w3([dome(f, z) for f, z in ((.96, 5.0), (.88, 5.9), (.66, 6.8), (.34, 7.3), (.05, 7.45))]).reshape(5, -1, 3)); [s.tube('kit', w3([dome(f, z + .05)[g] for f, z in ((.97, 5.0), (.89, 5.9), (.67, 6.8), (.35, 7.3))]), .13, 4, cap=False) for g in range(0, 24, 3)]
     def land(x, y):
-        X = (np.stack([x, y, np.zeros_like(x)], -1) - O) @ R3; t = np.clip(X[..., 0] / half, -1, 1); at_ = np.abs(t); c = 17 * (1 - at_) ** .72 + 6.5; y0 = 12 - 34 * at_ ** 1.12; d = np.maximum(np.maximum(X[..., 1] - y0, y0 - c - X[..., 1]), (np.abs(X[..., 0]) - half)); trough = -4.4 * np.exp(-np.clip(d, 0, None) / 9); bank = 3.0 * np.exp(-((d - 12) / 7) ** 2) * (.6 + .5 * n2(x * .06, y * .06))
+        X = (np.stack([x, y, np.zeros_like(x)], -1) - O) @ R3; t = np.clip(X[..., 0] / half, -1, 1); at_ = np.abs(t); c = 17 * (1 - at_) ** .72 + 6.5; y0 = 12 - 22 * at_ ** 1.12; d = np.maximum(np.maximum(X[..., 1] - y0, y0 - c - X[..., 1]), (np.abs(X[..., 0]) - half)); trough = -1.8 * np.exp(-np.clip(d, 0, None) / 9); bank = 3.0 * np.exp(-((d - 12) / 7) ** 2) * (.6 + .5 * n2(x * .06, y * .06))
         drift = 3.0 * np.clip(n2(x * .035 + 2, y * .06) + .10, 0, 1) * np.exp(-np.clip(np.abs(d), 0, None) / 20) + 10 * np.exp(-((X[..., 0] - 88) / 14) ** 2 - ((X[..., 1] + 24) / 13) ** 2)
         return 3.2 * n1(x * .018, y * .022) + 1.0 * n2(x * .05, y * .10) + .32 * n3(x * .22, y * .5) + trough + bank + drift
     s.ground('snow', land, -260, 260, -190, 420, 900, 900); Z = lambda x, y: float(land(np.array([x], float), np.array([y], float))[0])
@@ -42,7 +42,7 @@ def cap(q):
         for o in (-1.5, 1.5): s.tube('roof2', [(x - i * 4 * math.cos(math.radians(a)) + o * -math.sin(math.radians(a)), y - i * 4 * math.sin(math.radians(a)) + o * math.cos(math.radians(a)), Z(x - i * 4 * math.cos(math.radians(a)), y - i * 4 * math.sin(math.radians(a))) + .02) for i in range(1, 22)], .32, 5)
         s.spot((x + 4, y + 2, z + 4), (0, 2, 4), 9000, 16)
     for u, v in ((-34, -34), (4, -40), (44, -34), (72, -22), (-34, 26), (24, 32)): x, y = uv(u, v); z = Z(x, y); s.tube('iron', [(x, y, z), (x, y, z + 4)], .12, 5); s.m['red'].add(I1[0] * .55 + (x, y, z + 4.3), I1[1]); s.lamp(x, y, z + 5, 60)
-    lit, hot, z = s.shoot((*uv(1, 0), 4), 560, spp=24 if q else 160, key=3.4, sky=.34, sun=(-.62, .20, .50), scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, .95, .9, (640, 420), .04)))
+    lit, hot, z = s.shoot((*uv(1, 0), 4), 585, spp=24 if q else 160, key=4.8, sky=0.4, sun=(-.62, .20, .50), scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, .95, .9, (640, 420), .04)))
 
 @place
 def farm(q):
