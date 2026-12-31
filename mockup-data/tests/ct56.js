@@ -11,7 +11,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('http://t/'); await sleep(1200);
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
   const cdp = await ctx.newCDPSession(p);
-  const swipe = async (x0, x1, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] }); for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 12, y: y + 2 }] }); await sleep(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+  const swipe = async (x0, x1, y, y1 = y + 2) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] }); for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 12, y: y + (y1 - y) * i / 12 }] }); await sleep(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const run = async watched => {
     await p.evaluate(w => { const st = state; st.checks = {}; st.eggs = {}; const c = DATA.chars.find(c => c.id === SHIELD_BOX); (st.charOpen = st.charOpen || {})[c.id] = 1; (st.seen = st.seen || {})[c.id] = true;
       c.items.forEach(i => { if (w !== 'all' && w.includes(i.t)) st.checks[ck(c, i.t)] = true; }); if (w === 'all') { DATA.chapters.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); DATA.chars.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); } st.mode = 'chars'; persist(); }, watched);
@@ -22,7 +22,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
     await swipe(r[0] + 20, r[0] + r[2] - 20, r[1] + 6); await sleep(1000);
     ok(await p.evaluate(() => { const k = document.getElementById('kcReader'); return k && !k.hidden && !!k.querySelector('.kcard .hf-id'); }), 'the reader comes up with the Agent ID');
     const c = await p.evaluate(() => { const k = document.getElementById('kcard').getBoundingClientRect(); return [k.left, k.top, k.width, k.height]; });
-    await swipe(c[0] + 40, c[0] + c[2] + 80, c[1] + c[3] / 2);
+    const g = await p.evaluate(() => { const k = document.querySelector('.l7-win').getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height / 2]; }); await swipe(c[0] + c[2] / 2, g[0], c[1] + c[3] / 2, g[1]);   // up under the glass (owner, 31 December 2026: "you swipe the card into the initialization screen ... it's actually like a scanning window")
     await p.waitForSelector('#kcReader .l7-scr.ok, #kcReader .l7-scr.no', { timeout: 20000 }).catch(() => {});
     return p.evaluate(() => { const s = document.querySelector('#kcReader .l7-scr'), A = achList(); return { lv: xpLevel(xpOf(A), A), ok: !!s && s.classList.contains('ok'), no: !!s && s.classList.contains('no'), says: s ? s.textContent : '', egg: !!(state.eggs || {}).level7, files: document.querySelectorAll('#kcReader .kfile, #kcReader [data-kf]').length }; });
   };

@@ -38,7 +38,7 @@ const fs = require('fs'), path = require('path'), sleep = ms => new Promise(r =>
   const taps = (js, n, gap, fx, fy) => async p => { const q = Array.isArray(js) ? js : await p.at(js, fx, fy); for (let i = 0; i < n; i++) { await p.tap(q); await sleep(gap); } };
   const held = (js, ms, fx, fy) => async p => p.hold(Array.isArray(js) ? js : await p.at(js, fx, fy), ms);
   const row = t => `(e=>{e.scrollIntoView({block:"center",behavior:"instant"});return e})([...document.querySelectorAll("#panel .row")].find(e=>e.dataset.t===${JSON.stringify(t)}))`;
-  const card = async p => { await p.drag([[40, 8]], ([x, y], k) => [x + 260 * k, y], 500); await sleep(2000); const q = await p.at('document.getElementById("kcard")', .3, .62); await p.drag([q], ([x, y], k) => [x + 270 * k, y], 650); };
+  const card = async p => { await p.drag([[40, 8]], ([x, y], k) => [x + 260 * k, y], 500); await sleep(2000); const q = await p.at('document.getElementById("kcard")', .5, .5), z = await p.at('document.querySelector(".l7-win")', .5, .5); await p.drag([q], ([x, y], k) => [x + (z[0] - q[0]) * k, y + (z[1] - q[1]) * k], 650); };
   const open = async p => { await p.hold(await p.at(row('Captain America: Civil War')), 900); await sleep(2600); };
   const all = {
     puny: egg('puny', { box: 'cx-hulk' }, taps(NAME, 5, 160)), penny: egg('penny', { box: 'cx-the-punisher' }, taps('document.querySelector(".pquote")', 4, 340)), wsoldier: egg('wsoldier', { box: 'cx-falcon-winter-soldier' }, taps('document.querySelector(".fx-armstar")', 3, 240, .5)),

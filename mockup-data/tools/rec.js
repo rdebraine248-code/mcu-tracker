@@ -95,8 +95,8 @@ const RL={
  postcredits:{base:'u_post',set:{pre:'none',full:1},id:'postcredits',do:[{t0:0,js:'document.scrollingElement.scrollTop=1e6;document.scrollingElement.scrollTop-=430'},...Array.from({length:14},(_,i)=>({t0:640+i*40,js:`document.scrollingElement.scrollTop+=${[8,18,30,42,50,54,52,46,40,34,26,18,12,40][i]}`})),{t0:560,t1:1160,at:[null,230,610],to:[null,230,200],m0:620,m1:1160,ghost:1}]},
  darkhold:{base:'u_dark',id:'darkhold',do:[sv(ROWQ('/Multiverse of Madness/')),hold(700,['js:[...document.querySelectorAll("#panel .row")].find(e=>/Multiverse of Madness/.test(e.textContent))',.45,.5],5000)]},
  accords:{base:'u_acc',id:'accords',do:[sv(ROWQ('/America: Civil War/')),hold(700,['js:[...document.querySelectorAll("#panel .row")].find(e=>e.dataset.t==="Captain America: Civil War")',.45,.5],900),{t0:4100,t1:5500,at:['.acc-sig',.10,.62],fn:(t,x,y,P)=>{const k=Math.max(0,Math.min(1,(t-4120)/1340));return[P[0]+k*205+Math.cos(k*31)*7*(1-k),P[1]+(Math.sin(k*31)*19*(1-k*.75)-k*4)]}}]},
- level7a:{base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},id:'level7',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3500,at:['#kcard',.3,.62],to:['#kcard',1.05,.62],m0:2860,m1:3480}]},
- level7:{who:'Nomad,shield',base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},id:'level7',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3500,at:['#kcard',.3,.62],to:['#kcard',1.05,.62],m0:2860,m1:3480}]},
+ level7a:{base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},id:'level7',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3560,at:['#kcard',.5,.5],to:['.l7-win',.5,.5],m0:2860,m1:3520}]},
+ level7:{who:'Nomad,shield',base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},id:'level7',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3560,at:['#kcard',.5,.5],to:['.l7-win',.5,.5],m0:2860,m1:3520}]},
 };
 
 // ---- the final review (27 December 2026): every other egg, from its real gesture
@@ -171,7 +171,7 @@ Object.assign(RL,{
  endgame:{base:'endgc',id:'none',do:[sv('document.querySelector(\'#panel .row[data-t="Avengers: Endgame"]\')'),tp(900,['#panel .row[data-t="Avengers: Endgame"] .box',.5,.5])],end:13500},
  watcher:{set:{},id:'none',do:[{t0:700,js:'openCosmos()'},tp(12200,[null,SX(330),SY(90)])],end:15000},
  refuse:{base:'u_acc',id:'accords',do:[sv(ROWQ('/America: Civil War/')),hold(700,['js:[...document.querySelectorAll("#panel .row")].find(e=>e.dataset.t==="Captain America: Civil War")',.45,.5],900),tp(4300,[TXT('button','/refuse/i'),.5,.5])]},
- denied:{who:'Nomad,shield',base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},low:60,id:'none',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3500,at:['#kcard',.3,.62],to:['#kcard',1.05,.62],m0:2860,m1:3480}],end:8000},
+ denied:{who:'Nomad,shield',base:'u_l7',set:{box:'cx-s-h-i-e-l-d'},low:60,id:'none',do:[{t0:600,t1:1150,at:[null,40,8],to:[null,300,9],m0:640,m1:1100},{t0:2700,t1:3560,at:['#kcard',.5,.5],to:['.l7-win',.5,.5],m0:2860,m1:3520}],end:8000},
 });
 fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const R=RL[sc],e=R.base?{...SC[R.base],...(R.set||{})}:R.set;const errs=[];
