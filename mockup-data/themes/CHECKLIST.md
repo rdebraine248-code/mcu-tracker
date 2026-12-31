@@ -151,3 +151,10 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Narrow (360) and sideways (915 x 412) are their own rounds**: `themes/check/rest.js`, `tvs.js`, `boxes.js`. The TVA's names ran onto the emblems, Wakanda's chapter numbers onto the pictures, and the TVA's notes sat on the red line. The upright page at 412 showed none of it.
 - **Close the app and open it again after changing theme** (`rel.js`).
 - **An alert or a door that quotes the card has to use the card's word** (Mystic Arts' "Circle").
+
+## From the doors in every theme (31 December 2026, evening)
+- **The barcode's doors are each theme's own**: doors, last room, what's on the table, and what Deadpool says there. So are his two messages in Comms (`DP_BY`). A new theme needs both.
+- **What's on the table lies on the table.** The camera walks up, tilts over and looks straight down; nothing is brought to the camera. The third picture has to be straight down (HYDRA's wasn't, and its window showed behind the open file).
+- Way out as readable as the way in: about 3 seconds.
+- **Anything that opens over a page and waits calls `layerUp`, and `layerOff` when it closes.**
+- A lamp you can see in a render is a white blob: light rooms with spots. A tile of a pattern has to end on a whole row, or its seam is a black line across the roof.

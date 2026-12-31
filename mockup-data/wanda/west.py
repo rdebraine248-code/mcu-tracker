@@ -252,8 +252,8 @@ def place(s, era):   # the ground, the streets and everybody else's houses, the 
     bank(s, 'bank'); HOLD = []; UV = lambda u, d: (*W(u, d), 0)
     def stand(g, u, d, a, rad): HOLD.append((u, d, rad)); s.put(g, Z(-YAW + a), UV(u, d))
     N = lambda i: KD[i % 8][0]
-    # next door on both sides, on the lot's own street
-    for g, x, y in (('hC', -25, 1), ('hF', 27, 1), ('hB', -44, 1.5), ('hD', 46, 1), ('hA', 65, 1), ('hG', -63, 1)): s.put(g, None, (x, y, 0)); q = np.array([x, y + 4]) - CAM; HOLD.append((q @ R_, q @ H_, 8.5))
+    # next door on both sides, on the lot's own street (the left one far enough over that its shadow isn't in the picture)
+    for g, x, y in (('hC', -25, 1), ('hF', 27, 1), ('hB', -44, 1.5), ('hD', 46, 1), ('hA', 65, 1), ('hG', -63, 1)): s.put(g, None, (x - 9 * (x < 0), y, 0)); q = np.array([x, y + 4]) - CAM; HOLD.append((q @ R_, q @ H_, 8.5))
     q = np.array([.5, 5.]) - CAM; HOLD.append((q @ R_, q @ H_, 12.5)); q = np.array([10, 5.]) - CAM; HOLD.append((q @ R_, q @ H_, 8))
     S1, road = 88, lambda d: 5 + (d - 88) * .085   # the next street over, and the one that runs from it into town
     strip(s, 'walk', W(-190, S1), W(190, S1), 11.6, -.02); strip(s, 'road', W(-190, S1), W(190, S1), 8.4, .0); strip(s, 'walk', W(road(S1), S1), W(road(226), 226), 12.4, -.015); strip(s, 'road', W(road(S1 + 3), S1 + 3), W(road(226), 226), 8.8, .01)
