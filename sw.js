@@ -5,7 +5,7 @@
 const CACHE = "mcu-tracker";
 const CORE = ["./", "./manifest.webmanifest", "./icon-192.png", "./network.html"];   // the Network is its own file, saved for offline too
 
-const NAMED = /\/(data|kit|doors(?:-[a-z]+)?|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(?:js|webp)$/;
+const NAMED = /\/(data|kit|doors(?:-[a-z]+)?|west|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(?:js|webp)$/;
 
 self.addEventListener("install", e => {
   self.skipWaiting();

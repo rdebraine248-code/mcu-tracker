@@ -11,7 +11,10 @@ def noise(n, o=6, seed=1, sx=1, sy=1, p=.55):   # soft noise that repeats at its
         k = 2 ** (i + 1); g = r.random((max(1, int(k * sy)), max(1, int(k * sx)))).astype(np.float32); g = np.pad(g, 2, mode='wrap'); h, q = g.shape; b = cv2.resize(g, (int(n * q / (q - 4)), int(n * h / (h - 4))), interpolation=cv2.INTER_CUBIC); y0, x0 = (b.shape[0] - n) // 2, (b.shape[1] - n) // 2; a += b[y0:y0 + n, x0:x0 + n] * w; w *= p
     a -= a.min(); return a / a.max()
 class Set:
-    def __init__(s): s.m, s.b, s.e, s.uv = {}, {}, {}, {}; s.L = []
+    def __init__(s): s.m, s.b, s.e, s.uv = {}, {}, {}, {}; s.L = []; s.G, s.I = {}, []
+    def group(s, k):   # one thing to be stood in many places: draw it with the same calls, then put(k, matrix, where) for each
+        g = Set(); g.b, g.e, g.uv, g.L = s.b, s.e, s.uv, s.L; g.m = {q: [] for q in s.b}; s.G[k] = g; return g
+    def put(s, k, M=None, at=(0, 0, 0)): T = np.eye(4); T[:3, :3] = np.eye(3) if M is None else M; T[:3, 3] = at; s.I.append((k, T))
     def mat(s, k, c, rough=.5, metal=0., spec=.5, tex=None, bump=None, bs=.02, emit=None, uv=1., rtex=None, clear=0.):
         # c: a color, or with tex a grey picture, that color darkened and lightened by it. bump: how high the surface is
         bm = lambda a: {'type': 'bitmap', 'bitmap': mi.Bitmap(np.asarray(a, np.float32)[..., None] if np.ndim(a) == 2 else np.asarray(a, np.float32)), 'raw': True, 'wrap_mode': 'repeat'}
@@ -63,22 +66,26 @@ class Set:
     def lamp(s, o, t, w, h, c):   # a soft light: a sheet at o facing t
         s.L.append({'type': 'rectangle', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0, 1., 0] if abs(o[0] - t[0]) + abs(o[1] - t[1]) < 1e-6 else [0.01, .02, 1.]) @ T4().scale([w / 2, h / 2, 1.]), 'emitter': {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, c))}}})
     def spot(s, o, t, c, a=30): s.L.append({'type': 'spot', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0.01, .02, 1.]), 'intensity': {'type': 'rgb', 'value': list(map(float, c))}, 'cutoff_angle': a, 'beam_width': a * .4})
-    def shoot(s, cam, w, h, spp=256, sky=(.0, .0, .0), depth=7, alpha=False, hide=()):   # alpha: clear where there's nothing (so no lamp may stand behind it, and no sky)
+    def shoot(s, cam, w, h, spp=256, sky=(.0, .0, .0), depth=7, alpha=False, hide=(), far=90.):   # alpha: clear where there's nothing (so no lamp may stand behind it, and no sky)
         # cam: ('flat', from, to, width, height) straight on with no perspective, or ('eye', from, to, degrees across)
         up = list(map(float, cam[5])) if len(cam) > 5 else [0, 0, 1.] if abs(cam[2][2] - cam[1][2]) < .9 * np.linalg.norm(np.subtract(cam[2], cam[1])) else [0, 1., 0]
-        to = T4().look_at(list(map(float, cam[1])), list(map(float, cam[2])), up); sen = {'type': 'orthographic', 'near_clip': .001, 'far_clip': 60., 'to_world': to @ T4().scale([cam[3] / 2, cam[3] / 2, 1.])} if cam[0] == 'flat' else {'type': 'perspective', 'fov': float(cam[3]), 'fov_axis': 'x', 'near_clip': .001, 'far_clip': 90., 'to_world': to}
+        to = T4().look_at(list(map(float, cam[1])), list(map(float, cam[2])), up); sen = {'type': 'orthographic', 'near_clip': .001, 'far_clip': 60., 'to_world': to @ T4().scale([cam[3] / 2, cam[3] / 2, 1.])} if cam[0] == 'flat' else {'type': 'perspective', 'fov': float(cam[3]), 'fov_axis': 'x', 'near_clip': .001, 'far_clip': far, 'to_world': to}
         sen['film'] = {'type': 'hdrfilm', 'width': w, 'height': h, 'pixel_format': 'rgba' if alpha else 'rgb', 'component_format': 'float32', 'rfilter': {'type': 'box'}}; D = {'type': 'scene', 'sensor': sen}
         if any(sky): D['sky'] = {'type': 'constant', 'radiance': {'type': 'rgb', 'value': list(map(float, sky))}}
         for i, l in enumerate(s.L): D[f'l{i}'] = l
-        for k, P in s.m.items():
-            if not P or k in hide: continue
-            V = []; n = 0
+        def shape(P, k, tag):
             tri = np.concatenate([v[f] for v, f in P]); N = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); g = np.linalg.norm(N, axis=1) > 1e-12; tri, N = tri[g], N[g]; ax = np.abs(N).argmax(1); q = tri.reshape(-1, 3); A = np.repeat(ax, 3); uv = np.where((A == 0)[:, None], q[:, [1, 2]], np.where((A == 1)[:, None], q[:, [0, 2]], q[:, [0, 1]])) / s.uv[k]
-            p = os.path.join(TMP, f'{id(s)}_{k}.ply'); a = np.zeros(len(q), [(c, '<f4') for c in 'xyzuv']); a['x'], a['y'], a['z'] = q.T; a['u'], a['v'] = uv.T; f = np.zeros(len(tri), [('n', 'u1'), ('i', '<i4', 3)]); f['n'] = 3; f['i'] = np.arange(len(q)).reshape(-1, 3)
+            p = os.path.join(TMP, f'{id(s)}_{tag}_{k}.ply'); a = np.zeros(len(q), [(c, '<f4') for c in 'xyzuv']); a['x'], a['y'], a['z'] = q.T; a['u'], a['v'] = uv.T; f = np.zeros(len(tri), [('n', 'u1'), ('i', '<i4', 3)]); f['n'] = 3; f['i'] = np.arange(len(q)).reshape(-1, 3)
             with open(p, 'wb') as o: o.write(f'ply\nformat binary_little_endian 1.0\nelement vertex {len(q)}\nproperty float x\nproperty float y\nproperty float z\nproperty float u\nproperty float v\nelement face {len(tri)}\nproperty list uchar int vertex_indices\nend_header\n'.encode()); o.write(a.tobytes()); o.write(f.tobytes())
-            D['m_' + k] = {'type': 'ply', 'filename': p, 'face_normals': True, 'bsdf': s.b[k]}
-            if s.e[k]: D['m_' + k]['emitter'] = {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, s.e[k]))}}
-        R = np.nan_to_num(np.array(mi.render(mi.load_dict(D), integrator=mi.load_dict({'type': 'aov', 'aovs': 'al:albedo,nn:sh_normal,dd:depth', 'img': {'type': 'path', 'max_depth': depth}}), spp=spp))); c = 4 if alpha else 3; s.depth = R[..., c + 6]
+            d = {'type': 'ply', 'filename': p, 'face_normals': True, 'bsdf': {'type': 'ref', 'id': 'b_' + k}}
+            if s.e[k]: d['emitter'] = {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, s.e[k]))}}
+            return d
+        for k in s.b: D['b_' + k] = s.b[k]
+        for k, P in s.m.items():
+            if P and k not in hide: D['m_' + k] = shape(P, k, 'm')
+        for g, S_ in s.G.items(): D['g_' + g] = {'type': 'shapegroup', **{'m_' + k: shape(P, k, g) for k, P in S_.m.items() if P and k not in hide}}
+        for i, (g, M) in enumerate(s.I): D[f'i{i}'] = {'type': 'instance', 'to_world': T4(M), 'g': {'type': 'ref', 'id': 'g_' + g}}
+        R = np.nan_to_num(np.array(mi.render(mi.load_dict(D), integrator=mi.load_dict({'type': 'aov', 'aovs': 'al:albedo,nn:sh_normal,dd:depth', 'img': {'type': 'path', 'max_depth': depth, 'hide_emitters': bool(alpha and any(sky))}}), spp=spp))); c = 4 if alpha else 3; s.depth = R[..., c + 6]
         im = pyoidn.denoise(np.ascontiguousarray(R[..., :3].astype(np.float32)), albedo=np.ascontiguousarray(np.clip(R[..., c:c + 3], 0, 1).astype(np.float32)), normal=np.ascontiguousarray(R[..., c + 3:c + 6].astype(np.float32)), hdr=True); return (im, np.clip(R[..., 3], 0, 1)) if alpha else im
 def film(im, ex=1., bloom=.10, warm=(1, 1, 1)):   # the way a film camera would have it: soft shoulders, a little glow round what's bright
     im = np.maximum(im, 0) * ex * np.array(warm, np.float32); n = im.shape[0]; b = np.minimum(im, 6); g = sum(cv2.GaussianBlur(b, (0, 0), n * q) for q in (.006, .02, .06)) / 3; im = im * (1 - bloom) + g * bloom; a, b, c, d, e = 2.51, .03, 2.43, .59, .14; im = np.clip(im * (a * im + b) / (im * (c * im + d) + e), 0, 1); return np.where(im <= .0031308, im * 12.92, 1.055 * np.power(np.maximum(im, 1e-6), 1 / 2.4) - .055)
