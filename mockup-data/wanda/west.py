@@ -23,7 +23,7 @@ def brick(n, k, seed=3, m=.80):   # k rows
         for j in range(-1, n // w + 2): x = j * w + (i % 2) * w // 2; g = max(1, h // 9); a[i * h + g:(i + 1) * h, max(0, x + g):max(0, x + w)] = r.uniform(.50, .74)
     return a
 def materials(s, era):
-    hx = era == 'hex'; M = s.mat; tarmac = np.clip(.62 + .22 * noise(1024, 5, 5) + .45 * (noise(1024, 10, 25, 16, 16, .9) - .4), .2, 1.1); wa = noise(1024, 5, 26); cr = np.abs(noise(1024, 6, 27, 1, 1, .6) - .5); tarmac = np.where((cr < .0035 + .004 * (wa - .4)) & (wa > .45), tarmac * .55, tarmac).astype(np.float32); n5, n6 = noise(1024, 9, 5), noise(1024, 9, 6, 2, 2)
+    hx = era == 'hex'; M = s.mat; tarmac = np.clip(.62 + .22 * noise(1024, 5, 5) + .45 * (noise(1024, 10, 25, 16, 16, .9) - .4), .2, 1.1); n5, n6 = noise(1024, 9, 5), noise(1024, 9, 6, 2, 2)
     M('side', lin('#a3ad97'), .55, tex=laps(512, 5, .34), uv=.9, bump=laps(512, 5, .6), bs=.02)                      # her house: sage green boards
     M('white', lin('#ece8de'), .45); M('roof', lin('#6b676d'), .8, tex=shingles(1024, 24), uv=4.2)
     M('stone', lin('#77716c'), .8, tex=.35 + .75 * noise(512, 6, 8, 3, 3, .7), uv=1.6); M('brick', lin('#b08472'), .75, tex=brick(512, 12) * 1.25, uv=.95); M('step', lin('#86564b'), .7, tex=brick(512, 8) * 1.3, uv=.9); M('door', lin('#4a2c20'), .35)
