@@ -186,6 +186,7 @@ def lab(s):
     s.plate('seam', G_ := rr(x0 + .05, y0 + .05, x1 - .05, y1 - .05, .05).difference(rr(x0 + .053, y0 + .053, x1 - .053, y1 - .053, .048)), 0, .0004, 0, UP, (0, 0, PT))
     s.spot((-.3, 5.6, 1.2), (0, 6.3, PT), (.9, .95, 1.1), 40); s.spot((.5, 6.9, 1.2), (.1, 6.4, PT), (.7, .75, .95), 44); [s.spot((x, 4.5, .9), (x * .5, 6.6, -.4), (.9, 1., 1.3), 60) for x in (-.6, .6)]; [s.spot((g * 1.5, y, -.30), (g * 2.5, y + .3, .5), (2.3, 1.95, 1.7), 66) for g in GG for y in (5.6, 6.8, 8.0)]; [s.spot((g * .5, y, .2), (g * .9, y + .3, 1.5), (1.0, .95, .95), 70) for g in GG for y in (5.4, 6.9)]; s.spot((0, 8.35, 1.3), (0, 8.35, -1), (1.6, 1.7, 2.), 60)
 LA.over = lambda s: s.b.__setitem__('top', {'type': 'twosided', 'bsdf': {'type': 'principled', 'base_color': {'type': 'rgb', 'value': [.50, .51, .55]}, 'roughness': .5, 'specular': .3}})
+SETS['under'] = lambda out, q: rooms.under(out, q, LA, lab, -1.3, 6.5, 2.6, 1.3, 1.15, (.98, 1, 1.04), .16)
 for n_ in ('room0', 'room1', 'room2'): SETS[n_] = lambda out, q, n=n_: look(out, q, n, LA, lab, 1.15, (.98, 1, 1.04), bloom=.16)
 # ---- the tablet
 TW, TH_ = .1525, .1955

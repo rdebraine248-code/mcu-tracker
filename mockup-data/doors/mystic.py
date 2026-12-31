@@ -225,6 +225,7 @@ def lib(s):
         Q = rot(a, 'z'); o = (x, y, F); B = lambda *b, v=.004: s.box('red', *b, v, Q, o); [B(*sx(g, .085, .105), u - .010, u + .010, 0, .20) for g in GG for u in (-.09, .09)]; [B(*sx(g, .085, .105), .080, .100, .2, .48) for g in GG]; B(-.115, .115, -.105, .105, .195, .215); B(-.09, .09, .083, .097, .40, .48, v=.008); B(-.03, .03, .086, .096, .215, .40); [B(*sx(g, .088, .102), -.09, .09, .09, .10) for g in GG]
     [s.spot((x, y0_ + d, TOP - .07), (x * 1.5, y0_ + d * 1.5, -1), (.62, .60, .54), 74) for y0_ in (6.25, 7.45, 8.65) for x in (-.26, 0, .26) for d in (-.15, .15)]; [s.spot((x, ZE - .12, .42), (x * 1.5, 7.3, -.5), (1.5, 1.1, .62), 60) for x in (-.3, 0, .3)]; [s.spot((x, 5.3, .8), (x * .5, 7.4, -.3), (.55, .44, .32), 60) for x in (-.6, 0, .6)]; [s.spot((g * 1.14, y, .56), (g * 1.40, y, -.3), (.40, .29, .17), 80) for g in GG for y in (6.55, 7.55, 8.55)]
 LB.over = lambda s: s.b['top']['bsdf'].__setitem__('roughness', .42) if 'roughness' in s.b['top']['bsdf'] else s.b['top']['bsdf']['bsdf'].__setitem__('roughness', .42)
+SETS['under'] = lambda out, q: rooms.under(out, q, LB, lib, -1.3, 7.3, 2.6, 1.3, 1.35, (1.02, 1, .94), .16)
 for n_ in ('room0', 'room1', 'room2'): SETS[n_] = lambda out, q, n=n_: look(out, q, n, LB, lib, 1.35, (1.02, 1, .94), bloom=.16)
 # ---- the Book of Cagliostro: black-green hide, straps of old brass down both sides and across, studs, and set in the middle of it a disc with a light in it
 BW, BH = CW, CH_

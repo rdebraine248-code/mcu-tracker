@@ -160,7 +160,9 @@ def shoot(s, *A, **K):   # cards are made here: Mitsuba wants them as rectangles
     finally: s.L = o
 def look(out, q, name, R, make, ex=1., warm=(1, 1, 1), bloom=.14, sp=84, Q=82):
     s = Set(); make(s); e = R.E[name]; dn = name == 'room2'; getattr(R, 'over', lambda s: 0)(s) if dn else 0; n = (640 if q == 1 else 1000) if q else (1720 if dn else 1440); to = (e[0], e[1], e[2] - 1) if dn else (e[0], e[1] + 1, e[2]); save(f'{out}/{name}.webp', film(shoot(s, ('eye', e, to, 2 * math.degrees(math.atan(1.2))), n, n, 40 if q else sp), ex, bloom, warm), q=Q)
-THEMES = {'shield': {n: (lambda out, q, n=n: look(out, q, n, SH, shroom, 1.05)) for n in ('room0', 'room1', 'room2')}}
+def under(out, q, R, make, x0, y0, w, h, ex=1., warm=(1, 1, 1), bloom=.14, up=.15, sp=160):   # the floor behind the table, straight down on it: nobody sees it on the way in, and then the table's below you
+    s = Set(); make(s); n = 360 if q else 720; save(f'{out}/under.webp', film(shoot(s, ('flat', (x0 + w / 2, y0 + h / 2, F + up), (x0 + w / 2, y0 + h / 2, F), w, h), n, int(round(n * h / w)), 40 if q else sp), ex, bloom, warm), q=80)
+THEMES = {'shield': {n: (lambda out, q, n=n: look(out, q, n, SH, shroom, 1.05)) for n in ('room0', 'room1', 'room2')}}; THEMES['shield']['under'] = lambda out, q: under(out, q, SH, shroom, -1.3, 9.5, 2.6, 1.3, 1.05)
 for t in FILES: THEMES.setdefault(t, {}).update(back=lambda o, q, t=t: back(o, q, t), cover=lambda o, q, t=t: cover(o, q, t), inside=lambda o, q, t=t: inside(o, q, t), sheet=lambda o, q, t=t: sheet(o, q, t))
 if __name__ == '__main__':
     th, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); q = 'q' in sys.argv[3:]

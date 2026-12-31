@@ -164,6 +164,7 @@ def hall(s):
     s.lamp((0, IN - .2, .9), (0, 7.4, -.1), 2.4, .7, (1.5, 1.25, 1.2)); s.mat('over', (1, .95, .9), emit=(4.6, 4.2, 4.0)); s.box('over', -.42, .42, 6.81, 7.29, 1.555, 1.566, 0); s.spot((.25, Z + 1.1, 1.9), (0, 7.6, -.7), (26., 31., 38.), 44); [s.spot((g * .9, 7.7, 1.35), (g * .15, Z - .1, CZ), (1.5, 1.35, 1.35), 36) for g in GG]
     s.box('iron', -.45, .45, 6.78, 7.32, 1.565, 1.60, .006); [s.pipe('iron', (g * .4, 7.05, 1.6), (g * .4, 7.05, 1.85), .012) for g in GG]
 HY.over = lambda s: s.b.__setitem__('top', {'type': 'twosided', 'bsdf': {'type': 'principled', 'base_color': {'type': 'rgb', 'value': [.014, .012, .013]}, 'roughness': .46, 'specular': .3}})
+SETS['under'] = lambda out, q: rooms.under(out, q, HY, hall, -1.3, 7.3, 2.6, 1.3, 1.25, bloom=.16)
 for n_ in ('room0', 'room1', 'room2'): SETS[n_] = lambda out, q, n=n_: look(out, q, n, HY, hall, 1.25, bloom=.16)
 def art_hydra(s, x):   # a file of theirs: black, the mark in red
     y = -.0002; at = lambda g, z=.018: shift(g, x, z); s.plate('red', at(mark(.040)), y, 0, 0); s.plate('red', at(disc(.0475, 200).difference(disc(.0462, 200))), y, 0, 0); s.plate('red', shift(line('HYDRA', .0098, MONB, .30), x, -.044), y, 0, 0); s.plate('wink', shift(line('PROJECT INSIGHT', .0034, MONT, .30), x, -.0560), y, 0, 0); s.plate('wink', so.unary_union([sg.box(x - .045, z, x + .045, z + .0004) for z in (-.066, -.0725)]), y, 0, 0)
