@@ -13,7 +13,7 @@ def lin(h): h = h.lstrip('#'); return [((int(h[i:i + 2], 16) / 255 + .055) / 1.0
 def laps(n, k, d=.30, wear=0., seed=1):   # clapboard: k boards to a tile, a thin shadow under each
     v = (np.arange(n) / n * k) % 1; r = 1 - d * np.exp(-((1 - v) / .10) ** 2) - .06 * v; a = np.repeat(r[:, None], n, 1); return np.clip(a - wear * np.clip(noise(n, 7, seed, 1, 1) - .45, 0, 1), .1, 1.1).astype(np.float32)
 def shingles(n, k, seed=2, d=.32, c=.22):   # rows of shingles, each its own shade
-    r = rnd(seed); a = np.zeros((n, n), np.float32); h = n // k
+    r = rnd(seed); h = n // k; a = np.zeros((h * k, n), np.float32)   # whole rows only, or the tile's edge shows as a black line
     for i in range(k):
         x = r.integers(0, 12); w = r.integers(int(h * .9), int(h * 1.7), 200); s = np.repeat(r.uniform(1 - c, 1, 200), w)[x:x + n]; a[i * h:(i + 1) * h] = s * (1 - d * np.exp(-(np.linspace(1, 0, h)[:, None] / .16) ** 2)); j = np.cumsum(w) - x; j = j[(j > 0) & (j < n - 1)]; a[i * h:(i + 1) * h, j] *= .7
     return a
@@ -82,8 +82,8 @@ def walls(s, full=True):   # her house. full: closed up. Otherwise what's standi
         e = 1.25; lo, hi = F1 - .12, F1 + .52   # the lower roof, right along the front
         slab(s, 'roof', [(X0 - .35, -e, lo), (X1 + .7, -e, lo), (X1 + .7, 0, hi), (X0 - .35, 0, hi)], .09); B('white', X0 - .37, X1 + .72, -e - .06, -e + .05, lo - .14, lo + .05, .01); B('white', X0 - .3, X1 + .6, -e, 0, lo - .12, lo - .07, .01); [slab(s, 'white', [(x, -e, lo - .1), (x, 0, lo - .1), (x, 0, hi)], .05) for x in (X0 - .36, X1 + .66)]
         oh = .42; T = RZ; m = (T - EV) / RY; ez = EV - oh * m * .5   # the big roof
-        slab(s, 'roof', [(X0 - .4, -oh, ez), (X1 + .4, -oh, ez), (X1 + .4, RY, T), (X0 - .4, RY, T)], .10); slab(s, 'roof', [(X1 + .4, DEEP + oh, ez), (X0 - .4, DEEP + oh, ez), (X0 - .4, RY, T), (X1 + .4, RY, T)], .10); B('white', X0 - .42, X1 + .42, -oh - .06, -oh + .06, ez - .17, ez + .06, .01); B('white', X0 - .35, X1 + .35, -oh, .02, EV - .14, EV - .06, .01)
-        for x in (X0, X1): s.add('side', [(x, 0, EV), (x, DEEP, EV), (x, RY, T - .02)], [(0, 1, 2)]); q = .42 if x > 0 else -.42; [slab(s, 'white', [(x + q, a, ez - .14), (x + q, RY, T - .16), (x + q, RY, T + .08), (x + q, a, ez + .08)], .05 if x > 0 else -.05) for a in (-oh, DEEP + oh)]
+        slab(s, 'roof', [(X0 - .4, -oh, ez), (X1 + .4, -oh, ez), (X1 + .4, RY, T), (X0 - .4, RY, T)], .10); slab(s, 'roof', [(X1 + .4, DEEP + oh, ez), (X0 - .4, DEEP + oh, ez), (X0 - .4, RY, T), (X1 + .4, RY, T)], .10); B('white', X0 - .42, X1 + .42, -oh - .06, -oh + .06, ez - .17, ez + .06, .01); B('white', X0 - .35, X1 + .35, -oh, .02, ez - .13, ez - .05, .01)
+        for x in (X0, X1): s.add('side', [(x, 0, EV), (x, DEEP, EV), (x, RY, T - .02)], [(0, 1, 2)]); q = .42 if x > 0 else -.42; [slab(s, 'white', [(x + q, a, ez - .14), (x + q, RY, T - .16), (x + q, RY, T + .08), (x + q, a, ez + .08)], .05 if x > 0 else -.05) for a in ((-oh, DEEP + oh) if x > 0 else (-oh,))]
         for y in (2.0, 6.4): [window(s, -.5, .5, z, z + 1.4, 0, 3, 4, True, Z(-90), (X0, y, 0)) for z in (F0 + .75, F1 + .8)]
         for f in (.055, .265, .685):   # the three small gables, each with a round ornament
             c, w, t, y = fx(f) + (.35 if f < .1 else 0), .78, EV + 1.62, -.18; b = EV + .08; yb = (t - ez) / m
@@ -139,7 +139,7 @@ def bush(s, k, C, R, m, size, seed): s.leaves(k, C, R, m, size, seed); s.blobs('
 def trees(s):   # crowns to stand about by the hundred: near ones close-leaved, far ones coarser
     r = rnd(71)
     for i in range(5):
-        for nm, n, m, z in (('tree', 15, 260, .30), ('near', 44, 620, .20)):
+        for nm, n, m, z in (('tree', 15, 700, .175), ('near', 44, 1500, .12)):
             g = s.group(f'{nm}{i}'); h = 8.5; u = r.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True); C = np.array([0, 0, h * .62]) + u * np.array([2.5, 2.5, 2.7]) * r.uniform(.45, 1.05, (n, 1)); a = (1.55 if nm == 'tree' else 1.08) * r.uniform(.75, 1.25, (n, 1)); R = a * np.array([1, 1, .82]); q = r.integers(0, 2, n)
             for k in (0, 1): (q == k).any() and bush(g, f'leaf{(i + k) % 4}', C[q == k], R[q == k], m, z, 80 + i * 7 + k)
             g.pipe('bark', (0, 0, -.3), (0, 0, h * .5), .22, 12, .13)
@@ -297,7 +297,7 @@ def look(out, q, name, era, house=None, junk=True):
     if era == 'hex': yard(s)
     else: lot(s)
     if house is not None: walls(s, house); s.I = [i for i in s.I if not (i[0].startswith('wd') and X0 - .2 < i[1][0, 3] < X1 + 6.3 and -1.2 < i[1][1, 3] < DEEP + .1)]
-    im, a = s.shoot(('eye', CP, CP + CD, FOV), n, n, int(os.environ.get('SPP', 0)) or (40 if q else 144), sky=SKY[era], depth=5, alpha=True, far=9000.); b = np.maximum(a, .02); D = np.where(a < .02, 1e5, s.depth / b); im = im / b[..., None]; hz = np.array(lin('#bcd6e4' if era == 'hex' else '#b9bebf')); f = (1 - np.exp(-np.maximum(0, D - 60) / (2600 if era == 'hex' else 1300)))[..., None]; im = im * (1 - f) + hz * .85 * f; e = .72 if era == 'hex' else .82
+    im, a = s.shoot(('eye', CP, CP + CD, FOV), n, n, int(os.environ.get('SPP', 0)) or (40 if q else 96), sky=SKY[era], depth=5, alpha=True, far=9000.); b = np.maximum(a, .02); D = np.where(a < .02, 1e5, s.depth / b); im = im / b[..., None]; hz = np.array(lin('#bcd6e4' if era == 'hex' else '#b9bebf')); f = (1 - np.exp(-np.maximum(0, D - 60) / (2600 if era == 'hex' else 1300)))[..., None]; im = im * (1 - f) + hz * .85 * f; e = .72 if era == 'hex' else .82
     im = im * a[..., None] + sky(era, n) / e * (1 - a[..., None]); np.save(os.path.join(out, name + '.npy'), np.where(a > .5, D, 1e5).astype(np.float32)); im = film(im, e, .06, (1.03, 1., .95) if era == 'hex' else (.97, 1., 1.02)); g = im @ [.3, .59, .11]; im = np.clip(g[..., None] + (im - g[..., None]) * (.92 if era == 'hex' else .82), 0, 1) + (rnd(4).normal(0, .006, (n, n, 1))); save(os.path.join(out, name + '.webp'), im, q=90 if q else 84); print(name, round(time.time() - t, 1), 's', flush=True)
 def close(out, q, name, cam, full=True):   # the house by itself, from where the show stood, to hold beside its frames
     s = Set(); materials(s, 'lot'); inner(s); walls(s, full); s.add('lawn', [(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2), (0, 2, 3)]); sun(s, 'lot'); im = s.shoot(cam, 1100, 620, 48, sky=SKY['lot'], depth=5, far=900.); save(os.path.join(out, name + '.webp'), film(im, .86, .05), q=90)
