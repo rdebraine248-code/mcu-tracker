@@ -10,3 +10,4 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `al.js THEMES`: Loki S1 ticked for real, and what the alert says in each theme.
 - `pth.js THEMES`: how long Paths takes to draw. They all take the same.
 - `LIVE=... worn.sh OUTDIR PAR THEMES < lines`: the egg tests (`ct80 sokovia`, `ct81 moon groot`) with each theme on (`tests/worn.js` puts it on). A line each in `OUTDIR/ALL`.
+- `upg.js OLD NEW`: the live version on a phone with everything watched, then the new build in its place: ticks kept, themes unlocked, one put on, kept after closing and with no signal.
