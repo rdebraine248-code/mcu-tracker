@@ -250,27 +250,34 @@ def panther(s):   # the city, and what nobody was meant to see it under
     J = np.array([v for v in E.values() if len(v) == 2]); A, B = C[J[:, 0]], C[J[:, 1]]; ok = (A[:, 1] > -.01) & (B[:, 1] > -.01); A, B = A[ok] * q, B[ok] * q; f = ((A + B) @ s.M.T)[:, 2] / 2 / q; s.seg(A, B, np.where(f > 0, .30 + 1.5 * (1 - np.clip(f, 0, 1)) ** 2.2, .10)); t = np.linspace(0, TAU, 200); [s.path(np.stack([q * g * np.cos(t), 0 * t, q * g * np.sin(t)], 1), k) for g, k in ((1, 1.8), (1.03, .8), (1.09, .4))]
     for x, z, w, hh, sh in [(0, -.05, .17, 1.12, 0), (-.34, .1, .13, .80, 1), (.32, .0, .13, .86, 1), (.60, .25, .12, .52, 0), (-.62, .30, .12, .58, 0), (-.12, .42, .13, .54, 1), (.24, .48, .11, .40, 0), (-.40, .66, .10, .30, 0), (.80, -.2, .10, .42, 0), (-.86, -.1, .10, .38, 0), (.50, .72, .10, .26, 0)]:
         D = [(w, 0), (w * .92, hh * .55), (w * .70, hh * .72), (w * .78, hh * .76), (w * .4, hh * .90), (.01, hh)]; y = np.linspace(0, hh, 16); qq = np.interp(y, [d[1] for d in D], [d[0] for d in D]); a = np.linspace(0, TAU, 30); [s.path(np.stack([x + e * np.cos(a), np.full(30, v), z + e * np.sin(a)], 1), .55) for v, e in zip(y, qq)]; [s.path(np.stack([x + qq * math.cos(u), y, z + qq * math.sin(u)], 1), .8) for u in np.arange(0, TAU, TAU / 6)]
-def strange(s):   # the window on Bleecker Street, and what it lets in
-    s.cam(33, 7, 0, (-.10, -.12, 6), 940, (CX, CY)); a = np.linspace(0, TAU, 240); z = 0; C = lambda q, z=0., o=(0, 0): np.stack([o[0] + q * np.cos(a), o[1] + q * np.sin(a), np.full(240, z)], 1); cy = .34; r = s.r
-    L = [C(.98)[:, :2], C(.92)[:, :2]]; u = np.linspace(0, 1, 60)
-    def arc(p, q, m): p, q, m = map(np.array, (p, q, m)); return (1 - u)[:, None] ** 2 * p + 2 * ((1 - u) * u)[:, None] * m + u[:, None] ** 2 * q
-    e = .90; bars = [arc((-e, 0), (e, 0), (0, 1.02)), arc((-e, 0), (e, 0), (0, -1.02)), np.array([(-.62, .66), (.62, -.66)]), np.array([(.62, .66), (-.62, -.66)]), .51 * np.stack([np.cos(a), np.sin(a)], 1) * (.98, .98)]
-    pl = lambda P, o=0.: np.c_[P[:, 0], P[:, 1] + cy, np.full(len(P), o)]
-    off = np.array((1.25, -2.05, 2.45)); fl = -1.42
-    def cast(P): p = pl(P); t = (fl - p[:, 1]) / off[1]; return p + off * t[:, None]
-    for k in range(700):   # the light coming through
-        t = r.uniform(0, TAU); q = math.sqrt(r.random()) * .92; x, y = q * math.cos(t), q * math.sin(t)
-        if min(np.min(np.hypot(*(b - (x, y)).T)) if len(b) > 2 else abs(cr(b[1] - b[0], b[0] - (x, y))) / 1.8 for b in bars) < .045: continue
-        p = np.array((x, y + cy, 0)); g = r.uniform(.0, .5); T = (fl - p[1]) / off[1]; g2 = g + r.uniform(.2, .5); s.seg([p + off * T * g], [p + off * T * min(1, g2)], .13)
-    for P, k in [(l, 1.8) for l in L] + [(b, 1.7) for b in bars]:
-        for o in (.05, -.05): s.path(pl(P, o), k if o > 0 else k * .4)
-        for w in (-.012, .012): s.path(pl(P * (1 + w), .05), k * .5)
-        s.path(cast(P), k * .75); s.path(cast(P * 1.02), k * .4)
-    n = 9000; t = r.random(n) * TAU; q = np.sqrt(r.random(n)) * .90; X = np.stack([q * np.cos(t), q * np.sin(t)], 1); d = np.full(n, 9.)
-    for b in bars: bb = b if len(b) > 2 else np.linspace(b[0], b[1], 80); d = np.minimum(d, np.min(np.hypot(X[:, None, 0] - bb[None, :, 0], X[:, None, 1] - bb[None, :, 1]), 1))
-    s.pts(cast(X[d > .05]), .42); s.pts(pl(X[d > .03]), .20)
-    for x in np.arange(-3.2, 2.6, .30): s.seg([(x, fl, 0)], [(x, fl, 3.)], .20)
-    s.seg([(-3.2, fl, 0)], [(2.6, fl, 0)], .8); [s.seg([(x, fl, 0)], [(x, 2., 0)], .24) for x in (-1.9, -1.3, 1.3, 1.9)]
+VISHANTI = ((((-.959, .228), (-.889, .111), (-.754, -.008), (-.599, -.113), (-.406, -.202), (-.228, -.258), (-.044, -.268), (.143, -.244), (.334, -.184), (.528, -.090), (.726, .040), (1.002, .202)),
+     ((-1.021, .082), (-.934, .037), (-.764, -.101), (-.593, -.227), (-.416, -.295), (-.235, -.333), (-.053, -.349), (.132, -.348), (.319, -.323), (.509, -.270), (.701, -.192), (1.000, -.073))),
+    (((-.924, -.396), (-.796, -.402), (-.616, -.447), (-.436, -.480), (-.293, -.530), (-.190, -.596), (-.053, -.692), (.085, -.789), (.257, -.903), (.336, -.938)),
+     ((-.878, -.482), (-.805, -.483), (-.624, -.517), (-.446, -.573), (-.302, -.611), (-.181, -.687), (-.079, -.764), (.002, -.868), (.065, -.974))),
+    (((-.766, .653), (-.701, .491), (-.633, .260), (-.602, .035), (-.593, -.192), (-.607, -.446), (-.619, -.676), (-.635, -.792)),
+     ((-.604, .789), (-.576, .587), (-.551, .339), (-.538, .112), (-.535, -.116), (-.537, -.391), (-.547, -.575), (-.571, -.795))),
+    (((.535, .837), (.407, .672), (.215, .429), (.041, .189), (-.093, -.035), (-.202, -.278), (-.270, -.515), (-.317, -.750), (-.346, -.983)),
+     ((.670, .718), (.504, .547), (.336, .354), (.165, .137), (.012, -.089), (-.123, -.313), (-.201, -.529), (-.242, -.740), (-.264, -.983))))   # the four bars, both edges of each, on a window of radius 1: measured off the film's own artwork of the room
+def strange(s):   # the round window of the New York Sanctum, from inside: four bowed bars over panes that fan out from the middle, and what falls through it (owner, 31 December 2026, of the first one: "That is absolutely not the window of the Sanctum Sanctorum")
+    s.cam(25, -4, 0, (.0, .0, 6), 985, (W * .735, H * .475)); a = np.linspace(0, TAU, 300); r = s.r; gz = -.16
+    C = lambda q, z=0., t=a: np.stack([q * np.cos(t), q * np.sin(t), np.full(len(t), z)], 1)
+    def edge(E):   # an edge, carried on until it meets the frame
+        P = smooth(E, 120); g = lambda p, d: p + d * np.linspace(0, .16, 30)[:, None]; u, v = P[0] - P[4], P[-1] - P[-5]; P = np.vstack([g(P[0], u / np.linalg.norm(u))[:0:-1], P, g(P[-1], v / np.linalg.norm(v))[1:]]); P = P[np.hypot(P[:, 0], P[:, 1]) < 1.]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; t = np.linspace(0, d[-1], 120); return np.stack([np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])], 1)
+    Bz = [(edge(u), edge(v)) for u, v in VISHANTI]
+    lit = lambda A, B: fine(s, A, B, lambda P: .19 * np.exp(-((np.hypot(P[:, 0], P[:, 1]) - 1.1) / .95) ** 2))   # the wall it's in, going out with the light
+    for x in np.arange(-3.4, 3.5, .20): lit([(x, -1.8, -.02)], [(x, 1.8, -.02)]); lit([(-3.4, x * .5, -.02)], [(3.4, x * .5, -.02)])
+    s.shut(C(1.20), .0)
+    n = 60000; t = r.random(n) * TAU; q = np.sqrt(r.random(n)) * .97; s.pts(np.stack([q * np.cos(t), q * np.sin(t), np.full(n, gz)], 1), .16 + .42 * np.exp(-(q / .5) ** 2))   # the panes, lit from behind
+    for q, k in ((.17, 1.3), (.195, .6), (.44, .7), (.56, 1.1), (.585, .5), (.88, .7), (.97, 1.)): s.path(C(q, gz), k)
+    for i in range(24): u = i * TAU / 24 + .03; c = np.array((math.cos(u), math.sin(u))); s.seg([(*(c * .195), gz)], [(*(c * (.56 if i % 2 else .97)), gz)], .75); v = u + TAU / 48; c = np.array((math.cos(v), math.sin(v))); s.seg([(*(c * .585), gz)], [(*(c * .97), gz)], .45)
+    for z in np.linspace(gz, .0, 7): s.path(C(1., z), .26)   # how deep it's set
+    for i in range(72): u = i * TAU / 72; c = np.array((math.cos(u), math.sin(u))); s.seg([(*c, gz)], [(*c, 0)], .30)
+    for q, z, k in ((1., .0, 2.0), (1.045, .02, 1.), (1.10, .02, .6), (1.17, .02, 1.5), (1.20, .0, .6)): s.path(C(q, z), k)
+    for i in range(96): u = i * TAU / 96; c = np.array((math.cos(u), math.sin(u))); s.seg([(*(c * 1.10), .02)], [(*(c * 1.17), .02)], .35)
+    for (u, v), z in zip(Bz, (.02, .035, .05, .065)):   # the bars: dark, thick, bright along both edges
+        p3 = lambda P, z: np.c_[P, np.full(len(P), z)]; body = np.vstack([p3(u, z), p3(v[::-1], z)]); s.shut(np.vstack([p3(u, z - .07), p3(v[::-1], z - .07)]), .0); s.path(p3(u, z - .07), .7); s.path(p3(v, z - .07), .7); s.shut(body, .0)
+        for e in (u, v): s.path(p3(e, z), 2.3)
+        for i in range(0, 120, 4): s.seg([(*u[i], z)], [(*v[i], z)], .16)
 def wanda(s):   # Westview, and the wall round it
     s.cam(-24, 34, 0, (0, -.10, 6.4), 900, (CX, CY)); r = s.r; q = 1.72; h = .74; c = np.radians(np.arange(6) * 60 + 30); V = np.stack([q * np.cos(c), q * np.sin(c)], 1); inside = lambda x, z, g=.9: all(cr(V[(i + 1) % 6] * g - V[i] * g, np.array((x, z)) - V[i] * g) > 0 for i in range(6))
     F = [((V[i] + V[(i + 1) % 6]) / 2, i) for i in range(6)]; depth = lambda i: (np.array((F[i][0][0], 0, F[i][0][1])) @ s.M.T)[2]

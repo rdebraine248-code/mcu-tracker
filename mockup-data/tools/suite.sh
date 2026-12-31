@@ -4,7 +4,7 @@
 # SRC=DIR runs it on another build, such as the one with the themes in it (themes/split.py), which also gets swtheme
 # it works on a copy of the build, so the source can be edited while it runs. Run it in the background and read ALL: the last line says DONE and how many failed
 cd /home/user/mcu-tracker/mockup-data; export L=${LOGDIR:-/tmp}/$1; rm -rf "$L"; mkdir -p "$L"; cp -r ${SRC:-out/mainroot} "$L/root"; export ROOT=$L/root
-t(){ n="$*"; s=$(date +%s); f="$L/${n// /_}.txt"; case $1 in content) node tests/content.js;; swtest) node tests/swtest.js $ROOT $ROOT/sw.js;; swtheme) node tests/swtheme.js $ROOT hydra && node tests/swtheme.js $ROOT mystic;; ct35) node tests/ct35.js $PWD/out/datapad-test.html;; check|smoke|feat) node tests/$1.js;; *) timeout 1200 node tests/$1.js $ROOT/index.html ${@:2};; esac > "$f" 2>&1; c=$?
+t(){ n="$*"; s=$(date +%s); f="$L/${n// /_}.txt"; case $1 in content) node tests/content.js;; swtest) node tests/swtest.js $ROOT $ROOT/sw.js;; swtheme) node tests/swtheme.js $ROOT hydra && node tests/swtheme.js $ROOT mystic && node tests/swtheme.js $ROOT ff;; ct35) node tests/ct35.js $PWD/out/datapad-test.html;; check|smoke|feat) node tests/$1.js;; *) timeout 1200 node tests/$1.js $ROOT/index.html ${@:2};; esac > "$f" 2>&1; c=$?
   echo "$(( $(date +%s)-s ))s $([ $c = 0 ] && echo ok || echo FAILED) | $n | $(tail -2 "$f" | tr '\n' ' ' | cut -c1-240)" >> "$L/ALL"; }; export -f t
 { cat <<'LIST'
 ct91 x

@@ -161,7 +161,10 @@ body[data-mode="timeline"] .mast h1::before{ color:rgba(255,150,40,.6); }
 .tile:focus-visible{ box-shadow:0 0 0 3px var(--shell),0 0 0 6px var(--ink) !important; }
 .hrow{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 /* a character's profile carries their insignia at the right of their name */
-.pwm.anon{ opacity:0 !important; } .pwm{ transition:opacity .6s ease; }
+.pwm.anon, .twm.anon{ opacity:0 !important; } .pwm, .twm{ transition:opacity .6s ease; }
+.twm{ position:absolute; right:6px; top:50%; width:64px; height:64px; margin-top:-29px; transform:scale(2.15); transform-origin:100% 50%; opacity:.42; pointer-events:none; z-index:0; } .twm .emb{ filter:none !important; } .tile:has(.stamp) .twm{ opacity:.26; }   /* and it steps back for the stamp */
+.tile[data-id="cx-thor"] .twm{ transform:scale(1.84); margin-top:-28px; right:15px; } .tile[data-id="cx-the-champions"] .twm{ transform:scale(1.32); margin-top:-4px; right:14px; }   the Champions' own stripes are up there already; the hammer's flat head needs air under the line at the top (owner: "it doesn't give an aesthetically pleasing space") */
+html:is(.hydra, .mystic, .wakanda, .tva, .ff) .twm{ display:none; }   /* a theme's box has its own picture */
 .dossier .pwm, .panel .pwm{ position:absolute; top:34px; right:-58px; width:64px; height:64px; transform:scale(3.6); transform-origin:100% 0; opacity:.11; pointer-events:none; z-index:0; }
 .dossier .pwm .emb, .panel .pwm .emb{ filter:none !important; }
 .hrow .kick{ flex-shrink:0; font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif; font-size:11.5px; font-weight:500; letter-spacing:2px; opacity:.9; }
@@ -2334,7 +2337,9 @@ function boxNameGrow(e, was) {
 const charNamed = e => !!(state.named || {})[e.id] || charNamedNow(e);
 const charNamedNow = e => { if (charMet(e)) return true; if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
 const charAnon = e => String(e.id).startsWith("cx-") && !!CHAR_QUOTES[e.title] && (!charNamed(e) || charMeeting.has(e.id));
-function tileInner(e) { return scoped(e.tileDecor || e.decor) + stampHTML(e) + tbodyHTML(e); }
+// their insignia, big and faint at the right of their box, behind its words, as it is on their page (owner, 31 December 2026: "The one on the right, definitely. Like the background, bigger, fainter one")
+function tileMark(e) { const k = String(e.id).startsWith("cx-") && charEmb(e); return k ? `<span class="twm${charAnon(e) || (k === "watcher" && !embOpen(k)) ? " anon" : ""}" aria-hidden="true">${embHTML(k)}</span>` : ""; }
+function tileInner(e) { return scoped(e.tileDecor || e.decor) + tileMark(e) + stampHTML(e) + tbodyHTML(e); }
 function tbodyHTML(e) {
   const [n, t] = count(e);
   const pct = t ? Math.round(n / t * 100) : 0;
@@ -2880,7 +2885,7 @@ function activate(el) {
     setTimeout(() => {
       // the name fades in where it sits, as the quote does; the box on the page has it from now on
       charMeeting.delete(e.id);
-      document.querySelectorAll(`.tile[data-id="${CSS.escape(e.id)}"] h2.anon`).forEach(h => h.classList.remove("anon"));
+      document.querySelectorAll(`.tile[data-id="${CSS.escape(e.id)}"] :is(h2, .twm).anon`).forEach(h => h.classList.remove("anon"));
       panel.querySelectorAll(".pwm.anon").forEach(w => w.classList.remove("anon"));
       const pt = openEntry === e && document.querySelector("#panelTitle.anon"); if (pt) { pt.classList.remove("anon"); if (!REDUCED) pt.animate([{ opacity: 0 }, { opacity: 1, offset: 600 / BL_MS }, { opacity: 1 }], { duration: BL_MS, easing: "ease-in-out" }); }   // the quote's own fade-in, step for step
       if (openEntry === e) boxLine(CHAR_QUOTES[e.title], e, true); }, REDUCED ? 0 : 380);
