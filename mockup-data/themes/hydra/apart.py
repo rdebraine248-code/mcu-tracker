@@ -151,7 +151,7 @@ def defenders(s):   # one mark, four of them: cut clean down the middle and acro
             Q = [p + np.array(o) * (.17, .15) for p in cut(P, a0, a1, b0, b1)]; b.slab(Q, 1.0, 1.55, k=2., wd=.8, hatch=(.045, .38, 0), rule=.08, kr=.38, shade=.24); c = np.array((o[0] * (.40 if o[0] < 0 else .48), o[1] * 1.02)) + (xm, ym); b.axis((*c, 1.0), (*c, -1.95), .8, (6, 6))
     put(s, draw)
 def watcher(s):   # nobody they could ever get on a bench, so it's his likeness, in slices: all of him in one piece, the light behind him, the stars behind that
-    import head; view(s); z0, z1, z2 = -4.6, -1.45, 2.3; r = np.random.default_rng(12)
+    import head; view(s); z0, z1, z2 = -5.2, -1.9, 2.5; r = np.random.default_rng(12)
     def draw(b):
         disc(b, 1.42, z0 - .04, z0 + .04, shade=.10); ink(b, [circ(1.34)], z0 + .043, .5); st = [v for v in r.uniform(-1.3, 1.3, (170, 2)) if np.hypot(*v) < 1.26][:90]
         for v in st: w = r.choice((.012, .018, .03), p=(.5, .35, .15)); [b.line([(v[0] - w * c, v[1] - w * e, z0 + .045)], [(v[0] + w * c, v[1] + w * e, z0 + .045)], 2.4, 1) for c, e in ((1, 0), (0, 1))]

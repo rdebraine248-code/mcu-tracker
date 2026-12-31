@@ -1,7 +1,7 @@
 // writes the pages: node scribe.mjs OUTDIR|- [id …] · SHEET=file.png puts them on one sheet, COLS= across
 import { createRequire } from "module"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
 const require = createRequire(import.meta.url), { chromium } = require("playwright"), D = path.dirname(fileURLToPath(import.meta.url)), [out, ...ids] = process.argv.slice(2), A = path.join(D, "../../../..");
-const src = fs.readFileSync(A + "/index.html", "utf8"), i = src.indexOf("const EMBLEMS = "), emb = src.slice(i, src.indexOf("\n", i)) + "\n" + src.match(/^const EM_FIT = .*$/m)[0], hy = fs.readFileSync(path.join(D, "../../hydra/mark.js"), "utf8"), read = f => fs.readFileSync(path.join(D, f), "utf8");
+const src = fs.readFileSync(A + "/index.html", "utf8"), i = src.indexOf("const EMBLEMS = "), emb = src.slice(i, src.indexOf("\n", i)) + "\n" + src.match(/^const HAMMER = .*$/m)[0] + "\n" + src.match(/^const EM_FIT = .*$/m)[0], hy = fs.readFileSync(path.join(D, "../../hydra/mark.js"), "utf8"), read = f => fs.readFileSync(path.join(D, f), "utf8");
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 420 } }); p.on("pageerror", e => console.log("ERR", e.message)); p.on("console", m => console.log(m.text()));
 await p.setContent(`<style>${read("../skin/runes.css")}</style><p style="font-family:Vishanti">abc</p>`); await p.evaluate(() => document.fonts.load("20px Vishanti"));
 await p.addScriptTag({ content: `const MY={};${emb}\n${hy}\n${read("../seal.js")}\n${read("scribe.js")}\n${read("spells.js")}\n${read("spells2.js")}\n${read("spells3.js")}\n${read("spells4.js")}\n${read("leaves.js")}\nwindow.SP={...SPELLS,...LEAVES};` });

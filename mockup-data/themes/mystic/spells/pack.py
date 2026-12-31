@@ -9,6 +9,7 @@ def go(n):
     return n,os.path.getsize(f'{H}/done/{n}.avif'),[g,'#F4F7FC' if s else '#FFF3CF','#BCC9DC' if s else '#E9C97F',TWO.get(n,0 if n in WIDE else 1)]
 N=sorted(f[:-4] for f in os.listdir(D) if f[:3] in ('ch-','cx-') and f.endswith('.png'))
 with ThreadPoolExecutor(4) as X: Z=list(X.map(go,N))
-json.dump({n:k for n,_,k in Z},open(H+'/inks.json','w'),indent=0); print(len(N),'pages',sum(z for _,z,_ in Z)//1024,'KB')
+inks=json.load(open(H+'/inks.json')) if os.path.exists(H+'/inks.json') else {}; inks.update({n:k for n,_,k in Z}); json.dump(inks,open(H+'/inks.json','w'),indent=0)   # (only some of them drawn? the rest keep theirs); print(len(N),'pages',sum(z for _,z,_ in Z)//1024,'KB')
 for n in ('leaf-a','leaf-c','leaf-h','leaf-i','headpiece'):
+    if not os.path.exists(f'{D}/{n}.png'): continue
     im=Image.open(f'{D}/{n}.png').convert('RGBA'); im=im if n=='headpiece' else im.resize((784,271),Image.LANCZOS); im.save(f'{H}/../art/done/{n}.webp',quality=80,alpha_quality=70,method=6); print(n,os.path.getsize(f'{H}/../art/done/{n}.webp')//1024,'KB')
