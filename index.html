@@ -3045,7 +3045,7 @@ function regrowLanes(lanes, anchorTitle, toLoki, after) {
     setTimeout(() => {
       lanes.forEach(l => delete prunedLanes[l]);
       const rows = lanes.flatMap(l => [...sec.querySelectorAll(`li[data-lane="${l}"]`)]);
-      if (REDUCED) { paintPruned(sec); renderMeter(); burning = false; if (after) after(); awardStone("time"); return; }
+      if (REDUCED) { paintPruned(sec); renderMeter(); if (anchor) anchor.scrollIntoView({ behavior: "auto", block: "center" }); burning = false; if (after) after(); awardStone("time"); return; }
       // open the space first, with the titles and lines still gone
       sec.setAttribute("data-veil", lanes.join(" "));
       rows.forEach(li => { li.style.height = "0px"; li.style.overflow = "hidden"; li.querySelector(".tl-text").style.visibility = li.querySelector(".tl-node").style.visibility = "hidden"; });
