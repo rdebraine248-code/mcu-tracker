@@ -33,7 +33,9 @@ const MYINK = (() => {
     if (g("text-shadow") && g("text-shadow") !== "none") put("text-shadow", "none"); if (/rgb|#/.test(g("box-shadow"))) put("box-shadow", "none");
     return Object.entries(o).map(([a, b]) => a + ":" + b).join(";"); }
   // every rule whose selector passes, in the same order as the app's own, one step more specific
-  function write(doc, scope, ok, M) { const out = [], walk = (L, wrap) => { for (const r of L) { if (r.type === 1) { const S = r.selectorText.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => ok(x) && !/^(html|:root|\*)/.test(x)); if (!S.length) continue; const d = M.pad ? pad(r.style, M) : rule(r.style, M); if (d) out.push(wrap[0] + S.map(x => /^body/.test(x) ? scope + " " + x : scope + " " + x).join(",") + "{" + d + "}" + wrap[1]); } else if (r.type === 4) walk(r.cssRules, [`@media ${r.conditionText}{`, "}"]); } };
+  // S.H.I.E.L.D.'s own card reader (the Level 7 egg) is S.H.I.E.L.D.'s whatever you wear: only the card you swipe is yours (owner, 31 December 2026)
+  const READER = /#kcReader|\.l7|\.kr-|^\.kcard$/;
+  function write(doc, scope, ok, M) { const out = [], walk = (L, wrap) => { for (const r of L) { if (r.type === 1) { const S = r.selectorText.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => ok(x) && !/^(html|:root|\*)/.test(x) && !READER.test(x)); if (!S.length) continue; const d = M.pad ? pad(r.style, M) : rule(r.style, M); if (d) out.push(wrap[0] + S.map(x => /^body/.test(x) ? scope + " " + x : scope + " " + x).join(",") + "{" + d + "}" + wrap[1]); } else if (r.type === 4) walk(r.cssRules, [`@media ${r.conditionText}{`, "}"]); } };
     for (const s of doc.styleSheets) { if (s.ownerNode && s.ownerNode.dataset.my != null) continue; try { walk(s.cssRules, ["", ""]); } catch (e) {} } return out.join("\n"); }
   return { num, hsl, css, day, night, write, sub, COL, HAND, FSC };
 })();
