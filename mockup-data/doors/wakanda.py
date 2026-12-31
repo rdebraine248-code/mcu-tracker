@@ -163,10 +163,17 @@ def lab(s):
     # the far wall: tall windows in black frames, the blue of the mine behind them
     m = mine(0); xs = np.linspace(-1.62, 1.62, 5); [card(s, 'm', m[:, int(i * 60):int(i * 60) + 420] * 1.5, lambda u, v, a=a, b=b: (a + (b - a) * u, LZ + .02, F + .12 + 1.62 * v)) for i, (a, b) in enumerate(zip(xs[:-1], xs[1:]))]
     [(s.box('fr', x - .055, x + .055, LZ - .16, LZ + .06, F, LT, .010), s.box('strip', x - .006, x + .006, LZ - .166, LZ - .158, F + .62, F + 1.22, .001)) for x in xs]; s.box('fr', -1.7, 1.7, LZ - .10, LZ + .06, F, F + .14, .008); s.box('fr', -1.7, 1.7, LZ - .10, LZ + .06, LT - .42, LT - .34, .008); [s.box('rock', *sx(g, 1.62, LXX + .1), LZ - .1, LZ + .3, F, LT, .02) for g in GG]
-    # the ramp that winds down through the middle of it: white, lit along its edge
-    cx, cy, a = 0, 8.35, np.linspace(-.5, 2 * np.pi * 2.29, 340); zf = LT + .1 - (a + .5) / (2 * np.pi) * .92
-    def ribbon(k, r0, z0, r1, z1): p = np.c_[cx + r0 * np.sin(a), cy - r0 * np.cos(a), zf + z0]; q_ = np.c_[cx + r1 * np.sin(a), cy - r1 * np.cos(a), zf + z1]; n = len(a); i = np.arange(n - 1); s.add(k, np.r_[p, q_], np.r_[np.c_[i, i + 1, i + 1 + n], np.c_[i, i + 1 + n, i + n]])
-    for r0, z0, r1, z1, k_ in ((.46, 0, .80, 0, 'wht'), (.46, -.035, .80, -.035, 'wht'), (.80, -.035, .815, .13, 'wht'), (.815, .13, .800, .13, 'wht'), (.800, .13, .785, 0, 'wht'), (.46, -.035, .455, .12, 'wht'), (.455, .12, .470, .12, 'wht'), (.470, .12, .475, 0, 'wht'), (.786, .012, .790, .030, 'strip'), (.60, -.0365, .66, -.0365, 'soft_')): ribbon(k_, r0, z0, r1, z1)
+    # through the middle of it, floor to roof: the strand she's working on for her brother (the opening of Wakanda Forever). Balls of light, glossy: red up the two sides, big ones with small ones let into them; green where they pair
+    cx, cy, HR, rise, TOP_ = 0, 8.35, .325, .122, 1.06; nb = int((TOP_ - F - .02) / rise) + 1; pt = lambda t, R, z: np.stack([cx + R * np.cos(t), cy + R * np.sin(t), z], -1)
+    s.mat('dred', (.50, .016, .012), rough=.10, spec=.7, clear=1., emit=(.105, .0042, .0026)); s.mat('dgrn', (.022, .42, .130), rough=.10, spec=.7, clear=1., emit=(.0060, .095, .030)); i = np.arange(nb); th = .55 - i * 2 * np.pi / 10.; z = F + .03 + i * rise; R_, G2 = [], []
+    for off in (0., 2.42):   # not quite across from each other: one groove's wide and one's narrow
+        t = th + off; P = [(pt(t, HR, z), .086), (pt(t - .31, HR * .95, z + rise * .50), .070), (pt(t + .02, HR * 1.22, z + rise * .34), .042), (pt(t - .16, HR * .74, z + rise * .16), .050)]; [R_.append(np.c_[c, np.full(nb, r_)]) for c, r_ in P]
+    A, B = pt(th - .10, HR * .62, z + rise * .16), pt(th + 2.42 - .10, HR * .62, z + rise * .16); m = 4
+    for j in range(m): u = (j + .5) / m; q = A + (B - A) * u; q[:, 2] += (.009 if j % 2 else -.009); G2.append(np.c_[q, np.full(nb, .056 if j in (1, 2) else .048)])
+    [s.blobs(k_, X[:, :3], np.repeat(X[:, 3:], 3, 1), 18) for k_, X in (('dred', np.concatenate(R_)), ('dgrn', np.concatenate(G2)))]
+    for z0, g in ((F, 1), (TOP_ + .05, -1)): s.turn('wht', [(.48, z0), (.485, z0 + g * .026), (.495, z0 + g * .032), (.585, z0 + g * .032), (.60, z0 + g * .022), (.605, z0 - (g < 0) * -.03)], 96, UP, (cx, cy, 0)); s.turn('strip', [(.530, z0 + g * .0325), (.548, z0 + g * .0325)], 96, UP, (cx, cy, 0))
+    s.turn('wht', [(0, TOP_ + .05), (.50, TOP_ + .05), (.605, TOP_ + .08), (.60, TOP_ + .10), (.57, TOP_ + .115), (.24, TOP_ + .125)], 96, UP, (cx, cy, 0)); s.turn('fr', [(.24, TOP_ + .12), (.20, TOP_ + .15), (.17, TOP_ + .20), (.17, LT + .3)], 64, UP, (cx, cy, 0))
+    s.spot((-1.1, 6.7, .95), (0, 8.35, .3), (3.4, 3.4, 3.8), 44); s.spot((1.2, 7.0, .1), (0, 8.35, .1), (1.5, 1.5, 1.8), 50); s.spot((.9, 9.1, .9), (0, 8.35, .3), (1.6, 2.0, 3.4), 50)
     # the long glass along the left, and its counter; a second one, smaller, on the right
     def pane(x0, y0, x1, y1, z0, z1, sd, gain, lean=0.):
         im = hudim(math.hypot(x1 - x0, y1 - y0), z1 - z0, sd) * gain + np.array((.004, .020, .042), np.float32); card(s, 'h', im[::-1], lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * v), .86); d = np.array([x1 - x0, y1 - y0]); d = d / np.linalg.norm(d); [s.pipe('soft_', (x0, y0, z), (x1, y1, z), .006, 10) for z in (z1 + .004,)]; s.pipe('wht', (x0, y0, z0 - .008), (x1, y1, z0 - .008), .012, 12)
