@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Box vote</title>
+<meta name="claude:search" content="A two-part vote on the picture boxes of a watch-tracker app. Part one sets each Fantastic Four box as it was beside a new drawing of it: take one, or ask for another. Part two shows one character at a time in all six of the app's themes, each to keep or change, with notes. Deep red screening room look. Also called a design vote or a sign-off page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#7d1022;--deep:#4a0813;--deeper:#2c040b;--ink:#fff6f1;--soft:#f3c9c4;--line:#b04a58;--go:#ffe14d;--on:#2c040b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+[hidden]{display:none!important}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:10px;background:var(--deeper)}
+header h1{font-size:24px;flex:1}
+#count{font-size:15px;color:var(--soft);white-space:nowrap}
+.parts{display:grid;grid-template-columns:1fr 1fr;background:var(--deeper)}
+.parts button{padding:10px 12px 12px;min-height:60px;font-weight:600;line-height:1.25;color:var(--soft);border-bottom:4px solid transparent}
+.parts button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--go)}
+.parts small{display:block;font-size:14px;font-weight:400}
+#bar{height:4px;background:var(--deeper)}#bar i{display:block;height:100%;width:0;background:var(--go);transition:width .3s}
+.top{background:var(--bg);padding-top:12px;padding-bottom:12px;scroll-margin-top:0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.top div{flex:1 1 260px}
+.top h2{font-size:34px}.top p{margin:6px 0 0;color:var(--soft);max-width:64ch}
+.ask{height:48px;padding:0 20px;border:2px solid var(--ink);font-weight:600}
+.ask:disabled{opacity:.4;cursor:default}
+.ask[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+main{padding-top:14px;padding-bottom:26px;max-width:1320px;margin:0 auto}
+#set{display:grid;gap:18px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start}
+.o{display:grid;gap:10px;align-content:start}
+.o h3{font-size:22px;display:flex;align-items:baseline;gap:10px}
+.o h3 small{font:400 15px/1.3 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:0;color:var(--soft)}
+.shot{display:block;width:100%;background:#000;padding:0;outline:4px solid transparent;outline-offset:3px}
+.shot img{display:block;width:100%;height:auto}
+.o.yes .shot{outline-color:var(--go)}
+.o.no .shot{outline-color:var(--soft)}
+.o p{margin:0;color:var(--soft);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{height:52px;border:2px solid var(--ink);font-weight:600;font-size:17px;width:100%}
+.b[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+.b.c[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.more{display:grid;gap:14px;margin-top:22px;max-width:680px}.more .ask{justify-self:start}
+label{font-size:15px;color:var(--soft);display:block}
+textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font-size:16px;line-height:1.4;background:var(--deeper);border:2px solid var(--line);border-radius:0;resize:vertical;min-height:52px;color:var(--ink)}
+.say{font-size:14px;color:var(--soft);min-height:21px}.say.warn{color:var(--go)}
+nav{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;background:var(--deeper);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{height:58px;display:grid;place-items:center}
+nav button[disabled]{opacity:.25}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+nav span{text-align:center;line-height:1.25;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.all{background:var(--bg);padding-top:28px;padding-bottom:34px}.all h2{font-size:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips button{height:44px;padding:0 16px;border:2px solid var(--ink);font-size:16px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.it{display:block;align-self:start;text-align:left;width:100%}
+.it span{display:block;aspect-ratio:744/300;overflow:hidden;background:#000;border:3px solid transparent}
+.it img{display:block;width:100%;height:auto}
+.it.on span{border-color:var(--go)}
+.it b{display:block;font-size:15px;line-height:1.25;margin-top:7px;font-weight:600}
+.it em{display:block;font-style:normal;font-size:14px;line-height:1.3;color:var(--soft)}.it.done em{color:var(--go)}
+#none{margin:0}
+footer{background:var(--deep);padding-top:28px;padding-bottom:44px}footer h2{font-size:26px;margin-bottom:8px}
+@media(min-width:820px){.top h2{font-size:46px}.top{padding-top:26px;padding-bottom:22px}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="g"><h1>Box vote</h1><span id="count"></span></header>
+<div class="parts" role="group" aria-label="Which vote"><button data-p="ff" aria-pressed="true">Fantastic Four<small id="cff"></small></button><button data-p="all" aria-pressed="false">Every character<small id="call"></small></button></div>
+<div id="bar"><i></i></div>
+<div class="top g" id="top"><div><h2 id="name"></h2><p id="why"></p></div><button class="ask" id="whole" aria-pressed="false"></button></div>
+<main class="g"><div id="set"></div>
+ <div class="more"><button class="ask" id="neither" aria-pressed="false">Neither, draw another</button><div><label for="note" id="lnote"></label><textarea id="note" rows="2"></textarea></div><div class="say" id="saved" role="status"></div></div>
+</main>
+<nav aria-label="Boxes"><button data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="here"></span><button data-go="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<section class="all g"><h2 id="lt"></h2>
+ <div class="chips" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="open" aria-pressed="false">Not voted yet</button></div>
+ <div class="grid" id="list"></div><p id="none" hidden>Every one has a vote.</p>
+</section>
+<footer class="g"><h2>Anything else</h2><label for="extra">About all of them</label><textarea id="extra" rows="4"></textarea><button class="ask" id="copy" type="button" style="margin-top:12px">Copy all my votes</button><div class="say" id="saved2" role="status"></div></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{FF,ALL,TH,SZ}=JSON.parse($('#data').textContent),KEY='box-vote-1',L={ff:FF,all:ALL},FB=Object.fromEntries(FF.map(d=>[d.k,d]));
+let M={},part='ff',at={ff:0,all:0},filter='all',db=null,ready=false,tm=new Map();const dirty=new Set(),busy=new Set();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');M=s.M||{};(s.dirty||[]).forEach(k=>dirty.add(k));part=s.part==='all'?'all':'ff';for(const p in at)at[p]=Math.min(L[p].length-1,Math.max(0,(s.at||{})[p]|0))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({M,dirty:[...dirty,...busy],part,at}))}catch(e){}};
+const id=(p,d)=>p+'-'+d.k,get=k=>M[k]||{},cur=()=>L[part][at[part]];
+// the Fantastic Four picture in the second vote is the one picked in the first
+const ffpic=d=>{const f=FB[d.k];if(!f)return['ffold',''];const v=get('ff-'+d.k).v;return v==='new'?['ffnew','the new one, your pick']:v==='old'?['ffold','the old one, your pick']:v==='neither'?['ffold','you asked for a new one']:f.copy?['ffnew','the new one']:['ffold','the old one']};
+const need=d=>TH.filter(t=>!(t[0]==='ff'&&get('ff-'+d.k).v==='neither')),done=(p,d)=>{const m=get(id(p,d));return p==='ff'?!!m.v:need(d).every(t=>m[t[0]])};
+const word=(p,d)=>{const m=get(id(p,d));if(p==='ff')return{old:'Keep the old one',new:'Use the new one',neither:'Draw another'}[m.v]||'';const c=TH.filter(t=>m[t[0]]==='change').map(t=>t[1]),k=TH.filter(t=>m[t[0]]==='keep').map(t=>t[1]);if(!c.length&&!k.length)return'';if(!c.length&&k.length===TH.length)return'Keep all six';return[c.length?'Change '+c.join(', '):'',k.length?'Keep '+k.join(', '):''].filter(Boolean).join('. ')};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const img=(f,d,lazy)=>{const m=new Image(),s=SZ[f+'-'+d.k]||[744,300];m.width=s[0];m.height=s[1];if(lazy)m.loading='lazy';m.decoding='async';m.alt=d.n;src(m,f,d.k);return m},IM={},wait=new Set(),src=(m,f,k)=>{if(IM[f])m.src='data:image/webp;base64,'+IM[f][k];else wait.add([m,f,k])};
+window.gotPics=(f,o)=>{IM[f]=o;for(const w of [...wait])if(w[1]===f){wait.delete(w);if(w[0].isConnected||f==='ffnew'||f==='shield')src(...w)}};
+const btn=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+function put(k,ch){M[k]={...get(k),...ch};dirty.add(k);keep();push()}
+function later(k,f,v){const q=k+'/'+f;clearTimeout(tm.get(q)?.t);const go=()=>{tm.delete(q);if((get(k)[f]||'')!==v)put(k,{[f]:v})};tm.set(q,{t:setTimeout(go,700),go})}
+const flush=()=>{for(const x of [...tm.values()]){clearTimeout(x.t);x.go()}};
+let R=[];
+function show(i,scroll){flush();at[part]=Math.max(0,Math.min(L[part].length-1,i));const d=cur(),k=id(part,d),set=$('#set');R=[];
+ $('#name').textContent=d.n;$('#why').textContent=part==='ff'?d.why||'':'';$('#why').hidden=!$('#why').textContent;
+ if(part==='ff'){set.replaceChildren(...[['old','The old one',d.old],['new','The new one',d.new]].map(([v,t,c])=>{const o=el('section','o'),h=el('h3','',t),s=btn('','shot',()=>vote(v)),b=btn('','b',()=>vote(v));s.setAttribute('aria-label',t);s.append(img('ff'+v,d));o.append(h,s);if(c)o.append(el('p','',c));o.append(b);R.push({v,o,b});return o}));$('#whole').hidden=true;$('#neither').hidden=false;$('#lnote').textContent='Note, if you have one'}
+ else{set.replaceChildren(...TH.map(([t,n])=>{const o=el('section','o'),h=el('h3','',n),s=el('div','shot'),w=el('div','two'),a=btn('Keep','b',()=>mark(t,'keep')),c=btn('Change','b c',()=>mark(t,'change')),q=el('div'),l=el('label','','What should change'),x=el('textarea');let f=t,say='';if(t==='ff')[f,say]=ffpic(d);if(say)h.append(el('small','',say));s.append(img(f,d));x.id='n-'+t;l.htmlFor=x.id;x.rows=2;x.value=get(k)['n_'+t]||'';x.oninput=()=>later(k,'n_'+t,x.value);x.onblur=flush;q.append(l,x);w.append(a,c);o.append(h,s,w,q);R.push({t,o,a,c,q,x});return o}));$('#whole').hidden=false;$('#neither').hidden=true;$('#lnote').textContent=`Note about ${d.n} as a whole, if you have one`}
+ $('#note').value=get(k).note||'';$$('[data-go]').forEach(b=>b.disabled=at[part]+ +b.dataset.go<0||at[part]+ +b.dataset.go>=L[part].length);
+ const c=el('small','',`${at[part]+1} of ${L[part].length}`);$('#here').replaceChildren(d.n,c);keep();paint();if(scroll)$('#top').scrollIntoView({block:'start'});}
+function paint(){const d=cur(),m=get(id(part,d));if(part==='ff'){for(const r of R){const y=m.v===r.v;r.o.classList.toggle('yes',y);r.b.setAttribute('aria-pressed',y);r.b.textContent=r.v==='old'?(y?'Keeping the old one':'Keep the old one'):(y?'Using the new one':'Use the new one')}$('#neither').setAttribute('aria-pressed',m.v==='neither')}
+ else{for(const r of R){const v=m[r.t];r.o.classList.toggle('yes',v==='keep');r.o.classList.toggle('no',v==='change');r.a.setAttribute('aria-pressed',v==='keep');r.c.setAttribute('aria-pressed',v==='change');r.q.hidden=v!=='change'}const ch=TH.some(t=>m[t[0]]==='change');$('#whole').textContent=ch?'Keep the rest':'Keep all six';$('#whole').disabled=ch&&TH.every(t=>m[t[0]]);$('#whole').setAttribute('aria-pressed',TH.every(t=>m[t[0]]==='keep'))}
+ const n=p=>L[p].filter(d=>done(p,d)).length;$('#cff').textContent=`Old or new, ${n('ff')} of ${FF.length}`;$('#call').textContent=`All six themes, ${n('all')} of ${ALL.length}`;$('#count').textContent=`${n('ff')+n('all')} of ${FF.length+ALL.length} voted`;$('#bar i').style.width=n(part)/L[part].length*100+'%';
+ $$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===part));
+ $$('.it').forEach((b,i)=>{const x=L[part][i];b.classList.toggle('on',i===at[part]);b.classList.toggle('done',done(part,x));b.querySelector('em').textContent=word(part,x)||'Not voted yet';b.hidden=filter==='open'&&done(part,x)});$('#none').hidden=$$('.it').some(b=>!b.hidden)}
+function list(){$('#lt').textContent=part==='ff'?'Every box in this vote':'Every character';$('#list').replaceChildren(...L[part].map((d,i)=>{const b=btn('','it',()=>show(i,true)),s=el('span');s.append(img(part==='ff'?'ffnew':'shield',d,true));b.append(s,el('b','',d.n),el('em'));return b}))}
+const next=(k,ms)=>{const p=part,a=at[p];setTimeout(()=>{if(part!==p||at[p]!==a||tm.size||/TEXTAREA/.test(document.activeElement?.tagName||''))return;const f=x=>!done(p,x);let n=L[p].findIndex((x,i)=>i>a&&f(x));if(n<0)n=L[p].findIndex(f);if(n>=0)show(n,true)},ms)};
+function vote(v){flush();const k=id('ff',cur()),n=get(k).v===v?'':v;put(k,{v:n});paint();if(n==='neither')$('#note').focus();else if(n)next(k,700)}
+function mark(t,v){flush();const d=cur(),k=id('all',d),n=get(k)[t]===v?'':v;put(k,{[t]:n});paint();if(n==='change'){const r=R.find(r=>r.t===t);r.x.focus({preventScroll:true});r.o.scrollIntoView({block:'nearest'})}}
+$('#neither').onclick=()=>vote('neither');
+$('#whole').onclick=()=>{flush();const k=id('all',cur()),all=TH.every(t=>get(k)[t[0]]==='keep');put(k,Object.fromEntries(TH.filter(t=>get(k)[t[0]]!=='change').map(t=>[t[0],all?'':'keep'])));paint();if(!all)next(k,700)};
+const note=$('#note'),extra=$('#extra');note.oninput=()=>later(id(part,cur()),'note',note.value);note.onblur=flush;extra.value=get('_all').note||'';extra.oninput=()=>later('_all','note',extra.value);extra.onblur=flush;
+const say=(t,w)=>{for(const e of [$('#saved'),$('#saved2')]){e.textContent=t;e.className='say'+(w?' warn':'')}};
+const who=k=>{for(const p in L)for(const d of L[p])if(id(p,d)===k)return[p,d]};
+async function push(){if(!db||!ready){if(dirty.size)say(ready===null?'Kept on this phone only. Use Copy all my votes at the bottom and paste it in the chat.':'Saving',ready===null);return}
+ for(const k of [...dirty]){if(busy.has(k))continue;busy.add(k);dirty.delete(k);const w=who(k);say('Saving');try{await db.doc('votes/'+k).set({...get(k),name:w?w[1].n:'Anything else',says:w?word(...w):''});busy.delete(k);keep();if(dirty.has(k)){push();continue}if(!dirty.size)say('Saved')}catch(e){busy.delete(k);dirty.add(k);keep();say("Couldn't save just now. It's kept on this phone; I'll try again.",true);clearTimeout(push.t);push.t=setTimeout(push,6000)}}}
+(async()=>{const off=setTimeout(()=>{if(!db){ready=null;push()}},12000);try{db=await claude.use('db')}catch(e){}clearTimeout(off);if(!db){ready=null;push();return}ready=false;
+ db.collection('votes').onSnapshot(s=>{let re=false;for(const x of s.docs){const k=x.id,{name,says,...o}=x.data();if(dirty.has(k)){if(!ready)M[k]={...o,...get(k)};continue}if(busy.has(k))continue;if(JSON.stringify(M[k])!==JSON.stringify(o)){M[k]=o;re=true}if(k==='_all'&&document.activeElement!==extra)extra.value=o.note||''}ready=true;keep();if(re&&!tm.size&&document.activeElement?.tagName!=='TEXTAREA')show(at[part]);else paint();push()},()=>{ready=null;push()})})();
+$('#copy').onclick=async()=>{flush();const O=[];for(const p in L){const Q=L[p].filter(d=>word(p,d)||get(id(p,d)).note);if(Q.length)O.push(p==='ff'?'FANTASTIC FOUR, OLD OR NEW':'EVERY CHARACTER',...Q.map(d=>{const m=get(id(p,d)),n=p==='all'?TH.filter(t=>m[t[0]]==='change'&&m['n_'+t[0]]).map(t=>`${t[1]}: ${m['n_'+t[0]]}`):[];return[`${d.n}: ${word(p,d)}`,...n,m.note||''].filter(Boolean).join('. ')}),'')}if(get('_all').note)O.push('Anything else: '+get('_all').note);const t=O.join('\n').trim()||'No votes yet.';try{await navigator.clipboard.writeText(t);say('Copied')}catch(e){extra.value+=(extra.value?'\n\n':'')+t;extra.select();say('Select the text above to copy it.')}};
+$$('[data-go]').forEach(b=>b.onclick=()=>show(at[part]+ +b.dataset.go,true));$$('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint()});
+$$('[data-p]').forEach(b=>b.onclick=()=>{if(part===b.dataset.p)return;flush();part=b.dataset.p;list();show(at[part])});
+onkeydown=e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')show(at[part]+1,true);else if(e.key==='ArrowLeft')show(at[part]-1,true)};
+addEventListener('pagehide',flush);list();show(at[part]);
+}</script><script src="ffold.js" async></script><script src="ffnew.js" async></script><script src="shield.js" async></script><script src="hydra.js" async></script><script src="mystic.js" async></script><script src="wakanda.js" async></script><script src="tva.js" async></script></body></html>

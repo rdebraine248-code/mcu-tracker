@@ -55,20 +55,32 @@ def avengers(s):   # their jet, from above
     for P in F: s.shut(P, .0); s.path(P, 1.5, 0, True); s.seg([P[0] * .5 + P[3] * .5], [P[1] * .5 + P[2] * .5], .6)
     for g in (-.17, .17): t = np.linspace(0, TAU, 40); s.path(np.stack([g + .09 * np.cos(t), .05 + .08 * np.sin(t), np.full(40, -1.14)], 1), 1.4)
     for i in range(26): y0 = s.r.uniform(-1.1, 1.1); x0 = s.r.uniform(-1.9, 1.9); L = s.r.uniform(.4, 1.6); s.seg([(x0, y0, -1.4)], [(x0, y0, -1.4 - L)], .28)
-def ironman(s):   # what he keeps in his chest, taken apart
-    s.cam(-34, 16, 0, (.02, -.04, 6), 890, (CX, CY)); a = np.linspace(0, TAU, 220); C = lambda q, z: np.stack([q * np.cos(a), q * np.sin(a), np.full(220, z)], 1); P = lambda q, t, z: np.stack([q * np.cos(t), q * np.sin(t), np.full(np.shape(t), z)], -1)
-    for q, z, k in ((1.24, -.55, 1.1), (1.24, -.72, .7), (1.10, -.55, .8), (.30, -.55, .5)): s.path(C(q, z), k)
-    for i in range(60): t = i * TAU / 60; s.seg([P(1.24, t, -.55), P(1.10, t, -.55)], [P(1.24, t, -.72), P(1.24, t, -.55)], .28)
-    for i in range(10):   # the coils, wound
-        t0 = i * TAU / 10 + .10; t1 = (i + 1) * TAU / 10 - .10
-        for z in (-.13, .13): t = np.linspace(t0, t1, 14); [s.path(P(q, t, z), 1.) for q in (.72, 1.06)]
-        for u in np.linspace(t0, t1, 16): e = P(np.array([.72, 1.06, 1.06, .72]), np.full(4, u), 0); e[:, 2] = (-.13, -.13, .13, .13); s.path(e, .62, 0, True)
-    for z in (-.05, .05): s.path(C(.70, z), .6); s.path(C(1.10, z), .7)
-    for q, z, k in ((.52, .62, 1.5), (.46, .62, .7), (.30, .62, 1.4), (.24, .62, .6), (.52, .50, .6)): s.path(C(q, z), k)
-    for i in range(3): t = np.radians(90 + i * 120); u = np.radians(90 + (i + 1) * 120); s.seg([P(.46, t, .62)], [P(.46, u, .62)], 1.2); s.seg([P(.36, t, .62)], [P(.36, u, .62)], .8)
-    q = np.sqrt(s.r.random(5000)) * .28; t = s.r.random(5000) * TAU; s.pts(np.stack([q * np.cos(t), q * np.sin(t), np.full(5000, .62)], 1), .8)
-    for i in range(5): t = i * TAU / 5 + .3; s.seg([P(1.16, t, -.55)], [P(1.16, t, .13)], .45, 0, (5, 6)); s.seg([P(.50, t, -.13)], [P(.50, t, .62)], .45, 0, (5, 6))
-    c = s.pr([P(.52, .6, .62)])[0][0]; s.ring(c, 5, 1., 1, n=24); s.seg2([c + (4, -4), c + (34, -40)], [c + (34, -40), c + (96, -40)], .8, 1)
+def ironman(s):   # what he keeps in his chest, taken apart along its own axis: the case, the coils, the core, each one whole and clear of the next (owner, 31 December 2026: "If the components are going to be separated, they need to be separated cleanly")
+    s.cam(-61, 8, 0, (.10, -.02, 9.4), 1200, (CX - 40, H * .47)); n = 220; a = np.linspace(0, TAU, n); C = lambda q, z: np.stack([q * np.cos(a), q * np.sin(a), np.full(n, z)], 1); P = lambda q, t, z: np.stack([q * np.cos(t), q * np.sin(t), np.full(np.shape(t), z)], -1); Z0, Z1, Z2 = -2.12, .02, 1.42
+    def drum(q, z0, z1, k, lines, kl):   # a short wall: solid, so what's behind it is hidden, its two rims bright
+        for z in np.linspace(z0, z1, 7): s.shut(C(q, z), .0)
+        s.path(C(q, z0), k * .5); s.seg(*(P(q, np.arange(lines) * TAU / lines, z) for z in (z0, z1)), kl); s.shut(C(q, z1), .0); s.path(C(q, z1), k)
+    axis = lambda a0, b0: s.seg([(0, 0, a0)], [(0, 0, b0)], .9, 0, (9, 7))
+    # the case
+    drum(1.24, Z0 - .20, Z0, 1.7, 90, .34); [s.path(C(q, Z0), k) for q, k in ((1.17, .6), (.98, 1.1), (.94, .5), (.34, 1.), (.30, .5))]; s.seg(P(.34, np.arange(10) * TAU / 10, Z0), P(.94, np.arange(10) * TAU / 10, Z0), .9)
+    for i in range(10): c = P(1.075, (i + .5) * TAU / 10, Z0); s.path(np.stack([c[0] + .042 * np.cos(a), c[1] + .042 * np.sin(a), np.full(n, Z0)], 1), .7)
+    axis(Z0, Z1 - .16)
+    # the coils, wound round their ring
+    for q in (1.02, .74):
+        for z in (Z1 - .10, Z1 + .10): s.path(C(q, z), .55)
+    for i in range(10):
+        t0, t1 = i * TAU / 10 + .085, (i + 1) * TAU / 10 - .085; L = np.linspace(t0, t1, 16); E = [np.stack([P(q, np.array(u), z) for q, z in ((.66, Z1 - .17), (1.12, Z1 - .17), (1.12, Z1 + .17), (.66, Z1 + .17))]) for u in L]
+        s.shut(np.vstack([P(1.12, L, Z1 - .17), P(1.12, L[::-1], Z1 + .17)]), .0); s.shut(np.vstack([P(.66, L, Z1 + .17), P(1.12, L[::-1], Z1 + .17)]), .0)
+        for e in E: s.path(e[1:], .85)
+        for q in (.66, 1.12): s.path(P(q, L, Z1 + .17), 1.7)
+        for e in (E[0], E[-1]): s.path(e[1:], 1.5)
+        s.path(P(1.12, L, Z1 - .17), .7)
+    axis(Z1 + .02, Z2 - .10)
+    # the core
+    drum(.86, Z2 - .10, Z2, 2.0, 60, .40); [s.path(C(q, Z2), k) for q, k in ((.80, .7), (.74, 1.2))]; T = [np.radians(-90 + i * 120) for i in range(4)]; tri = lambda q, z: P(q, np.array(T), z)
+    for q, k in ((.70, 1.9), (.60, .8), (.36, 1.4)): s.path(tri(q, Z2), k)
+    s.seg(tri(.36, Z2)[:3], tri(.60, Z2)[:3], .9)
+    u = np.sort(s.r.random((9000, 2)), 1); w = np.stack([u[:, 0], u[:, 1] - u[:, 0], 1 - u[:, 1]], 1); s.pts(w @ tri(.36, Z2)[:3], .75); axis(Z2 + .02, Z2 + .52)
 def cap(s):   # where the shield went, wall to wall, and where it is now
     s.cam(-18, 9, 0, (.1, -.2, 6), 900, (CX, CY), (3.5, 13)); V = [(-2.6, .9, -5.6), (1.9, 1.35, -4.4), (-1.75, -.55, -2.6), (2.05, .55, -1.2), (.05, .06, 1.35)]
     for x in (-3.2, 2.2): [s.seg([(x, -1.5, z)], [(x, 2.2, z)], .5) for z in np.arange(-7, 1.6, .8)]; [s.seg([(x, y, -7)], [(x, y, 1.6)], .42) for y in np.arange(-1.5, 2.3, .74)]

@@ -133,3 +133,5 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **The app's faint mark (`.pwm`) stays in an opened box**, unseen, over the theme's picture: Doctor Strange's seal and Werewolf by Night listen for a finger on it. `display:none` kills both without a word.
 - `node themes/name-lines.js HTML` lists every box whose name takes three lines or runs under Close, at 360 and 412.
 - Play every hidden animation in the theme with `tools/rec.js` on its own clock, not by jumping through it: a jump makes a drag or a double tap miss.
+- **Put every new box beside the same box in every other theme before showing it** (`mockup-data/boxvote/shot.js`). The same idea twice is fine; the same picture in another color gets redrawn. Asked to fix one, fix the ones with that fault and leave the rest alone.
+- **Parts that come apart come apart cleanly**: no rings overlapping, no line or dot that leads nowhere.
