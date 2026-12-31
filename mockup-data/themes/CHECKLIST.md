@@ -135,3 +135,13 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Play every hidden animation in the theme with `tools/rec.js` on its own clock, not by jumping through it: a jump makes a drag or a double tap miss.
 - **Put every new box beside the same box in every other theme before showing it** (`mockup-data/boxvote/shot.js`). The same idea twice is fine; the same picture in another color gets redrawn. Asked to fix one, fix the ones with that fault and leave the rest alone.
 - **Parts that come apart come apart cleanly**: no rings overlapping, no line or dot that leads nowhere.
+
+## From the votes and HYDRA's satellite (31 December 2026)
+- **A set of boxes needs a reason to exist, said in one sentence.** Mystic: spells being cast. TVA: posters of variants. Wakanda: woven cloth. Fantastic Four: something being measured on a screen. HYDRA: the satellite has found them. If the sentence isn't there, nice pictures still get turned down ("Hydra doesn't have a reason. What's the story being told with these boxes?").
+- **One set, one camera.** Same height, same tilt, same side, the ring at the same spot ("Some are facing top left, some are facing bottom left. I don't really like the variety").
+- **No words in a box's picture** ("Don't love the use of words").
+- **A place has to be the real one. Never from memory** ("Stop drawing from memory. Always goddamn look up references."). First the film's own frames: `python3 -I refs/wiki.py DIR NAME 16 "Page title" "?file name search"` saves stills from the MCU wiki, `refs/refsheet.py` lays them out. Build from the frame people remember. Then `refs/versus.py` puts the picture beside the frames, and whatever doesn't match is fixed **before** anyone sees it. An image search gives posters and junk, and photos of the filming location show the street, not the shot.
+- **A theme's edges are the theme's colors.** The default box's colored stripes don't come along.
+- Look at every box at 412, 360 and sideways in one sheet (`vshotw.js`-style: closed boxes, all watched): names clear of the bright part, marks whole. A picture that's `cover` in a narrower box is cut on one side: say which side in the CSS.
+- **Open boxes nobody has opened yet** (`node meet.js HTML OUT THEME`): the page opens before the name is known, and its picture comes in with the name. HYDRA, Wakanda, TVA and Fantastic Four all left it out until the box was opened a second time.
+- A character's first line (`.blline`) must land on empty page sideways too, and only once.
