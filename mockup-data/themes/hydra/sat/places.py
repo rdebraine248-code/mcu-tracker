@@ -4,6 +4,9 @@ P = {}; place = lambda f: P.setdefault(f.__name__, f)
 def Rz(a): c, q = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[c, -q, 0], [q, c, 0], [0, 0, 1.]])
 arc = lambda cx, cy, r, a, b, n=24: [(cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))) for t in np.linspace(a, b, n)]
 def bez(*p, n=20): p = np.array(p, float); t = np.linspace(0, 1, n)[:, None]; return ((1 - t) ** 3 * p[0] + 3 * t * (1 - t) ** 2 * p[1] + 3 * t * t * (1 - t) * p[2] + t ** 3 * p[3]).tolist()
+def loft(s, k, R, cap=True):   # closed outlines joined one to the next (each the same number of points)
+    R = np.asarray(R, float); m, n = R.shape[:2]; i = (np.arange(m - 1)[:, None] * n + np.arange(n)); j = np.roll(np.arange(m * n).reshape(m, n), -1, 1)[:-1]; s.m[k].add(R.reshape(-1, 3), np.concatenate([np.stack([i, j, j + n], 2).reshape(-1, 3), np.stack([i, j + n, i + n], 2).reshape(-1, 3)]))
+    if cap: [s.m[k].add(np.vstack([R[e], R[e].mean(0)]), [[a, (a + 1) % n, n] for a in range(n)]) for e in (0, -1)]
 
 MET = {'1090825'}   # not built yet when this was filmed
 def tower(s, at=(0, 0), turn=0, k=1.):

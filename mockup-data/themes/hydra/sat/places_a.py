@@ -2,9 +2,6 @@
 import sat, places; from sat import *; from places import *
 P = places.P; P.clear(); run = places.run; bez, arc, Rz, noise2 = places.bez, places.arc, places.Rz, sat.noise2
 
-def loft(s, k, R, cap=True):   # closed outlines joined one to the next (each the same number of points)
-    R = np.asarray(R, float); m, n = R.shape[:2]; i = (np.arange(m - 1)[:, None] * n + np.arange(n)); j = np.roll(np.arange(m * n).reshape(m, n), -1, 1)[:-1]; s.m[k].add(R.reshape(-1, 3), np.concatenate([np.stack([i, j, j + n], 2).reshape(-1, 3), np.stack([i, j + n, i + n], 2).reshape(-1, 3)]))
-    if cap: [s.m[k].add(np.vstack([R[e], R[e].mean(0)]), [[a, (a + 1) % n, n] for a in range(n)]) for e in (0, -1)]
 def gable(s, w, d, h, rh, wall='wood', roof='tin', over=.6, t=.22):   # a house with its ridge along y
     s.side(wall, [(-w / 2, 0), (w / 2, 0), (w / 2, h), (0, h + rh), (-w / 2, h)], -d / 2, d / 2); k = rh / (w / 2)
     for q in (-1, 1): s.side(roof, [(0, h + rh + .02), (q * (w / 2 + over), h - over * k + .02), (q * (w / 2 + over), h - over * k + t), (0, h + rh + t)], -d / 2 - over, d / 2 + over)
@@ -147,8 +144,8 @@ def carrier(q):
 
 @place
 def antman(q):
-    # Pym's lab, full size on an empty lot in San Francisco: the fins, the wheels it rolls on, and the suitcase handle standing out of its roof
-    s = Scene(); common(s); s.mat_('street', .13); s.mat_('walk', .40); s.mat_('line', .66); s.mat_('conc', .80); s.mat_('fin', .92); s.mat_('dark', .07, spec=.12); s.mat_('steel', .80, spec=.16, smooth=True); s.mat_('roof', .36); s.mat_('lot', .24); r = rnd(82)
+    # Pym's lab, full size on an empty lot in San Francisco: the fins, the wheels it rolls on, and the suitcase handle folded down on its roof
+    s = Scene(); common(s); s.mat_('street', .13); s.mat_('walk', .40); s.mat_('line', .66); s.mat_('conc', .80); s.mat_('fin', .92); s.mat_('grip', .74, spec=.22, smooth=False); s.mat_('dark', .07, spec=.12); s.mat_('steel', .80, spec=.16, smooth=True); s.mat_('roof', .36); s.mat_('lot', .24); r = rnd(82)
     for i, (l, f, p_, b, t) in enumerate(((.10, .5, .36, .36, .46), (.12, .5, .28, .30, .30), (.14, .5, .44, .42, .58), (.10, .5, .20, .50, .38))): R, E = windows(140 + i, l, f, .06, p_, b, t, (.2, .8)); s.mat_(f'wall{i}', tex=R, etex=E)
     with moved(s, Rz(16), (0, 0, 0)):
         s.m['street'].quad((-500, -500, -.2), (500, -500, -.2), (500, 700, -.2), (-500, 700, -.2)); bw, bd, st = 78, 58, 15
@@ -164,17 +161,21 @@ def antman(q):
                     x += w
         for i in range(-3, 4): xx = i * (bw + st) + (bw + st) / 2; [s.box('line', xx, y, -.19, .2, 3, .03) for y in np.arange(-150, 380, 7)]
         for j in range(-2, 6): yy = j * (bd + st) + (bd + st) / 2; [s.box('line', x, yy, -.19, 3, .2, .03) for x in np.arange(-300, 300, 7)]
-        s.box('lot', 0, 0, .1, bw - 3, bd - 3, .1); w, d, h0, H = 44., 24., 3.4, 33.
-        [s.tube('dark', [(x, y - 1.6, 2.0), (x, y + 1.6, 2.0)], 2.1, 28) or s.tube('steel', [(x, y - 1.75, 2.0), (x, y + 1.75, 2.0)], .9, 18) for x in (-17, 17) for y in (-9.6, 9.6)]; s.box('dark', 0, 0, 1.6, w - 6, d - 8, 2.2)
+        s.box('lot', 0, 0, .1, bw - 3, bd - 3, .1); w, d, h0, H = 44., 36., 3.4, 29.
+        [s.tube('dark', [(x, y - 1.6, 2.0), (x, y + 1.6, 2.0)], 2.1, 28) or s.tube('steel', [(x, y - 1.75, 2.0), (x, y + 1.75, 2.0)], .9, 18) for x in (-17, 17) for y in (-15.4, 15.4)]; s.box('dark', 0, 0, 1.6, w - 6, d - 8, 2.2)
         s.box('conc', 0, 0, h0, w, d, 4.6); [s.box('dark', x, -d / 2 - .02, h0 + .5, 5.6, .16, 3.0) for x in np.linspace(-18, 18, 6)]; s.box('dark', 0, 0, h0 + 4.6, w - 1.4, d - 1.4, H - h0 - 6.2); s.box('conc', 0, 0, H - 1.8, w, d, 1.8); s.box('roof', 0, 0, H, w - 1.2, d - 1.2, .06); [s.box('conc', 0, 0, z, w - .7, d - .7, .55) for z in np.arange(h0 + 8.4, H - 3, 3.6)]
         for x in np.linspace(-w / 2 + .3, w / 2 - .3, 29): [s.box('fin', x, y, h0 + 4.6, .34, 1.0, H - h0 - 6.2) for y in (-d / 2, d / 2)]
-        for y in np.linspace(-d / 2 + .3, d / 2 - .3, 16): [s.box('fin', x, y, h0 + 4.6, 1.0, .34, H - h0 - 6.2) for x in (-w / 2, w / 2)]
-        for x in (-8.6, 8.6): s.tube('steel', [(x, 0, H), (x, 0, H + 11)], 1.05, 20); s.tube('steel', [(x, 0, H + 10), (x, 0, H + 21)], .78, 20); s.box('dark', x, 0, H, 4.4, 4.4, 1.0)   # the handle, pulled up
-        s.tube('conc', [(-10.4, 0, H + 21.4), (10.4, 0, H + 21.4)], 1.9, 24); [s.tube('steel', [(q_ * 10.4, 0, H + 21.4), (q_ * 11.2, 0, H + 21.4)], 1.9, 24) for q_ in (-1, 1)]; s.box('steel', 0, 0, H + 21.0, 3.0, 3.8, .9)
-        [s.box('kit', x, y, H, 3, 2.4, 1.6) for x, y in ((-16, 5), (-14, -6), (15, 6), (17, -5))]
+        for y in np.linspace(-d / 2 + .3, d / 2 - .3, 24): [s.box('fin', x, y, h0 + 4.6, 1.0, .34, H - h0 - 6.2) for x in (-w / 2, w / 2)]
+        [s.box('conc', x, y, H, a, b, 1.5) for x, y, a, b in ((0, -d / 2 + .35, w, .7), (0, d / 2 - .35, w, .7), (-w / 2 + .35, 0, .7, d), (w / 2 - .35, 0, .7, d))]; s.box('dark', 0, -d / 2 + 1.1, H, w - 1.6, .7, .3)   # the roof inside its raised edge, as it is when it's a building
+        hb = [(x, -d / 2 + 6.4, H + z) for x, z in ((-16.4, .1), (-16.2, 1.7), (-15.2, 3.1), (-13.4, 3.7), (12.0, 3.7), (13.8, 3.1), (14.8, 1.7), (15.0, .1))]; loft(s, 'grip', [[(x, y + b, z + c) for b, c in ((-2.2, -.7), (-2.2, .7), (-1.4, 1.4), (1.4, 1.4), (2.2, .7), (2.2, -.7))] for x, y, z in hb]); s.box('dark', -.7, -d / 2 + 6.4, H, 34, 6.2, .22)   # the handle, folded down flat along the front
+        s.box('conc', -14.5, 10.6, H, 10, 8, 4.2); s.box('roof', -14.5, 10.6, H + 4.2, 9, 7, .12); s.box('conc', 2, 8.6, H, 14, 9, 3.6); s.box('roof', 2, 8.6, H + 3.6, 13, 8, .12); s.box('dark', 4.4, 8.6, H + 3.7, 3.6, 2.6, .6); [s.tube('kit', [(x, 1.8, H), (x, 1.8, H + 2.1)], .95, 14) for x in (-3.4, -.8, 1.8)]
+        for x, y in ((14.6, -3.6), (18.2, -3.6), (14.6, 0), (18.2, 0)): s.box('kit', x, y, H + .8, 3.1, 3.1, 1.0); s.tube('dark', [(x, y, H + 1.8), (x, y, H + 2.05)], 1.2, 18); [s.tube('steel', [(x + a, y + b, H), (x + a, y + b, H + .9)], .11, 4) for a in (-1.4, 1.4) for b in (-1.4, 1.4)]
+        for x, y, g in ((13.0, 12.6, 60), (18.4, 9.0, 20)):   # two dishes and the mast
+            s.tube('steel', [(x, y, H), (x, y, H + 2.4)], .26, 6); n = np.array([math.cos(math.radians(g - 100)) * .7, math.sin(math.radians(g - 100)) * .7, .72]); n /= np.linalg.norm(n); e1 = np.cross(n, [0, 0, 1.]); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1); c = np.array([x, y, H + 3.1]); an = np.linspace(0, 2 * np.pi, 26, endpoint=False); loft(s, 'fin', [[c + n * (.75 * f * f - .3) + (e1 * math.cos(b) + e2 * math.sin(b)) * 2.6 * f for b in an] for f in (.05, .4, .7, 1.)], cap=False); s.tube('steel', [c - n * .3, c + n * 1.8], .1, 5)
+        s.tube('steel', [(-6.6, 13.6, H), (-6.6, 13.6, H + 9.5)], [.26, .1], 6); [s.tube('steel', [(-6.6 + a, 13.6 + b, H), (-6.6, 13.6, H + 5)], .07, 4) for a, b in ((-2, -1.4), (2, -1.4), (0, 2))]
         for i in range(60): v = r.random() < .5; k = int(r.integers(-2, 3)); u = r.uniform(-140, 140); off = 3.4 * (1 if r.random() < .5 else -1); car(s, *((k * (bw + st) + (bw + st) / 2 + off, u) if v else (u, k * (bd + st) + (bd + st) / 2 + off)), -.2, 90 if v else 0, r, True)
         for x, y in ((-34, -26), (-22, -26.5), (30, -26), (35, 12), (-35, 14), (-34, 25)): tree(s, 'leaf2', x, y, .1, 2.4, 6.5, r)
-    lit, hot, z = s.shoot((0, 0, 38), 372, spp=24 if q else 160, key=4.4, sky=.32, scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, 1.15, .8, (460, 420), .03)))
+    lit, hot, z = s.shoot((*(Rz(16) @ np.array([0, 5., 0]))[:2], 29), 398, spp=24 if q else 160, key=4.4, sky=.32, scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, 1.15, .8, (460, 420), .03)))
 
 def iso(s, k, f, lo, hi, n=150):   # a solid given by how far each spot is from its skin
     from skimage.measure import marching_cubes
@@ -267,9 +268,9 @@ def spidey(q):
 def wanda(q):
     # Westview inside the Hex: six walls of light, the picture's own lines running round them, the town going about its evening
     s = Scene(); common(s); s.mat_('land', .20, smooth=True); s.mat_('out', .13, smooth=True); s.mat_('road', .15); s.mat_('walk', .46); s.mat_('white', .82); s.mat_('wood', .56); s.mat_('tin', .44); s.mat_('slate', .30); s.mat_('brick', .40); s.mat_('lit', .9, emit=2.4); s.mat_('wall', 1, emit=1.5); s.mat_('wall2', 1, emit=.42); s.mat_('base', 1, emit=3.0); s.mat_('tent', .66); r = rnd(121); n1 = noise2(221); R0 = 172.; hexa = lambda k=1.: np.array([(R0 * k * math.cos(math.radians(24 + 60 * i)), R0 * k * math.sin(math.radians(24 + 60 * i))) for i in range(6)]); HX = sg.Polygon(hexa())
-    s.m['out'].quad((-900, -900, -.5), (900, -900, -.5), (900, 1400, -.5), (-900, 1400, -.5)); s.poly('land', HX, -.5, 0)
+    s.m['out'].quad((-1600, -1400, -.5), (1600, -1400, -.5), (1600, 2600, -.5), (-1600, 2600, -.5)); s.poly('land', HX, -.5, 0)
     T = lambda u, v: uv(u, v); bx = lambda k, u, v, z, w, d, h, a=0: s.box(k, *T(u, v), z, w, d, h, 24 + a); inn = HX.buffer(-7); roads = [((-190, 0), (190, 0)), ((0, -190), (0, 190)), ((-190, 62), (190, 62)), ((-190, -60), (190, -60)), ((-74, -170), (-74, 170)), ((74, -170), (74, 170))]; RD = so.unary_union([sg.LineString([T(*a), T(*b)]).buffer(4.2) for a, b in roads]).intersection(HX); s.poly('walk', RD.buffer(1.7).intersection(HX), 0, .16); s.poly('road', RD, .0, .22)
-    s.poly('road', sg.LineString([T(150, 0), T(620, 26)]).buffer(4.4), -.5, .05); [bx('walk', u, 0, .22, 2.6, .24, .03) for u in np.arange(-160, 162, 6) if abs(u) > 5]; [bx('walk', 0, v, .22, .24, 2.6, .03) for v in np.arange(-140, 142, 6) if abs(v) > 5]
+    OUT = so.unary_union([sg.LineString([T(*c) for c in L]) for L in (((150, 0), (620, 26)), ((-150, 0), (-330, -30), (-620, -120)), ((0, -150), (10, -260), (-40, -420)), ((205, 14), (300, -120), (360, -330)), ((0, 150), (-20, 300), (60, 700)))]).difference(HX.buffer(1)); s.poly('road', OUT.buffer(4.4), -.5, .05); s.poly('walk', OUT.buffer(.35), .05, .1); [bx('walk', u, 0, .22, 2.6, .24, .03) for u in np.arange(-160, 162, 6) if abs(u) > 5]; [bx('walk', 0, v, .22, .24, 2.6, .03) for v in np.arange(-140, 142, 6) if abs(v) > 5]
     def house(u, v, a, k=1., st=2):
         x, y = T(u, v)
         with at(s, x, y, 0, 24 + a, k):
@@ -277,7 +278,7 @@ def wanda(q):
     for v0, a in ((-14.5, 180), (-45, 0), (77, 0), (47, 180), (15.5, 0), (-75.5, 180)):
         for u in np.arange(-138, 150, 18.5):
             if abs(abs(u) - 74) < 13.5 or abs(u) < 14 or not inn.buffer(-6).contains(sg.Point(*T(u, v0))) or (abs(u) < 66 and 0 < v0 < 60 ): continue
-            mine = v0 == -14.5 and abs(u - 28.5) < 1; house(u + (0 if mine else r.uniform(-1, 1)), v0, 0 if mine else a, 1.2 if mine else r.uniform(.94, 1.06), 2 if mine else 1 if r.random() < .3 else 2)
+            mine = v0 == 77 and abs(u - 28.5) < 1; house(u + (0 if mine else r.uniform(-1, 1)), v0, 0 if mine else a, 1.2 if mine else r.uniform(.94, 1.06), 2 if mine else 1 if r.random() < .3 else 2)
     # the square, its bandstand, the shops and the picture house round it
     sq = sg.box(8, 9, 66, 55); s.poly('walk', sa.translate(sa.rotate(sa.translate(sq, 0, 0), 24, origin=(0, 0)), 0, 0), .05, .2); s.poly('land', sa.rotate(sg.box(11, 12, 63, 52).buffer(-1), 24, origin=(0, 0)), .1, .3); [s.poly('walk', sa.rotate(sg.LineString(L).buffer(1.2), 24, origin=(0, 0)), .1, .36) for L in (((11, 12), (63, 52)), ((63, 12), (11, 52)))]; x, y = T(37, 32); s.lathe('white', [(6, 0), (6, 1.1), (0, 1.1)], x, y, .2, 8); [s.tube('white', [(x + 5.3 * math.cos(g), y + 5.3 * math.sin(g), 1.2), (x + 5.3 * math.cos(g), y + 5.3 * math.sin(g), 5)], .22, 6) for g in np.linspace(0, 6.283, 8, False)]; s.lathe('tin', [(6.7, 5), (6.7, 5.3), (1.4, 8), (1.2, 9.2), (0, 10.4)], x, y, 0, 8); s.lamp(x, y, 4, 160)
     for u, w, h in ((-60, 14, 8), (-45, 14, 10), (-29, 16, 9), (-13, 13, 12)): bx('brick' if u % 2 else 'white', u, 22, 0, w, 15, h); bx('tin', u, 22, h, w - .8, 14, .15); bx('walk', u, 22, h, w, 15, .0); bx('lit', u, 14.2, .8, w - 2, .3, 2.0); bx('white', u, 13.4, 3.2, w - 1, 2.0, .3)
@@ -288,14 +289,14 @@ def wanda(q):
         tree(s, 'leaf' if r.random() < .5 else 'leaf2', *T(u, v), 0, r.uniform(1.8, 3.2), r.uniform(5, 9), r)
     for i in range(26): h = r.random() < .5; k = r.choice([0, 62, -60]) if h else r.choice([0, -74, 74]); t = r.uniform(-130, 130); u, v = (t, k + 2 * (1 if i % 2 else -1)) if h else (k + 2 * (1 if i % 2 else -1), t); inn.contains(sg.Point(*T(u, v))) and car(s, *T(u, v), .2, 24 + (0 if h else 90), r, True)
     P = hexa(); L_ = np.vstack([P, P[:1]])   # the wall
-    s.tube('base', [(*c, .6) for c in np.vstack([P, P[:1]])], .7, 5, cap=False); [s.tube('base', [(*c, 0), (*c, 67)], .5, 5) for c in P]; [s.lamp(*(P[k] + (P[(k + 1) % 6] - P[k]) * t) * 1.04, 10, 900) for k in range(6) for t in (.2, .5, .8)]
+    s.tube('base', [(*c, .6) for c in np.vstack([P, P[:1]])], .7, 5, cap=False); [s.tube('base', [(*c, 0), (*c, 82)], .5, 5) for c in P]; [s.lamp(*(P[k] + (P[(k + 1) % 6] - P[k]) * t) * 1.04, 10, 900) for k in range(6) for t in (.2, .5, .8)]
     for u, v, w, d, h, a in ((236, 34, 22, 12, 6, 0), (236, 54, 22, 12, 6, 0), (262, 40, 14, 14, 5, 0), (240, -14, 26, 10, 5, 4), (276, -20, 12, 9, 4, 4)): bx('tent', u, v, -.4, w, d, h, a)   # the ones outside, looking in
     [car(s, *T(r.uniform(205, 300), r.uniform(-40, 74)), -.4, r.uniform(0, 360), r) for _ in range(16)]; [(s.tube('iron', [(*T(u, v), 0), (*T(u, v), 11)], .2, 5), s.box('base', *T(u, v), 11, 2, .6, .5), s.lamp(*T(u, v), 10, 700)) for u, v in ((214, 20), (214, -24), (256, 8))]
-    for i in range(1500):
-        u, v = r.uniform(-420, 520), r.uniform(-260, 560); g = sg.Point(*T(u, v))
-        if HX.distance(g) < 16 or (u > 195 and -52 < v < 84) or abs(v - .06 * u) < 9 and u > 0: continue
+    for i in range(2600):
+        u, v = r.uniform(-560, 420), r.uniform(-330, 620); g = sg.Point(*T(u, v))
+        if HX.distance(g) < 16 or (u > 195 and -52 < v < 84) or OUT.distance(g) < 10: continue
         tree(s, 'leaf', *T(u, v), -.5, r.uniform(4, 7), r.uniform(9, 15), r)
-    lit, hot, z = s.shoot((*T(28.5, -15), 5), 800, spp=24 if q else 160, key=3.4, sky=.28, scale=.5 if q else 1); v = grade(lit, hot, z, 1.3, .8, (900, 560), .02); h, w = v.shape; Q = [s.px((*c, 0)) for c in P]; U_ = [s.px((*c, 67)) for c in P]; mid = np.mean([p_[1] for p_ in Q])
+    lit, hot, z = s.shoot((*T(28.5, 77), 5), 1780, spp=24 if q else 160, key=3.4, sky=.28, scale=.5 if q else 1); v = grade(lit, hot, z, 1.3, .8, (1650, 900), .02); h, w = v.shape; Q = [s.px((*c, 0)) for c in P]; U_ = [s.px((*c, 82)) for c in P]; mid = np.mean([p_[1] for p_ in Q])
     for k in sorted(range(6), key=lambda k: Q[k][1] + Q[(k + 1) % 6][1]):   # each wall a sheet of light: the picture's own lines running along it, bright breaks in them, brightest at its corners
         j = (k + 1) % 6; near = (Q[k][1] + Q[j][1]) / 2 > mid; tw, th = 1400, 420; a, b = np.meshgrid(np.linspace(0, 1, tw), np.linspace(0, 1, th)); f1, f2, f3 = noise2(401 + k, 5), noise2(411 + k, 6), noise2(421 + k, 4); ln = .5 + .5 * f1(a * 3, b * 46); br = np.clip(f2(a * 22, b * 64) - .36, 0, 1) * 2.6; cloud = .55 + .45 * f3(a * 3, b * 2.4); ed = np.exp(-np.minimum(a, 1 - a) * 24) + .7 * np.exp(-(1 - b) * 26) + .55 * np.exp(-b * 20); tx = (.13 + .20 * ln * cloud + .50 * br * cloud + .55 * ed) * (.95 if near else .60)
         M = cv2.getPerspectiveTransform(np.float32([(0, th), (tw, th), (tw, 0), (0, 0)]), np.float32([Q[k], Q[j], U_[j], U_[k]])); g = cv2.warpPerspective(tx.astype(np.float32), M, (w, h), flags=cv2.INTER_AREA); al = cv2.warpPerspective(np.full((th, tw), .42 if near else .25, np.float32), M, (w, h), flags=cv2.INTER_AREA); v = v * (1 - al) + g

@@ -245,7 +245,7 @@ def wakanda(q):
 @place
 def carol(q):
     # Captain Marvel: high over the Earth, Ronan's warships in line, and the light of her going straight through the middle of one
-    s = Scene(); common(s); s.mat_('hull', .50, spec=.28); s.mat_('hull2', .30, spec=.3); s.mat_('dark', .06); s.mat_('eng', 1, emit=1.5); s.mat_('win', 1, emit=1.6); s.mat_('trail', 1, emit=6., smooth=True); s.mat_('trail2', 1, emit=1.2, smooth=True); s.mat_('fire', 1, emit=3.4, smooth=True); s.mat_('fire2', 1, emit=1.3, smooth=True); r = rnd(71)
+    s = Scene(); common(s); s.mat_('hull', .50, spec=.28); s.mat_('hull2', .30, spec=.3); s.mat_('sleek', .66); s.mat_('under', .15); s.mat_('dark', .06); s.mat_('eng', 1, emit=1.5); s.mat_('win', 1, emit=1.6); s.mat_('trail', 1, emit=6., smooth=True); s.mat_('trail2', 1, emit=1.2, smooth=True); s.mat_('fire', 1, emit=3.4, smooth=True); s.mat_('fire2', 1, emit=1.3, smooth=True); r = rnd(71)
     def ship(c, a, k=1., roll=0, hole=0):   # the ribbed gull: a block in the middle, two wings of plates that turn from flat to upright as they go out, and end in a blunt face
         M = Rz(a) @ np.array([[1, 0, 0], [0, math.cos(roll), -math.sin(roll)], [0, math.sin(roll), math.cos(roll)]]) * k
         with moved(s, M, c):
@@ -257,7 +257,15 @@ def carol(q):
                     loft(s, 'hull' if i % 2 else 'hull2', [[(x + o, y - 6 * t, z_ + dip) for y, z_ in pr] for o in (-wd, wd)]); (i % 7 == 2) and s.box('win', x, -ch * .52 - 6 * t, dip - 1, 1.6, .7, 2.0)
                 loft(s, 'dark', [[(q_ * X_, y, z_ + 1) for y, z_ in ((-9, -3), (-9, 4), (9, 4), (9, -3))] for X_ in (8, 150)])
             s.box('hull', 0, 0, -12, 24, 40, 25); s.box('hull2', 0, 2, 13, 18, 28, 7); s.box('hull', 0, 4, 20, 11, 16, 4); s.box('hull2', 0, -6, -19, 17, 28, 7); [s.box('eng', x, -20.4, z_, 3.4, 1.2, 3.0) for x in (-7.4, -2.5, 2.5, 7.4) for z_ in (-8, -3, 2, 7)]; [s.box('hull', x, 0, -14, 1.6, 44, 30) for x in (-12, 12)]
-    ship((0, 0, 0), 15, .86, .16); ship(pt(-96, 104, 10), 15, .40, .16); ship(pt(92, -100, -10), 15, .38, .16)
+    def wing(c, a, k=1., roll=0):   # the ones that fly with it (Captain Marvel's own frames): a thick blade, flat on top, its back a deep smooth face, both tips cut off blunt; one engine in the middle under two spines
+        M = Rz(a) @ np.array([[1, 0, 0], [0, math.cos(roll), -math.sin(roll)], [0, math.sin(roll), math.cos(roll)]]) * k
+        with moved(s, M, c):
+            R = []
+            for x in (-100, -98.5, -95, -90, -84, -60, -36, -20, -10, 0, 10, 20, 36, 60, 84, 90, 95, 98.5, 100):
+                q_ = abs(x) / 100; c_ = np.interp(q_, (0, .2, .84, .95, 1), (20.5, 19, 12.5, 10.5, 9)); top = np.interp(q_, (0, .84, .95, 1), (10, 8.6, 7.4, 5.0)); bot = np.interp(q_, (0, .12, .36, .84, 1), (-19, -18.4, -14.5, -9.5, .5)); R.append([(x, y * c_, z) for y, z in ((-.92, top), (.55, top), (1., top - 3.2), (.92, top - 5.5), (.35, bot * .72), (-.55, bot), (-.88, bot + 1.6), (-1., top - 3))])
+            R = np.array(R); lid = R[:, [0, 1, 2, 2, 1, 0]].copy(); lid[:, 3:, 2] -= 1.3; lid[:, :, 2] += .4; lid[:, [0, 5], 1] *= 1.10; loft(s, 'under', R); loft(s, 'sleek', lid)   # the sun on its flat top, its back in the dark
+            [s.box('hull', x, -1, 10, 4.2, 30, 1.5) for x in (-6.5, 6.5)]; s.tube('dark', [(0, -21.2, -2), (0, -16, -2)], 9.0, 24); s.tube('eng', [(0, -22.0, -2), (0, -20, -2)], 6.6, 24); [s.box('eng', x, -20.6, 5.0, 3.0, 1.6, 1.8) for x in (-21, -15.5, 15.5, 21)]; [s.box('eng', x, -19.4, -9, 2.4, 1.6, 2.4) for x in (-15, 15)]
+    ship((0, 0, 0), 15, .86, .16); wing(pt(-84, 92, 12), 15, .62, .16); wing(pt(64, -84, -12), 15, .62, .16)
     P0 = np.array([*uv(-150, -230), -30.]); P1 = np.array([*uv(92, 150), 40.]); t = np.linspace(0, 1, 60); A = P0 + (P1 - P0) * t[:, None]; mid = np.array([0, 0, 4.]); A += (mid - A[np.argmin(np.linalg.norm(A - mid, axis=1))]) * np.exp(-((t - .56) / .5) ** 2)[:, None]
     s.tube('trail', A, .5 + 2.2 * t ** 1.6, 12); s.tube('trail2', A[:-1], 1.4 + 4.4 * t[:-1] ** 1.6, 12, cap=False) if False else None; s.m['trail'].add(I2[0] * 5.2 + A[-1], I2[1])
     for i in range(16): d = r.normal(0, 1, 3); d /= np.linalg.norm(d); e = abs(r.normal(0, 9)) + 5; puff(s, 'fire' if i < 7 else 'fire2', *(mid + d * e * .8), r.uniform(2.2, 5.4), r, 5)
