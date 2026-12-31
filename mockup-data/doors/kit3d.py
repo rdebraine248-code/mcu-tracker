@@ -66,11 +66,11 @@ class Set:
     def lamp(s, o, t, w, h, c):   # a soft light: a sheet at o facing t
         s.L.append({'type': 'rectangle', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0, 1., 0] if abs(o[0] - t[0]) + abs(o[1] - t[1]) < 1e-6 else [0.01, .02, 1.]) @ T4().scale([w / 2, h / 2, 1.]), 'emitter': {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, c))}}})
     def spot(s, o, t, c, a=30): s.L.append({'type': 'spot', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0.01, .02, 1.]), 'intensity': {'type': 'rgb', 'value': list(map(float, c))}, 'cutoff_angle': a, 'beam_width': a * .4})
-    def shoot(s, cam, w, h, spp=256, sky=(.0, .0, .0), depth=7, alpha=False, hide=(), far=90.):   # alpha: clear where there's nothing (so no lamp may stand behind it, and no sky)
+    def shoot(s, cam, w, h, spp=256, sky=(.0, .0, .0), depth=7, alpha=False, hide=(), far=90., crop=None):   # alpha: clear where there's nothing (so no lamp may stand behind it, and no sky)
         # cam: ('flat', from, to, width, height) straight on with no perspective, or ('eye', from, to, degrees across)
         up = list(map(float, cam[5])) if len(cam) > 5 else [0, 0, 1.] if abs(cam[2][2] - cam[1][2]) < .9 * np.linalg.norm(np.subtract(cam[2], cam[1])) else [0, 1., 0]
         to = T4().look_at(list(map(float, cam[1])), list(map(float, cam[2])), up); sen = {'type': 'orthographic', 'near_clip': .001, 'far_clip': 60., 'to_world': to @ T4().scale([cam[3] / 2, cam[3] / 2, 1.])} if cam[0] == 'flat' else {'type': 'perspective', 'fov': float(cam[3]), 'fov_axis': 'x', 'near_clip': .001, 'far_clip': far, 'to_world': to}
-        sen['film'] = {'type': 'hdrfilm', 'width': w, 'height': h, 'pixel_format': 'rgba' if alpha else 'rgb', 'component_format': 'float32', 'rfilter': {'type': 'box'}}; D = {'type': 'scene', 'sensor': sen}
+        sen['film'] = {'type': 'hdrfilm', 'width': w, 'height': h, 'pixel_format': 'rgba' if alpha else 'rgb', 'component_format': 'float32', 'rfilter': {'type': 'box'}, **({'crop_offset_x': crop[0], 'crop_offset_y': crop[1], 'crop_width': crop[2] - crop[0], 'crop_height': crop[3] - crop[1]} if crop else {})}; D = {'type': 'scene', 'sensor': sen}
         if any(sky): D['sky'] = {'type': 'constant', 'radiance': {'type': 'rgb', 'value': list(map(float, sky))}}
         for i, l in enumerate(s.L): D[f'l{i}'] = l
         def shape(P, k, tag):
@@ -79,6 +79,7 @@ class Set:
             with open(p, 'wb') as o: o.write(f'ply\nformat binary_little_endian 1.0\nelement vertex {len(q)}\nproperty float x\nproperty float y\nproperty float z\nproperty float u\nproperty float v\nelement face {len(tri)}\nproperty list uchar int vertex_indices\nend_header\n'.encode()); o.write(a.tobytes()); o.write(f.tobytes())
             d = {'type': 'ply', 'filename': p, 'face_normals': True, 'bsdf': {'type': 'ref', 'id': 'b_' + k}}
             if s.e[k]: d['emitter'] = {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, s.e[k]))}}
+            if k == 'cut' and getattr(s, 'cutmap', None) is not None: d['emitter'] = {'type': 'area', 'radiance': {'type': 'bitmap', 'bitmap': s.cutmap, 'raw': True, 'wrap_mode': 'repeat'}}
             return d
         for k in s.b: D['b_' + k] = s.b[k]
         for k, P in s.m.items():

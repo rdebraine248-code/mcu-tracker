@@ -7,9 +7,11 @@ def faces(d,L,k): return f'<style data-{k}f>'+''.join(f"@font-face{{font-family:
 T={'hydra':dict(const='HYDRA',ground=lambda: '',faces=[],pics='art/pic',js=['mark.js','hydra.js','net.js','boot.js']),
  'wakanda':dict(const='WAKANDA',ground=lambda: port('wakanda',"'Nova Cut',Georgia,serif","'Reem Kufi',system-ui,sans-serif",.98,.84,'0'),
   faces=[('Megrim',400,'megrim-latin-400-normal.woff2'),('Nova Cut',400,'nova-cut-latin-400-normal.woff2'),('Reem Kufi',400,'reem-kufi-latin-400-normal.woff2'),('Reem Kufi',600,'reem-kufi-latin-600-normal.woff2')],js=['cloth.js','cloth2.js','dock.js','bead.js','wakanda.js','net.js','boot.js']),
- 'ff':dict(const='FFOUR',ground=lambda: '',faces=[('Jost',300,'jost-latin-300-normal.woff2'),('Jost',500,'jost-latin-500-normal.woff2'),('Jost',600,'jost-latin-600-normal.woff2'),('Jersey 10',400,'jersey10.woff2')],pics='art/pic',js=['ff.js','net.js','boot.js'])}
+ 'ff':dict(const='FFOUR',ground=lambda: '',faces=[('Jost',300,'jost-latin-300-normal.woff2'),('Jost',500,'jost-latin-500-normal.woff2'),('Jost',600,'jost-latin-600-normal.woff2'),('Jersey 10',400,'jersey10.woff2')],pics='art/pic',js=['ff.js','net.js','boot.js']),
+ # a draft (31 December 2026): not in split.py's list, so it's in no build; wanda/draft.py makes a file of it to try on
+ 'wanda':dict(const='WANDA',ground=lambda: '',faces=[('Gloock',400,'gloock-latin-400-normal.woff2'),('Marcellus',400,'marcellus-latin-400-normal.woff2')],js=['wanda.js'])}
 def piece(k):
-    t=T[k]; D=os.path.join(H,k); p=os.path.join(k,t.get('pics','art/photos')); j=lambda o: json.dumps(o,separators=(',',':')); off=', HYDRA_OFF = '+r('hydra/art/off.json') if k=='hydra' else ''
+    t=T[k]; D=os.path.join(H,k); p=os.path.join(k,t.get('pics','art/photos')); j=lambda o: json.dumps(o,separators=(',',':')); off=', HYDRA_OFF = '+r('hydra/art/off.json') if k=='hydra' else ', WANDA_THINGS = '+r('wanda/art/things.json') if k=='wanda' else ''
     return faces(k,t['faces'],k)+f'<script type="text/plain" id="{k}css">'+flat(t['ground']()+r(k+'/'+k+'.css'))+f"</script>\n<script>const {t['const']}_ART = {j(imgs(k+'/art'))}, {t['const']}_PICS = {j(imgs(p) if os.path.isdir(os.path.join(H,p)) else {})}{off};</script>\n"+''.join('<script>'+r(k+'/'+f)+'</script>\n' for f in t['js'] if os.path.exists(os.path.join(D,f)))
 # what every theme stands on, and what's Mystic Arts' alone (skin/build.py puts them all in one page; split.py makes a file of each)
 KITJS=['paint.js','eggs.js','grow.js','mystic/skin/marks.js','mystic/skin/ink.js','kit.js']; MYJS=['mystic/book.js','mystic/seal.js']+['mystic/skin/'+f+'.js' for f in ('skin','net','pages','quill','atlas','spell','boot')]
