@@ -258,7 +258,7 @@ def kamala(q):
     s.ground('grass', lambda x, y: .06 * np.sin(x * .8) * np.sin(y * .7), -200, 160, -120, 220, 300); s.box('street', -20, -21, .1, 420, 10, .06); [s.box('walk', -20, y, .1, 420, 2., .2) for y in (-14.2, -27.8)]; [s.box('dash', x, -21, .17, 3, .16, .02) for x in np.arange(-180, 120, 9)]
     s.box('street', 40, 0, .1, 9, 400, .06); s.box('grass', 40, -21, .02, 1, 1, .01)
     W_ = [('clap2', 7.4, 6.0), ('clap', 7.8, 6.4), ('clap3', 7.2, 6.2), ('clap2', 8, 6.6), ('clap', 7.6, 6.0)]
-    s.mat_('clapk', .9); house(s, 0, 0, 0, 8.6, 13.5, 6.4, 3.8, 'clapk', 1, (3,)); s.box('hers', -8.6 * .26, -6.75 - .2, .6 + 3.7, 1.15, .1, 1.75); s.box('trim', -8.6 * .26, -6.75 - .27, .6 + 3.7 + .82, 1.2, .08, .12); s.box('trim', -8.6 * .26, -6.75 - .27, .6 + 3.7, .09, .08, 1.75); s.lamp(-8.6 * .26, -10.4, 6.4, 34); s.lamp(-2.2, -11.5, 9.4, 40)
+    s.mat_('clapk', .9); house(s, 0, 0, 0, 8.6, 13.5, 6.4, 3.8, 'clapk', 1, (3,)); s.box('hers', 8.6 * .26, -6.75 - .2, .6 + 3.7, 1.15, .1, 1.75); s.box('trim', 8.6 * .26, -6.75 - .27, .6 + 3.7 + .82, 1.2, .08, .12); s.box('trim', 8.6 * .26, -6.75 - .27, .6 + 3.7, .09, .08, 1.75); s.lamp(8.6 * .26, -10.4, 6.4, 34); s.lamp(2.2, -11.5, 9.4, 40)
     for i, x in enumerate((-10.6, -20.6, -30.8, -41.0, -51.4, -62, -73, -84)): k, w, h = W_[i % 5]; house(s, x, r.uniform(-.4, .8), 0, w, r.uniform(11.5, 14), h, r.uniform(2.9, 3.8), k, 10 + i, ((3,) if i in (3,) else ()))
     for i, x in enumerate((10.8, 21.2, 31)): k, w, h = W_[(i + 2) % 5]; house(s, x, r.uniform(-.4, .8), 0, w, 12.6, h, 3.3, k, 30 + i, ((3,) if i == 1 else ()))
     for i in range(14): x = -96 + i * 10.4; (abs(x - 40) > 9) and house(s, x, 37 + r.uniform(-1, 1), 180, 7.6, 12.6, 6.2, r.uniform(2.9, 3.7), W_[(i * 3) % 5][0], 50 + i, (), True)
@@ -271,7 +271,7 @@ def kamala(q):
     for x, y in P: s.tube('trunk', [(x, y, 0), (x, y, 10)], .16, 7); s.box('trunk', x, y, 9.2, .18, 2.2, .18); s.lathe('kit', [(.32, 7.4), (.32, 8.6), (0, 8.7)], x + .4, y, 0, 10)
     for (x, y), (x2, y2) in zip(P, P[1:]): [s.tube('line', [(x + (x2 - x) * t, y + o, 9.35 - 1.3 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 12)], .035, 4, cap=False) for o in (-1, 0, 1)]
     for x in (-28, 34): lampost(s, x, -27.4, 0, 7, 110)
-    lit, hot, z = s.shoot((-2.0, -6.8, 5.3), 176, spp=24 if q else 160, key=3.0, sky=.27, scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, 1.4, .8, (200, 190), .02)))
+    lit, hot, z = s.shoot((2.24, -6.8, 5.2), 176, spp=24 if q else 160, key=3.0, sky=.27, scale=.5 if q else 1); return ring(finish(grade(lit, hot, z, 1.4, .8, (200, 190), .02)))
 
 def curved(s, k, x, y, z, w, d, h, a=0, lift=1.2, hip=.55, n=(150, 90), rib=.10, p=1.55):   # a Chinese roof: steep at the ridge, easing out to eaves that turn up at the corners
     U, V = np.meshgrid(np.linspace(-1, 1, n[0]), np.linspace(-1, 1, n[1])); X, Y = U * w / 2, V * d / 2; e = np.minimum(1 - np.abs(V), np.maximum((1 - np.abs(U)) * w / d / hip, 0)); e = np.clip(e, 0, 1); Z = h * (e ** p * .62 + e * .38) + lift * (np.abs(U) ** 7 * np.abs(V) ** 7) + rib * np.abs(np.sin(np.where(1 - np.abs(V) <= (1 - np.abs(U)) * w / d / hip, X, Y) * 5.2)); i = (np.arange(n[1] - 1)[:, None] * n[0] + np.arange(n[0] - 1)).reshape(-1); M = Rz(a); g = np.stack([X, Y, Z], 2).reshape(-1, 3); s.m[k].add(g @ M.T + (x, y, z), np.r_[np.c_[i, i + 1, i + n[0] + 1], np.c_[i, i + n[0] + 1, i + n[0]]])
