@@ -57,12 +57,13 @@ def ch1(q):
 
 @place
 def ch3(q):
-    # Sokovia: the middle of the city torn up out of the ground, church and all, its own rock hanging under it
+    # Sokovia in the air: the middle of the city, church and all, carried up over the clouds on the rock it was torn out with, a ragged keel under it, the engines burning in its face
+    from places_c import heads, banks
     s = Scene(); common(s); r = rnd(9); s.mat_('land', .24, smooth=True); s.mat_('rock', .62); s.mat_('wall', .42); s.mat_('wall2', .28); s.mat_('tile', .44); s.mat_('tile2', .26); s.mat_('dome', .80, emit=.12); s.mat_('pave', .12); s.mat_('dwall', .16); s.mat_('dtile', .24); s.mat_('pale', .85); s.mat_('lit', .6, emit=1.4); s.mat_('hot', 1, emit=5.); s.mat_('dust', .5, smooth=True); n1, n2 = noise2(21, 6), noise2(22, 6)
     def R(a): b = a - math.radians(24); return (1 + .09 * n1(np.cos(a) * 1.6 + 3, np.sin(a) * 1.6) + .045 * n2(np.cos(a) * 6, np.sin(a) * 6)) / np.sqrt((np.cos(b) / 208) ** 2 + (np.sin(b) / 142) ** 2)
     T = np.linspace(0, 2 * np.pi, 361); s.mat_('grass', .22, smooth=True); s.mat_('jet', 1, emit=5.)
-    kz = lambda z: np.interp(-np.asarray(z, float), [0, 10, 40, 80, 112, 132, 146, 152], [1, 1.0, .965, .915, .85, .74, .50, .02]); wr = lambda t, z: 1 + np.clip(-np.asarray(z, float) / 24 - .3, 0, 1) * (.055 * n2(np.cos(t) * 9 + z * .018, np.sin(t) * 9 - z * .012) + .05 * n1(np.cos(t) * 26, np.sin(t) * 26 + z * .05) + .03 * n2(np.cos(t) * 60, np.sin(t) * 60 + z * .09)); lv = [0, -6, -14, -24, -36, -48, -60, -72, -84, -96, -108, -118, -128, -137, -145, -152]; V, F = [], []   # its rock: broad as the city on it and nearly as sheer as a wall
-    for j, z in enumerate(lv): w = R(T) * kz(z) * wr(T, z); V.append(np.c_[w * np.cos(T), w * np.sin(T), z + (9 * n2(np.cos(T) * 7 + 9, np.sin(T) * 7 + j) + 5 * n1(np.cos(T) * 22, np.sin(T) * 22 + j) if j > 3 else 0 * T)])
+    kz = lambda z: np.interp(-np.asarray(z, float), [0, 12, 36, 70, 104, 134, 160, 184, 206, 220], [1, 1.0, .97, .91, .82, .70, .55, .38, .19, .01]); wr = lambda t, z: 1 + np.clip(-np.asarray(z, float) / 24 - .3, 0, 1) * (.05 * np.sign(np.sin(np.asarray(z, float) * .19 + 3 * n1(np.cos(t) * 2, np.sin(t) * 2))) * np.clip(-np.asarray(z, float) / 90, 0, 1) - .10 * np.abs(n1(np.cos(t) * 11 + 5, np.sin(t) * 11)) + .055 * n2(np.cos(t) * 9 + z * .018, np.sin(t) * 9 - z * .012) + .05 * n1(np.cos(t) * 26, np.sin(t) * 26 + z * .05) + .03 * n2(np.cos(t) * 60, np.sin(t) * 60 + z * .09)); lv = [0, -5, -11, -18, -27, -37, -48, -60, -72, -84, -96, -108, -120, -132, -144, -156, -168, -180, -192, -203, -212, -220]; V, F = [], []   # its rock: a wall at the top, then broken away in ridges to a keel
+    for j, z in enumerate(lv): w = R(T) * kz(z) * wr(T, z); d_ = np.clip(j / 9 - .35, 0, 1); V.append(np.c_[w * np.cos(T) + 26 * (1 - kz(z)), w * np.sin(T), z + d_ * ((70 * np.abs(n2(np.cos(T) * 3.1 + 9, np.sin(T) * 3.1)) - 26) + 30 * (np.abs(n1(np.cos(T) * 8, np.sin(T) * 8 + 3)) - .3) + 9 * n2(np.cos(T) * 24, np.sin(T) * 24)) * (.25 + .9 * np.sqrt(kz(z))) + (5 * n1(np.cos(T) * 22, np.sin(T) * 22 + j) if 3 < j < 20 else 0 * T)])
     n = len(T); [F.extend([(j * n + i, j * n + i + 1, (j + 1) * n + i + 1), (j * n + i, (j + 1) * n + i + 1, (j + 1) * n + i)]) for j in range(len(lv) - 1) for i in range(n - 1)]; s.m['rock'].add(np.vstack(V), F); E = sg.Polygon(V[0][:-1, :2]).buffer(0); s.poly('pave', E.buffer(-.5), -1, .3)
     def block(x, y, z, W_, D_, a, dark=False):   # houses round a yard
         k = ('dwall', 'dwall', 'dtile', 'dtile') if dark else ('wall', 'wall2', 'tile', 'tile2'); c = Rz(a)[:2, :2]
@@ -80,47 +81,13 @@ def ch3(q):
     # the church in its square
     M = lambda u, v: c @ np.array([u, v]) * 1.6 + O; k_ = 1.6; gable(s, 'pale', 'pale', *M(4, 0), .3, 36 * k_, 14 * k_, 13 * k_, 9 * k_, a); gable(s, 'pale', 'pale', *M(9, 0), .3, 14 * k_, 31 * k_, 12 * k_, 8 * k_, a + 90); x, y = M(-17, 0); s.box('pale', x, y, .3, 15, 15, 46, a); s.lathe('dome', [(9, 0), (6.4, 8), (7.4, 12), (5, 18), (1.6, 24), (.7, 40), (0, 46)], x, y, 46, 16, a); s.lathe('dome', [(7.4, 0), (7.4, 9), (8.4, 10), (6, 17), (.8, 22), (.4, 32), (0, 33)], *M(9, 0), 27, 24); s.lathe('lit', [(2.4, 0), (2.4, 7), (0, 8)], *(np.array([x, y]) + c @ np.array([0, -6.8])), 30, 8)
     for u, v in ((-30, -22), (4, -26), (34, 18), (-34, 14)): s.lamp(*M(u, v), 26, 11000)
-    G = -400.   # what's left below: the hole, and the rest of the city round it
-    rg = lambda x, y: 1 - np.abs(n1(x * .0045 + 3, y * .0045)) * 1.5 + .30 * n2(x * .02, y * .02)
-    def mt(x, y): u, v = uv(x, y); return (np.clip((v - 620) / 420, 0, 1) * 260 + np.clip((-u - 520) / 340, 0, 1) * 170 + np.clip((u - 330) / 260, 0, 1) * 150) * np.clip(rg(x, y), 0, 1.4)   # the mountains it stood between
-    H = lambda x, y: mt(x, y) + (lambda d, a: G + np.where(d < 1, -70 * (1 - np.clip(d, 0, 1) ** 2) - 8, 11 * np.exp(-((d - 1.05) / .10) ** 2)) + 5 * n2(x * .03, y * .03) * np.clip(1.6 - d, 0, 1) * 2)(np.hypot(x, y) / (R(np.arctan2(y, x)) * 1.10), 0); s.ground('land', H, -1500, 1100, -800, 2300, 800, 800)
-    for i in range(-28, 24):
-        for j in range(-16, 44):
-            p = c @ np.array([i * 58., j * 47.]); d = np.hypot(*p); u, v = uv(*p)
-            if d > R(np.array(math.atan2(p[1], p[0]))) * 1.10 + 44 and -860 < u < 480 and -330 < v < 1100 and float(mt(p[0], p[1])) < 7: block(*p, G + 1, 45, 34, a, True); (r.random() < .5) and s.m['hot'].add(I1[0] * 1.1 + (*(p + (24, 24)), G + 7), I1[1])
-    for i in range(420):   # what's falling off it
-        t = r.uniform(0, 6.283); k = r.uniform(.5, 1.0); d = R(np.array(t)) * k; z0 = -60 - (1 - k) * 160; f = r.random() ** 1.6 * 110; w = r.uniform(.8, 4.2) * (1.2 - f / 130); s.m['rock'].add(I1[0] * leaf(r, np.arctan2(I1[0][:, 1], I1[0][:, 0]), I1[0][:, 2])[:, None] * w + (d * math.cos(t), d * math.sin(t), z0 - f), I1[1])
-    for u, h_, w_ in ((-128, -56, 9), (-24, -70, 11), (88, -54, 9.5), (34, -112, 8), (-88, -104, 6.5)):   # the engines burning in its face
-        t = math.radians(24) - math.acos(min(1, u / 208)); rr = float(R(np.array(t)) * kz(h_) * wr(np.array(t), h_)); e = np.array([math.cos(t), math.sin(t)]); p = np.array([*(e * (rr + 1)), h_]); s.m['jet'].add(I2[0] * w_ * (1, 1, 1.12) * leaf(r, np.arctan2(I2[0][:, 1], I2[0][:, 0]), I2[0][:, 2])[:, None] + p, I2[1]); s.lamp(*(p + np.array([*e, -.5]) * 32), 15000)
-    s.lamp(*UV(0, -40, G + 120), 90000)
-    lit, hot, z = s.shoot((*O, 10), 2150, spp=24 if q else 160, key=4.4, sky=.40, pitch=27, scale=.5 if q else 1); v = grade(lit, hot, z, 1.25, .8, (2300, 1100), .03)
-    def dust(u, v_, h): x = u * .9135 - v_ * .4067; y = u * .4067 + v_ * .9135; d = np.hypot(x, y) / R(np.arctan2(y, x)); return np.minimum(34 - 95 * np.abs(d - 1.12), 46 - (h - G) * .75)
-    return ring(finish(smoke(s, v, z, dust, [(tuple(UV(0, -150, G + 60)), 160)], 5, 620., 26., 24., G + 120, G - 6, 8., .62, .06, .07, .10)))
-
-@place
-def ch5(q):
-    # Hell's Kitchen at night, its streets the only light, and a ring on each of them
-    s = Scene(); lat, lon = 40.7628, -73.9918; turn = 29 + 24 + 5; city(s, 'wide', lat, lon, turn, (), 1250, lit=1.25); s.mat_('street', .07); s.mat_('roof', .60); s.mat_('roof2', .40); s.mat_('sea', .05, spec=.10); s.mat_('hot', 1, emit=5.); r = rnd(4); s.m['sea'].quad((-9000, -9000, -2), (9000, -9000, -2), (9000, 9000, -2), (-9000, 9000, -2)); s.m['street'].quad(UV(-405, -1500, -1), UV(2500, -1500, -1), UV(2500, 2500, -1), UV(-515, 2500, -1)); s.mat_('pier', .20)
-    a = 24 + 5.
-    for v in np.arange(-330, 640, 62): u = -420 - .028 * v; w = r.choice([20, 26, 34]); L = r.uniform(120, 190); s.box('pier', *UV(u - L / 2, v)[:2], -2, L, w, 4, a); r.random() < .6 and s.box('roof2', *UV(u - L * .46, v)[:2], 2, L * .8, w * .8, 9, a)
-    J = json.load(open(f'{DATA}/wide.json')); kx, c, w = 111320 * math.cos(math.radians(lat)), math.cos(math.radians(turn)), math.sin(math.radians(turn)); B = []
-    for e in J:
-        a_ = np.array(e['the_geom']['coordinates'][0][0]); X, Y = (a_[:, 0] - lon) * kx, (a_[:, 1] - lat) * 110950; math.hypot(X[0], Y[0]) < 1250 and B.append(sg.Polygon(np.c_[X * c - Y * w, X * w + Y * c]).buffer(0))
-    from shapely.strtree import STRtree; T = STRtree(B)
-    for i in range(60000):   # headlights, nose to tail up the avenues
-        p = sg.Point(*UV(r.uniform(-400, 420), r.uniform(-420, 760))[:2]); d = p.distance(B[T.nearest(p)]); ((10.5 < d < 14 and r.random() < .8) or (5.5 < d < 7.6 and r.random() < .07)) and s.m['hot'].add(I1[0] * r.uniform(.6, 1.25) + (p.x, p.y, 1.5), I1[1])
-    L = [(-177, 209), (-243, 53), (111, 176), (221, 83)]
-    lit, hot, z = s.shoot((0, 0, 18), 2250, spp=24 if q else 160, key=5.0, sky=.34, scale=.5 if q else 1); im = finish(grade(lit, hot, z, 1.35, .6, (2500, 1300), .02)); k = W / im.shape[1]
-    for u, v in L: x, y = s.px(UV(u, v, 18)); im = ring(im, r=22, at=(x * k, y * k))
-    return ring(im)
-
-def empire(s, k, x, y, a, f=1.):   # the Empire State Building, base to mast
-    B = lambda w, d, z0, z1: s.prism(k, k + 'top', [tuple(Rz(a)[:2, :2] @ np.array([i * w / 2, j * d / 2]) * f + (x, y)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], z0 * f, z1 * f, uv=(3.6, 4.2))
-    B(129, 57, 0, 25); B(104, 53, 25, 86); B(84, 50, 86, 108); B(64, 47, 108, 262); B(76, 34, 108, 236); B(55, 42, 262, 297); B(44, 35, 297, 320); s.lathe(k + 'top', [(11, 0), (9.6, 34), (10.4, 36), (8.4, 44), (5.4, 54), (2.2, 61), (1.7, 96), (.7, 122), (0, 123)], x, y, 320 * f, 20) if f == 1 else s.lathe(k + 'top', [(a_ * f, b * f) for a_, b in ((11, 0), (9.6, 34), (10.4, 36), (8.4, 44), (5.4, 54), (2.2, 61), (1.7, 96), (.7, 122), (0, 123))], x, y, 320 * f, 20)
-def hang(s, o, M, t, pre='up_', pale=1.):   # another scene, turned by M and set into this one, its own materials with it
-    M = np.asarray(M, float); fl = np.linalg.det(M) < 0
-    for k, m in o.m.items():
-        n = Mesh(); n.__dict__.update({a: list(b) for a, b in m.__dict__.items() if isinstance(b, list)}); n.v = [(np.asarray(v) @ M.T + np.asarray(t, float)).astype(np.float32) for v in m.v]; n.f = [np.asarray(f)[:, ::-1] for f in m.f] if fl else n.f; s.m[pre + k] = n; R, sp, tx = o.mat[k]; s.mat[pre + k] = (min(.95, R * pale) if R is not None else R, sp, None if tx is None else np.clip(tx * pale, 0, .95).astype(np.float32)); s.em[pre + k] = o.em[k]; k in o.sm and s.sm.add(pre + k)
+    for i in range(150):   # what's falling off it
+        t = r.uniform(0, 6.283); k = r.uniform(.25, 1.0); d = R(np.array(t)) * k; z0 = -40 - (1 - k) * 190; f = 8 + r.random() ** 1.7 * 120; w = r.uniform(.9, 4.6) * (1.2 - f / 150); s.m['rock'].add(I1[0] * (r.uniform(.5, 1.3), r.uniform(.4, .9), r.uniform(.5, 1.6)) @ Rz(r.uniform(0, 360)).T * leaf(r, np.arctan2(I1[0][:, 1], I1[0][:, 0]), I1[0][:, 2])[:, None] * w + (d * math.cos(t), d * math.sin(t), z0 - f), I1[1])
+    for u, h_, w_ in ((-120, -58, 7), (-30, -72, 9), (92, -56, 7.5), (30, -118, 6), (-80, -112, 5)):   # the engines burning in its face
+        t = math.radians(24) - math.acos(min(1, u / 208)); rr = float(R(np.array(t)) * kz(h_) * wr(np.array(t), h_)); e = np.array([math.cos(t), math.sin(t)]); p = np.array([*(e * (rr + 1)), h_]); s.m['jet'].add(I2[0] * w_ + p, I2[1]); s.lamp(*(p + np.array([*e, -.5]) * 32), 13000)
+    lit, hot, z = s.shoot((*O, 4), 2560, spp=24 if q else 160, key=4.6, sky=.42, pitch=25, scale=.5 if q else 1); v = grade(lit, hot, z, 1.25, .8, (2900, 1500), .03); sky = cv2.GaussianBlur(((z <= 0) | (z > 50000)).astype(np.float32), (0, 0), .6); g = np.full_like(v, .035); f_ = lambda x: .16 + .84 * np.clip((x - 330) / 330, 0, 1)
+    B = [(x, y, r.uniform(100, 200) * (.5 + .55 * y / H), r.uniform(34, 66) * (.5 + .55 * y / H), r.uniform(24, 42) * (.5 + .55 * y / H), r.uniform(.5, .82) * f_(x)) for y in np.linspace(-10, 500, 19) for x in r.uniform(330, 1270, 3)]; g, _ = heads(g, banks(r, B), 77); hh, ww = v.shape; X, Y = np.meshgrid(np.arange(ww) / ww * W, np.arange(hh) / hh * H); g = g * (1 - .62 * np.exp(-((X - 815) / 215) ** 2 - ((Y - 392) / 62) ** 2))   # the clouds far under it, its shadow on them
+    return ring(finish(np.clip(v * (1 - sky) + g * sky, 0, 1.15)))
 
 @place
 def incursion(q):
