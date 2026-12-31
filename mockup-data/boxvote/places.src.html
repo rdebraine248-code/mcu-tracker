@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HYDRA places vote</title>
+<meta name="claude:search" content="A vote on places for the HYDRA theme of a watch-tracker app: every character, story chapter and archive is seen from a satellite, and each lists two or three places it could be, one already picked. Dark red surveillance look. Also called a location vote or a sign-off page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120305;--card:#22070b;--field:#0b0203;--ink:#fff1ec;--soft:#e9aaa1;--line:#7c2a2c;--hot:#ff4a30;--on:#1a0204}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:76px 0 96px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1.08;margin:0;letter-spacing:.012em}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+.intro{padding-top:30px;padding-bottom:24px}
+h1{font-size:clamp(38px,9vw,64px)}
+.intro p{margin:12px 0 0;max-width:60ch;color:var(--soft);font-size:17px}
+section{padding-top:22px;padding-bottom:30px}
+h2{font-size:32px;margin-bottom:16px}
+.grid{display:grid;gap:34px 26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-items:start}
+.c h3{font-size:24px;margin-bottom:10px}
+.o{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 12px;width:100%;padding:12px 14px;margin-top:8px;background:var(--card);border:2px solid transparent;min-height:56px;align-items:start}
+.o i{width:20px;height:20px;border-radius:50%;border:2px solid var(--soft);margin-top:2px;display:grid;place-items:center}
+.o b{display:block;font-weight:600;line-height:1.35}
+.o small{display:block;font-size:15px;line-height:1.4;color:var(--soft)}
+.o em{font-style:normal;font-size:14px;font-weight:400;color:var(--soft);white-space:nowrap}
+.o img{grid-column:1/-1;display:block;width:100%;height:auto;margin-top:10px}
+.o[aria-checked=true]{border-color:var(--hot);background:#3a0a0d}
+.o[aria-checked=true] i{border-color:var(--hot)}
+.o[aria-checked=true] i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--hot)}
+label{display:block;margin-top:10px;font-size:15px;color:var(--soft)}
+textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font-size:16px;line-height:1.4;background:var(--field);border:2px solid var(--line);border-radius:0;resize:vertical;min-height:50px;color:var(--ink)}
+.end{max-width:720px}
+.end button{height:50px;padding:0 20px;border:2px solid var(--ink);font-weight:600;margin-top:16px}
+footer{position:fixed;inset:auto 0 0;z-index:3;background:var(--field);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+footer div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;font-weight:600}
+#saved{font-weight:400;font-size:15px;color:var(--soft);text-align:right}
+</style></head><body>
+<div class="g intro"><h1>Where HYDRA found them</h1><p>One place for every box, seen from the satellite with a ring on it. My pick is already chosen, so only change the ones you'd put somewhere else.</p></div>
+<main id="m"></main>
+<div class="g end"><h2>Anything else</h2><label for="all">About all of them</label><textarea id="all" rows="3"></textarea><button type="button" id="copy">Copy my choices</button></div>
+<footer><div class="g"><span id="n"></span><span id="saved" role="status"></span></div></footer>
+<script>{
+const {D,A}=/*DATA*/,$=s=>document.querySelector(s),KEY='hydra-places-1',PART=[['chars','Characters'],['ch','Story chapters'],['arch','Archives']],ALL=PART.flatMap(([p])=>D[p]);
+let M={},db=null,ready=false,tm;const dirty=new Set,busy=new Set;try{const s=JSON.parse(localStorage[KEY]||'{}');M=s.M||{};(s.d||[]).forEach(k=>dirty.add(k))}catch(e){}
+const keep=()=>{try{localStorage[KEY]=JSON.stringify({M,d:[...dirty]})}catch(e){}},get=k=>M[k]||{},at=(k,L)=>{const i=L.findIndex(o=>o[0]===get(k).pick);return i<0?0:i},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=(k,n,L)=>[L[at(k,L)][0],get(k).note&&'"'+get(k).note.trim()+'"'].filter(Boolean).join('. ');
+const put=(k,v)=>{M[k]={...get(k),...v};dirty.add(k);keep();paint();clearTimeout(tm);tm=setTimeout(push,350)},R={};
+for(const[p,t]of PART){const s=el('section'),g=el('div','g'),w=el('div','grid');g.append(el('h2','',t),w);s.append(g);$('#m').append(s);
+ for(const[k,n,,L]of D[p]){const c=el('div','c'),h=el('h3','',n),r=el('div');h.id='h-'+k;r.setAttribute('role','radiogroup');r.setAttribute('aria-labelledby',h.id);const B=L.map(([a,b],i)=>{const o=el('button','o');o.type='button';o.setAttribute('role','radio');const x=el('span');const l=el('b','',a);if(!i&&L.length>1){l.append(' ');l.append(el('em','','My pick'))}x.append(l);if(b)x.append(el('small','',b));o.append(el('i'),x);const q=A[k+':'+i];if(q){const m=el('img');m.src=q[0];m.width=q[1][0];m.height=q[1][1];m.alt=n+': '+a;o.append(m)}o.onclick=()=>put(k,{pick:a});
+   o.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const j=(i+d+L.length)%L.length;put(k,{pick:L[j][0]});B[j].focus()};r.append(o);return o});
+  const l=el('label','','Somewhere else, or a note'),x=el('textarea');x.rows=1;x.id='t-'+k;l.htmlFor=x.id;x.oninput=()=>put(k,{note:x.value});c.append(h,r,l,x);w.append(c);R[k]={B,L,x}}}
+function paint(){let n=0;for(const[k,,,L]of ALL){const i=at(k,L);R[k].B.forEach((b,j)=>{b.setAttribute('aria-checked',i===j);b.tabIndex=i===j?0:-1});if(document.activeElement!==R[k].x&&R[k].x.value!==(get(k).note||''))R[k].x.value=get(k).note||'';if(i||(get(k).note||'').trim())n++}if(document.activeElement!==$('#all')&&$('#all').value!==(get('_all').note||''))$('#all').value=get('_all').note||'';$('#n').textContent=n?n+' changed from my picks':'All on my picks'}
+$('#all').oninput=e=>put('_all',{note:e.target.value});const st=t=>{$('#saved').textContent=t};
+async function push(){if(!db||!ready){if(dirty.size)st(ready===null?'Kept on this phone only':'Saving');return}for(const k of [...dirty]){if(busy.has(k))continue;busy.add(k);dirty.delete(k);const e=ALL.find(e=>e[0]===k);st('Saving');try{await db.doc('votes/'+k).set({pick:'',note:'',...get(k),name:e?e[1]:'Anything else',says:e?say(k,e[1],e[3]):get(k).note||''});busy.delete(k);keep();if(dirty.has(k)){push();continue}if(!dirty.size)st('Saved')}catch(x){busy.delete(k);dirty.add(k);keep();st("Not saved yet, trying again");clearTimeout(push.t);push.t=setTimeout(push,6000)}}}
+(async()=>{const off=setTimeout(()=>{if(!db){ready=null;push()}},12000);try{db=await claude.use('db')}catch(e){}clearTimeout(off);if(!db){ready=null;push();return}db.collection('votes').onSnapshot(s=>{for(const x of s.docs){const k=x.id,{pick,note}=x.data();if(dirty.has(k)||busy.has(k))continue;M[k]={pick,note}}ready=true;keep();paint();push()},()=>{ready=null;push()})})();
+$('#copy').onclick=async()=>{const t=PART.map(([p,t])=>t.toUpperCase()+'\n'+D[p].map(([k,n,,L])=>n+': '+say(k,n,L)).join('\n')).join('\n\n')+(get('_all').note?'\n\nAnything else: '+get('_all').note:'');try{await navigator.clipboard.writeText(t);st('Copied')}catch(e){const a=$('#all');a.value+=(a.value?'\n\n':'')+t;a.select();st('Select the text above to copy it')}};
+paint();
+}</script></body></html>
