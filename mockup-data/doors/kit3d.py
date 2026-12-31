@@ -42,8 +42,9 @@ class Set:
         for q in getattr(g, 'geoms', [g]):
             if q.is_empty or q.geom_type != 'Polygon': continue
             i = q.buffer(-bv, join_style='mitre') if bv else q; i = i if i.geom_type == 'Polygon' and len(i.interiors) == len(q.interiors) and not i.is_empty else q; a = bv if i is not q else 0
-            R = [np.array(r.coords)[:-1] for r in [i.exterior, *i.interiors]]; p = np.concatenate(R); t = ec.triangulate_float64(p, np.cumsum([len(r) for r in R]).astype(np.uint32)).reshape(-1, 3); s.add(k, np.c_[p[:, 0], np.full(len(p), y0), p[:, 1]], t, M, at)
-            for r0, r1 in zip([q.exterior, *q.interiors], [i.exterior, *i.interiors]):
+            R = [np.array(r.coords)[:-1] for r in [i.exterior, *i.interiors]]; p = np.concatenate(R); t = ec.triangulate_float64(p, np.cumsum([len(r) for r in R]).astype(np.uint32)).reshape(-1, 3); o_ = p[t]; w_ = (o_[:, 1, 0] - o_[:, 0, 0]) * (o_[:, 2, 1] - o_[:, 0, 1]) - (o_[:, 1, 1] - o_[:, 0, 1]) * (o_[:, 2, 0] - o_[:, 0, 0]); t = np.where((w_ < 0)[:, None], t[:, ::-1], t); s.add(k, np.c_[p[:, 0], np.full(len(p), y0), p[:, 1]], t, M, at)
+            near = lambda r: min(i.interiors, key=lambda e: e.distance(r) + sg.Polygon(e).centroid.distance(sg.Polygon(r).centroid))   # taking the edge off can put its holes in another order
+            for r0, r1 in zip([q.exterior, *q.interiors], [i.exterior, *map(near, q.interiors)]):
                 o = np.array(r0.coords)[:-1]; n = len(o); j = np.arange(n); e = (j + 1) % n; w = np.c_[o[:, 0], np.full(n, y0 + a), o[:, 1]]; s.add(k, np.r_[w, w + (0, y1 - y0 - a, 0)], np.r_[np.c_[j, e, e + n], np.c_[j, e + n, j + n]], M, at)
                 if a:   # the taken-off edge: each corner of the shape to the nearest spot on the smaller one
                     u = np.array([r1.interpolate(r1.project(sg.Point(*c))).coords[0] for c in o]); s.add(k, np.r_[w, np.c_[u[:, 0], np.full(n, y0), u[:, 1]]], np.r_[np.c_[j, e, e + n], np.c_[j, e + n, j + n]], M, at)
@@ -55,11 +56,11 @@ class Set:
         a, b = np.meshgrid(np.linspace(0, 2 * np.pi, n, endpoint=False), np.linspace(0, 2 * np.pi, m, endpoint=False), indexing='ij'); q = R + r * np.cos(b); V = np.stack([q * np.cos(a), r * np.sin(b), q * np.sin(a)], 2).reshape(-1, 3); i = np.arange(n * m); j = (i // m) * m + (i + 1) % m; s.add(k, V, np.r_[np.c_[i, j, (j + m) % (n * m)], np.c_[i, (j + m) % (n * m), (i + m) % (n * m)]], M, at)
     def bolt(s, k, x, y, z, r=.008): s.turn(k, [(0, y - r * .7), (r * .7, y - r * .7), (r, y - r * .35), (r, y + r)], 6, at=(x, 0, z))
     def lamp(s, o, t, w, h, c):   # a soft light: a sheet at o facing t
-        s.L.append({'type': 'rectangle', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0.01, .02, 1.]) @ T4().scale([w / 2, h / 2, 1.]), 'emitter': {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, c))}}})
+        s.L.append({'type': 'rectangle', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0, 1., 0] if abs(o[0] - t[0]) + abs(o[1] - t[1]) < 1e-6 else [0.01, .02, 1.]) @ T4().scale([w / 2, h / 2, 1.]), 'emitter': {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, c))}}})
     def spot(s, o, t, c, a=30): s.L.append({'type': 'spot', 'to_world': T4().look_at(list(map(float, o)), list(map(float, t)), [0.01, .02, 1.]), 'intensity': {'type': 'rgb', 'value': list(map(float, c))}, 'cutoff_angle': a, 'beam_width': a * .4})
     def shoot(s, cam, w, h, spp=256, sky=(.0, .0, .0), depth=7, alpha=False, hide=()):   # alpha: clear where there's nothing (so no lamp may stand behind it, and no sky)
         # cam: ('flat', from, to, width, height) straight on with no perspective, or ('eye', from, to, degrees across)
-        up = [0, 0, 1.] if abs(cam[2][2] - cam[1][2]) < .9 * np.linalg.norm(np.subtract(cam[2], cam[1])) else [0, 1., 0]
+        up = list(map(float, cam[5])) if len(cam) > 5 else [0, 0, 1.] if abs(cam[2][2] - cam[1][2]) < .9 * np.linalg.norm(np.subtract(cam[2], cam[1])) else [0, 1., 0]
         to = T4().look_at(list(map(float, cam[1])), list(map(float, cam[2])), up); sen = {'type': 'orthographic', 'near_clip': .001, 'far_clip': 60., 'to_world': to @ T4().scale([cam[3] / 2, cam[3] / 2, 1.])} if cam[0] == 'flat' else {'type': 'perspective', 'fov': float(cam[3]), 'fov_axis': 'x', 'near_clip': .001, 'far_clip': 90., 'to_world': to}
         sen['film'] = {'type': 'hdrfilm', 'width': w, 'height': h, 'pixel_format': 'rgba' if alpha else 'rgb', 'component_format': 'float32', 'rfilter': {'type': 'box'}}; D = {'type': 'scene', 'sensor': sen}
         if any(sky): D['sky'] = {'type': 'constant', 'radiance': {'type': 'rgb', 'value': list(map(float, sky))}}
@@ -72,7 +73,7 @@ class Set:
             with open(p, 'wb') as o: o.write(f'ply\nformat binary_little_endian 1.0\nelement vertex {len(q)}\nproperty float x\nproperty float y\nproperty float z\nproperty float u\nproperty float v\nelement face {len(tri)}\nproperty list uchar int vertex_indices\nend_header\n'.encode()); o.write(a.tobytes()); o.write(f.tobytes())
             D['m_' + k] = {'type': 'ply', 'filename': p, 'face_normals': True, 'bsdf': s.b[k]}
             if s.e[k]: D['m_' + k]['emitter'] = {'type': 'area', 'radiance': {'type': 'rgb', 'value': list(map(float, s.e[k]))}}
-        R = np.nan_to_num(np.array(mi.render(mi.load_dict(D), integrator=mi.load_dict({'type': 'aov', 'aovs': 'al:albedo,nn:sh_normal', 'img': {'type': 'path', 'max_depth': depth}}), spp=spp))); c = 4 if alpha else 3
+        R = np.nan_to_num(np.array(mi.render(mi.load_dict(D), integrator=mi.load_dict({'type': 'aov', 'aovs': 'al:albedo,nn:sh_normal,dd:depth', 'img': {'type': 'path', 'max_depth': depth}}), spp=spp))); c = 4 if alpha else 3; s.depth = R[..., c + 6]
         im = pyoidn.denoise(np.ascontiguousarray(R[..., :3].astype(np.float32)), albedo=np.ascontiguousarray(np.clip(R[..., c:c + 3], 0, 1).astype(np.float32)), normal=np.ascontiguousarray(R[..., c + 3:c + 6].astype(np.float32)), hdr=True); return (im, np.clip(R[..., 3], 0, 1)) if alpha else im
 def film(im, ex=1., bloom=.10, warm=(1, 1, 1)):   # the way a film camera would have it: soft shoulders, a little glow round what's bright
     im = np.maximum(im, 0) * ex * np.array(warm, np.float32); n = im.shape[0]; b = np.minimum(im, 6); g = sum(cv2.GaussianBlur(b, (0, 0), n * q) for q in (.006, .02, .06)) / 3; im = im * (1 - bloom) + g * bloom; a, b, c, d, e = 2.51, .03, 2.43, .59, .14; im = np.clip(im * (a * im + b) / (im * (c * im + d) + e), 0, 1); return np.where(im <= .0031308, im * 12.92, 1.055 * np.power(np.maximum(im, 1e-6), 1 / 2.4) - .055)

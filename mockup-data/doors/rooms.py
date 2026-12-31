@@ -34,7 +34,7 @@ def line(t, h, font=MONB, tr=0.):
 # ---- S.H.I.E.L.D.
 class R_: pass
 SH = R_(); SH.X, SH.Z, SH.TOP, SH.IN = 2.6, 11.0, 1.35, 7.7; SH.PT = -.285; SH.PL = 9.25; SH.R, SH.CZ = .66, .40
-SH.E = dict(room0=(0, 7.5, 0), room1=(0, 8.46, .10), room2=(0, 9.25, -.285 + .27))
+SH.E = dict(room0=(0, 7.05, 0), room1=(0, 8.46, .10), room2=(0, 9.25, -.285 + .27))
 TB = [(-.80, 9.02), (-.58, 8.86), (.58, 8.86), (.80, 9.02), (.80, 9.46), (.58, 9.64), (-.58, 9.64), (-.80, 9.46)]   # the table top, from above
 def flat(s, k, g, z0, z1, bv=.004): s.plate(k, sa.scale(g, 1, -1, origin=(0, 0)), 0, z1 - z0, bv, M=np.array([[1, 0, 0], [0, 0, -1], [0, -1, 0]]), at=(0, 0, z1))   # a flat shape lying down: x, y as they are, its top at z1
 def screen(w, h, kind, seed):   # what's on a screen, as light: 0 to 1, three colors
@@ -70,7 +70,7 @@ def shroom(s):
     X_, Z, TOP, IN = SH.X, SH.Z, SH.TOP, SH.IN; steel(s, 'wall', (.33, .345, .37), 201, .44, .45, uv=1.3, amt=.18); steel(s, 'dark', (.105, .114, .130), 203, .40, .5, uv=1.1, amt=.2); steel(s, 'col', (.36, .37, .385), 205, .42, .45, uv=1.2, amt=.18); s.mat('floor', (.050, .054, .060), rough=.17, spec=.55, tex=np.clip(.85 + .3 * (noise(1024, 8, 207) - .5), .1, 1), uv=1.4); steel(s, 'steel', (.60, .62, .65), 209, .26, .9, uv=.8, amt=.14); steel(s, 'bird', (.50, .52, .55), 211, .30, .85, uv=1., amt=.14)
     s.mat('chrome', (.80, .81, .83), rough=.14, metal=1.); s.mat('hide', (.018, .018, .020), rough=.42, spec=.5); s.mat('blk', (.02, .021, .024), rough=.35, spec=.5); s.mat('top', (.010, .011, .014), rough=.07, spec=.6); s.mat('gap', (.008, .009, .010), rough=.8); s.mat('halo', (.8, .9, 1.), emit=(3.6, 4.4, 5.4)); s.mat('field', (.62, .66, .72), rough=.6); s.mat('edge', (.8, .9, 1), emit=(7., 9.4, 13.)); s.mat('strip', (1, 1, 1), emit=(9., 10., 11.4)); s.mat('bulb', (1, .95, .85), emit=(26., 24., 20.)); s.mat('panel', (.9, .95, 1), emit=(3.2, 3.5, 3.9)); s.mat('glow', (.9, .95, 1), emit=(4.6, 4.9, 5.4)); s.mat('letters', (.82, .85, .89), rough=.3, metal=.35, emit=(.55, .62, .72))
     s.b['glass'] = {'type': 'mask', 'opacity': .34, 'bsdf': {'type': 'twosided', 'bsdf': {'type': 'principled', 'base_color': {'type': 'rgb', 'value': [.05, .06, .075]}, 'roughness': .08, 'specular': .5}}}; s.m['glass'] = []; s.uv['glass'] = 1.; s.e['glass'] = None
-    s.box('floor', -X_, X_, IN - .3, Z, F - .1, F, 0); s.box('dark', -X_, X_, IN - .3, Z, TOP, TOP + .1, 0); s.box('dark', -X_, X_, IN - .4, IN - .3, F, TOP, 0)
+    s.box('floor', -X_, X_, IN - .3, Z, F - .1, F, 0); s.box('dark', -X_, X_, IN - .3, Z, TOP, TOP + .1, 0)
     # the far wall: steel in tall plates, a seam and its clips across them at three heights, a dark bay each side of the eagle, then a column
     s.box('gap', -X_, X_, Z + .012, Z + .1, F, TOP, 0)
     for a, b in ((-.92, -.31), (-.306, .306), (.31, .92)):
@@ -158,8 +158,8 @@ def shoot(s, *A, **K):   # cards are made here: Mitsuba wants them as rectangles
     o = s.L; s.L = L
     try: return s.shoot(*A, **K)
     finally: s.L = o
-def look(out, q, name, R, make, ex=1., warm=(1, 1, 1), bloom=.14, sp=128, Q=82):
-    s = Set(); make(s); e = R.E[name]; dn = name == 'room2'; getattr(R, 'over', lambda s: 0)(s) if dn else 0; n = (640 if q == 1 else 1000) if q else (2048 if dn else 1600); to = (e[0], e[1], e[2] - 1) if dn else (e[0], e[1] + 1, e[2]); save(f'{out}/{name}.webp', film(shoot(s, ('eye', e, to, 2 * math.degrees(math.atan(1.2))), n, n, 40 if q else sp), ex, bloom, warm), q=Q)
+def look(out, q, name, R, make, ex=1., warm=(1, 1, 1), bloom=.14, sp=84, Q=82):
+    s = Set(); make(s); e = R.E[name]; dn = name == 'room2'; getattr(R, 'over', lambda s: 0)(s) if dn else 0; n = (640 if q == 1 else 1000) if q else (1720 if dn else 1440); to = (e[0], e[1], e[2] - 1) if dn else (e[0], e[1] + 1, e[2]); save(f'{out}/{name}.webp', film(shoot(s, ('eye', e, to, 2 * math.degrees(math.atan(1.2))), n, n, 40 if q else sp), ex, bloom, warm), q=Q)
 THEMES = {'shield': {n: (lambda out, q, n=n: look(out, q, n, SH, shroom, 1.05)) for n in ('room0', 'room1', 'room2')}}
 for t in FILES: THEMES.setdefault(t, {}).update(back=lambda o, q, t=t: back(o, q, t), cover=lambda o, q, t=t: cover(o, q, t), inside=lambda o, q, t=t: inside(o, q, t), sheet=lambda o, q, t=t: sheet(o, q, t))
 if __name__ == '__main__':
