@@ -1,0 +1,12 @@
+# Looks and checks on the live form, worn, with fingers
+
+All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output with the page's data taken out) and write into the folder they're run from.
+
+- `lib.js`: `boot(theme, { W, H, dpr, upto, tl, calm, not, extra })` opens the app wearing a theme with so much watched; `p.tp`, `p.hold`, `p.drag` are real fingers; `p.quiet()` keeps pop-ups and the news away (so no headlines arrive either).
+- `rest.js THEME [A|B|C|E]`: switching from the list and back, every page at 360 x 780, every page sideways, the pill's quick taps.
+- `spill.js WIDTH THEMES`: words that run past the box they're in.
+- `tvs.js THEME`, `boxes.js`: the story and characters pages sideways; every box cut out, sideways. Names and numbers have to be clear of the pictures there too.
+- `rel.js old-new ...`: change theme, close the app, open it again: right opening, right page, only that theme's files.
+- `al.js THEMES`: Loki S1 ticked for real, and what the alert says in each theme.
+- `pth.js THEMES`: how long Paths takes to draw. They all take the same.
+- `LIVE=... worn.sh OUTDIR PAR THEMES < lines`: the egg tests (`ct80 sokovia`, `ct81 moon groot`) with each theme on (`tests/worn.js` puts it on). A line each in `OUTDIR/ALL`.

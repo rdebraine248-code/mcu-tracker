@@ -145,3 +145,9 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - Look at every box at 412, 360 and sideways in one sheet (`vshotw.js`-style: closed boxes, all watched): names clear of the bright part, marks whole. A picture that's `cover` in a narrower box is cut on one side: say which side in the CSS.
 - **Open boxes nobody has opened yet** (`node meet.js HTML OUT THEME`): the page opens before the name is known, and its picture comes in with the name. HYDRA, Wakanda, TVA and Fantastic Four all left it out until the box was opened a second time.
 - A character's first line (`.blline`) must land on empty page sideways too, and only once.
+
+## From the night they all went out (31 December 2026)
+- **Run the hidden animations with the theme on, not just the page**: `themes/check/worn.sh` puts each egg's own test through every theme. It found a note that shut as the finger lifted, a mended timeline that left you a screen away, and a door in Mystic Arts that said "Level" beside a card that says "Circle". A test that presses on a pop-up fails too: look at the picture before mending anything.
+- **Narrow (360) and sideways (915 x 412) are their own rounds**: `themes/check/rest.js`, `tvs.js`, `boxes.js`. The TVA's names ran onto the emblems, Wakanda's chapter numbers onto the pictures, and the TVA's notes sat on the red line. The upright page at 412 showed none of it.
+- **Close the app and open it again after changing theme** (`rel.js`).
+- **An alert or a door that quotes the card has to use the card's word** (Mystic Arts' "Circle").
