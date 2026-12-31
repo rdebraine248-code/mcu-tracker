@@ -11,7 +11,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Finish one page, show it, then do the rest.** Not every page half done.
 - **As good as the normal app or it's cut** ("Unless ... we can delivery as good an experience with this theme as the normal one then we shoukd cut it"). Time both, same machine, 4x slowdown, worst frame, before showing.
 - **Real ornament.** Public-domain engravings, scans and type from the right period; drawn-from-scratch flourishes look like clip art.
-- **A box says who it is with the name covered up** ("I don't really know what most of these mean"). The thing they're known by, drawn as the theme would make it: Jessica Jones is a camera, not cracked glass. An abstract pattern that needs explaining is redrawn.
+- **A box says who it is with the name covered up** ("I don't really know what most of these mean"). The thing they're known by, drawn as the theme would make it, and only what belongs in that theme: in Mystic Arts a spell, never a camera or a sweater (owner: "it's supposed to be like magic and spells"). An abstract pattern that needs explaining is redrawn.
 - **The theme's own power, not just the object** ("pretty on the nose. It's a bow and arrow. It doesn't look really super magical"): in Mystic the bow is written in the air and the arrow is light.
 - **Whole circles, and every mark inside its own** ("the bottom of the A bleeds out of the circle again"): size marks with the app's `EM_FIT` (spells4.js `fit`), centred by their middle, a triangle by its centroid. Draw them on a sheet with that sizing too.
 - **Lightning belongs to Thor.** None on the Thunderbolts ("for the 1000th time"), none on Hulk, no cracks that read as lightning.
@@ -117,3 +117,14 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Test words in a working picture look real.** The owner sees them (owner, on a pop-up filled with a made-up line: "What is this mission report?").
 - **Close an opened box and watch it land**, in the theme, on a finished chapter: the box is under the page as it folds, and nothing of S.H.I.E.L.D.'s (its "Complete" stamp) is put on it afterwards.
 - **A box's picture belongs to its films.** Ask who a fan would name on seeing it: a throne is Doom's, so it's Secret Wars, not Dark Reign. And see the main picture whole at 360 px and sideways (`node themes/wallof.js DRAFT OUT THEME all 360 780`).
+
+## From making Fantastic Four (31 December 2026)
+- **An opening is the theme's own sign, done well, on a ground that belongs to it.** An airlock that opened was turned down: "I just meant the emblem itself. Like a nicely detailed, textured, Fantastic Four emblem with an in-theme background. And then the emblem unlocks and then opens the page."
+- **No theme logo at the top right of Story** ("I don't really like it. So I would remove it").
+- **A Close button is one outline**: never a square key inside a round ring.
+- **Measure the words.** `READ=1 node themes/pages.js OUT names` lists every word on a page that's under 4.5 to 1 against what is really behind it (3 for big type). Run it over all pages. It found black on blue on two maps, initials nobody could see, and orange small print a shade too light. Letters still fading in are counted too: look before mending.
+- **All the maps, not only Earth**: the page `maps` in `pages.js` shows Earth, Cosmos, Dimensions, Multiverse and the ended ones. The app colors each one by itself, so a rule for `.atl-map .atl-pin` reaches only some.
+- **A record opened out of every archive**, a report's most of all (`.ms-*`: tabs, who stood where, the news): Mystic Arts still had the app's own there until the last look.
+- **An egg sees more than the page it starts on.** Eggs open somebody else's box, copy the page, and use its words: `SKINFX.box`, `SKINFX.flush`. A picture on an absolute or flex pseudo-element comes along in the copy; one on a plain block `::before` doesn't.
+- `:is()` weighs as much as the heaviest thing in it: one `#id` in the list and every choice beats your next rule. `flat.py` writes them out at the weight they had.
+- A row of lamps, beads or ticks shows whole ones only, at every width (`container-type:inline-size`, `calc(100cqw/var(--lamps))`).
