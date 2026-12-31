@@ -1,0 +1,4 @@
+// The Agent File's picture sits in a ring of the glass, as the emblem does on Story; the Network's groups are glass discs with their marks inside the edge.
+{ const ON = GLASS.ON, dial = () => { let b = ""; [[.2, 1.35], [1.75, 2.9], [3.5, 5.6]].forEach(([p, q]) => { const r = 41, f = a => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; b += `M${f(p)}A${r} ${r} 0 ${q - p > Math.PI ? 1 : 0} 1 ${f(q)}`; }); return `<svg class="hf-dial" viewBox="-41 -41 82 82" aria-hidden="true"><path class="a" d="${GLASS.ticks(32.5, 34.4, 36.6, 60, 5)}"/><path class="b" d="${b}"/></svg>`; };
+  const put = () => { if (!ON()) return; document.querySelectorAll("#fileView .hf-id").forEach(h => { if (!h.querySelector(".hf-dial")) h.insertAdjacentHTML("afterbegin", dial()); }); };
+  const v = document.getElementById("fileView"); if (v) new MutationObserver(put).observe(v, { childList: true, subtree: true }); put(); }
