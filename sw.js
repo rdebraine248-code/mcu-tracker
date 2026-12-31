@@ -5,7 +5,7 @@
 const CACHE = "mcu-tracker";
 const CORE = ["./", "./manifest.webmanifest", "./icon-192.png", "./network.html"];   // the Network is its own file, saved for offline too
 
-const NAMED = /\/(data|kit|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(?:js|webp)$/;
+const NAMED = /\/(data|kit|doors|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(?:js|webp)$/;
 
 self.addEventListener("install", e => {
   self.skipWaiting();
@@ -35,7 +35,7 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   if (/^https:\/\/fonts\.(gstatic|googleapis)\.com\//.test(r.url)) { e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => keep(r, res)))); return; }
   if (r.mode === "navigate") { e.respondWith(page(e, r)); return; }
-  // the files' data (data.<hash>.js, mainsplit.py) and the themes (split.py): named by their contents, so a saved copy is always right. It comes
+  // the files' data (data.<hash>.js, mainsplit.py) the themes and the doors (split.py): named by their contents, so a saved copy is always right. It comes
   // from the saved copy, or the internet whole (never half a file), and a new one clears out the old one of the same name
   const own = NAMED.exec(new URL(r.url).pathname); if (own) { e.respondWith(caches.match(r).then(m => m || fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then(res => {
     if (!res.ok) return res; const h = new Headers(res.headers); h.delete("content-encoding"); h.delete("content-length");

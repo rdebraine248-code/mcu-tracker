@@ -75,10 +75,9 @@ const TPAD = (() => {
   function wear() { if (worn) return; if (!made) make(); worn = true; turn(); dock(1); if (TPAD.net) TPAD.net(1); again(); if (TPAD.map) TPAD.map(1); if (!off()) words(); pill(); }
   const plainly = () => { const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const n = w.currentNode, o = WAS.get(n); if (o && n.data === o[1]) n.data = o[0]; } document.querySelectorAll("input[placeholder]").forEach(i => { const o = WAS.get(i); if (o && i.placeholder === o[1]) i.placeholder = o[0]; }); };
   // off and on again for one look at another theme's page (THEMES.glance)
-  function half(on) { if (worn === on) return; if (!made) make(); worn = on; turn(); if (!on) plainly(); dock(on ? 1 : 0); if (on) words1(); }
   function doff() { if (!worn) return; worn = false; turn(); plainly(); dock(0); if (TPAD.net) TPAD.net(0); if (TPAD.map) TPAD.map(0); again(); pill(); }
   function pill() { const el = document.getElementById("toast"); if (el.classList.contains("show")) hudGone(el); }
-  return { wear, doff, half, off, make: () => { if (!made) make(); }, MARK, emb, dots, dock, T, say1, word: t => word(t) ?? t, parts: [], svg, cvs, AM, OR, DIM, BK, HI, RED, LIL, cl };
+  return { wear, doff, off, make: () => { if (!made) make(); }, MARK, emb, dots, dock, T, say1, word: t => word(t) ?? t, parts: [], svg, cvs, AM, OR, DIM, BK, HI, RED, LIL, cl };
 })();
 { const C = {}; SKINFX.add({ on: () => !TPAD.off(), box: () => {}, ink: ".36 .78 .5 0 0 .17 .4 .25 0 0 .03 .1 .06 0 0 0 0 0 1 0", fire: ".4 .8 .5 0 0 .2 .46 .28 0 0 .05 .14 .08 0 0 0 0 0 1 0",   // the hologram's blue is the tube's amber
   frame(q, W, H) { const L = (c, w, i, a = 1) => { q.globalAlpha = a; q.strokeStyle = c; q.lineWidth = w; q.strokeRect(i + w / 2, i + w / 2, W - 2 * i - w, H - 2 * i - w); }; q.fillStyle = "#8E6A2C"; q.fillRect(0, 0, 2, H); q.fillRect(W - 2, 0, 2, H); q.fillStyle = "#050302"; q.fillRect(2, 0, 3, H); q.fillRect(W - 5, 0, 3, H); q.fillRect(2, 0, W - 4, 4); L("#E8822C", 1.5, 6); L("#E8822C", 1, 9.5, .5); },

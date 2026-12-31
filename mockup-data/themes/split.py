@@ -1,6 +1,6 @@
 # The themes as files of their own, so the app's page carries only the list and what S.H.I.E.L.D. calls things: python3 -I split.py BASE.html OUTDIR [draft]
 #   BASE   the app (out/mainroot/index.html for the real one, out/datapad-test.html for the test app)
-#   OUT    index.html, kit.<hash>.js (what every theme stands on), t-<theme>.<hash>.js, dock-<theme>.<hash>.webp. A theme's file is asked for the first time it's worn (switch.js); sw.js keeps it
+#   OUT    index.html, doors.<hash>.js (the doors behind the bar code), kit.<hash>.js (what every theme stands on), t-<theme>.<hash>.js, dock-<theme>.<hash>.webp. A theme's file is asked for the first time it's worn (switch.js); sw.js keeps it
 import sys,os,re,json,hashlib,shutil,importlib.util
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); sys.path.insert(0,os.path.join(H,'mystic/skin'))
 def mod(n,p): s=importlib.util.spec_from_file_location(n,p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
@@ -14,10 +14,11 @@ def pack(html):   # a run of <style> and <script> as one script that puts them w
     return '\n'.join(o)+' })();\n'+'\n'.join(js)
 os.makedirs(OUT,exist_ok=True)
 for f in os.listdir(OUT):
-    if re.match(r'(kit|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(js|webp)$',f): os.remove(os.path.join(OUT,f))
+    if re.match(r'(kit|doors|t-[a-z]+|dock-[a-z]+)\.[0-9a-f]{12}\.(js|webp)$',f): os.remove(os.path.join(OUT,f))
 def save(n,ext,b): b=b if isinstance(b,bytes) else b.encode(); f=n+'.'+hashlib.sha256(b).hexdigest()[:12]+ext; open(os.path.join(OUT,f),'wb').write(b); print(f,len(b)); return f
 ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece('wakanda'),'tva':TV.pieces,'ff':lambda:P.piece('ff')}
 PACK={'kit':save('kit','.js','\n'.join(r(f) for f in P.KITJS))}; PACK.update({k:save('t-'+k,'.js',pack(f())) for k,f in ALL.items()})
+DOORS=save('doors','.js',mod('doorsp',os.path.join(H,'../doors/pack.py')).pack())
 DOCK={k:save('dock-'+k,'.webp',open(H+'/docks/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}
 s=open(BASE,encoding='utf-8').read(); head='<script>try { '
 if DRAFT:
@@ -30,7 +31,7 @@ i=s.index('</title>')+8 if not DRAFT else s.index('</script>',s.index('<title>Th
 way=''
 if DRAFT: B=r('mystic/skin/build.py'); a=B.index("(async () => { if (state.draft === 1)"); b=B.index("  { const k = THEMES.now(), T = %OBJS%[k];"); way=B[a:b]; c=B.index("if (state.draft === 2) {",b); d=B.index("THEMES.start(); })();",c); way+='  '+B[c:d]+'THEMES.launch(); })();'
 else: way='THEMES.launch();'
-add='<style>'+r('story.css')+r('switch.css')+'</style>\n<script>window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+';</script>\n<script>'+r('story.js')+'</script>\n<script>'+r('switch.js')+'</script>\n<script>'+way+'</script>\n'
+add='<style>'+r('story.css')+r('switch.css')+'</style>\n<script>window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THDOORS = '+json.dumps(DOORS)+';</script>\n<script>'+r('story.js')+'</script>\n<script>'+r('switch.js')+'</script>\n<script>'+way+'</script>\n'
 k=s.rindex('</body>') if '</body>' in s else len(s); s=s[:k]+add+s[k:]
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+s+('' if s.rstrip().endswith('</html>') else '</html>')
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s); print('index.html',len(s.encode()))

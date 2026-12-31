@@ -1,7 +1,7 @@
 #!/bin/bash
 # the full suite against out/mainroot, three browsers at a time (about 25 minutes); $1 = log name -> ${LOGDIR:-/tmp}/$1/: a file for each test, and ALL with one line each, slowest known first
 # ONLY='ct85|ct77|smoke' runs just the lines that match, for a small change that only needs the tests that cover it; PAR=2 runs two at a time
-# SRC=DIR runs it on another build, such as the one with the themes in it (themes/split.py), which also gets swtheme
+# SRC=DIR runs it on another build, such as the one with the themes in it (themes/split.py), which also gets swtheme. ct81 access and ct83 access need that build: the doors are a file split.py writes
 # it works on a copy of the build, so the source can be edited while it runs. Run it in the background and read ALL: the last line says DONE and how many failed
 cd /home/user/mcu-tracker/mockup-data; export L=${LOGDIR:-/tmp}/$1; rm -rf "$L"; mkdir -p "$L"; cp -r ${SRC:-out/mainroot} "$L/root"; export ROOT=$L/root
 t(){ n="$*"; s=$(date +%s); f="$L/${n// /_}.txt"; case $1 in content) node tests/content.js;; swtest) node tests/swtest.js $ROOT $ROOT/sw.js;; swtheme) node tests/swtheme.js $ROOT hydra && node tests/swtheme.js $ROOT mystic && node tests/swtheme.js $ROOT ff;; ct35) node tests/ct35.js $PWD/out/datapad-test.html;; check|smoke|feat) node tests/$1.js;; *) timeout 1200 node tests/$1.js $ROOT/index.html ${@:2};; esac > "$f" 2>&1; c=$?
@@ -11,7 +11,7 @@ ct91 x
 ct80 damage
 ct81 puny penny wsoldier onyourleft
 ct81 fury page moon groot
-ct81 defenders studio hydra glitch
+ct81 defenders studio access glitch
 ct81 skrull tbolts prune mend
 ct81 comiclock menddock shatter doodles
 ct81 lucky herbie jameson decrypt
@@ -39,7 +39,7 @@ ct82 mind power soul
 ct82 chars compound
 ct82 raft
 ct82 network calm
-ct83 hydra nothing sling
+ct83 access nothing sling
 ct83 expo mandarin
 ct83 ceiling worlds
 ct93

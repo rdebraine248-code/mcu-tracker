@@ -73,4 +73,6 @@ const FSKIN = (() => {
   const mark = `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">${FOUR.map(d => `<path d="${d}"/>`).join("")}</svg>`;
   // the edge of it as it spreads over the page: an orbit, dashes behind it and a craft going round
   const edge = (g, x, y, r, q) => { const TAU = Math.PI * 2; g.globalCompositeOperation = "source-over"; g.lineWidth = 5; g.strokeStyle = "#FFF9E8"; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = BLUE; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); g.setLineDash([12, 9]); g.lineWidth = 2; g.strokeStyle = "#F0802C"; g.beginPath(); g.arc(x, y, r + 13, q * 3, q * 3 + TAU); g.stroke(); g.setLineDash([]); for (let i = 0; i < 4; i++) { const a = -1.2 + q * 2.6 + i * TAU / 4, z = r + 13; g.fillStyle = "#FFF9E8"; g.beginPath(); g.arc(x + z * Math.cos(a), y + z * Math.sin(a), 5.5, 0, 7); g.fill(); g.strokeStyle = "#D2571A"; g.lineWidth = 2; g.stroke(); } };
+  // the app writes a sealed box's word again whenever another one opens: here it stays without its brackets
+  K.wrap("refreshChapterChrome", () => document.querySelectorAll("#view .cover .ctap.ccl").forEach(t => { t.textContent = "Classified"; }));
   return Object.assign(K, { NAVY, BLUE, AMB, CREAM, FOUR, KEY, FACE, mark, edge }); })();
