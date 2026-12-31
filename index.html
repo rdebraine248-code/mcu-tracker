@@ -15779,8 +15779,8 @@ const hy2Frag = Z => `uniform sampler2D A; uniform vec4 Bx[24],St[24],Hx[4]; uni
     // the front of it, over the top: what the light goes through, and how thin it's got. Sc: the light's height on the page, how strong, which way it's going, how wide it's opened
     vec3 g=page(p), c; float dy=v.y-Sc.x, wd=smoothstep(Sc.w,Sc.w-40.,abs(v.x-R.x*.5)), lit=Sc.y*wd*${Z ? "max(Sc.z,0.)*step(dy,0.)*smoothstep(-168.,-160.,dy)" : "(smoothstep(74.,30.,dy*Sc.z)*smoothstep(-58.,-6.,dy*Sc.z))"}, tr=${Z ? "0." : "Sc.y*wd*smoothstep(210.,0.,-dy*Sc.z)*step(dy*Sc.z,0.)"}; float gl=max(dot(g,vec3(.30,.55,.15))-.10,0.);
     float un=smoothstep(-.75,.75,v.y-Un); c=mix(g,h,un);   // on its way back up it leaves the other page behind it, along one clean line: nothing fades (owner, 30 December 2026: "I don't like that it fades into black")
-    c=mix(c,h*1.55+vec3(${Z ? Z.wash : ".10,.012,.012"})+vec3(.30,.55,.62)*gl*.16,lit*.94*(1.-un)); c+=h*(Gh+tr*.30)*(1.-un)*(1.-lit);
-    float ln=exp(-abs(dy)/1.1); c+=Sc.y*wd*(${Z && Z.beam || "vec3(.75,1.,.98)"}*ln*1.1+${Z && Z.glow || "vec3(.30,.85,.85)"}*(exp(-abs(dy)/9.)*.30+exp(-abs(dy)/46.)*.10));
+    c=mix(c,h*1.55+vec3(${Z ? Z.wash : ".10,.012,.012"})+vec3(.30,.55,.62)*gl*${Z && Z.clean ? "0." : ".16"},lit*${Z && Z.clean ? "1." : ".94"}*(1.-un)); c+=h*(Gh+tr*.30)*(1.-un)*(1.-lit);
+    float ln=exp(-abs(dy)/1.1); c+=Sc.y*wd*(${Z && Z.beam || "vec3(.75,1.,.98)"}*ln*1.1+${Z && Z.glow || "vec3(.30,.85,.85)"}*(exp(-abs(dy)/9.)*.30+exp(-abs(dy)/46.)*.10));${Z && Z.clean ? " c=mix(c,vec3(1.,.36,.28),Sc.y*wd*max(Sc.z,0.)*(1.-un)*exp(-abs(dy+164.)/.9)*.9); So=max(So,Sc.y*wd*max(Sc.z,0.)*(1.-un)*exp(-abs(dy+164.)/.9));" : ""}
     c=mix(c,g,bk); So=max(So,2.*(1.-bk)*max(un,smoothstep(0.,.2,lit)));   // your own page is the real one, still there under this: only the light, and what's theirs, is drawn over it (owner, 30 December 2026: "it's clearly a different screen, and you can clearly tell that it changes")
     c+=vec3(${Z && Z.ring || ".55,.80,1."})*min(rl,1.)*.85; float s=length((v-Sd.xy)/Sd.z); c*=1.-Sd.w*.55*exp(-s*s*.9); gl_FragColor=vec4(c,1.); }`;
 function hydra(strip) {
