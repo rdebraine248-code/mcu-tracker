@@ -285,6 +285,7 @@ def report(q):
         if len(P) == 130: break
     print(len(P), 'rings'); return ring(rings(im, P, 6.))
 
-if __name__ == '__main__':
+def run():
     A = sys.argv[1:]; O = A.pop(0); q = 'q' in A; A = [a for a in A if a != 'q'] or list(P); os.makedirs(O, exist_ok=True)
     for a in A: t = time.time(); save(P[a](q), f'{O}/{a}.png'); print(a, round(time.time() - t, 1), 's', flush=True)
+if __name__ == '__main__': run()
