@@ -1,7 +1,6 @@
-# The doors as one file: python3 -I pack.py -> the script (split.py saves it as doors.<hash>.js; the page sends for it the first time the Agent File's opened)
+# The doors as files: core() is what every theme's stand on (the note, the walk), show(NAME) one theme's doors and its room. split.py saves them as doors.<hash>.js and doors-<theme>.<hash>.js; the page sends for them the first time the Agent File's opened
 import os, base64, json
-H = os.path.dirname(os.path.abspath(__file__))
-def pack():
-    A = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(f'{H}/art/{f}', 'rb').read()).decode() for f in sorted(os.listdir(H + '/art')) if f.endswith('.webp')}
-    return 'window.DOORART = ' + json.dumps(A) + ';\n' + open(H + '/draw.js', encoding='utf-8').read() + open(H + '/engine.js', encoding='utf-8').read()
-if __name__ == '__main__': import sys; sys.stdout.write(pack())
+H = os.path.dirname(os.path.abspath(__file__)); pics = lambda d: json.dumps({f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(f'{d}/{f}', 'rb').read()).decode() for f in sorted(os.listdir(d)) if f.endswith('.webp')}); r = lambda p: open(f'{H}/{p}', encoding='utf-8').read()
+THEMES = [t for t in ('shield', 'hydra', 'mystic', 'wakanda', 'tva', 'ff') if os.path.exists(f'{H}/{t}/show.js')]
+def core(): return r('draw.js') + r('engine.js')
+def show(t): return f'window.DOORART_{t} = ' + pics(f'{H}/{t}/art') + ';\n' + r(t + '/show.js')
