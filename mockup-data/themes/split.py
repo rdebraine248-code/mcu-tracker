@@ -18,7 +18,7 @@ for f in os.listdir(OUT):
 def save(n,ext,b): b=b if isinstance(b,bytes) else b.encode(); f=n+'.'+hashlib.sha256(b).hexdigest()[:12]+ext; open(os.path.join(OUT,f),'wb').write(b); print(f,len(b)); return f
 ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece('wakanda'),'tva':TV.pieces,'ff':lambda:P.piece('ff')}
 PACK={'kit':save('kit','.js','\n'.join(r(f) for f in P.KITJS))}; PACK.update({k:save('t-'+k,'.js',pack(f())) for k,f in ALL.items()})
-DP=mod('doorsp',os.path.join(H,'../doors/pack.py')); DOORS={'core':save('doors','.js',DP.core()),**{t:save('doors-'+t,'.js',DP.show(t)) for t in DP.THEMES},'mand':save('doors-mand','.js',DP.mand())}
+DP=mod('doorsp',os.path.join(H,'../doors/pack.py')); DOORS={'core':save('doors','.js',DP.core()),**{t:save('doors-'+t,'.js',DP.show(t)) for t in DP.THEMES}}
 DOCK={k:save('dock-'+k,'.webp',open(H+'/docks/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}
 s=open(BASE,encoding='utf-8').read(); head='<script>try { '
 if DRAFT:
