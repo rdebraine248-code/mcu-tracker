@@ -148,7 +148,9 @@ const MYINK = (() => {
     if (g("text-shadow") && g("text-shadow") !== "none") put("text-shadow", "none"); if (/rgb|#/.test(g("box-shadow"))) put("box-shadow", "none");
     return Object.entries(o).map(([a, b]) => a + ":" + b).join(";"); }
   // every rule whose selector passes, in the same order as the app's own, one step more specific
-  function write(doc, scope, ok, M) { const out = [], walk = (L, wrap) => { for (const r of L) { if (r.type === 1) { const S = r.selectorText.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => ok(x) && !/^(html|:root|\*)/.test(x)); if (!S.length) continue; const d = M.pad ? pad(r.style, M) : rule(r.style, M); if (d) out.push(wrap[0] + S.map(x => /^body/.test(x) ? scope + " " + x : scope + " " + x).join(",") + "{" + d + "}" + wrap[1]); } else if (r.type === 4) walk(r.cssRules, [`@media ${r.conditionText}{`, "}"]); } };
+  // S.H.I.E.L.D.'s own card reader (the Level 7 egg) is S.H.I.E.L.D.'s whatever you wear: only the card you swipe is yours (owner, 31 December 2026)
+  const READER = /#kcReader|\.l7|\.kr-|^\.kcard$/;
+  function write(doc, scope, ok, M) { const out = [], walk = (L, wrap) => { for (const r of L) { if (r.type === 1) { const S = r.selectorText.split(/,(?![^(]*\))/).map(x => x.trim()).filter(x => ok(x) && !/^(html|:root|\*)/.test(x) && !READER.test(x)); if (!S.length) continue; const d = M.pad ? pad(r.style, M) : rule(r.style, M); if (d) out.push(wrap[0] + S.map(x => /^body/.test(x) ? scope + " " + x : scope + " " + x).join(",") + "{" + d + "}" + wrap[1]); } else if (r.type === 4) walk(r.cssRules, [`@media ${r.conditionText}{`, "}"]); } };
     for (const s of doc.styleSheets) { if (s.ownerNode && s.ownerNode.dataset.my != null) continue; try { walk(s.cssRules, ["", ""]); } catch (e) {} } return out.join("\n"); }
   return { num, hsl, css, day, night, write, sub, COL, HAND, FSC };
 })();
@@ -194,7 +196,7 @@ const SKINKIT = C => {
 
   /* ---------- its words: whole lines only, so names, quotes and the record are never touched ---------- */
   const KNOWN = new Map(), WAS = new WeakMap(), word = t => { let v = KNOWN.get(t); if (v === undefined) { if (KNOWN.size > 6000) KNOWN.clear(); v = null; if (Object.hasOwn(C.say, t)) v = C.say[t]; else for (const [r, x] of C.pat) if (r.test(t)) { v = t.replace(r, x); break; } KNOWN.set(t, v); } return v; };
-  const say2 = n => { const t = n.data.trim(); if (!t || t.length > 90) return; const v = word(t.replace(/\s+/g, " ")); if (v != null && v !== t && !(n.parentElement && n.parentElement.closest("script, style, .kl, .t, .tt, #tbNote"))) { const o = n.data; n.data = o.replace(t, v); WAS.set(n, [o, n.data]); } };
+  const say2 = n => { const t = n.data.trim(); if (!t || t.length > 90) return; const v = word(t.replace(/\s+/g, " ")); if (v != null && v !== t && !(n.parentElement && n.parentElement.closest("script, style, .kl, .t, .tt, #tbNote, .l7-fr"))) { const o = n.data; n.data = o.replace(t, v); WAS.set(n, [o, n.data]); } };
   function say1(d) { if (!d) return; const r = d.body || d; if (r.nodeType === 3) return say2(r); if (r.nodeType !== 1) return; const w = (d.createTreeWalker ? d : d.ownerDocument).createTreeWalker(r, 4), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(say2); r.querySelectorAll("input[placeholder]").forEach(i => { const v = word(i.placeholder); if (v) { WAS.set(i, [i.placeholder, v]); i.placeholder = v; } }); }
   let due = false; function words() { if (due) return; due = true; queueMicrotask(() => { due = false; if (!off()) words1(); }); }
   function words1() { C.words.forEach(([s, a, b]) => document.querySelectorAll(s).forEach(h => { if (h.firstChild && h.firstChild.nodeType === 3 && h.firstChild.data.trim() === a) { WAS.set(h.firstChild, [h.firstChild.data, b]); h.firstChild.data = b; } })); say1(document); }
