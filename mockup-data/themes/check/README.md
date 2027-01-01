@@ -13,3 +13,6 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `upg.js OLD NEW`: the live version on a phone with everything watched, then the new build in its place: ticks kept, themes unlocked, one put on, kept after closing and with no signal.
 - `under.js ROOT THEMES`: anything to read or tap that the phone's camera covers, on every page, box, record and profile (`shield` for no theme).
 - `loops.js ROOT THEMES`: everything that keeps moving on its own, on every page. No scan line may run on a loop in any theme; one shows as `MOVES` or `TRAVELS`.
+- `start.js ROOT theme [rate]`: the app's own start on a slow phone: how far it moves from one frame to the next, and what holds it up.
+- `tops.js ROOT OUTDIR theme [log]`: a picture of the top of every page a theme opens (env `IDS`, `BW`, `BH`, `CLIP`, `PART=0/2`).
+- `heights.js ROOT theme [ids]`: where each top's name, button, quote, bar and first row stand.

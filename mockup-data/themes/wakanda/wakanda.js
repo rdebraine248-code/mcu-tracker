@@ -73,7 +73,7 @@ const WSKIN = (() => {
   // a page is woven out of its box: strips of cloth run up and down from it, the middle ones first, every other one ahead at the top and behind at the bottom, each with its teeth out in front
   { const { st } = BOXGO, N = 9, LAG = .34, one = (i, up) => LAG * (.6 * Math.abs(i - 4) / 4 + (i + up) % 2 * .4), run = (k, d) => { const x = clamp01(k * (1 + LAG) - d); return x * x * (3 - 2 * x); };
     const strips = (k, B) => { const e = st(0, .6, k), l = lerp(B.l, 0, e), r = lerp(B.r, B.W, e), w = (r - l) / N; return Array.from({ length: N }, (_, i) => [l + i * w, l + (i + 1) * w, lerp(B.t, -14, run(k, one(i, 0))), lerp(B.b, B.H + 14, run(k, one(i, 1)))]); };
-    BOXGO.ways.wakanda = { ms: 600, back: 500, hole: k => 1 - st(.05, .42, k), ink: k => st(.45, .95, k),
+    BOXGO.ways.wakanda = { ms: 600, back: 500, all: k => st(0, .18, k), ink: k => st(.45, .95, k),
       clip(k, B) { if (k >= 1) return "none"; const S = strips(k, B), p = []; S.forEach(([a, b, t]) => p.push([a, t], [b, t])); [...S].reverse().forEach(([a, b, , d]) => p.push([b, d], [a, d])); return `polygon(${p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join()})`; },
       draw(g, k, B) { const a = st(0, .1, k) * (1 - st(.86, 1, k)); if (a <= .01) return; const S = strips(k, B), way = (f, o) => { g.beginPath(); S.forEach(([x0, x1, t, b], i) => { const y = o ? b : t; i ? g.lineTo(x0, y) : g.moveTo(x0, y); g.lineTo(x1, y); }); f(); };
         g.globalAlpha = a; [[9, "rgba(167,102,219,.28)"], [2, SIL]].forEach(([w, c]) => { g.lineWidth = w; g.strokeStyle = c; [0, 1].forEach(o => way(() => g.stroke(), o)); g.beginPath(); [[S[0][0], S[0]], [S[N - 1][1], S[N - 1]]].forEach(([x, s]) => { g.moveTo(x, s[2]); g.lineTo(x, s[3]); }); g.stroke(); });
