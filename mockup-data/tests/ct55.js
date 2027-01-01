@@ -1,4 +1,4 @@
-// every overlay pins the page behind it (an index too) and gives it back where it was; a closing box frees it at once, so a jump to another
+// every overlay holds the page behind it where it is (an index too), its scroll never touched, and lets it go again; a closing box frees it at once, so a jump to another
 // box lands; every index file names its universe
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -14,10 +14,10 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.evaluate(() => window.scrollTo(0, 1500)); await sleep(150);
     await p.evaluate(`(${open})()`); await sleep(400);
     await p.mouse.move(200, 600); await p.mouse.wheel(0, 1500); await sleep(300);
-    ok(await p.evaluate(() => document.body.style.position === 'fixed' && document.body.style.top === '-1500px'), name + ': the page behind is pinned');
+    ok(await p.evaluate(() => lockY === 1500 && window.scrollY === 1500 && getComputedStyle(document.body).overflowY === 'hidden'), name + ': the page behind is held, and stays where it is ' + await p.evaluate(() => window.scrollY));
     await p.evaluate(`(${close})()`); await sleep(400);
     if (name === 'file') await p.evaluate(() => { if (fileOpen) { document.getElementById('filePanel').hidden = true; fileOpen = false; bodyFree(); } });
-    ok(await p.evaluate(() => window.scrollY === 1500 && !document.body.style.position), name + ': the page comes back where it was ' + await p.evaluate(() => window.scrollY));
+    ok(await p.evaluate(() => window.scrollY === 1500 && lockY === null && getComputedStyle(document.body).overflowY !== 'hidden'), name + ': the page comes back where it was ' + await p.evaluate(() => window.scrollY));
   }
   await p.evaluate(() => activate(document.querySelector('.tile[data-id="cx-iron-man"]'))); await sleep(1500);
   await p.evaluate(() => boxesAt('chars', ['cx-the-defenders'])); await sleep(1500);

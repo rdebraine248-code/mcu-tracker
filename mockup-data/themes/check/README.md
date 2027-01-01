@@ -16,3 +16,5 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `start.js ROOT theme [rate]`: the app's own start on a slow phone: how far it moves from one frame to the next, and what holds it up.
 - `tops.js ROOT OUTDIR theme [log]`: a picture of the top of every page a theme opens (env `IDS`, `BW`, `BH`, `CLIP`, `PART=0/2`).
 - `heights.js ROOT theme [ids]`: where each top's name, button, quote, bar and first row stand.
+- `sheets.js ROOT theme [id]`: what a phone has to make as a box opens and shuts (a sheet made as it starts to shut is blank for a moment), and whether the page behind jumps.
+- `late.js ROOT theme [id]`: what's drawn while a box is already moving. Only the cut should be.

@@ -216,7 +216,9 @@ html:is(.hydra, .mystic, .wakanda, .tva, .ff) .twm{ display:none; }   /* a theme
 /* full-screen chapter / character view */
 .panel{ position:fixed !important; inset:0 !important; z-index:50; overflow-y:auto !important; overflow-x:hidden !important; border-radius:0 !important;
         -webkit-overflow-scrolling:touch; }   /* how it opens and closes: BOXGO */
-#panel{ will-change:opacity; }   /* a sheet of its own, so moving its edge never draws it again */
+/* an open box's page is drawn once and then only uncovered. What moves is the window it's seen through (#panelW: BOXGO cuts it and fades it); cut on the page itself, a phone draws its whole background again for every frame.
+   The window, the page and the words on it are each a sheet of its own the whole time it's open, so nothing has to be made when it starts to shut (made then, the words were missing until they were drawn) */
+#panelW{ position:fixed; inset:0; z-index:50; pointer-events:none; } :where(#panelW) > .panel{ pointer-events:auto; } #panelW, #panel, #panel .pin{ will-change:opacity; }
 .panel[hidden]{ display:none !important; }
 #boxGo{ position:fixed; left:0; top:0; z-index:51; pointer-events:none; }
 .pfix{ position:fixed; inset:var(--pb, 0px); pointer-events:none; z-index:0; overflow:hidden; }   /* inside the box's frame, so its art never paints over the border */
@@ -1290,7 +1292,7 @@ body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the f
 .dock button[aria-current="page"]{ color:#EEF1F6; }
 .dock button:focus-visible{ outline:2px solid #7FA6D8; outline-offset:-4px; border-radius:10px; }
 #gate:not([hidden]) ~ .dock{ display:none; } #gate.own:not([hidden]) ~ .dock{ display:flex; }   /* the opening uncovers the page with its dock in place: it doesn't arrive after it */
-#panel:not([hidden]) ~ .dock{ z-index:40; }   /* an open box covers the dock as it grows, and uncovers it as it shrinks, instead of the dock blinking off and on */
+#panelW:has(> #panel:not([hidden])) ~ .dock{ z-index:40; }   /* an open box covers the dock as it grows, and uncovers it as it shrinks, instead of the dock blinking off and on */
 .filepanel, .mappanel, .dossier:not(.plog){ bottom:var(--dockh); }
 .dossier.plog{ z-index:80; }
 .whih{ position:fixed; left:0; right:0; bottom:var(--dockh); z-index:74; display:flex; align-items:stretch; height:32px; background:#0B1424; border-top:1px solid #1F3352; cursor:pointer; transform:translateY(100%); transition:transform .4s cubic-bezier(.2,.7,.2,1); -webkit-tap-highlight-color:transparent; }
@@ -1678,7 +1680,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   <main id="view"></main>
   <div class="postcredits" id="postCredits" hidden aria-live="polite"><p>The Marvel Cinematic Universe will return.</p></div>
 </div>
-<div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div>
+<div id="panelW"><div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div></div>
 <div class="filepanel dockpg" id="filePanel" hidden role="dialog" aria-modal="true" aria-label="Archive">
   <div class="maptop"><button type="button" class="back" id="fileBack"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</button><h2 data-glow="Agent File">Agent File</h2></div>
   <div class="fileview" id="fileView"></div>
@@ -2733,7 +2735,10 @@ const BOXGO = (() => {
   const st = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const bez = (a, b, c, d) => { const f = (p, q, t) => ((1 - 3 * q + 3 * p) * t + (3 * q - 6 * p)) * t * t + 3 * p * t; return x => { let l = 0, h = 1, m = x; for (let i = 0; i < 18; i++) { m = (l + h) / 2; if (f(a, c, m) < x) l = m; else h = m; } return f(b, d, m); }; };
   const OUT = bez(.3, .14, .2, 1), IN = bez(.36, 0, .2, 1), at = (B, k) => [lerp(B.l, 0, k), lerp(B.t, 0, k), lerp(B.r, B.W, k), lerp(B.b, B.H, k)];
-  const inset = (B, [l, t, r, b], z = 2) => `inset(${Math.max(0, t).toFixed(1)}px ${Math.max(0, B.W - r).toFixed(1)}px ${Math.max(0, B.H - b).toFixed(1)}px ${Math.max(0, l).toFixed(1)}px round ${z}px)`;
+  const inset = (B, [l, t, r, b], z = 0) => `inset(${Math.max(0, t).toFixed(1)}px ${Math.max(0, B.W - r).toFixed(1)}px ${Math.max(0, B.H - b).toFixed(1)}px ${Math.max(0, l).toFixed(1)}px${z > .3 ? ` round ${z.toFixed(1)}px` : ""})`;   // square corners cost a phone nothing; round ones are a stencil to draw again for every frame
+  // any other shape, a phone has to cut as a stencil, drawn again for every frame: so no bigger than the screen, whatever its points reach to, and none at all once it's all the way round it
+  const poly = (B, P) => { const side = (Q, d, v, s) => { const o = []; Q.forEach((b, i) => { const a = Q[(i + Q.length - 1) % Q.length], A = (a[d] - v) * s >= 0, C = (b[d] - v) * s >= 0; if (A !== C) { const t = (v - a[d]) / (b[d] - a[d]), q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; q[d] = v; o.push(q); } if (C) o.push(b); }); return o; };
+    const Q = side(side(side(side(P, 0, 0, 1), 0, B.W, -1), 1, 0, 1), 1, B.H, -1), E = .5; if (Q.length < 3) return "inset(50%)"; if (Math.abs(Q.reduce((n, [x, y], i) => { const [u, v] = Q[(i + 1) % Q.length]; return n + x * v - u * y; }, 0) / 2) >= B.W * B.H - E) return "none"; return `polygon(${Q.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join()})`; };
   const plain = { ms: 460, back: 420, clip: (k, B) => inset(B, at(B, k)), all: k => st(0, .16, k), ink: k => st(.3, .85, k) };
   // a pane of light: its edge, its corners and a breath of its color, gone by the time it has reached the edge of the screen
   const light = (g, k, [l, t, r, b], c, hot) => { const a = st(0, .1, k) * (1 - st(.66, 1, k)), w = r - l, h = b - t; if (a <= .01) return;
@@ -2746,20 +2751,20 @@ const BOXGO = (() => {
   const place = el => { if (!el || !el.isConnected) return null; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (r.width < 4 || r.height < 4 || r.bottom < 4 || r.top > H - 4 || r.right < 4 || r.left > W - 4) return null;
     const z = el.classList.contains("tile") ? new DOMMatrix(getComputedStyle(el).transform).a || 1 : 1, cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = r.width / z / 2, h = r.height / z / 2; return { l: cx - w, t: cy - h, r: cx + w, b: cy + h, cx, cy, W, H }; };
   const fade = { ms: 260, back: 240, clip: () => "none", ink: () => 1, all: k => k };   // it came from somewhere that isn't on the screen any more
-  let G = null, after = []; const sp = (n, v) => panel.style.setProperty(n, v, "important"), pinOf = () => panel.querySelector(".pin");
-  const ink = o => { const p = pinOf(); if (p) [["transition", "none"], ["will-change", "opacity"], ["opacity", o.toFixed(3)]].forEach(([n, v]) => p.style.setProperty(n, v, "important")); };
-  function paint(s) { const { w, k, B } = s; sp("clip-path", w.clip(k, B)); sp("opacity", (w.all ? w.all(k) : 1).toFixed(3)); ink(w.ink(k));
+  let G = null, after = []; const win = panel.parentNode, sp = (n, v) => win.style.setProperty(n, v, "important"), pinOf = () => panel.querySelector(".pin");
+  const ink = o => { const p = pinOf(); if (p) [["transition", "none"], ["opacity", Math.max(.005, o).toFixed(3)]].forEach(([n, v]) => p.style.setProperty(n, v, "important")); };
+  function paint(s) { const { w, k, B } = s; sp("clip-path", w.clip(k, B)); sp("opacity", Math.max(.004, w.all ? w.all(k) : 1).toFixed(3)); ink(w.ink(k));
     if (s.g) { s.g.setTransform(s.D, 0, 0, s.D, 0, 0); s.g.clearRect(0, 0, B.W, B.H); s.g.save(); w.draw(s.g, k, B, s.out); s.g.restore(); } }
-  function stop() { const s = G; G = null; if (!s) return; clearTimeout(s.late); cancelAnimationFrame(s.raf); if (s.c) s.c.remove(); ["clip-path", "opacity"].forEach(n => panel.style.removeProperty(n)); const p = pinOf(); if (p) ["transition", "will-change", "opacity"].forEach(n => p.style.removeProperty(n)); if (after.length) setTimeout(() => { if (!G) after.splice(0).forEach(f => f()); }, 120); }
+  function stop() { const s = G; G = null; if (!s) return; clearTimeout(s.late); cancelAnimationFrame(s.raf); if (s.c) s.c.remove(); ["clip-path", "opacity"].forEach(n => win.style.removeProperty(n)); const p = pinOf(); if (p) ["transition", "opacity"].forEach(n => p.style.removeProperty(n)); if (after.length) setTimeout(() => { if (!G) after.splice(0).forEach(f => f()); }, 120); }
   // all of it there and drawn, before any of it moves: opening, too faint to see; closing, just short of solid, so that the page behind is drawn as well
   function warm(now) { const s = G; if (!s) return; const d = now - s.was; s.was = now; s.calm = s.n++ && d < 26 ? s.calm + 1 : 0; if (s.calm < 2 && now - s.t0 < 240) { s.raf = requestAnimationFrame(warm); return; } s.raf = requestAnimationFrame(step); paint(s); }
   function step(now) { const s = G; if (!s) return; s.at += Math.min(34, Math.max(0, now - s.was)); s.was = now; const u = Math.min(1, s.at / s.ms); s.k = s.out ? s.k0 * (1 - IN(u)) : s.k0 + (1 - s.k0) * OUT(u); if (u >= 1) return end(); paint(s); s.raf = requestAnimationFrame(step); }
   const end = () => { const s = G; if (!s) return; if (s.out) { s.k = 0; paint(s); } else stop(); s.done(); };   // closing, the last of it stays up until the page is put away
   function go(el, out, done) { const k0 = G ? G.k : out ? 1 : 0, B = place(el) || { l: 0, t: 0, r: innerWidth, b: innerHeight, cx: innerWidth / 2, cy: innerHeight / 2, W: innerWidth, H: innerHeight, none: 1 }, w = B.none ? fade : way(); stop(); if (w.of) w.of(el, B);
-    const s = G = { w, k: k0, k0, B, out, done, at: 0, n: 0, calm: 0, was: 0, t0: performance.now(), ms: out ? w.back : w.ms }; if (w.draw) { const c = s.c = document.createElement("canvas"); s.D = Math.min(1.5, devicePixelRatio || 1); c.id = "boxGo"; c.width = Math.round(B.W * s.D); c.height = Math.round(B.H * s.D); c.style.cssText = `width:${B.W}px;height:${B.H}px`; s.g = c.getContext("2d"); panel.after(c); }
+    const s = G = { w, k: k0, k0, B, out, done, at: 0, n: 0, calm: 0, was: 0, t0: performance.now(), ms: out ? w.back : w.ms }; if (w.draw) { const c = s.c = document.createElement("canvas"); s.D = Math.min(1.5, devicePixelRatio || 1); c.id = "boxGo"; c.width = Math.round(B.W * s.D); c.height = Math.round(B.H * s.D); c.style.cssText = `width:${B.W}px;height:${B.H}px`; s.g = c.getContext("2d"); win.after(c); }
     s.late = setTimeout(end, s.ms * 3 + 1000); if (k0 === (out ? 1 : 0)) { sp("clip-path", "none"); sp("opacity", out ? ".999" : ".004"); ink(1); } else paint(s); s.raf = requestAnimationFrame(warm); }
   const calm = f => { if (G) { if (!after.includes(f)) after.push(f); } else f(); };   // now, or as soon as nothing's moving
-  return { ways, go, stop, calm, st, at, inset, plain, light };
+  return { ways, go, stop, calm, st, at, inset, poly, plain, light };
 })();
 let navBusy = false;   // true while a step back we asked for is still on its way
 const navAt = kind => (history.state && history.state.mcu === kind) || location.hash === "#" + kind;
@@ -2833,10 +2838,10 @@ function closePanel() {
     if (justFinished) { boxNews(closing, "Complete", undefined, true); haptic(HAPTIC.success); }   // the box first; anything it earned follows, each on its own
     if (d.length) { achPending.push(...d); setTimeout(flushAch, 300); }
   };
-  openEntry = null; bodyFree();   // a closing box frees the page at once, so whatever moves it next (to a tile, to another box) moves it
-  panel.classList.remove("open");
-  if (REDUCED) return done();
+  openEntry = null; bodyFree(true);   // a closing box frees the page at once, so whatever moves it next (to a tile, to another box) moves it
+  if (REDUCED) { panel.classList.remove("open"); return done(); }
   closeDone = done; if (bwOwn(closing)) closeTimer = setTimeout(done, 460); else BOXGO.go(from, true, done);
+  panel.classList.remove("open");   // once the animation has hold of its words, or they'd start to fade by themselves
 }
 
 /* ---------- interactions ---------- */
@@ -5546,17 +5551,18 @@ function closeDossier(fromHistory) {
   el.hidden = true; dossierOpen = null; dRun++; bodyFree();
 }
 // the page behind is freed only once nothing is over it any more: a box closing frees it as it starts to close, but not under a page that replaced it
-// anything laid over the page (a box, a log, the Atlas, an index, the Agent File, Comms, Paths) pins the page behind where it is: overflow alone
-// doesn't hold on a phone, where a short panel with nothing left to scroll hands the swipe to the page underneath
-let lockY = null;
+// anything laid over the page (a box, a log, the Atlas, an index, the Agent File, Comms, Paths) holds the page behind where it is: it can't be scrolled, and it keeps its place. It used to be taken out and pinned, which put its
+// scroll at the top and back again: on the owner's phone that jump, in the same frame a box began to shut, blanked every word on it and flashed the list's scroll bar (their recording, 1 January 2027). Only an iPhone still
+// needs the pin: there, overflow alone doesn't hold, and a short panel with nothing left to scroll hands the swipe to the page underneath
+let lockY = null; const PINNED = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /^Mac/.test(navigator.platform);
 function bodyLock() {
-  document.body.style.overflow = "hidden"; if (lockY !== null) return; lockY = window.scrollY;
+  document.body.style.overflow = "hidden"; if (lockY !== null) return; lockY = window.scrollY; if (!PINNED) return;
   Object.assign(document.body.style, { position: "fixed", top: (netSat() - lockY) + "px", left: "0", right: "0" });   // the page keeps its status bar room: held in place, it never jumps up (owner, November 2026)
 }
-function bodyFree() {
+function bodyFree(soon) {   // soon: a box that's starting to shut. The page can be moved from now on, but a finger can't reach it yet, and nothing about it changes until the box has gone
   if ((!panel.hidden && openEntry) || dossierOpen || fileOpen || atlOpen || mapOpen || commsOpen || collOpen) return;
-  document.body.style.overflow = ""; if (lockY === null) return; const y = lockY; lockY = null;
-  Object.assign(document.body.style, { position: "", top: "", left: "", right: "" }); window.scrollTo(0, y);
+  if (!soon || PINNED) document.body.style.overflow = ""; if (lockY === null) return; const y = lockY; lockY = null;
+  if (PINNED) Object.assign(document.body.style, { position: "", top: "", left: "", right: "" }); if (PINNED || Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 }
 
 /* Ant-Man & the Wasp: spread two fingers, like zooming in, and it doesn't stop */
@@ -10630,8 +10636,8 @@ const turnAt = new Map();   // for every list that's been scrolled: the row you 
     turnAt.set(sc, { e, y: (e.getBoundingClientRect().top - b.top) / b.height }); };
   document.addEventListener("scroll", ev => { const sc = box(ev.target); if (!sc || !sc.getBoundingClientRect || Date.now() < hush) return; clearTimeout(wait.get(sc)); wait.set(sc, setTimeout(mark, 140, sc)); }, { capture: true, passive: true });
   const keep = () => turnAt.forEach(({ e, y }, sc) => { if (!sc.isConnected || !e.isConnected) { turnAt.delete(sc); return; } const root = sc === document.scrollingElement, b = root ? { top: 0, height: innerHeight } : sc.getBoundingClientRect(), q = e.getBoundingClientRect(); if (!b.height || !q.height) return;
-    if (root && lockY !== null) { const y0 = parseFloat(document.body.style.top) || 0; lockY = Math.max(0, q.top - y0 + netSat() - y * b.height); document.body.style.top = (netSat() - lockY) + "px"; return; }   // the page waiting behind an open one comes back on the same row too
-    const d = q.top - b.top - y * b.height; if (Math.abs(d) > 1) sc.scrollTo({ top: sc.scrollTop + d, behavior: "instant" }); });
+    if (root && lockY !== null && PINNED) { const y0 = parseFloat(document.body.style.top) || 0; lockY = Math.max(0, q.top - y0 + netSat() - y * b.height); document.body.style.top = (netSat() - lockY) + "px"; return; }   // the page waiting behind an open one comes back on the same row too
+    const d = q.top - b.top - y * b.height; if (Math.abs(d) > 1) sc.scrollTo({ top: sc.scrollTop + d, behavior: "instant" }); if (root && lockY !== null) lockY = window.scrollY; });
   // a pill already up: as wide as this screen lets it be, and as tall as its words then need. One still opening opens at once
   const pill = () => { const el = document.getElementById("toast"), inn = el.querySelector(".hin"); if (!inn || !el.classList.contains("hud") || !el.classList.contains("show")) return; if (el._closing) { hudRun++; hudGone(el); return; }
     el.getAnimations({ subtree: true }).forEach(a => a.finish()); let W = Math.min(innerWidth - 48, 460); if (el._quick) { inn.style.width = "max-content"; W = Math.min(W, Math.ceil(inn.getBoundingClientRect().width)); }
@@ -14853,14 +14859,14 @@ const MOON_FRAG = `uniform sampler2D A,B,C; uniform float Gn,Op,Bl,Wh,Zm,An,Dv; 
     // the lids: they come together across the middle, soft because they're too near to see, a little red where the light gets through
     float x=(v.x-R.x*.5)/(R.x*.5), hf=R.y*.60*Op*(1.-.30*x*x), y=v.y-R.y*.52, up=-hf*1.04, lo=hf*.94, sf=18.+60.*Op; float in0=smoothstep(up-sf*.35,up+sf,y)*smoothstep(lo+sf*.35,lo-sf,y); in0*=smoothstep(0.,.05,Op); if(Op>.985) in0=mix(in0,1.,smoothstep(.985,1.,Op)); vec3 ld=vec3(.030,.010,.008)*(.35+.65*n(v*.03+T))*smoothstep(0.,.2,Op); So=max(So,(1.-in0)); c=mix(ld,c*mix(.62,1.,smoothstep(.15,.95,Op))*mix(Gn,1.,smoothstep(.8,1.,Op)),in0); gl_FragColor=vec4(c,1.); }`;
 /* any page of the datapad, painted without going there: opened, painted and shut again before the screen's drawn once, with nothing written down, marked as read, or added to where Back goes */
-const seePlace = (kind, W, H, k) => { const el = id => document.getElementById(id), keep = JSON.stringify(state), P0 = persist, hap = haptic, pv = panel.style.visibility, dos = el("dossier"), dv = dos && dos.style.visibility, bt = document.body.style.top, cur = [...document.querySelectorAll("#dock [data-dock]")].map(b => [b, b.getAttribute("aria-current")]), still = document.createElement("style"); still.textContent = "*,*::before,*::after{animation:none !important;transition:none !important}"; let c = null, map = null, box = null;
+const seePlace = (kind, W, H, k) => { const el = id => document.getElementById(id), keep = JSON.stringify(state), P0 = persist, hap = haptic, pv = panel.style.visibility, dos = el("dossier"), dv = dos && dos.style.visibility, bt = document.body.style.top, by = window.scrollY, cur = [...document.querySelectorAll("#dock [data-dock]")].map(b => [b, b.getAttribute("aria-current")]), still = document.createElement("style"); still.textContent = "*,*::before,*::after{animation:none !important;transition:none !important}"; let c = null, map = null, box = null;
   try { document.head.appendChild(still); persist = () => {}; haptic = () => {}; panel.style.visibility = "hidden"; if (dos) dos.style.visibility = "hidden"; cur.forEach(([b]) => b.setAttribute("aria-current", b.dataset.dock === kind.split(":")[0] ? "page" : "false"));
-    if (kind === "story") { const h = document.body.scrollHeight - H; if (h > 0 && getComputedStyle(document.body).position === "fixed") document.body.style.top = -Math.round(Math.random() * h) + "px"; }
+    if (kind === "story") { const h = document.body.scrollHeight - H; if (h > 0 && lockY !== null) { const y = Math.round(Math.random() * h); if (PINNED) document.body.style.top = -y + "px"; else window.scrollTo(0, y); } }
     if (kind === "file") { box = el("filePanel"); renderFile(true); box.hidden = false; el("fileView").scrollTop = Math.random() * 900; }
     if (kind === "comms") { box = el("commsPanel"); const tb = commsTab, hn = cmHeardN().length, hm = cmHeardM().length; commsTab = hn && (!hm || Math.random() < .5) ? "news" : "msg"; box.hidden = false; renderComms(); el("commsView").scrollTop = Math.random() * 1200; commsTab = tb; }
     if (/^atlas/.test(kind)) { box = el("atlasPanel"); const v = [atlView, atlCity, atlUni, atlBig, atlOpen, atlT]; atlView = kind.split(":")[1]; atlCity = atlUni = null; atlBig = false; atlOpen = true; box.hidden = false; renderAtlas(); map = el("atlMap"); [atlView, atlCity, atlUni, atlBig, atlOpen] = v; }
     sheetOf = document.body; c = pageSheet(W, H, k, false); if (map) { const cv = map.querySelector("canvas"), r = map.getBoundingClientRect(), q = c.getContext("2d"); q.setTransform(k, 0, 0, k, 0, 0); q.globalCompositeOperation = "lighter"; q.drawImage(cv, r.left, r.top, r.width, r.height); }
-  } catch (e) { c = null; } finally { sheetOf = null; if (box) box.hidden = true; if (map) el("atlView").replaceChildren(); document.body.style.top = bt; panel.style.visibility = pv; if (dos) dos.style.visibility = dv; cur.forEach(([b, a]) => b.setAttribute("aria-current", a)); const b = JSON.parse(keep); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, b); persist = P0; haptic = hap; still.remove(); } return c; };
+  } catch (e) { c = null; } finally { sheetOf = null; if (box) box.hidden = true; if (map) el("atlView").replaceChildren(); document.body.style.top = bt; if (window.scrollY !== by) window.scrollTo(0, by); panel.style.visibility = pv; if (dos) dos.style.visibility = dv; cur.forEach(([b, a]) => b.setAttribute("aria-current", a)); const b = JSON.parse(keep); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, b); persist = P0; haptic = hap; still.remove(); } return c; };
 let moonWas = [];
 function moonKnight(h) {
   if (REDUCED) { found("moon"); return; } if (moonOn || pageFx.on || !openEntry) return; moonOn = true;
