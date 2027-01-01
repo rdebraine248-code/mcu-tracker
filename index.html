@@ -6490,13 +6490,13 @@ const rcHTML = (n, box) => (box ? `<span class="rc-l">Rate it</span>` : "") + `<
 function evenly(el, frames, o) { const a = el.animate(frames, o); a.pause(); let was = 0; (function step(now) { if (a.playState !== "paused") return; if (!document.contains(el)) { a.cancel(); return; } if (BOXGO.on) { was = 0; requestAnimationFrame(step); return; }   /* a page on its way in or out: nothing in it moves till it's there, or gone */ const t = (a.currentTime || 0) + (was ? Math.min(20, now - was) : 0); was = now; if (t >= o.duration) { a.finish(); return; } a.currentTime = t; requestAnimationFrame(step); })(0); return a; }
 function rcPlace() {
   const at = rcFind();
-  document.querySelectorAll(".ratecard").forEach(c => { if (!c.classList.contains("done") && !c.classList.contains("rated") && (!at || c.parentElement !== at.host || c.dataset.rc !== rcT)) rcGo(c); });
+  document.querySelectorAll(".ratecard").forEach(c => { if (!c.classList.contains("done") && !c.classList.contains("rated") && (!at || c.parentElement !== at.host || c.dataset.rc !== rcT)) rcGo(c, !!at); });
   // a redraw took the last card away mid-list: close its space where it was, rather than letting the rows below jump up
   if (rcLast && !document.querySelector(`.ratecard[data-rc="${CSS.escape(rcLast.t)}"]`) && (!at || rcLast.t !== rcT) && !REDUCED) {
     const L = rcLast, row = L.box ? [...panel.querySelectorAll(".row")].find(x => x.dataset.t === L.t) : document.querySelector(`#view .tl-row[data-tl="${CSS.escape(L.t)}"]`);
     const host = row && (L.box ? row.parentElement : row.querySelector(".tl-text"));
     if (host) { const g = document.createElement(L.box ? "div" : "span"); g.style.cssText = `display:block;height:${L.h}px;pointer-events:none`; host.appendChild(g);
-      evenly(g, [{ height: L.h + "px" }, { height: "0px" }], { duration: 260, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove(); }
+      evenly(g, [{ height: L.h + "px" }, { height: "0px" }], { duration: 280, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove(); }
   }
   rcLast = null;
   if (!at) { rcT = null; return; }   // the title isn't here any more, or isn't checked: the card's done with
@@ -6509,8 +6509,9 @@ function rcPlace() {
   if (rcNew && !REDUCED) { const q = getComputedStyle(c), z = { height: "0px", opacity: 0 }, f = { height: c.offsetHeight + "px", opacity: 1 }; ["marginTop", "marginBottom", "paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].forEach(k => { z[k] = "0px"; f[k] = q[k]; }); evenly(c, [z, f], { duration: 280, easing: "ease-out" }); }
   rcNew = false; c._h = h; rcLast = { t: rcT, box: !!at.box, h };
 }
-function rcGo(c) { if (rcLast && rcLast.t === c.dataset.rc) rcLast = null; if (REDUCED || !c.isConnected) { c.remove(); return; } const h = c.offsetHeight; c.classList.add("done");
-  evenly(c, [{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px" }], { duration: 220, easing: "ease-in", fill: "forwards" }).onfinish = () => c.remove(); }
+function rcGo(c, swap) {   // swap: as the next title's stars open, so these close, at the same pace, and the rows under both of them stay still
+  if (rcLast && rcLast.t === c.dataset.rc) rcLast = null; if (REDUCED || !c.isConnected) { c.remove(); return; } const h = c.offsetHeight; c.classList.add("done");
+  evenly(c, [{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px" }], swap ? { duration: 280, easing: "ease-out", fill: "forwards" } : { duration: 220, easing: "ease-in", fill: "forwards" }).onfinish = () => c.remove(); }
 // its taps are its own: the row under it doesn't tick, and the timeline doesn't start a hold. A sideways swipe sends it away
 let rcDrag = null;
 document.addEventListener("pointermove", ev => { const d = rcDrag; if (!d || ev.pointerId !== d.id) return; const dx = ev.clientX - d.x;
