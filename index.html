@@ -2196,15 +2196,14 @@ const TLX = () => REL_MODE() ? DATA.timelineRelease : DATA.timeline;
 const splitOf = () => TLX().findIndex(e => e.t === "Loki S1");
 const tk = t => (REL_MODE() ? "tr::" : "tl::") + t;
 const branched = () => !!state.checks[tk("Loki S1")];
-// the Sacred Timeline folds away just after your next title on it, and opens out with a button; the branch timelines are extras you can
-// watch whenever, so they carry on all the way down regardless. -1 when it's open (or there's nothing left to fold)
+// the timeline folds away just after your next title on the Sacred Timeline, every line with it, and opens out with a button (owner, 1 January 2027: "Hide should
+// hide, and reveal should reveal"). -1 when it's open (or there's nothing left to fold)
 // each order keeps its own Reveal / Hide
 const TL_OPEN = () => REL_MODE() ? "trOpen" : "tlOpen";
 const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main") ? i : -1; };
 // it folds just after the first title you haven't watched, whatever you've watched further on in another list (owner, 30 December 2026: "Hide and reveal goes to the latest watched and not the earliest unwatched like in the app")
-// the branches grow out of Loki S1, so when your next title comes before it, it stays in sight just below the button and they split off there
-// (owner, 1 January 2027, of branches starting from nothing under Reveal: "That doesn't make sense, does it?")
-const tlRoot = () => { const F = tlFoldAt(true); return branched() && F >= 0 && F < splitOf(); };
+// the branches are on the page: the multiverse is open, and Loki S1, where they split, isn't folded away
+const brShown = () => { if (!branched()) return false; const F = tlFoldAt(); return F < 0 || F >= splitOf(); };
 let growNext = false;
 let tlFocus = null; // which timeline is in focus (from the key), if any
 // the focused timeline, when it is showing on a timeline page; the meter and Up next follow it
@@ -2212,16 +2211,16 @@ let prunedLanes = {};   // timelines pruned this visit (easter egg): lane -> the
 // Sacred Timeline and Release Order each keep their own focus and pruned timelines; the other order's wait here while you're on this one
 let tlBy = {};
 const tlOrd = () => REL_MODE() ? "release" : "universe";
-const focusLane = () => state.mode === "timeline" && tlFocus && !prunedLanes[tlFocus] && (tlFocus === "main" || branched()) ? tlFocus : null;
+const focusLane = () => state.mode === "timeline" && tlFocus && !prunedLanes[tlFocus] && (tlFocus === "main" || brShown()) ? tlFocus : null;
 // the titles the meter, Up next and the "Now in" line describe
 const meterList = () => { const f = focusLane(), all = branched() ? TLX().filter(e => !prunedLanes[e.lane]) : TLX().filter(e => e.lane === "main"); return f ? all.filter(e => e.lane === f) : all; };
 // where the branch timelines end: every one of them converges on this row, and only the Sacred Timeline runs on below it
 let TL_CONV = () => TLX().length - 1;
-function tlRow(e, i, show, stepOf, folded) {
+function tlRow(e, i, show, stepOf) {
   const C = TL_CONV(), SPLIT = splitOf(), L = LANES[e.lane], after = i > SPLIT && i <= C, at = i === SPLIT, last = i === C;
   const isBranch = e.lane !== "main";
   const M = LANES.main.p;
-  let main = `<line data-ln="main" x1="${M}" y1="${i === TLX().findIndex(x => x.lane === "main") ? 50 : 0}" x2="${M}" y2="${folded === "root" ? 50 : 100}" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  let main = `<line data-ln="main" x1="${M}" y1="${i === TLX().findIndex(x => x.lane === "main") ? 50 : 0}" x2="${M}" y2="100" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
   let br = "";
   if (show && at) BR.forEach(b => { const x = LANES[b].p; br += `<path data-ln="${b}" d="M${M} 50 C ${M} 82, ${x} 66, ${x} 100" fill="none" stroke="${LANES[b].c}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`; });
   if (show && after && last) BR.forEach(b => {
@@ -2247,7 +2246,7 @@ function tlRow(e, i, show, stepOf, folded) {
   if (hidden) return "";   // not built at all until the timeline branches (branching redraws the timeline anyway)
   return `<li class="${isBranch ? "br" : ""}${hidden ? " hidden" : ""}" data-lane="${e.lane}" data-joins="${show ? ((e.joins || []).concat(last && after ? BR : [])).join(" ") : ""}" style="--d:${d}ms"><button type="button" class="tl-row size-${e.size || "sm"}${at ? " split" : ""}${cross ? " cross" : ""}" aria-pressed="${on}" data-tl="${esc(e.t)}" style="--lc:${L.c}">
     <span class="tl-lanes" aria-hidden="true">
-      ${folded === true ? "" : `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${main}</svg>`}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">${main}</svg>
       ${br ? `<svg class="tl-br" viewBox="0 0 100 100" preserveAspectRatio="none" style="--d:${d}ms">${br}</svg>` : ""}
       <span class="tl-node ${e.size || "sm"}" style="left:${L.p}%">${CHECK("#120D09")}</span></span>
     <span class="tl-text ${side}"><span class="tt">${tnh(e.t)}</span><span class="meta">${e.era ? `<span class="era">${esc(e.era)}</span>` : ""}${laneTxt}${crossTxt}${at && show ? `<span class="lane" style="--lc:#FFD08A">The timeline branches here</span>` : ""}${e.t === INC_MARK && on ? incMark() : ""}</span>${epChipT(e.t, on)}</span>
@@ -2272,7 +2271,7 @@ function tlSetFocus(lane) {
   renderMeter();
 }
 function renderTimeline(v) {
-  const show = branched(), grow = growNext && show && !REDUCED;
+  const show = brShown(), grow = growNext && show && !REDUCED;
   if (grow) setTimeout(() => { const s = document.querySelector(".tl.grow"); if (s) s.classList.remove("grow"); }, TLX().length * 28 + 900);
   growNext = false;
   // stagger: each row after the split starts a little after the one above it, so the lines appear to grow downward
@@ -2282,18 +2281,17 @@ function renderTimeline(v) {
   const legendKeys = ["main", "beyond", "fox", "spider", "pruned"];
   const rel = REL_MODE();
   if (tlFocus && tlFocus !== "main" && !show) tlFocus = null;
-  if (!show) prunedLanes = {};
+  if (!branched()) prunedLanes = {};   // folded away, a pruned one stays pruned
   const cut = Object.keys(prunedLanes);
   v.innerHTML = `<section class="tl${grow ? " grow" : ""}"${tlFocus ? ` data-focus="${tlFocus}"` : ""}${cut.length ? ` data-pruned="${cut.join(" ")}"` : ""}><div class="tl-head">
       <div class="tl-switch" role="group" aria-label="Timeline order"><button type="button" data-tlmode="universe" aria-pressed="${!rel}">Sacred Timeline</button><button type="button" data-tlmode="release" aria-pressed="${rel}">Release Order</button></div></div>
     ${!show ? "" : `<div class="legend" role="group" aria-label="Focus on one timeline">${legendKeys.map(k => `<button type="button" class="lg${prunedLanes[k] ? " cut" : ""}" data-focus-lane="${k}" aria-pressed="${tlFocus === k}"><i style="background:${LANES[k].c}"></i>${LANES[k].name}</button>`).join("")}</div>`}
-    <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf(), root = tlRoot();
-      // one button, just after your next title on the Sacred Timeline: Reveal carries the line on down, Hide folds it away again there;
-      // the branch lines run on through it either way
-      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
-      const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open || root ? 100 : 34}" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
+    <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf();
+      // one button, just after your next title on the Sacred Timeline: Reveal carries the lines on down, Hide folds them away again there
+      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="${open ? 100 : 34}" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
+      const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open ? 100 : 34}" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
         <button type="button" class="tl-foldbtn" data-tlfold="${open ? "close" : "open"}">${open ? "Hide" : "Reveal"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button></li>`;
-      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : root && i === SPLIT ? tlRow(e, i, show, stepOf, "root") : e.lane === "main" ? "" : tlRow(e, i, show, stepOf, true)).join(""); })()}
+      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : "").join(""); })()}
       ${tlFoldAt() >= 0 ? "" : `<li class="tl-next" aria-label="What's next?"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="0" x2="50" y2="14" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
         <i style="top:34%;opacity:.85"></i><i style="top:56%;opacity:.55"></i><i style="top:78%;opacity:.28"></i></span></li>`}
@@ -2467,19 +2465,16 @@ function tlSlide(run, stay) {   // stay: see tlStay; with it, what slides is mea
   });
   return grew;
 }
-// Reveal draws the Sacred Timeline on down from the button, as if it's being traced in: the tip of the line travels down at a steady speed,
+// Reveal draws the timeline on down from the button, branches and all, as if it's being traced in: the tip of the line travels down at a steady speed,
 // filling each row's line as it passes and bringing its title in. Hide runs the tip back up into the button, then the list closes.
 // It keeps playing while you scroll: anything you scroll past is simply done, and the tip carries on from the edge of the screen
 let tlDrawing = false;   // "hide" while it runs back up; while it draws on down, a handle to finish it at once
 function tlDraw(open, then) {
   const fold = document.querySelector("#view .tl-list > .tl-fold");
   if (REDUCED || !fold) { if (then) then(); return; }
-  // on a branch's row only the Sacred Timeline's own line comes and goes; the branch itself stays put
-  // and so does Loki S1 when the branches split off it below the button: only its line from the node down is drawn
-  const root = tlRoot() && document.querySelector('#view .tl-row[data-tl="Loki S1"]');
-  const parts = l => { const main = l.dataset.lane === "main" && !(root && l.contains(root)); return { line: main ? l.querySelector(".tl-lanes") : l.querySelector(".tl-lanes > svg:not(.tl-br)"), rest: main ? [l.querySelector(".tl-node"), l.querySelector(".tl-text")].filter(Boolean) : [] }; };
-  const R = []; for (let l = fold.nextElementSibling; l; l = l.nextElementSibling) if (l.querySelector(".tl-row")) { const b = l.getBoundingClientRect(); R.push({ ...parts(l), top: b.top + scrollY, h: b.height, f: -1, on: true, min: root && l.contains(root) ? .5 : 0 }); }
-  const fl = fold.querySelector(".tl-lanes svg"), fb = fold.getBoundingClientRect(), fTop = fb.top + scrollY, STUB = root ? 1 : .34, start = fTop + fb.height * STUB;
+  const parts = l => ({ line: l.querySelector(".tl-lanes"), rest: [l.querySelector(".tl-node"), l.querySelector(".tl-text")].filter(Boolean) });
+  const R = []; for (let l = fold.nextElementSibling; l; l = l.nextElementSibling) if (l.querySelector(".tl-row")) { const b = l.getBoundingClientRect(); R.push({ ...parts(l), top: b.top + scrollY, h: b.height, f: -1, on: true }); }
+  const fl = fold.querySelector(".tl-lanes svg"), fb = fold.getBoundingClientRect(), fTop = fb.top + scrollY, STUB = .34, start = fTop + fb.height * STUB;
   const end = R.length ? R[R.length - 1].top + R[R.length - 1].h : fTop + fb.height;
   const clip = (el, f) => { if (el) el.style.clipPath = f >= 1 ? "" : `inset(0 0 ${((1 - f) * 100).toFixed(2)}% 0)`; };
   const rest = (r, on, quiet) => { if (r.on === on) return; r.on = on;
@@ -2488,7 +2483,7 @@ function tlDraw(open, then) {
       x.animate(on ? [{ opacity: 0, transform: "translateY(4px)" }, { opacity: to, transform: "none" }] : [{ opacity: was }, { opacity: 0 }], { duration: on ? 280 : 160, easing: "ease-out" }); }); };
   const paint = (H, quiet) => {
     clip(fl, Math.min(1, Math.max(STUB, (H - fTop) / fb.height)));
-    R.forEach(r => { const f = Math.min(1, Math.max(r.min, (H - r.top) / r.h)); if (f !== r.f) { r.f = f; clip(r.line, f); } rest(r, f >= .5, quiet); });
+    R.forEach(r => { const f = Math.min(1, Math.max(0, (H - r.top) / r.h)); if (f !== r.f) { r.f = f; clip(r.line, f); } rest(r, f >= .5, quiet); });
   };
   let stopped = false; tlDrawing = open ? { stop() { stopped = true; paint(end, true); finish(); } } : "hide"; R.forEach(r => r.rest.forEach(x => { x.style.transition = "none"; }));   // their fade is ours while it draws
   const v = open ? .85 : 1.2;   // px a millisecond: about a row every 85ms going down, a little quicker going back up
@@ -2572,10 +2567,15 @@ function paintUpNext() {
   const lab = u.kind === "chapter" || u.kind === "char" ? `Jump to<span class="uc"> · ${esc(u.label)}</span>` : "Jump to";
   b.innerHTML = `<span class="ul">${lab}</span><span class="ut">${esc(u.kind === "unlock" ? u.e.label : tnY(u.t))}</span>`;
 }
+// a title's row on the timeline; still folded away behind Reveal, the line's let down first
+function tlRowOut(t) {
+  const q = () => document.querySelector(`#view .tl-row[data-tl="${CSS.escape(t)}"]`); if (q() || state[TL_OPEN()] || !TLX().some(e => e.t === t && (e.lane === "main" || branched()))) return q();
+  state[TL_OPEN()] = true; persist(); renderMeter(); renderView(); return q();
+}
 function goUpNext() {
   const u = upNext(); if (!u) return;
   if (u.kind === "tl") {
-    const r = document.querySelector(`.tl-row[data-tl="${CSS.escape(u.t)}"]`); if (!r) return;
+    const r = tlRowOut(u.t); if (!r) return;
     scrollToRow(r); r.classList.remove("nexus"); void r.offsetWidth; r.classList.add("nexus"); return;
   }
   const tile = document.querySelector(`.tile[data-id="${CSS.escape(u.e.id)}"]`); if (!tile) return;
@@ -2983,8 +2983,10 @@ document.getElementById("view").addEventListener("click", ev => {
     if (tlDrawing === "hide") return;
     if (tlDrawing) tlDrawing.stop();   // Hide while it's still drawing: it finishes, then runs back up
     haptic(10); const open = fb.dataset.tlfold === "open"; if (open) state[TL_OPEN()] = true; else delete state[TL_OPEN()]; persist();
-    const draw = () => { const y = window.scrollY; renderView(); window.scrollTo(0, y); };   // wherever you are by then, if you scrolled meanwhile
-    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw));
+    // wherever you are by then, if you scrolled meanwhile; the key to the timelines comes or goes at the top with the branches, and the button stays where it was on the screen
+    const at = () => { const b = document.querySelector("#view .tl-fold"); return b ? b.getBoundingClientRect().top : 0; };
+    const draw = () => { const y = window.scrollY, t = at(); renderMeter(); renderView(); window.scrollTo(0, y); const d = at() - t; if (Math.abs(d) >= .5) window.scrollBy({ top: d, behavior: "instant" }); };
+    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw, () => {}));   // measured on the screen: the key going from the top moves the page, not what you see
     return;
   }
   const sw = ev.target.closest("[data-tlmode]");
@@ -3006,7 +3008,7 @@ document.getElementById("view").addEventListener("click", ev => {
     const lanes = ev.target.closest(".tl-lanes");
     if (lanes) { // touching the line itself: focus the timeline nearest to the touch
       const rc = lanes.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * 100;
-      const keys = branched() ? ["beyond", "fox", "main", "spider", "pruned"] : ["main"];
+      const keys = brShown() ? ["beyond", "fox", "main", "spider", "pruned"] : ["main"];
       let best = null, bd = 1e9; keys.forEach(k => { const dd = Math.abs(LANES[k].p - px); if (dd < bd) { bd = dd; best = k; } });
       if (best && bd < 11) { tlSetFocus(best); haptic(HAPTIC.tap); }
     }
@@ -7174,7 +7176,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
   }
   const lanes = ev.target.closest(".tl-lanes"); if (!lanes || ev.target.closest(".tl-node")) return;
   const rc = lanes.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * 100;
-  const keys = branched() ? ["beyond", "fox", "main", "spider", "pruned"].filter(k => !prunedLanes[k]) : ["main"];
+  const keys = brShown() ? ["beyond", "fox", "main", "spider", "pruned"].filter(k => !prunedLanes[k]) : ["main"];
   let best = null, bd = 1e9; keys.forEach(k => { const dd = Math.abs(LANES[k].p - px); if (dd < bd) { bd = dd; best = k; } });
   if (!best || bd >= 11) return;
   laneStart = [ev.clientX, ev.clientY];
@@ -8879,7 +8881,7 @@ function tlRowAt(t) {
   haptic(10); closeAllOver();
   if (state.mode !== "timeline") document.getElementById("btnTimeline").click();
   dockSync();
-  setTimeout(() => { const r = document.querySelector(`#view .tl-row[data-tl="${CSS.escape(t)}"]`); if (!r) return;
+  setTimeout(() => { const r = tlRowOut(t); if (!r) return;
     scrollToRow(r); r.classList.remove("nexus"); void r.offsetWidth; r.classList.add("nexus"); }, 350);   // the same as "Jump to" on a timeline
 }
 // open the Agent File on the file a pop-up announced: its page, scrolled to it, with a glow so you can find it
