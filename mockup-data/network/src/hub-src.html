@@ -907,7 +907,7 @@ const eps = p => { const L = new Set(labs(p.A0)), S = new Set(); p.R0.forEach(r 
 const epSeen = p => { const S = new Set(); if (SEENF) (p.LS || (p.LS = eps(p))).forEach(t => { if (epOn(t)) S.add(lab(t)); }); return S; };
 const titlesOf = p => { const es = epSeen(p); return p.A0.filter(j => seen(j) || es.has(LAB[j])); };
 let OWE = null; const setOut = () => { if (!OWE) return; const o = OWE; OWE = null; while (!o.g.next().done); o.then(); };
-const turns = () => { const o = OWE, go = () => { if (OWE !== o) return; const t = performance.now(); while (performance.now() - t < 4) if (o.g.next().done) { OWE = null; o.then(); return; } setTimeout(go, 24); }; setTimeout(go, 700); };
+const turns = () => { const o = OWE, go = () => { if (OWE !== o) return; try { if (parent.astir && parent.astir()) { setTimeout(go, 200); return; } } catch (e) {} /* something's moving on the page in front of it: not now */ const t = performance.now(); while (performance.now() - t < 4) if (o.g.next().done) { OWE = null; o.then(); return; } setTimeout(go, 24); }; setTimeout(go, 700); };
 function applyCut(v, quiet) { const o = OWE; OWE = null; const g = cutting(v, quiet); while (!g.next().done); if (o) o.then(); }
 function* cutting(v, quiet) {
   CUT = v; const t = performance.now();

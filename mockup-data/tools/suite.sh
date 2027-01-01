@@ -44,6 +44,8 @@ ct83 access nothing sling
 ct83 expo mandarin
 ct83 ceiling worlds
 ct93
+ct94 shield ff
+ct94 mystic
 ct90 x
 ct90 x still
 ct84 map touch

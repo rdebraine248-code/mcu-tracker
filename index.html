@@ -2710,9 +2710,16 @@ function panelList(e, items, cls) {
 }
 function panelRows(e) {
   const ul = panel.querySelector(".list"); if (!ul || (openKind !== "char" && openKind !== "chapter")) return;
-  const want = panelItems(e).map(i => i.t), have = [...ul.querySelectorAll(".row")].map(r => r.dataset.t);
+  const want = panelItems(e).map(i => i.t), have = [...ul.querySelectorAll("li:not([inert]) .row")].map(r => r.dataset.t);
   if (want.join("\n") === have.join("\n")) return;
-  ul.innerHTML = panelList(e, panelItems(e), i => have.includes(i.t) || REDUCED ? "" : "rin");
+  // only what changed changes: the rows that stay are never made again, a new one opens its own space, and one that leaves closes it (owner, 1 January 2027: "checking and unchecking [...] is kind of jumpy and spazzy")
+  const key = li => { const r = li.querySelector(".row"); return r ? "t:" + r.dataset.t : "h:" + (li.querySelector("span") || li).textContent; }, tpl = document.createElement("template"); tpl.innerHTML = panelList(e, panelItems(e));
+  const old = new Map([...ul.children].map(li => [key(li), li])), fresh = [...tpl.content.children], keys = new Set(fresh.map(key));
+  const job = [], slide = (li, h, out) => { const shut = { height: "0px", overflow: "clip" }, open = { height: h + "px", overflow: "clip" }; if (li._slide) li._slide.cancel(); const a = li._slide = evenly(li, out ? [{ ...open, opacity: 1 }, { ...shut, opacity: 0 }] : [shut, open], { duration: out ? 220 : 280, easing: out ? "ease-in" : "ease-out", fill: out ? "forwards" : "none" }); if (out) a.onfinish = () => li.remove(); };
+  old.forEach((li, k) => { if (keys.has(k) || li._out) return; if (REDUCED) { li.remove(); return; } li._out = true; li.inert = true; job.push([li, true]); });
+  let at = ul.firstElementChild; fresh.forEach(n => { let li = old.get(key(n)); if (li && li._out) { li._out = false; li.inert = false; if (li._slide) { li._slide.onfinish = null; li._slide.cancel(); li._slide = null; } }   // it was on its way out, and it's wanted again
+    while (at && at._out) at = at.nextElementSibling; if (!li) { li = n; ul.insertBefore(li, at); if (!REDUCED) { li.classList.add("rin"); job.push([li, false]); } return; } if (li === at) at = at.nextElementSibling; else ul.insertBefore(li, at); });
+  if (job.length) requestAnimationFrame(() => { const H = job.map(([li]) => li.offsetHeight); job.forEach(([li, out], i) => { if (li.isConnected && !!li._out === out) slide(li, H[i], out); }); });   // measured once, all together, when the page is about to be drawn anyway
 }
 function updatePanel(e) {
   panelRows(e); requestAnimationFrame(rcPlace);
@@ -2755,7 +2762,7 @@ const BOXGO = (() => {
   const ink = o => { const p = pinOf(); if (p) [["transition", "none"], ["opacity", Math.max(.005, o).toFixed(3)]].forEach(([n, v]) => p.style.setProperty(n, v, "important")); };
   function paint(s) { const { w, k, B } = s; sp("clip-path", w.clip(k, B)); sp("opacity", Math.max(.004, w.all ? w.all(k) : 1).toFixed(3)); ink(w.ink(k));
     if (s.g) { s.g.setTransform(s.D, 0, 0, s.D, 0, 0); s.g.clearRect(0, 0, B.W, B.H); s.g.save(); w.draw(s.g, k, B, s.out); s.g.restore(); } }
-  function stop() { const s = G; G = null; if (!s) return; clearTimeout(s.late); cancelAnimationFrame(s.raf); if (s.c) s.c.remove(); ["clip-path", "opacity"].forEach(n => win.style.removeProperty(n)); const p = pinOf(); if (p) ["transition", "opacity"].forEach(n => p.style.removeProperty(n)); if (after.length) setTimeout(() => { if (!G) after.splice(0).forEach(f => f()); }, 120); }
+  function stop() { const s = G; G = null; if (!s) return; clearTimeout(s.late); cancelAnimationFrame(s.raf); if (s.c) s.c.remove(); ["clip-path", "opacity"].forEach(n => win.style.removeProperty(n)); const p = pinOf(); if (p) ["transition", "opacity"].forEach(n => p.style.removeProperty(n)); if (after.length) setTimeout(drain, 120); }
   // all of it there and drawn, before any of it moves: opening, too faint to see; closing, just short of solid, so that the page behind is drawn as well
   function warm(now) { const s = G; if (!s) return; const d = now - s.was; s.was = now; s.calm = s.n++ && d < 26 ? s.calm + 1 : 0; if (s.calm < 2 && now - s.t0 < 240) { s.raf = requestAnimationFrame(warm); return; } s.raf = requestAnimationFrame(step); paint(s); }
   function step(now) { const s = G; if (!s) return; s.at += Math.min(34, Math.max(0, now - s.was)); s.was = now; const u = Math.min(1, s.at / s.ms); s.k = s.out ? s.k0 * (1 - IN(u)) : s.k0 + (1 - s.k0) * OUT(u); if (u >= 1) return end(); paint(s); s.raf = requestAnimationFrame(step); }
@@ -2763,8 +2770,11 @@ const BOXGO = (() => {
   function go(el, out, done) { const k0 = G ? G.k : out ? 1 : 0, B = place(el) || { l: 0, t: 0, r: innerWidth, b: innerHeight, cx: innerWidth / 2, cy: innerHeight / 2, W: innerWidth, H: innerHeight, none: 1 }, w = B.none ? fade : way(); stop(); if (w.of) w.of(el, B);
     const s = G = { w, k: k0, k0, B, out, done, at: 0, n: 0, calm: 0, was: 0, t0: performance.now(), ms: out ? w.back : w.ms }; if (w.draw) { const c = s.c = document.createElement("canvas"); s.D = Math.min(1.5, devicePixelRatio || 1); c.id = "boxGo"; c.width = Math.round(B.W * s.D); c.height = Math.round(B.H * s.D); c.style.cssText = `width:${B.W}px;height:${B.H}px`; s.g = c.getContext("2d"); win.after(c); }
     s.late = setTimeout(end, s.ms * 3 + 1000); if (k0 === (out ? 1 : 0)) { sp("clip-path", "none"); sp("opacity", out ? ".999" : ".004"); ink(1); } else paint(s); s.raf = requestAnimationFrame(warm); }
-  const calm = f => { if (G) { if (!after.includes(f)) after.push(f); } else f(); };   // now, or as soon as nothing's moving
-  return { ways, go, stop, calm, st, at, inset, poly, plain, light };
+  // now, or as soon as nothing's moving. hush(ms): something small is, for that long (a title being ticked: its row, its stars, the next one coming in)
+  let still = 0, lull = 0; const drain = () => { if (!G && performance.now() >= still) after.splice(0).forEach(f => f()); };
+  const calm = f => { if (G || performance.now() < still) { if (!after.includes(f)) after.push(f); } else f(); }, hush = ms => { still = performance.now() + ms; clearTimeout(lull); lull = setTimeout(drain, ms + 20); };
+  window.astir = () => !!G || performance.now() < still;   // the Network asks, before it does any of its own work out of sight
+  return { ways, go, stop, calm, hush, st, at, inset, poly, plain, light };
 })();
 let navBusy = false;   // true while a step back we asked for is still on its way
 const navAt = kind => (history.state && history.state.mcu === kind) || location.hash === "#" + kind;
@@ -6452,6 +6462,8 @@ function rcFind() {   // the row it belongs under: in the open box, or on the ti
 }
 // in a box it's one line across the row (Rate it, the stars, + Note); on the timeline's narrow column, the stars with + Note under them
 const rcHTML = (n, box) => (box ? `<span class="rc-l">Rate it</span>` : "") + `<span class="rc-s">${[1, 2, 3, 4, 5].map(i => `<span role="button" tabindex="0" data-rcs="${i}" aria-label="${i} star${i > 1 ? "s" : ""}">${starSvg(i <= n, 18)}</span>`).join("")}</span><span role="button" tabindex="0" class="rc-n" data-rcn>+ Note</span>`;
+// something small that opens or closes its own space in a list. It moves by the frame, not by the clock: on a phone that's busy for a moment (a tap has a lot to do) it goes on from where it was, and never skips ahead
+function evenly(el, frames, o) { const a = el.animate(frames, o); a.pause(); let was = 0; (function step(now) { if (a.playState !== "paused") return; if (!document.contains(el)) { a.cancel(); return; } const t = (a.currentTime || 0) + (was ? Math.min(20, now - was) : 0); was = now; if (t >= o.duration) { a.finish(); return; } a.currentTime = t; requestAnimationFrame(step); })(0); return a; }
 function rcPlace() {
   const at = rcFind();
   document.querySelectorAll(".ratecard").forEach(c => { if (!c.classList.contains("done") && !c.classList.contains("rated") && (!at || c.parentElement !== at.host || c.dataset.rc !== rcT)) rcGo(c); });
@@ -6460,7 +6472,7 @@ function rcPlace() {
     const L = rcLast, row = L.box ? [...panel.querySelectorAll(".row")].find(x => x.dataset.t === L.t) : document.querySelector(`#view .tl-row[data-tl="${CSS.escape(L.t)}"]`);
     const host = row && (L.box ? row.parentElement : row.querySelector(".tl-text"));
     if (host) { const g = document.createElement(L.box ? "div" : "span"); g.style.cssText = `display:block;height:${L.h}px;pointer-events:none`; host.appendChild(g);
-      g.animate([{ height: L.h + "px" }, { height: "0px" }], { duration: 260, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove(); }
+      evenly(g, [{ height: L.h + "px" }, { height: "0px" }], { duration: 260, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove(); }
   }
   rcLast = null;
   if (!at) { rcT = null; return; }   // the title isn't here any more, or isn't checked: the card's done with
@@ -6469,11 +6481,12 @@ function rcPlace() {
   if (at.box) c.style.color = getComputedStyle(at.r).color;
   c.innerHTML = rcHTML(0, at.box); at.host.appendChild(c);
   const h = c.offsetHeight + parseFloat(getComputedStyle(c).marginTop) + parseFloat(getComputedStyle(c).marginBottom);
-  if (rcNew && !REDUCED) c.animate([{ height: "0px", opacity: 0 }, { height: c.offsetHeight + "px", opacity: 1 }], { duration: 260, easing: "ease-out" });
+  // from nothing at all: its margins, padding and border grow with it, or the rows under it would drop by that much at once
+  if (rcNew && !REDUCED) { const q = getComputedStyle(c), z = { height: "0px", opacity: 0 }, f = { height: c.offsetHeight + "px", opacity: 1 }; ["marginTop", "marginBottom", "paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].forEach(k => { z[k] = "0px"; f[k] = q[k]; }); evenly(c, [z, f], { duration: 280, easing: "ease-out" }); }
   rcNew = false; c._h = h; rcLast = { t: rcT, box: !!at.box, h };
 }
 function rcGo(c) { if (rcLast && rcLast.t === c.dataset.rc) rcLast = null; if (REDUCED || !c.isConnected) { c.remove(); return; } const h = c.offsetHeight; c.classList.add("done");
-  c.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px" }], { duration: 220, easing: "ease-in", fill: "forwards" }).onfinish = () => c.remove(); }
+  evenly(c, [{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0, marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px" }], { duration: 220, easing: "ease-in", fill: "forwards" }).onfinish = () => c.remove(); }
 // its taps are its own: the row under it doesn't tick, and the timeline doesn't start a hold. A sideways swipe sends it away
 let rcDrag = null;
 document.addEventListener("pointermove", ev => { const d = rcDrag; if (!d || ev.pointerId !== d.id) return; const dx = ev.clientX - d.x;
@@ -7253,7 +7266,7 @@ panel.addEventListener("click", ev => {
   const k = ck(openEntry, t);
   const wasOpen = multiverseOpen(), wasInc = incOpen(), wasSeen = atlSeenT(t), nm0 = openKind === "char" && PART_NAME[openEntry.id] ? boxName(openEntry) : null;
   const w = (openEntry.items.find(i => i.t === t) || {}).with, up = !state.checks[k]; setAll(t, up); if (w) setAll(w, up);   // its own credits scene goes with it
-  boxTouched = true;
+  boxTouched = true; BOXGO.hush(1100);   // the dots on the dock and the Network are out of sight behind the box: they're counted again once the page is still, not while its rows are moving
   if (!wasSeen && up) firstWatch(t);
   if (!wasOpen && multiverseOpen()) mvAlert(openKind);
   if (!wasInc && incOpen()) incAlert(openKind);
@@ -7261,7 +7274,7 @@ panel.addEventListener("click", ev => {
   persist(); renderMeter(); updatePanel(openEntry); syncTile(openEntry, openKind); refreshChapterChrome();
   if (nm0 !== null) boxNameGrow(openEntry, nm0);
   const nr = [...panel.querySelectorAll(".row")].find(r => r.dataset.t === t);
-  if (nr) { nr.classList.remove("just"); void nr.offsetWidth; nr.classList.add("just"); }
+  if (nr) { if (nr.classList.contains("just")) { nr.classList.remove("just"); void nr.offsetWidth; } nr.classList.add("just"); clearTimeout(nr._just); nr._just = setTimeout(() => nr.classList.remove("just"), 600); }
   if (navigator.vibrate) { try { navigator.vibrate(up ? 20 : 12); } catch (e) {} }
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && openEntry && document.getElementById("ask").hidden) uiClose(); });
