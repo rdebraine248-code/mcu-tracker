@@ -1,4 +1,4 @@
-// One title, one check (owner, 29 December 2026): checked in any list, checked in all of them; and a chapter still locked stays locked, its name hidden, however much of it is checked elsewhere ("Keep it locked").
+// One title, one check (owner, 29 December 2026): checked in any list, checked in all of them; and a chapter's box stays shut on Story until it's opened ("Keep it locked"); watched in another list, its name and its credit are yours in the Log and the Agent File (owner, 1 January 2027; ct97).
 // ROOT=out/mainroot node tests/ct91.js x
 const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = require('fs'), R = process.env.ROOT || require('path').dirname(process.argv[2]); let bad = 0; const ok = (n, v, x) => { console.log(v ? 'ok  ' : 'FAIL', n, x === undefined ? '' : typeof x === 'string' ? x : JSON.stringify(x)); if (!v) bad++; };
 (async () => { const b = await chromium.launch(), errs = [], KEY = 'mcu-watch-tracker-v1';
@@ -19,16 +19,16 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright'), fs = re
   await S(() => { document.querySelector('.tile[data-id="cx-iron-man"]').click(); }); await w(500); await S(() => { for (const t of ['Iron Man 2', 'Iron Man']) [...panel.querySelectorAll('.row')].find(r => r.dataset.t === t).click(); }); await w(300);
   ok('unchecked in a box, unchecked everywhere', await S(() => Object.values(state.checks).filter(Boolean).length) === 0, await S(() => Object.keys(state.checks).length)); await c.close(); }
 
- // 2. keep it locked
+ // 2. the box stays shut, and what's finished counts
  { const { c, p, S, w } = await start({ unlocked: { 'ch-1': true }, tlOpen: 1 });
   await S(() => { DATA.chapters.filter(c => c.num && c.num <= 4).forEach(c => c.items.forEach(i => setAll(i.t, true))); persist(); renderAll(); }); await w(900);
   const cov = id => S(id => { const t = document.querySelector(`.tile[data-id="${id}"]`), v = t.querySelector('.cover'); return v ? v.innerText.replace(/\s+/g, ' ').trim() + ' / ' + t.getAttribute('aria-label') : ''; }, id), N = await S(() => DATA.chapters.filter(c => c.num >= 2 && c.num <= 4).map(c => c.title)), hides = s => !N.some(n => s.includes(n));
   ok('chapter 2 keeps its cover', /Unlock/i.test(await cov('ch-2')) && hides(await cov('ch-2')), await cov('ch-2')); ok('chapter 3 waits for chapter 2 to be opened', /Classified/i.test(await cov('ch-3')) && !await S(() => available(DATA.chapters[2])), await cov('ch-3'));
-  ok('only the open chapter counts', /^1 of/.test(await S(() => document.getElementById('meterNum').innerText.trim())), await S(() => document.getElementById('meterNum').innerText)); ok('the way on is chapter 2', /Chapter 2/.test(await S(() => document.getElementById('upNext').innerText)));
-  await S(() => document.querySelector('#dock [data-dock="log"]').click()); await w(900); const log = await S(() => document.getElementById('dossier').innerText); ok('the Log has the entries and not the names', hides(log) && /The Avengers Initiative/.test(log)); await S(() => document.querySelector('#dock [data-dock="file"]').click()); await w(900);
-  const file = await S(() => document.getElementById('filePanel').textContent); ok('the Agent File hides them too', hides(file), N.filter(n => file.includes(n))); ok('and files nothing for them', await S(() => earned('ch-ch-1') && !earned('ch-ch-2') && !earned('ch-ch-4')));
+  ok('on the chapter page, only the open chapter counts', /^1 of/.test(await S(() => document.getElementById('meterNum').innerText.trim())), await S(() => document.getElementById('meterNum').innerText)); ok('the way on is chapter 2', /Chapter 2/.test(await S(() => document.getElementById('upNext').innerText)));
+  await S(() => document.querySelector('#dock [data-dock="log"]').click()); await w(900); const log = await S(() => document.getElementById('dossier').innerText); ok('the Log names the finished ones', N.every(n => log.toUpperCase().includes(n.toUpperCase())) && /The Avengers Initiative/i.test(log)); await S(() => document.querySelector('#dock [data-dock="file"]').click()); await w(900);
+  const file = await S(() => document.getElementById('filePanel').textContent); ok('the Agent File names them too', N.every(n => file.includes(n)), N.filter(n => !file.includes(n))); ok('and files them', await S(() => ['1', '2', '3', '4'].every(n => earned('ch-ch-' + n)) && !earned('ch-ch-5')));
   await S(() => document.querySelector('#dock [data-dock="story"]').click()); await w(900); await S(() => { __said.length = 0; document.querySelector('.tile[data-id="ch-2"]').click(); }); await w(1600);
-  ok('opened, it is all there and finished', await S(() => isDone(DATA.chapters[1]) && earned('ch-ch-2') && !document.querySelector('.tile[data-id="ch-2"] .cover') && !!document.querySelector('.tile[data-id="ch-2"] .stamp')), await S(() => __said)); ok('it says so once', await S(() => __said.filter(x => /Chapter 2 Completed/.test(x[1])).length) === 1);
+  ok('opened, it is all there and finished', await S(() => isDone(DATA.chapters[1]) && earned('ch-ch-2') && !document.querySelector('.tile[data-id="ch-2"] .cover') && !!document.querySelector('.tile[data-id="ch-2"] .stamp')), await S(() => __said)); ok('it said so when it was finished, not again', await S(() => __said.filter(x => /Chapter 2 Completed/.test(x[1])).length) === 0, await S(() => __said));
   ok('chapter 3 can be opened now', /Unlock/i.test(await cov('ch-3'))); await c.close(); }
 
  // 3. shows filed whole in one list and by season in another; the Encore

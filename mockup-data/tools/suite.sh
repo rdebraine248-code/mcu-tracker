@@ -51,6 +51,8 @@ ct95 tva wakanda
 ct95 mystic ff
 ct96 shield hydra mystic
 ct96 tva wakanda ff
+ct97 shield
+ct97 mystic ff
 ct90 x
 ct90 x still
 ct84 map touch

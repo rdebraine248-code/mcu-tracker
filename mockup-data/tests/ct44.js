@@ -14,8 +14,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const chip = t => p.evaluate(t => { const r = [...document.querySelectorAll('#panel .row[data-t]')].find(x => x.dataset.t === t); return r ? !!r.querySelector('.epl') : null; }, t);
   ok(await chip('Daredevil S1') === true && await chip('Jessica Jones S1') === false, 'start: link only on the unchecked title');
   const tap = t => p.evaluate(t => { [...document.querySelectorAll('#panel .row[data-t]')].find(x => x.dataset.t === t).click(); }, t);
-  await tap('Daredevil S1'); await sleep(400); ok(await chip('Daredevil S1') === false, 'checked: link goes');
-  await tap('Daredevil S1'); await sleep(400); ok(await chip('Daredevil S1') === true, 'unchecked: link comes back');
+  const turns = async v => { for (let i = 0; i < 20 && await chip('Daredevil S1') !== v; i++) await sleep(100); await sleep(100); return await chip('Daredevil S1') === v; };   // it folds away in step with the stars, and how long that takes depends on the machine
+  await tap('Daredevil S1'); ok(await turns(false), 'checked: link goes');
+  await tap('Daredevil S1'); ok(await turns(true), 'unchecked: link comes back');
   // pressing the link: the box doesn't shrink; pressing the title itself still does
   const boxT = async sel => { const bb = await p.evaluate(sel => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
     await p.mouse.move(bb[0], bb[1]); await p.mouse.down(); await sleep(250);
