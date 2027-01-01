@@ -50,4 +50,6 @@ const HSKIN = (() => {
       land({ cvs }) { const c = cvs(12, 12), g = c.getContext("2d"); g.fillStyle = "rgba(255,40,26,.10)"; g.fillRect(0, 0, 12, 12); g.fillStyle = "rgba(255,74,56,.80)"; g.beginPath(); g.arc(6, 6, 2, 0, 7); g.fill(); return c; } },
     grow: { tail: 15, dot: 3, make: GROW.lock() },
     fx: { ink: ".55 .75 .55 0 0 .10 .17 .12 0 0 .07 .13 .09 0 0 0 0 0 1 0", hot: 1, fire: ".8 .7 .4 0 0 .18 .30 .18 0 0 .12 .22 .14 0 0 0 0 0 1 0", rubble: { dust: "96,26,20", side: ["#1A0505", "#7E140D"], lit: "255,170,150", line: "255,58,42" }, lids: 1.5, badge: { bg: "#0A0304", ring: "#FF3A2A", ink: "#FFEDE8", font: "400 52px 'Anton', sans-serif" } } });
+  // a box opens as S.H.I.E.L.D.'s does, a pane of light, in HYDRA's red
+  BOXGO.ways.hydra = { ...BOXGO.plain, draw: (g, k, B) => BOXGO.light(g, k, BOXGO.at(B, k), "255,52,36", "255,206,196") };
   const X = Object.assign(K, { RED, PALE, SOFT, HYD: HYDRA_D, brk }); return X; })();

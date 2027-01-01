@@ -215,8 +215,9 @@ html:is(.hydra, .mystic, .wakanda, .tva, .ff) .twm{ display:none; }   /* a theme
 .cover.peel{ transform:rotate(-14deg) translate(18%,-125%); opacity:0; }
 /* full-screen chapter / character view */
 .panel{ position:fixed !important; inset:0 !important; z-index:50; overflow-y:auto !important; overflow-x:hidden !important; border-radius:0 !important;
-        transition:clip-path .45s cubic-bezier(.2,.75,.2,1); -webkit-overflow-scrolling:touch; }
+        -webkit-overflow-scrolling:touch; }   /* how it opens and closes: BOXGO */
 .panel[hidden]{ display:none !important; }
+#boxGo{ position:fixed; left:0; top:0; z-index:51; pointer-events:none; }
 .pfix{ position:fixed; inset:var(--pb, 0px); pointer-events:none; z-index:0; overflow:hidden; }   /* inside the box's frame, so its art never paints over the border */
 /* a box's top row sits the status bar plus 6px down, like every page's title (owner, November 2026: its headers were "so low"); pinTop measures
    each box, since some wear a band across their top (Chapter 1's stars) */
@@ -2658,7 +2659,7 @@ function renderPanel(e, fresh) {
   const tick = lum(box) > 0.6 ? "#111111" : "#FFFFFF";
   const scrollY = panel.scrollTop;
   panel.className = "panel" + (e.cls ? " " + e.cls : "") + (fresh ? "" : " open");
-  panel.setAttribute("style", `${e.style};padding:14px 16px 13px 16px;display:block;color:${fg};--boxc:${box};--sfg:${sfg};--pb:${(String(e.style).match(/border:\s*([\d.]+)px/) || [0, 0])[1]}px;--rowline:color-mix(in srgb, ${fg} 18%, transparent);` + (panel.dataset.clip ? `clip-path:${panel.dataset.clip};` : (fresh ? "" : "clip-path:inset(0px 0px 0px 0px round 0px);")));
+  panel.setAttribute("style", `${e.style};padding:14px 16px 13px 16px;display:block;color:${fg};--boxc:${box};--sfg:${sfg};--pb:${(String(e.style).match(/border:\s*([\d.]+)px/) || [0, 0])[1]}px;--rowline:color-mix(in srgb, ${fg} 18%, transparent);` + (fresh ? "" : "clip-path:inset(0px 0px 0px 0px round 0px);"));
   const pq = openKind === "chapter" ? (QUOTES[e.id] || [])[0] : CHAR_QUOTES[e.title];
   const pqWait = pqHoldUntil - Date.now();
   const pqHtml = cls => pq ? `<p class="pquote${cls}${pqWait > 0 ? " pending" : ""}" style="font-family:${esc(quoteFont(e))}">“${esc(pq).replace(" / ", "” “")}”</p>` : "";
@@ -2720,10 +2721,42 @@ function updatePanel(e) {
   if (b) b.style.width = (t ? n / t * 100 : 0) + "%";
   if (d) { const want = t > 0 && n === t; if (want !== !!d.firstElementChild) d.innerHTML = want ? `<button type="button" class="complete" id="btnComplete" style="background:${box};color:${tick};border-color:${box}">${CHECK(tick)}Complete</button>` : ""; }
 }
-function rectClip(el) {
-  const r = el.getBoundingClientRect();
-  return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 2px)`;
-}
+/* ---------- a box opening and closing (owner, 1 January 2027: "I don't like that the preview shifts, or that when it closes it pops back in after the animation") ----------
+   The box itself never moves and is never swapped for a picture of anything. It stays where it is on the page and shows through until its page has come out of it, and it's showing again before the page has
+   quite gone back in, so nothing is left to change when the page is put away. How a page comes out is the theme's own: BOXGO.ways[theme], with k from 0 (only the box) to 1 (only the page), the same road both ways:
+   clip(k, B) the piece of the page that's out; hole(k) how much of the box still shows through it; ink(k) the page's writing; draw(g, k, B, out) the light along its edge; of(el, B) anything else it needs to know of the box. B is the box: l t r b, its middle cx cy, and the screen's W H.
+   It counts frames, not the clock, for the first few: a phone that's busy putting the page together still shows it opening */
+const BOXGO = (() => {
+  const st = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const bez = (a, b, c, d) => { const f = (p, q, t) => ((1 - 3 * q + 3 * p) * t + (3 * q - 6 * p)) * t * t + 3 * p * t; return x => { let l = 0, h = 1, m = x; for (let i = 0; i < 18; i++) { m = (l + h) / 2; if (f(a, c, m) < x) l = m; else h = m; } return f(b, d, m); }; };
+  const OUT = bez(.3, .14, .2, 1), IN = bez(.36, 0, .2, 1), at = (B, k) => [lerp(B.l, 0, k), lerp(B.t, 0, k), lerp(B.r, B.W, k), lerp(B.b, B.H, k)];
+  const inset = (B, [l, t, r, b], z = 2) => `inset(${Math.max(0, t).toFixed(1)}px ${Math.max(0, B.W - r).toFixed(1)}px ${Math.max(0, B.H - b).toFixed(1)}px ${Math.max(0, l).toFixed(1)}px round ${z}px)`;
+  const plain = { ms: 460, back: 420, clip: (k, B) => inset(B, at(B, k)), hole: k => 1 - st(.04, .5, k), ink: k => st(.3, .85, k) };
+  // a pane of light: its edge, its corners and a breath of its color, gone by the time it has reached the edge of the screen
+  const light = (g, k, [l, t, r, b], c, hot) => { const a = st(0, .1, k) * (1 - st(.66, 1, k)), w = r - l, h = b - t; if (a <= .01) return;
+    g.globalAlpha = a; g.fillStyle = `rgba(${c},.10)`; g.fillRect(l, t, w, h); g.fillStyle = `rgba(${c},.09)`; for (let y = Math.ceil(t / 4) * 4; y < b; y += 4) g.fillRect(l, y, w, 1);
+    [[13, .10, c], [5, .30, c], [1.4, .95, hot]].forEach(([z, o, q]) => { g.lineWidth = z; g.strokeStyle = `rgba(${q},${o})`; g.strokeRect(l, t, w, h); });
+    const s = Math.min(26, w / 4, h / 4); g.lineWidth = 3; g.strokeStyle = `rgb(${hot})`; g.beginPath(); [[l, t, 1, 1], [r, t, -1, 1], [r, b, -1, -1], [l, b, 1, -1]].forEach(([x, y, i, j]) => { g.moveTo(x - i * 4, y - j * 4 + j * s); g.lineTo(x - i * 4, y - j * 4); g.lineTo(x - i * 4 + i * s, y - j * 4); }); g.stroke(); };
+  const ways = { shield: { ...plain, draw: (g, k, B) => light(g, k, at(B, k), "92,182,255", "205,236,255") } };
+  const way = () => { const c = document.documentElement.classList; for (const n in ways) if (n !== "shield" && c.contains(n)) return ways[n]; return ways.shield; };
+  // where a box lies when nobody's pressing on it; nothing, if it isn't on the screen
+  const place = el => { if (!el || !el.isConnected) return null; const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (r.width < 4 || r.height < 4 || r.bottom < 4 || r.top > H - 4 || r.right < 4 || r.left > W - 4) return null;
+    const z = el.classList.contains("tile") ? new DOMMatrix(getComputedStyle(el).transform).a || 1 : 1, cx = r.left + r.width / 2, cy = r.top + r.height / 2, w = r.width / z / 2, h = r.height / z / 2; return { l: cx - w, t: cy - h, r: cx + w, b: cy + h, cx, cy, W, H }; };
+  const fade = { ms: 260, back: 240, clip: () => "none", hole: () => 0, ink: () => 1, all: k => k };   // it came from somewhere that isn't on the screen any more
+  let G = null;
+  function paint(s) { const { w, k, B } = s, p = panel.style, pin = panel.querySelector(".pin"), h = w.hole(k), sp = (n, v) => p.setProperty(n, v, "important");
+    sp("clip-path", w.clip(k, B)); if (w.all) sp("opacity", w.all(k).toFixed(3)); if (pin) { pin.style.setProperty("transition", "none", "important"); pin.style.setProperty("opacity", w.ink(k).toFixed(3), "important"); }
+    if (h > .002) { const m = `linear-gradient(#000 0 0), linear-gradient(rgba(0,0,0,${h.toFixed(3)}) 0 0) ${B.l.toFixed(1)}px ${B.t.toFixed(1)}px/${(B.r - B.l).toFixed(1)}px ${(B.b - B.t).toFixed(1)}px no-repeat`; sp("-webkit-mask", m); sp("-webkit-mask-composite", "xor"); sp("mask", m); sp("mask-composite", "exclude"); sp("mask-origin", "border-box"); sp("mask-clip", "border-box"); } else unmask();
+    if (s.g) { s.g.setTransform(s.D, 0, 0, s.D, 0, 0); s.g.clearRect(0, 0, B.W, B.H); s.g.save(); w.draw(s.g, k, B, s.out); s.g.restore(); } }
+  const unmask = () => ["mask", "mask-composite", "mask-origin", "mask-clip", "-webkit-mask", "-webkit-mask-composite"].forEach(n => panel.style.removeProperty(n));
+  function stop() { const s = G; G = null; if (!s) return; clearTimeout(s.late); cancelAnimationFrame(s.raf); if (s.c) s.c.remove(); unmask(); ["clip-path", "opacity"].forEach(n => panel.style.removeProperty(n)); const pin = panel.querySelector(".pin"); if (pin) ["transition", "opacity"].forEach(n => pin.style.removeProperty(n)); }
+  function step(now) { const s = G; if (!s) return; const d = Math.max(0, now - s.was); s.was = now; s.at += s.n++ < 5 ? Math.min(34, d) : Math.min(120, d); const u = Math.min(1, s.at / s.ms); s.k = s.out ? s.k0 * (1 - IN(u)) : s.k0 + (1 - s.k0) * OUT(u); if (u >= 1) return end(); paint(s); s.raf = requestAnimationFrame(step); }
+  const end = () => { const s = G; if (!s) return; if (s.out) { s.k = 0; paint(s); } else stop(); s.done(); };   // closing, the last of it stays up until the page is put away
+  function go(el, out, done) { const k0 = G ? G.k : out ? 1 : 0, B = place(el) || { l: 0, t: 0, r: innerWidth, b: innerHeight, cx: innerWidth / 2, cy: innerHeight / 2, W: innerWidth, H: innerHeight, none: 1 }, w = B.none ? fade : way(); stop(); if (w.of) w.of(el, B);
+    const s = G = { w, k: k0, k0, B, out, done, at: 0, n: 0, was: 0, ms: out ? w.back : w.ms }; if (w.draw) { const c = s.c = document.createElement("canvas"); s.D = Math.min(2, devicePixelRatio || 1); c.id = "boxGo"; c.width = Math.round(B.W * s.D); c.height = Math.round(B.H * s.D); c.style.cssText = `width:${B.W}px;height:${B.H}px`; s.g = c.getContext("2d"); panel.after(c); }
+    s.late = setTimeout(end, s.ms + 1500); paint(s); s.raf = requestAnimationFrame(t => { s.was = t - 16; step(t); }); }
+  return { ways, go, stop, st, at, inset, plain, light };
+})();
 let navBusy = false;   // true while a step back we asked for is still on its way
 const navAt = kind => (history.state && history.state.mcu === kind) || location.hash === "#" + kind;
 function pushNav(kind) {
@@ -2764,18 +2797,18 @@ function openPanel(e, kind, fromEl) {
   openWasDone = isDone(e);
   pushNav("panel");
   openEntry = e; openKind = kind; openFrom = fromEl;
-  panel.dataset.clip = REDUCED ? "" : rectClip(fromEl);
   renderPanel(e, true);
   panel.hidden = false; blCarry(e); pinTop();
   panel.scrollTop = 0;
   bodyLock();
+  BOXGO.stop(); if (!REDUCED && !bwOwn(e)) BOXGO.go(fromEl, false, () => {});
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (openEntry !== e) return;
     panel.classList.add("open");
-    panel.style.clipPath = "inset(0px 0px 0px 0px round 0px)";
-    panel.dataset.clip = "";
     document.getElementById("btnBack").focus({ preventScroll: true });
   }));
 }
+const bwOwn = e => !!e && e.bw != null && !REDUCED && !!bwP && bwShown();   // a region of Battleworld comes up off the map itself
 function closePanel() {
   if (!openEntry) return; blStop(); rcClear(); listHold = null;
   if (charging) charging.release(); if (soulPending) { soulPending.stop(); soulPending = null; }
@@ -2786,7 +2819,7 @@ function closePanel() {
   if (state.mode === "chapters" || state.mode === "chars") { if (boxTouched) syncTiles(); else syncTile(closing, closingKind); refreshChapterChrome(); }
   const touched = boxTouched; boxTouched = false;
   const done = () => {
-    panel.hidden = true; panel.style.clipPath = ""; panel.innerHTML = ""; bodyFree();
+    clearTimeout(closeTimer); closeDone = null; panel.hidden = true; BOXGO.stop(); panel.style.clipPath = ""; panel.innerHTML = ""; bodyFree();
     if (revealChanged) { revealChanged = false; renderView(); }
     else if (state.mode === "chapters" || state.mode === "chars") revealHeads();
     else if (touched && document.querySelector("#view .tl")) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // the timeline has the same checks, so its branches and its Reveal button can have moved
@@ -2798,9 +2831,8 @@ function closePanel() {
   };
   openEntry = null; bodyFree();   // a closing box frees the page at once, so whatever moves it next (to a tile, to another box) moves it
   panel.classList.remove("open");
-  if (REDUCED || !from) return done();
-  panel.style.clipPath = rectClip(from);
-  closeDone = done; closeTimer = setTimeout(() => { closeDone = null; done(); }, 460);
+  if (REDUCED) return done();
+  closeDone = done; if (bwOwn(closing)) closeTimer = setTimeout(done, 460); else BOXGO.go(from, true, done);
 }
 
 /* ---------- interactions ---------- */
