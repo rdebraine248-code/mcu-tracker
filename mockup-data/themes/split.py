@@ -20,7 +20,7 @@ ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece(
 PACK={'kit':save('kit','.js','\n'.join(r(f) for f in P.KITJS))}; PACK.update({k:save('t-'+k,'.js',pack(f())) for k,f in ALL.items()})
 DP=mod('doorsp',os.path.join(H,'../doors/pack.py')); DOORS={'core':save('doors','.js',DP.core()),**{t:save('doors-'+t,'.js',DP.show(t)) for t in DP.THEMES}}
 DOCK={k:save('dock-'+k,'.webp',open(H+'/docks/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}
-MAND={k:save('mand-'+k,'.webp',open(H+'/../mandarin/'+k+'.webp','rb').read()) for k in ('tape','light')}   # the Mandarin's picture, in its two lights (mandarin/make.py)
+MAND={k:save('mand-'+k,'.webp',open(H+'/../mandarin/'+k+'.webp','rb').read()) for k in ('pic','back','boom','mon','chair','slate','stick')}   # the Mandarin's picture and the film set round it (mandarin/pack.py)
 s=open(BASE,encoding='utf-8').read(); head='<script>try { '
 if DRAFT:
     B=r('mystic/skin/build.py'); i=B.index("'\''<style>#tbNote") if "'\''<style>#tbNote" in B else B.index("<style>#tbNote"); seed=B[B.index('<style>#tbNote'):B.index("{ const k = JSON.parse(localStorage.getItem(K)).theme;")]
