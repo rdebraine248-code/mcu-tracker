@@ -55,7 +55,7 @@ const TPAD = (() => {
     text(c) { const [h, s, l, d] = hsl(c); if (l < .2) return css(24, .6, .05, c[3]); if (d < .22 || blue(h)) return l > .78 ? css(32, 1, .68, c[3]) : l > .6 ? css(30, .86, .6, c[3]) : l > .45 ? css(27, .74, .52, c[3]) : css(26, .62, .42, c[3]); if (h < 22 || h > 330) return css(8, .95, Math.max(.58, l), c[3]); return css(h > 70 && h < 170 ? 42 : 36, .95, Math.max(.6, l), c[3]); },
     fill(c) { const [h, s, l, d] = hsl(c); if (l > .72 && c[3] > .5) return css(31, 1, .62, c[3]); if (l < .3 && (d < .3 || blue(h))) return css(24, .52, l * .5, c[3]); if (d < .22 || blue(h)) return css(28, .8, Math.min(.55, l), c[3]); if (h < 22 || h > 330) return css(8, .8, l, c[3]); return css(33, .85, Math.min(.58, l), c[3]); },
     line(c) { const [h, s, l, d] = hsl(c); if (h < 22 && d > .3 || h > 330 && d > .3) return css(8, .9, .56, c[3]); return css(27, .74, l > .5 ? .53 : .3, c[3]); } };
-  const NOT = /tile|cover|toast|gate|\.cap\b|\.sp\b|fx|egg|boot|bw|holo|gauntlet|gcard|watcher|snap|wd-|stamp|\.k-|ordpick .op-c|gem|stonebar|\.tl-lanes/;
+  const NOT = /tile|cover|toast|gate|\.cap\b|\.sp\b|fx|egg|boot|bw|holo|gauntlet|gcard|watcher|snap|wd-|stamp|\.k-|gem|stonebar|\.tl-lanes/;
 
   /* ---------- the timeline: the same page its own tab opens, on the glass ---------- */
   const LN = { main: "#FFB347", beyond: "#A6C45C", fox: "#A9B8E6", spider: "#FF5540", pruned: "#B69AA8" }, LC = {}; const paints = on => Object.keys(LANES).forEach(k => { if (on) { LC[k] = LC[k] || LANES[k].c; LANES[k].c = LN[k] || LC[k]; } else if (LC[k]) LANES[k].c = LC[k]; });

@@ -6,7 +6,6 @@ const STORY = (() => {
   function names() { const [page, sw] = me(); set(document.getElementById("btnTimeline"), page); if (state.mode === "timeline") set(document.getElementById("modeSub"), page); set(document.querySelector('.tl-switch [data-tlmode="universe"]'), sw); }
   const r0 = window.renderAll; window.renderAll = function () { if (on() === "shield") LANES.main.c = "#5FD0FF"; const r = r0.apply(this, arguments); names(); return r; };
   const t0 = window.renderTimeline; window.renderTimeline = function () { const r = t0.apply(this, arguments); names(); return r; };
-  const o0 = window.orderPick; window.orderPick = function () { const r = o0.apply(this, arguments), b = document.querySelector('#ordPick [data-op="timeline"]'); if (b) { set(b.querySelector("b"), me()[0]); if (on() === "shield") b.style.setProperty("--opc", "#5FD0FF"); } return r; };
   const a0 = window.achList; window.achList = function () { const A = a0.apply(this, arguments), q = A.find(z => z.id === "sacred"); if (q) q.h = me()[2]; return A; };
   // the one alert about it, as each of them would put it; and only the TVA's own come in the TVA's colors with its name on them
   const SAYS = { shield: "Timeline Anomaly Detected", mystic: "The Multiverse Has Opened", hydra: "History Has Been Changed", wakanda: "The Sky Has Opened", ff: "Parallel Earths Detected" }, p0 = window.pillSet;

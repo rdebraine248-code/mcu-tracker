@@ -78,19 +78,6 @@ body[data-mode="timeline"] .mast h1::before{ color:rgba(255,150,40,.6); }
 .meter .bar span{ display:block; height:100%; width:0; background:linear-gradient(90deg,#2F6FC0,#8FE0FF); transition:width .5s ease; }
 .meter .bar span.inf{ background:linear-gradient(90deg,#7D4FA8 0%,#7D4FA8 13%,#3A78C9 20%,#3A78C9 30%,#C8443A 37%,#C8443A 47%,#D9822B 54%,#D9822B 63%,#3E9B5C 70%,#3E9B5C 80%,#D9B32B 87%,#D9B32B 100%); background-size:var(--full,100%) 100%; transition:width .5s ease; }
 /* mode switch */
-/* the watch orders are three separate paths: a new agent picks one, once, the moment the datapad has initialized */
-.ordpick{ position:fixed; inset:0; z-index:120; display:flex; align-items:flex-end; justify-content:center; padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px)); background:rgba(4,8,14,.72); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); animation:opIn .3s ease-out both; }
-@keyframes opIn{ from{ opacity:0; } } @keyframes opUp{ from{ transform:translateY(28px); opacity:0; } }
-.op-in{ width:100%; max-width:520px; max-height:calc(100% - 20px); overflow:auto; padding:22px 18px 16px; border:1px solid var(--line); border-radius:18px; background:var(--shell); color:var(--ink); box-shadow:0 20px 60px rgba(0,0,0,.55); animation:opUp .4s cubic-bezier(.2,.8,.3,1) .05s both; }
-.op-in > small{ display:block; font:11px/1.4 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; text-transform:uppercase; color:#7FA6D8; }
-.op-in h3{ margin:4px 0 6px; font:400 34px/1.02 'Anton','Impact',sans-serif; letter-spacing:.8px; text-transform:uppercase; }
-.op-in > p{ margin:0 0 16px; font-size:15px; line-height:1.45; color:var(--muted); }
-.op-c{ display:flex; align-items:center; gap:14px; width:100%; margin:0 0 10px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--chip); color:var(--ink); text-align:left; cursor:pointer; touch-action:manipulation; }
-.op-c:active{ transform:scale(.985); }
-.op-c i{ flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:1px solid currentColor; color:var(--opc); }
-.op-c i svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.op-c span{ flex:1; min-width:0; } .op-c b{ display:block; font:600 18px/1.15 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; } .op-c small{ display:block; margin-top:3px; font-size:13.5px; line-height:1.35; color:var(--muted); }
-.op-c em{ flex:none; font-style:normal; font-size:20px; color:var(--muted); }
 .modes{ display:flex; justify-content:space-between; gap:10px; margin:22px 0 6px; }
 .modes button{ touch-action:manipulation; -webkit-user-select:none; user-select:none; flex:0 1 auto; border:1px solid var(--line); background:var(--chip); padding:11px 18px; border-radius:999px; font-weight:500; font-size:16px; cursor:pointer; color:var(--ink); white-space:nowrap; }
 .modes button[aria-pressed="true"]{ background:var(--ink); color:var(--shell); border-color:var(--ink); }
@@ -1645,8 +1632,6 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   /* a message's particulars two to a line */
   .cm-msg dl{ grid-template-columns:auto minmax(0, 1fr) auto minmax(0, 1fr); } .cm-chips{ margin-bottom:8px; padding-top:4px; }
   /* pick your path: the three side by side, none below the fold */
-  .ordpick{ align-items:center; } .op-in{ max-width:760px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:0 10px; padding:18px; } .op-in > small, .op-in > h3, .op-in > p{ grid-column:1 / -1; } .op-in > p{ margin-bottom:14px; }
-  .op-c{ flex-direction:column; align-items:flex-start; gap:10px; margin:0; } .op-c em{ display:none; }
   /* the Timeline: its lines stand as close as they do upright, and the names get the rest */
   .tl-row, .tl-next, .tl-fold{ grid-template-columns:minmax(0, 1fr) 160px minmax(0, 1fr); }
   /* the news two titles to a row */
@@ -2624,24 +2609,6 @@ function renderMeter() {
   // the same two lines for chapters and characters: the numbered chapters (or every character but the Extras) are the Sacred Timeline; all of it, the Multiverse
   const mainDone = list.filter(c => state.mode === "chapters" ? c.num : !MV_BOXES[c.id]).every(isDone), allDone = list.every(isDone);
   setStatus(allDone ? "<b>Multiverse Completed</b>" : mainDone ? "<b>Sacred Timeline Completed</b><br>The Multiverse Remains" : "");
-}
-/* ---------- three paths: Chapters, the Sacred Timeline (in story or release order) and Characters are three watch orders over one
-   set of checks, so you can follow one or several. A new agent picks one, once, the moment the datapad has initialized; it opens on that path from then on */
-const OP_ICON = { chapters: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>', timeline: '<path d="M3 12h15"/><path d="M15 8l4 4-4 4"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="11" cy="12" r="1.6" fill="currentColor"/>', chars: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.4 4.6 1.2 5.2 4.3"/>' };
-function orderPick(then) {
-  if (state.orderPicked || document.getElementById("ordPick")) { if (then) then(); return; }
-  const el = document.createElement("div"); el.id = "ordPick"; el.className = "ordpick"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Pick your path");
-  const card = (m, c, t, d, rec) => `<button type="button" class="op-c${rec ? " rec" : ""}" data-op="${m}" style="--opc:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${OP_ICON[m]}</svg></i><span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">&#8250;</em></button>`;
-  el.innerHTML = `<div class="op-in"><small>Your watch order</small><h3>Pick your path</h3>
-    <p>There's no one right way through it. A title watched on one is watched on all of them.</p>
-    ${card("chapters", "#8FC1FF", "Chapters", "The whole story, chapter by chapter.")}
-    ${card("timeline", "#FFB347", "Sacred Timeline", "Every title in chronological order, or flip it to release order.")}
-    ${card("chars", "#E9C46A", "Characters", "Follow just the heroes you want.")}</div>`;
-  document.body.appendChild(el); haptic(10);
-  el.addEventListener("click", ev => { const b = ev.target.closest("[data-op]"); if (!b) return; haptic(12); state.orderPicked = 1;
-    const id = { chapters: "btnChapters", timeline: "btnTimeline", chars: "btnChars" }[b.dataset.op];
-    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).onfinish = () => { el.remove(); if (then) then(); };
-    if (state.mode !== b.dataset.op) document.getElementById(id).click(); else { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} } });
 }
 function renderAll() { renderMeter(); renderView(); if (openEntry) renderPanel(openEntry, false); }
 
@@ -7729,7 +7696,7 @@ function newsPending() { newsForget(); return newsTitles().flatMap(t => NEWS[t].
 let homeBusy = 0;   // while the home page is still initializing, the ticker waits
 function newsHome() {
   const $ = id => document.getElementById(id), shut = id => !$(id) || $(id).hidden;
-  return !document.hidden && Date.now() > homeBusy && shut("gate") && !$("ordPick") && shut("panel") && shut("ask") && shut("gauntlet") && !openEntry && (!dossierOpen || dossierOpen === "saga")
+  return !document.hidden && Date.now() > homeBusy && shut("gate") && shut("panel") && shut("ask") && shut("gauntlet") && !openEntry && (!dossierOpen || dossierOpen === "saga")
     && !document.querySelector(".fx-studio, .fx-onleft, .toast.show");
 }
 let newsRun = null, newsCalm = 0;
@@ -9689,12 +9656,11 @@ function gateOpen() {
   if (GATE.done) return; GATE.done = true;
   const g = document.getElementById("gate"), first = !state.entered;
   if (first) state.mode = "chapters"; renderAll(); window.scrollTo(0, 0);
-  const pick = first && !state.orderPicked && !Object.keys(state.checks).some(k => state.checks[k]);
   state.entered = true; state.booted = true; if (!state.since) state.since = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  if (REDUCED) { document.body.style.overflow = ""; g.hidden = true; if (pick) orderPick(homeInit); else homeInit(); return; }
+  if (REDUCED) { document.body.style.overflow = ""; g.hidden = true; homeInit(); return; }
   setHomeLock(true);   // the page stays still from the terminal clearing to the last piece drawn, so the illusion holds
   document.body.classList.add("booting");
-  g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: "ease-in", fill: "forwards" }).onfinish = () => { g.hidden = true; g.getAnimations().forEach(a => a.cancel()); if (pick) orderPick(homeInit); else homeInit(); };
+  g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: "ease-in", fill: "forwards" }).onfinish = () => { g.hidden = true; g.getAnimations().forEach(a => a.cancel()); homeInit(); };
 }
 // the home page initializing, in the same blue as the terminal: each piece on screen is first drawn as a holographic outline (the title and text as
 // line frames, the buttons and the dock as outlines, each box as its frame with a line of code typing inside), then a scan runs down it and it becomes the real thing
@@ -9707,7 +9673,8 @@ function homeInit() {
   const lines = el => { const rg = document.createRange(); rg.selectNodeContents(el); const L = [];   // one frame per line of text
     [...rg.getClientRects()].filter(r => r.width > 2 && r.height > 2).forEach(r => { const l = L.find(q => Math.abs(q.top - r.top) < 4); if (l) { l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); l.bottom = Math.max(l.bottom, r.bottom); } else L.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); });
     return L.map(r => ({ x: r.left - 3, y: r.top - 1, w: r.right - r.left + 6, h: r.bottom - r.top + 2, rad: 3 })); };
-  const box = (el, rad) => { const r = el.getBoundingClientRect(), br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; return [{ x: r.left, y: r.top, w: r.width, h: r.height, rad: rad != null ? rad : br }]; };
+  const glass = typeof GLASS === "object" && GLASS.ON();   // S.H.I.E.L.D.'s glass: what you press has two corners cut off, the emblem's in its ring, and the title's shelf has no line under it
+  const box = (el, rad) => { const r = el.getBoundingClientRect(), br = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; return [{ x: r.left, y: r.top, w: r.width, h: r.height, rad: rad != null ? rad : br, cut: glass && (rad === 999 || br === 0 && getComputedStyle(el).borderImageSource !== "none") ? 11 : 0 }]; };
   const items = [], add = (el, shapes, kind, out, rev, code) => { if (!el || !shapes.length) return; items.push({ el, shapes, kind, out, rev, code });
     el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }], { duration: 460, delay: rev, easing: "cubic-bezier(.3,.6,.3,1)", fill: "backwards" }); };
   const h1 = document.getElementById("mainTitle"); add(h1, lines(h1), "text", 0, 950);
@@ -9715,7 +9682,7 @@ function homeInit() {
   const sub = document.getElementById("modeSub"); if (sub && vis(sub)) add(sub, lines(sub), "text", 200, 1050);
   const meter = document.querySelector(".mast .meter");
   [...meter.children].filter(el => !el.hidden && vis(el)).forEach((el, i) => add(el, el.classList.contains("upnext") ? box(el, 999) : el.classList.contains("barrow") ? box(el.querySelector(".bar"), 4) : lines(el), "text", 300 + i * 90, 1100 + i * 90));
-  const mast = document.querySelector(".mast"), mr = mast.getBoundingClientRect(); items.push({ shapes: [{ x: mr.left, y: mr.bottom - 1, w: mr.width, h: 1, rad: 0 }], kind: "line", out: 450, rev: 1350 });
+  const mast = document.querySelector(".mast"), mr = mast.getBoundingClientRect(); if (glass) { const m = document.getElementById("scMark"), b = m.getBoundingClientRect(), [x, y, k] = m._at || [34, 38, 1]; add(m, [{ x: b.left + x - 29 * k, y: b.top + y - 29 * k, w: 58 * k, h: 58 * k, rad: 999 }], "box", 0, 900); document.getElementById("scEdge").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, fill: "backwards" }); } else items.push({ shapes: [{ x: mr.left, y: mr.bottom - 1, w: mr.width, h: 1, rad: 0 }], kind: "line", out: 450, rev: 1350 });
   mast.animate([{ borderBottomColor: "transparent" }, { borderBottomColor: "transparent" }], { duration: 1, delay: 1350, fill: "backwards" });
   [...document.querySelectorAll(".modes button")].filter(vis).forEach((b, i) => add(b, box(b, 999), "box", 500 + i * 80, 1350 + i * 80));
   // the boxes, top to bottom, each one its frame and a line or two of code first
@@ -9726,20 +9693,21 @@ function homeInit() {
     const fb = el.classList.contains("tl-fold") && el.querySelector(".tl-foldbtn");
     add(el, tile ? box(el) : fb ? box(fb, 999) : el.classList.contains("tl-next") ? box(el, 0) : lines(el), tile || fb ? "box" : "text", o, rv, tile ? ["> MOUNT " + id, "> " + (lbl || "RECORD") + " ... OK"] : null); });
   const last = view.length ? 1500 + (view.length - 1) * 150 : 1500;
-  if (d) { d.classList.remove("rise"); add(d, box(d, 0), "box", 800, last + 200); }
+  if (d) { d.classList.remove("rise"); const q = box(d, 0); if (glass && q[0].w > q[0].h) q[0].cut = -9; add(d, q, "box", 800, last + 200); }
   const T = last + 200 + 700;
   let lastTick = -1e9; [...new Set(items.map(it => it.rev))].sort((a, b) => a - b).forEach(r => { if (r - lastTick < 110) return; lastTick = r; setTimeout(() => haptic(5), r); });
   setTimeout(() => haptic([10, 30, 18]), last + 200 + 380);
   // the overlay the frames are drawn on
   const cv = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.className = "fx-canvas"; cv.style.zIndex = 90; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; document.body.appendChild(cv);
   const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const rr = (s, p) => { const { x, y, w, h } = s, r = Math.min(s.rad, h / 2, w / 2), per = 2 * (w + h); g.beginPath(); g.roundRect(x + .5, y + .5, w - 1, h - 1, r); g.setLineDash([per * p, per]); g.stroke(); g.setLineDash([]); };
+  const edge = ({ x, y, w, h, cut: c }, i, r) => { g.beginPath(); if (!c) return g.roundRect(x + i, y + i, w - 2 * i, h - 2 * i, r); if (c < 0) { g.moveTo(x, y - c); g.lineTo(x - c, y + i); g.lineTo(x + w + c, y + i); g.lineTo(x + w, y - c); g.lineTo(x + w, y + h); g.lineTo(x, y + h); return g.closePath(); } g.moveTo(x + i, y + i); g.lineTo(x + w - c, y + i); g.lineTo(x + w - i, y + c); g.lineTo(x + w - i, y + h - i); g.lineTo(x + c, y + h - i); g.lineTo(x + i, y + h - c); g.closePath(); };
+  const rr = (s, p) => { const { x, y, w, h } = s, r = Math.min(s.rad, h / 2, w / 2), per = 2 * (w + h); edge(s, .5, r); g.setLineDash([per * p, per]); g.stroke(); g.setLineDash([]); };
   fxRun(T, t => {
     g.clearRect(0, 0, W, H); g.lineCap = "round";
     items.forEach(it => { const p = easeIO((t - it.out) / 380), q = clamp01((t - it.rev) / 460); if (p <= 0 || q >= 1) return; const a = 1 - q;
       it.shapes.forEach(s => {
         if (it.kind === "line") { g.strokeStyle = `rgba(${C},${.9 * a})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s.x, s.y + s.h / 2); g.lineTo(s.x + s.w * p, s.y + s.h / 2); g.stroke(); return; }
-        g.fillStyle = `rgba(${C},${.05 * p * a})`; g.beginPath(); g.roundRect(s.x, s.y, s.w, s.h, Math.min(s.rad, s.h / 2, s.w / 2)); g.fill();
+        g.fillStyle = `rgba(${C},${.05 * p * a})`; edge(s, 0, Math.min(s.rad, s.h / 2, s.w / 2)); g.fill();
         g.strokeStyle = `rgba(${C},${.85 * a})`; g.lineWidth = 1.2; g.shadowColor = `rgb(${C})`; g.shadowBlur = 6; rr(s, p); g.shadowBlur = 0;
         if (it.code && t > it.out + 250) { g.font = "10px 'Share Tech Mono','Courier New',monospace"; g.textBaseline = "top"; g.fillStyle = `rgba(${C},${.75 * a})`;
           it.code.forEach((ln, k) => { const t0 = it.out + 250 + k * 260; if (t > t0) g.fillText(ln.slice(0, Math.floor((t - t0) / 1000 * 70)), s.x + 12, s.y + 12 + k * 14); }); }
@@ -11330,7 +11298,8 @@ function pageSheet(W, H, k, ink, bg, part, at) {   // at: [zoom, x, y], that muc
     q.fillStyle = ink ? W1 : inkOf || cs.color; put(0, 0); if (ink === "bone") put(0, 0, 1); };
   // pictures: every line where the browser itself puts it, so any stretch or cut-off of the picture is right, as faint as it is, and cut to what it's cut to
   const icon = e => e.querySelectorAll("path,circle,rect,line,ellipse,polygon").forEach(s => { if (s.closest("defs,clipPath,mask")) return; const cs = getComputedStyle(s), P = new Path2D(), n = a => s[a] && s[a].baseVal ? s[a].baseVal.value : +s.getAttribute(a) || 0, t = s.tagName, M = s.getScreenCTM(); if (!M) return; let al = 1; for (let u = s; u && u !== e; u = u.parentNode) al *= +getComputedStyle(u).opacity; if (t === "path") P.addPath(new Path2D(s.getAttribute("d"))); else if (t === "circle") P.arc(n("cx"), n("cy"), n("r"), 0, 7); else if (t === "ellipse") P.ellipse(n("cx"), n("cy"), n("rx"), n("ry"), 0, 0, 7); else if (t === "line") { P.moveTo(n("x1"), n("y1")); P.lineTo(n("x2"), n("y2")); } else if (t === "rect") P.rect(n("x"), n("y"), n("width"), n("height")); else P.addPath(new Path2D("M" + s.getAttribute("points") + "Z")); q.save(); const cl = s.closest("[clip-path]"), cr = cl && document.querySelector((cl.getAttribute("clip-path").match(/#[\w-]+/) || ["#_"])[0] + " rect"); q.transform(M.a, M.b, M.c, M.d, M.e, M.f); if (cr) { q.beginPath(); q.rect(cr.x.baseVal.value, cr.y.baseVal.value, cr.width.baseVal.value, cr.height.baseVal.value); q.clip(); } q.globalAlpha *= al;
-      if (cs.fill !== "none") { q.fillStyle = ink ? W1 : cs.fill; q.fill(P); } if (cs.stroke !== "none") { q.strokeStyle = ink ? W1 : cs.stroke; q.lineWidth = parseFloat(cs.strokeWidth) || 1.5; q.lineCap = cs.strokeLinecap; q.lineJoin = cs.strokeLinejoin; if (cs.vectorEffect === "non-scaling-stroke") { const S = new Path2D(); S.addPath(P, new DOMMatrix([M.a, M.b, M.c, M.d, M.e, M.f])); const I = M.inverse(); q.transform(I.a, I.b, I.c, I.d, I.e, I.f); q.stroke(S); } else q.stroke(P); } q.restore(); });
+      const hue = v => { const m = v.match(/^url\("?#([\w-]+)/), g = m && document.getElementById(m[1]); if (!g) return v; const b = g.getAttribute("gradientUnits") === "userSpaceOnUse" ? { x: 0, y: 0, width: 1, height: 1 } : s.getBBox(), at = (a, d) => { const z = g.getAttribute(a); return z === null ? d : /%/.test(z) ? parseFloat(z) / 100 : +z; }, X = z => b.x + b.width * z, Y = z => b.y + b.height * z, G = g.tagName === "radialGradient" ? q.createRadialGradient(X(at("cx", .5)), Y(at("cy", .5)), 0, X(at("cx", .5)), Y(at("cy", .5)), at("r", .5) * Math.max(b.width, b.height)) : q.createLinearGradient(X(at("x1", 0)), Y(at("y1", 0)), X(at("x2", 1)), Y(at("y2", 0))); g.querySelectorAll("stop").forEach(t => { const c = getComputedStyle(t); G.addColorStop(Math.min(1, Math.max(0, /%/.test(t.getAttribute("offset") || "") ? parseFloat(t.getAttribute("offset")) / 100 : +t.getAttribute("offset") || 0)), +c.stopOpacity < 1 ? c.stopColor.replace(/^rgb\((.+)\)$/, `rgba($1, ${c.stopOpacity})`) : c.stopColor); }); return G; }, al0 = q.globalAlpha, gl = !ink && cs.filter.match(/^drop-shadow\((rgba?\([^)]+\)) 0px 0px ([\d.]+)px\)/); if (gl) { q.shadowColor = gl[1]; q.shadowBlur = gl[2] * k; }
+      if (cs.fill !== "none") { q.globalAlpha = al0 * (ink ? 1 : +cs.fillOpacity); q.fillStyle = ink ? W1 : hue(cs.fill); q.fill(P, cs.fillRule); } if (cs.stroke !== "none") { q.globalAlpha = al0 * (ink ? 1 : +cs.strokeOpacity); q.strokeStyle = ink ? W1 : hue(cs.stroke); q.lineWidth = parseFloat(cs.strokeWidth) || 1.5; q.lineCap = cs.strokeLinecap; q.lineJoin = cs.strokeLinejoin; if (cs.vectorEffect === "non-scaling-stroke") { const S = new Path2D(); S.addPath(P, new DOMMatrix([M.a, M.b, M.c, M.d, M.e, M.f])); const I = M.inverse(); q.transform(I.a, I.b, I.c, I.d, I.e, I.f); q.stroke(S); } else q.stroke(P); } q.restore(); });
   // an index is painted down to its small print: the rings and stripes its files wear, the light behind its name, what's in its search box, and the lines too long for their place
   const idx = !ink && !!sheetOf && sheetOf.id === "collPanel", wear = (cs, r, rad, lit) => { if (!idx && !lit && !sheetAll || cs.boxShadow === "none") return; (cs.boxShadow.match(/(?:rgba?|color)\([^)]+\)(?: -?[\d.]+px){4}(?: inset)?/g) || []).forEach(z => { const i = z.lastIndexOf(")") + 1, [ox, oy, bl, sp] = z.slice(i).match(/-?[\d.]+/g).map(Number), col = z.slice(0, i), inn = /inset$/.test(z), rr = m => { q.beginPath(); q.roundRect ? q.roundRect(r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m, Math.max(0, rad + m)) : q.rect(r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m); }; if (!seen(col) || !inn && sk && sk.on && sk.on()) return; q.save();
       if (inn) { if (ox > 0) { rr(0); q.clip(); q.fillStyle = col; q.fillRect(r.left, r.top, ox, r.height); } else if (sheetAll && !bl && oy > 0) { rr(0); q.clip(); q.fillStyle = col; q.fillRect(r.left, r.top, r.width, oy); } else if (sheetAll && bl) { rr(0); q.clip(); q.shadowColor = col; q.shadowBlur = bl * k; q.shadowOffsetX = 9999 * k; q.fillStyle = "#000"; q.translate(-9999, 0); rr(-sp); q.rect(r.left - 200, r.top - 200, r.width + 400, r.height + 400); q.fill("evenodd"); } } else if (!bl) { if (sp > 0) { rr(sp / 2); q.strokeStyle = col; q.lineWidth = sp; q.stroke(); } } else { if (sheetAll) { rr(0); q.rect(r.left - 200, r.top - 200, r.width + 400, r.height + 400); q.clip("evenodd"); } q.shadowColor = col; q.shadowBlur = bl * k; q.shadowOffsetX = 9999 * k; q.fillStyle = "#000"; q.translate(-9999, 0); rr(sp); q.fill(); } q.restore(); }); };
