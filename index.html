@@ -242,6 +242,7 @@ input, textarea, select, [contenteditable="true"]{ -webkit-user-select:text; use
 .pin .pquote.cq + .ptxt{ margin-top:14px; }
 .complete{ margin-top:30px; display:inline-flex; align-items:center; gap:10px; border:2px solid; border-radius:999px; padding:12px 26px; font-size:17px; font-weight:600; cursor:pointer; }
 .complete svg{ width:16px; height:16px; }
+.complete.off{ visibility:hidden !important; opacity:0 !important; transition:opacity .2s, visibility 0s .2s !important; }
 .complete:focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .back:focus-visible,.row:focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 .pin h2.big{ margin:26px 0 8px !important; font-size:clamp(34px,8vw,64px) !important; line-height:1.02 !important; }
@@ -2429,13 +2430,13 @@ function refreshChapterChrome() {
 const ATLAS_BTN = `<button type="button" class="mapbtn atlbtn" id="btnAtlas"><svg class="mglobe" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#7FC6FF" stroke-width="1.6"><circle cx="24" cy="24" r="20" fill="rgba(60,130,220,.18)"/><ellipse cx="24" cy="24" rx="9" ry="20"/><path d="M4 24h40M7 14h34M7 34h34M24 4v40"/><circle cx="31" cy="17" r="2.6" fill="#BFE9FF" stroke="none"/><circle cx="15" cy="29" r="2" fill="#BFE9FF" stroke="none"/></svg><span class="mtxt">Atlas</span></button>`;
 // the Reveal / Hide button moving along: a title coming out from behind it opens up and pushes it down, and one going back in lets it slide up,
 // rather than the rows snapping into place. Hands back how much is still to open, so a scroll can allow for it
-function tlSlide(run) {
+function tlSlide(run, stay) {   // stay: puts the title that was tapped back under the finger, once everything that takes room is in its place
   const lis = () => { const m = new Map(); document.querySelectorAll("#view .tl-list > li").forEach(l => { const r = l.querySelector(".tl-row"); if (r) m.set(r.dataset.tl, l); else if (l.classList.contains("tl-fold")) m.set("\u0000fold", l); }); return m; };
-  if (REDUCED) { run(); return 0; }
+  if (REDUCED) { run(); if (stay) stay(); return 0; }
   const near = l => { const b = l.getBoundingClientRect(); return b.bottom > -300 && b.top < innerHeight + 300; };
   const was = new Map([...lis()].filter(([, l]) => near(l)).map(([k, l]) => [k, l.getBoundingClientRect().top + scrollY]));
   const had = new Set(lis().keys());
-  run(); rcPlace();   // the rating card settles first, so its own space is counted once
+  run(); rcPlace(); if (stay) stay();   // the rating card settles first, so its own space is counted once
   const now = lis(), o = { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" };
   let grew = 0;
   now.forEach((l, k) => {
@@ -2729,12 +2730,14 @@ function panelRows(e) {
 function updatePanel(e) {
   panelRows(e); requestAnimationFrame(rcPlace);
   const [n, t] = count(e), box = e.box || e.fg || "#111", tick = lum(box) > 0.6 ? "#111111" : "#FFFFFF";
-  panel.querySelectorAll(".row").forEach(r => { const k = ck(e, r.dataset.t), on = !!state.checks[k]; r.setAttribute("aria-pressed", on); epChipSync(r.querySelector(".tw"), k, on); });
+  panel.querySelectorAll(".row").forEach(r => { const k = ck(e, r.dataset.t), on = !!state.checks[k]; r.setAttribute("aria-pressed", on); epChipSync(r.querySelector(".tw"), k); });
   panel.querySelectorAll(".earthh[data-earth]").forEach(hd => { hd.querySelector("em").textContent = earthStatus(e, hd.dataset.earth); });
   const c = document.getElementById("pCount"), b = document.getElementById("pBar"), d = document.getElementById("pDone");
   if (c) c.textContent = `${n} of ${t} watched`;
   if (b) b.style.width = (t ? n / t * 100 : 0) + "%";
-  if (d) { const want = t > 0 && n === t; if (want !== !!d.firstElementChild) d.innerHTML = want ? `<button type="button" class="complete" id="btnComplete" style="background:${box};color:${tick};border-color:${box}">${CHECK(tick)}Complete</button>` : ""; }
+  // the button goes dark but its place stays: taken away at once, the page got shorter under your finger, and near its end everything in it leapt (owner, 1 January 2027: "when I check and uncheck the title as a whole, it skips")
+  if (d) { const want = t > 0 && n === t; let k = d.firstElementChild; if (want !== !!(k && !k.inert)) { if (!k) { d.innerHTML = `<button type="button" class="complete" id="btnComplete" style="background:${box};color:${tick};border-color:${box}">${CHECK(tick)}Complete</button>`; k = d.firstElementChild; }
+    k.inert = !want; k.classList.toggle("off", !want); if (want && !REDUCED) k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" }); } }
 }
 /* ---------- a box opening and closing (owner, 1 January 2027: "I don't like that the preview shifts, or that when it closes it pops back in after the animation") ----------
    The box itself never moves and is never swapped for a picture of anything. It stays where it is on the page; its page comes up over it, and is gone again before the box is needed, so nothing is left to change
@@ -2994,7 +2997,9 @@ document.getElementById("view").addEventListener("click", ev => {
     const k = tk(r.dataset.tl), wasInc = incOpen(), wasOpen = multiverseOpen(), wasSeen = atlSeenT(r.dataset.tl);
     setAll(r.dataset.tl, !state.checks[k]);
     if (!wasSeen && state.checks[k]) firstWatch(r.dataset.tl);
-    const on = !!state.checks[k];
+    const on = !!state.checks[k], t0 = r.getBoundingClientRect().top;
+    // the line at the top of the page (up next, or all of it watched) isn't always as tall: the title you tapped stays under your finger
+    const stay = () => { const nr = document.querySelector(`.tl-row[data-tl="${CSS.escape(r.dataset.tl)}"]`), d = nr ? nr.getBoundingClientRect().top - t0 : 0; if (Math.abs(d) >= .5) window.scrollBy({ top: d, behavior: "instant" }); };
     persist(); renderMeter();
     if (r.dataset.tl === "Loki S1") {
       growNext = on;
@@ -3005,16 +3010,16 @@ document.getElementById("view").addEventListener("click", ev => {
     } else {
       // Doomsday matches Loki S1: the Incursions pill if this is what opened them
       if (!wasInc && incOpen()) incAlert("tl");
-      if (r.dataset.tl === INC_MARK) { const y = window.scrollY; renderView(); window.scrollTo(0, y); return; }   // the marker comes and goes with Doomsday on this timeline
+      if (r.dataset.tl === INC_MARK) { const y = window.scrollY; tlSlide(() => { renderView(); window.scrollTo(0, y); }, stay); return; }   // the marker comes and goes with Doomsday on this timeline
       if (r.closest("li").dataset.lane === "main") {   // the Reveal / Hide button moves along to your new next title
-        const y = window.scrollY, grew = tlSlide(() => { renderView(); window.scrollTo(0, y); });
+        const y = window.scrollY, grew = tlSlide(() => { renderView(); window.scrollTo(0, y); }, stay);
         const nr = document.querySelector(`.tl-row[data-tl="${CSS.escape(r.dataset.tl)}"]`); if (nr) { nr.classList.add("just"); nr.focus({ preventScroll: true }); }
         // and lifts the view so the new next title and Reveal sit clear of the dock and the rating pill, as long as what you just checked stays in sight: a title checked further back leaves the page where it is
         const fb = on && document.querySelector('.tl-foldbtn[data-tlfold="open"]'), dk = document.getElementById("dock");
         if (fb && nr) { const by = fb.getBoundingClientRect().bottom + grew, lim = innerHeight - (dk ? dk.offsetHeight : 0) - 110; if (by > lim && nr.getBoundingClientRect().top - (by - lim) > 90) window.scrollBy({ top: by - lim, behavior: REDUCED ? "auto" : "smooth" }); }
         if (navigator.vibrate) { try { navigator.vibrate(on ? 20 : 12); } catch (e) {} }
         return; }
-      r.setAttribute("aria-pressed", on); epChipSync(r.querySelector(".tl-text"), k, on); r.classList.remove("just"); void r.offsetWidth; r.classList.add("just"); }
+      stay(); r.setAttribute("aria-pressed", on); epChipSync(r.querySelector(".tl-text"), k); r.classList.remove("just"); void r.offsetWidth; r.classList.add("just"); }
     if (navigator.vibrate) { try { navigator.vibrate(on ? 20 : 12); } catch (e) {} }
     return;
   }
@@ -6568,10 +6573,15 @@ function epFinish(k) {   // the finale: the season is checked off
   if (!was) firstWatch(t); persist(); renderAll(); if (openEntry) updatePanel(openEntry);
 }
 // the episodes link under a title follows its check: it shows while the title is unchecked (or a season is partway through) and goes once
-// it's checked off, straight away, not only the next time the box or the timeline is drawn
-function epChipSync(host, k, on) { if (!host) return; const cur = host.querySelector(":scope > .epl");
-  if (!epShow(k, on)) { if (cur) cur.remove(); return; }
-  if (!cur) host.insertAdjacentHTML("beforeend", epChipHTML(k, epAt(k), epTotal(epT(k)))); }
+// it's checked off, straight away, not only the next time the box or the timeline is drawn. It opens and closes its own space, in step with the stars that come and go under the same title (rcPlace, rcGo): taken out
+// at once, it pulled every row under it up, and pushed them back down the next time (owner, 1 January 2027, of the shows: "when I check and uncheck the title as a whole, it skips. I'm assuming it's tied to the episode button")
+function epChipSync(host, k) { if (host) requestAnimationFrame(() => { if (!host.isConnected) return; const on = !!state.checks[k], want = epShow(k, on); let c = host.querySelector(":scope > .epl"); if (!c ? !want : want === !c._out) return;
+  if (!c) { host.insertAdjacentHTML("beforeend", epChipHTML(k, epAt(k), epTotal(epT(k)))); c = host.lastElementChild; }
+  const q = getComputedStyle(c), now = { height: c._mv ? q.height : "0px", marginTop: q.marginTop, opacity: q.opacity }, shut = { height: "0px", marginTop: -(parseFloat(getComputedStyle(host).rowGap) || 0) + "px", opacity: 0 }, was = c._mv;
+  if (was) { was.onfinish = null; was.cancel(); } c._out = !want; c.inert = !want; if (REDUCED) { if (!want) c.remove(); return; }
+  const open = { height: c.offsetHeight + "px", marginTop: q.marginTop, opacity: q.opacity }; c.style.overflow = "clip"; c.style.boxSizing = "border-box";
+  c._mv = evenly(c, [was ? now : want ? shut : open, want ? open : shut], on ? { duration: 280, easing: "ease-out", fill: want ? "none" : "forwards" } : { duration: 220, easing: "ease-in", fill: want ? "none" : "forwards" });
+  c._mv.onfinish = () => { c._mv = null; if (want) c.style.overflow = ""; else c.remove(); }; }); }
 function epRefresh(k) { const n = epTotal(epT(k)), a = epAt(k); document.querySelectorAll(`[data-ep="${CSS.escape(k)}"]`).forEach(c => { c.classList.toggle("on", !!a); c.innerHTML = epInner(a, n); }); }
 function epSheet(k) {
   const t = epT(k);
@@ -11315,7 +11325,7 @@ function alioth() {
   const go = t => E(seg(t, GO, IN - 120)), sway = t => { const f = go(t); return [Math.sin(t / 900) * .10 * (1 - f), lerp(.10 + Math.sin(t / 700) * .05, .62, f)]; };
   const hz = t => t < GO ? lerp(17, 3.45, 1 - Math.pow(1 - seg(t, 0, 2350), 1.45)) : lerp(3.45, .40, Math.pow(seg(t, GO, IN), 1.55));
   // the titles, and the grid that says which of them he has reached
-  const kin = [...panel.querySelectorAll(".row, .earthh, .hrow > *, .pquote, .ptxt, .psub > *, .pbar, .pwm .emb, #pDone > *")], gw = 26, gh = Math.max(12, Math.round(gw * H / W)), hit = new Uint8Array(gw * gh * 4);
+  const kin = [...panel.querySelectorAll(".row, .earthh, .hrow > *, .pquote, .ptxt, .psub > *, .pbar, .pwm .emb, #pDone > :not(.off)")], gw = 26, gh = Math.max(12, Math.round(gw * H / W)), hit = new Uint8Array(gw * gh * 4);
   const things = kin.map(el => ({ el, b: el.getBoundingClientRect() })).filter(q => q.b.height && q.b.top < H && q.b.bottom > 0).map((q, i) => ({ ...q, i, at: 0, x: q.b.left + Math.min(q.b.width / 2, 130), y: q.b.top + q.b.height / 2 }));
   things.forEach(q => { q.el.style.transformOrigin = `${q.x - q.b.left}px 50%`; q.el.style.willChange = "transform, opacity"; });
   const free = () => things.forEach(q => { ["transform", "transformOrigin", "willChange", "opacity", "filter"].forEach(k => { q.el.style[k] = ""; }); });
@@ -12565,7 +12575,7 @@ function wolfEgg() {
   const m0 = markAt(), mk = [m0[0] - m0[2] * .01, m0[1] - m0[2] * .10, m0[2] * .34];
   pageFx("werewolf", 6200, WOLF_FRAG, ({ W, H, K, gl, m, set, E, seg }) => {
     const mw = panel.querySelector(".pwm"), dk = Math.min(2, devicePixelRatio || 1), wolf = mw && mw.innerHTML; if (mw) mw.innerHTML = embOf(BSTONE); const gm = markSheet(W, H, dk, true); if (mw) mw.innerHTML = wolf; const bare = pageSheet(W, H, dk, false);
-    const ws = pageSheet(W, H, 1, false, null, "words"), bt = panel.querySelector("#btnComplete"), br = bt && bt.getBoundingClientRect(); if (br && br.width) { ws.getContext("2d").setTransform(1, 0, 0, 1, 0, 0); ws.getContext("2d").clearRect(br.left - 3, br.top - 3, br.width + 6, br.height + 6); set("Bt", br.left, br.top, br.right, br.bottom); } else set("Bt", 0, 0, 0, 0); K.tex(2, ws); K.tex(3, gm); K.tex(4, bare); gl.uniform1i(m.u("W"), 2); gl.uniform1i(m.u("G"), 3); gl.uniform1i(m.u("X"), 4); set("S0", m0[0] + (gm.sh || 0), m0[1]); set("R0", m0[2]);
+    const ws = pageSheet(W, H, 1, false, null, "words"), bt = panel.querySelector("#btnComplete:not(.off)"), br = bt && bt.getBoundingClientRect(); if (br && br.width) { ws.getContext("2d").setTransform(1, 0, 0, 1, 0, 0); ws.getContext("2d").clearRect(br.left - 3, br.top - 3, br.width + 6, br.height + 6); set("Bt", br.left, br.top, br.right, br.bottom); } else set("Bt", 0, 0, 0, 0); K.tex(2, ws); K.tex(3, gm); K.tex(4, bare); gl.uniform1i(m.u("W"), 2); gl.uniform1i(m.u("G"), 3); gl.uniform1i(m.u("X"), 4); set("S0", m0[0] + (gm.sh || 0), m0[1]); set("R0", m0[2]);
     // out of its corner, down to the middle of the page, turning as it comes; and home again when it's over
     const U = Math.min(W, H * .6), X = W * .5, Y = H * .52, Z = U * .15, GO = 500, AT = 1750, RIP = 3350, OUT = 4850, HM = 5250, T = 6200, hz = buzz([[0, [10]], [GO, [8, 60, 8, 60, 8, 60, 8, 60, 8]], [AT + 150, [50, 90, 80]], [AT + 850, [60, 90, 100]], [RIP, [30, 14, 40, 14, 60, 14, 160]], [OUT, [20, 60, 20]]]), th = (t, a) => { const x = t - a; return x < 0 ? 0 : Math.exp(-x / 330) * Math.min(1, x / 90); };
     return t => { hz(t); const wake = E(seg(t, 0, 600)), end = E(seg(t, OUT + 150, T - 80)), im = t - RIP, br = im > 0 ? .55 + .12 * Math.sin(im / 170) : 0, a = E(seg(t, GO, AT)), b = E(seg(t, HM, T - 100)), k = a * (1 - b), arc = Math.sin(Math.PI * k), bob = a * (1 - b) * Math.sin((t - AT) / 420) * 7, p2 = th(t, AT + 150) + th(t, AT + 850);
