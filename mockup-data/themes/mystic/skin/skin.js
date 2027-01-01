@@ -79,7 +79,8 @@ const MYS = (() => {
   const burn = (g, L) => L.length ? [...MY.charS(g, L, HALF, HALF, RR, 8, .42), ...MY.charS(g, L, HALF, HALF, RR, 3.4, .75), ...MY.emberS(g, L, HALF, HALF, RR, 1.05, .9)] : [];
   const sketch = (g, e, F) => { g.save(); g.globalAlpha = .34; g.strokeStyle = (MYINKS[e.id] || ["", "", "#CDB481"])[2]; g.lineWidth = .8; MY.linesOf(g, F.seq, HALF, HALF, RR); g.stroke(); g.restore(); };   // the whole of it, as a compass left it
   const keep = (k, c) => { DONE.delete(k); DONE.set(k, c); if (DONE.size > 5) DONE.delete(DONE.keys().next().value); };
-  function steps(L, done) { const me = circ; (function go() { if (circ !== me || !me.c.isConnected) return; if (!L.length) return done(); L.splice(0, 2).forEach(f => f()); raf(go); })(); }
+  function steps(L, done) { const me = circ; (function go() { if (circ !== me || !me.c.isConnected) return; if (BOXGO.on) return void raf(go);   /* the page first, then what's on it */
+    if (!L.length) return done(); L.splice(0, 2).forEach(f => f()); raf(go); })(); }
   function make1(e, v, done) { const k = e.id + v.toFixed(2), had = DONE.get(k), F = figOf(e); if (had) { keep(k, had); return done(had, true); } const [c, g] = sheet(); steps([() => sketch(g, e, F), ...burn(g, piece(F, 0, v))], () => { keep(k, c); done(c); }); }
   function rim1(e, done) { const k = e.id + "rim", had = DONE.get(k); if (had) return done(had); const [c, g] = sheet(), L = figOf(e).rim; steps([...MY.charS(g, L, HALF, HALF, RR, 6, .6), ...MY.emberS(g, L, HALF, HALF, RR, 1.1, 1)], () => { keep(k, c); done(c); }); }
   // what's on the page: the picture, what the pen has added to it, the frame, the mark in the middle, all of it fainter towards the titles. R: the only piece of it that has changed, a patch round the pen's tip.
@@ -186,7 +187,9 @@ const MYS = (() => {
     const h0 = window.hudShow; window.hudShow = (el, q, f) => h0(el, off() ? q : { ...q, b: word(q.b) ?? q.b, s: (q.s || "").split(" · ").map(x => word(x) ?? x).join(" · "), hd: q.hd === "System" ? "" : /^Agent File/.test(q.hd || "") ? "The Sorcerer" : q.hd }, f);
     SKINFX.hear(M => { if (!off()) M.forEach(m => m.type === "characterData" ? say2(m.target) : m.addedNodes.forEach(say1)); }); SKINFX.eggs.on(); MYS.spell.on(); }
   const again = () => { renderAll(); if (typeof fileOpen !== "undefined" && fileOpen) { const f = document.getElementById("filePanel"), y = f ? f.scrollTop : 0; renderFile(); if (f) f.scrollTop = y; } if (atlOpen) renderAtlas(); if (commsOpen) renderComms(); };
-  function wear() { if (worn) return; if (!made) make(); worn = true; turn(); dock(1); MYS.net(1); MYS.pages.map(); again(); if (!off()) words(); pill(); }
+  function wear() { if (worn) return; if (!made) make(); worn = true; turn(); dock(1); MYS.net(1); MYS.pages.map(); again(); if (!off()) words(); pill(); setTimeout(leaves, 900); }
+  // what every opened page is made of, dyed ahead of time and out of sight: left to the first box you open, it was being made while that page was on its way in
+  function leaves() { if (!worn) return; const g = document.getElementById("gate"); if (g && !g.hidden || document.hidden) return void setTimeout(leaves, 300); BOXGO.calm(() => MYS.boxes.cloth()); }
   const plainly = () => { const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const n = w.currentNode, o = WAS.get(n); if (o && n.data === o[1]) n.data = o[0]; } document.querySelectorAll("input[placeholder]").forEach(i => { const o = WAS.get(i); if (o && i.placeholder === o[1]) i.placeholder = o[0]; }); };
   // off and on again for one look at another theme's page (THEMES.glance): what the book has laid on a page is out of sight meanwhile
   function doff() { if (!worn) return; worn = false; turn(); circ = null; document.querySelectorAll(".mycirc, .myhead, .mywax, #toast .mysp, #toast .mywr").forEach(x => x.remove()); plainly(); dock(0); MYS.net(0); MYS.pages.off(); again(); pill(); }

@@ -2017,9 +2017,12 @@ function blPage() {
 function listLet(e) {
   if (listHold !== e.id) return; listHold = null;
   const pin = openEntry && openEntry.id === e.id && panel.querySelector(".pin.lhold"); if (!pin) return;
-  pin.classList.remove("lhold"); if (REDUCED) return;
-  [...pin.querySelectorAll(".list > li, #pDone > *")].forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(-8px)", clipPath: "inset(0 0 100% 0)" }, { opacity: 1, transform: "none", clipPath: "inset(0 0 0 0)" }],
-    { duration: 550, delay: 400 + Math.min(i, 8) * 70, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
+  if (REDUCED) { pin.classList.remove("lhold"); return; }
+  // the rows on the screen are each drawn first, on a sheet of their own, and then only moved and lit: nothing is drawn again on the way, and the sheets are put down all together once the last one's in. What's further down is simply there
+  // (owner, 1 January 2027: "the quote plays, dims, and then the checked off list appears. There's skips and bugs there". Each row used to be cut in by an edge, drawn again for every frame, a hundred of them at once in the longest box)
+  const rows = [...pin.querySelectorAll(".list > li, #pDone > *")].filter(el => el.getBoundingClientRect().top < innerHeight), gap = Math.min(70, 800 / rows.length);
+  const A = rows.map((el, i) => { el.style.willChange = "transform, opacity"; return el.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 550, delay: 400 + i * gap, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }); });
+  pin.classList.remove("lhold"); if (A.length) A[A.length - 1].onfinish = () => BOXGO.calm(() => rows.forEach(el => { el.style.willChange = ""; }));
 }
 // opening a box while its line plays on the tile: the card goes, the clock keeps running, and when it's up the line fades into its place under the name
 function blCarry(e) {
@@ -2776,7 +2779,7 @@ const BOXGO = (() => {
   let still = 0, lull = 0; const drain = () => { if (!G && performance.now() >= still) after.splice(0).forEach(f => f()); };
   const calm = f => { if (G || performance.now() < still) { if (!after.includes(f)) after.push(f); } else f(); }, hush = ms => { still = performance.now() + ms; clearTimeout(lull); lull = setTimeout(drain, ms + 20); };
   window.astir = () => !!G || performance.now() < still;   // the Network asks, before it does any of its own work out of sight
-  return { ways, go, stop, calm, hush, st, at, inset, poly, plain, light };
+  return { ways, go, stop, calm, hush, st, at, inset, poly, plain, light, get on() { return !!G; } };
 })();
 let navBusy = false;   // true while a step back we asked for is still on its way
 const navAt = kind => (history.state && history.state.mcu === kind) || location.hash === "#" + kind;
@@ -2927,17 +2930,17 @@ function activate(el) {
     return;
   }
   const firstOpen = kind === "char" && CHAR_QUOTES[e.title] && !(state.seen || {})[e.id];
-  if (firstOpen) { pqHoldUntil = Date.now() + (REDUCED ? 0 : 380) + BL_MS + 500; listHold = e.id; setTimeout(() => listLet(e), (REDUCED ? 0 : 380) + BL_MS + 900); }   // the list waits for the line (and comes anyway if the line is cut short)
+  if (firstOpen) { pqHoldUntil = Date.now() + (REDUCED ? 0 : 380) + BL_MS + 500; listHold = e.id; const net = () => { const left = pqHoldUntil + 400 - Date.now(); if (left > 30) setTimeout(net, left); else listLet(e); }; net(); }   // the list waits for the line (and comes anyway if the line is cut short)
   openPanel(e, kind, el);
   if (firstOpen) {
     if (!charNamed(e)) charMeeting.add(e.id); state.seen = state.seen || {}; state.seen[e.id] = true; persist();
-    setTimeout(() => {
+    const meet = () => { if (BOXGO.on) return void requestAnimationFrame(meet);   // the page first: the line starts when it's all there, never on the way
       // the name fades in where it sits, as the quote does; the box on the page has it from now on
       charMeeting.delete(e.id);
       document.querySelectorAll(`.tile[data-id="${CSS.escape(e.id)}"] :is(h2, .twm).anon`).forEach(h => h.classList.remove("anon"));
       panel.querySelectorAll(".pwm.anon").forEach(w => w.classList.remove("anon"));
       const pt = openEntry === e && document.querySelector("#panelTitle.anon"); if (pt) { pt.classList.remove("anon"); if (!REDUCED) pt.animate([{ opacity: 0 }, { opacity: 1, offset: 600 / BL_MS }, { opacity: 1 }], { duration: BL_MS, easing: "ease-in-out" }); }   // the quote's own fade-in, step for step
-      if (openEntry === e) boxLine(CHAR_QUOTES[e.title], e, true); }, REDUCED ? 0 : 380);
+      if (openEntry === e) boxLine(CHAR_QUOTES[e.title], e, true); }; setTimeout(meet, REDUCED ? 0 : 380);
   }
 }
 // tap a section's name on the Chapters page to fold it away, tap again to open it
@@ -6468,7 +6471,7 @@ function rcFind() {   // the row it belongs under: in the open box, or on the ti
 // in a box it's one line across the row (Rate it, the stars, + Note); on the timeline's narrow column, the stars with + Note under them
 const rcHTML = (n, box) => (box ? `<span class="rc-l">Rate it</span>` : "") + `<span class="rc-s">${[1, 2, 3, 4, 5].map(i => `<span role="button" tabindex="0" data-rcs="${i}" aria-label="${i} star${i > 1 ? "s" : ""}">${starSvg(i <= n, 18)}</span>`).join("")}</span><span role="button" tabindex="0" class="rc-n" data-rcn>+ Note</span>`;
 // something small that opens or closes its own space in a list. It moves by the frame, not by the clock: on a phone that's busy for a moment (a tap has a lot to do) it goes on from where it was, and never skips ahead
-function evenly(el, frames, o) { const a = el.animate(frames, o); a.pause(); let was = 0; (function step(now) { if (a.playState !== "paused") return; if (!document.contains(el)) { a.cancel(); return; } const t = (a.currentTime || 0) + (was ? Math.min(20, now - was) : 0); was = now; if (t >= o.duration) { a.finish(); return; } a.currentTime = t; requestAnimationFrame(step); })(0); return a; }
+function evenly(el, frames, o) { const a = el.animate(frames, o); a.pause(); let was = 0; (function step(now) { if (a.playState !== "paused") return; if (!document.contains(el)) { a.cancel(); return; } if (BOXGO.on) { was = 0; requestAnimationFrame(step); return; }   /* a page on its way in or out: nothing in it moves till it's there, or gone */ const t = (a.currentTime || 0) + (was ? Math.min(20, now - was) : 0); was = now; if (t >= o.duration) { a.finish(); return; } a.currentTime = t; requestAnimationFrame(step); })(0); return a; }
 function rcPlace() {
   const at = rcFind();
   document.querySelectorAll(".ratecard").forEach(c => { if (!c.classList.contains("done") && !c.classList.contains("rated") && (!at || c.parentElement !== at.host || c.dataset.rc !== rcT)) rcGo(c); });

@@ -18,6 +18,7 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `heights.js ROOT theme [ids]`: where each top's name, button, quote, bar and first row stand.
 - `sheets.js ROOT theme [id]`: what a phone has to make as a box opens and shuts (a sheet made as it starts to shut is blank for a moment), and whether the page behind jumps.
 - `every.js ROOT theme [from to]`: every character and chapter page, one after another: untick and retick a title, close it, and the titles must stay where they are until it's gone. When the owner names a fault on one page, this is how to check it on all of them.
+- `first.js ROOT theme [from to]`: every character opened for the first time with all of its titles watched: the line waits for the page, the list for the line, and each row comes in once and never goes back.
 - `late.js` and `sheets.js` take `ALL=1` (everything watched) and `TICK=700` (untick and retick, that many ms before shutting).
 - `late.js ROOT theme [id]`: what's drawn while a box is already moving. Only the cut should be.
 - `tick.js ROOT theme [id] [times slower]`: four ticks and unticks in an open box at a phone's speed: how far a row moves in one frame, how many rows are made again, how long the tap takes, the slowest frames.
