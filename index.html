@@ -8693,7 +8693,8 @@ function netSync() { const w = document.getElementById("netFrame").contentWindow
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
-if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || window.padUp || !document.getElementById("gate").hidden) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
+if (NET_SRC) { let at = 0, down = false; const E = ["pointerdown", "pointerup", "pointercancel", "scroll"], on = e => { at = Date.now(); if (e.type !== "scroll") down = e.type === "pointerdown"; }; E.forEach(k => addEventListener(k, on, { capture: true, passive: true }));
+  addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || window.padUp || !document.getElementById("gate").hidden || Date.now() - at < (down ? 9000 : 900)) setTimeout(go, 400); else { E.forEach(k => removeEventListener(k, on, { capture: true })); netLoad(); } }, 1000)); }   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn; and never with a finger down or just up, as it holds the page for a moment and a press would be lost in it */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
