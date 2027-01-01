@@ -2335,6 +2335,7 @@ const boxNameHtml = e => snapName(e) ? snapNameHtml(e) : PART_NAME[e.id] && !par
 function nameKeep() {
   const nm = state.named = state.named || {}, eo = state.embOpen = state.embOpen || {};
   DATA.chars.forEach(c => { if (!nm[c.id] && charNamedNow(c)) nm[c.id] = 1; if (PART_NAME[c.id] && !nm[c.id + ":full"] && PART_NAME[c.id][1].some(atlSeenT)) nm[c.id + ":full"] = 1; });
+  DATA.chapters.forEach(c => { if (!nm[c.id] && slMet(c)) nm[c.id] = 1; });
   Object.keys(EMBLEMS).forEach(k => { if (!eo[k] && embWon(k)) eo[k] = 1; });
 }
 // the box is open when its name grows (Loki S1 checked in Loki's box): the new part fades in after the name, on the quote's curve, and stays
@@ -3562,12 +3563,13 @@ const SL_STRIPE = { "ch-1": "linear-gradient(#EADFC2,#6B7A3E)", "ch-2": "#9FC3FF
   "ch-the-spider-verse": "linear-gradient(#D32F2F 0 50%,#1E4DB7 50% 100%)", "ch-the-fox-men": "#F2C200", "ch-pruned-timelines": "#B8ABCC", "ch-incursions": "#E8A33D" };
 let slOpen = null;
 const slEntries = c => { const L = DOSSIERS[c.id]; return L ? L.story.filter(([t, x]) => x && atlSeenT(t)) : []; };
-const slAll = c => c.items.every(i => atlSeenT(i.t));
-// a chapter's name is known from the moment it's unlocked (its cover peels on Story), and not before, however much of it is watched in another list
-// (owner, 29 December 2026: "Keep it locked"). The same in the Log, the Personal log and the Agent File. The Extras are named on the timeline itself, so watching all of one names it
+const slAll = c => c.items.every(i => atlSeenT(i.t)), slMet = c => c.items.every(i => /-Credits Scenes?\)$/.test(i.t) || atlSeenT(i.t));
+// a chapter's name is yours once you've opened it, or once you've watched its titles, in any list, and it stays yours (nameKeep). Until then it's hidden. The same in the Log, Paths, the Personal log, the reports and the Agent File
+// (owner, 1 January 2027: "If someone watches Strictly Sacred Timeline and they go in the logs, then everything is still just marked classified even though they watched everything, which is kind of stupid"). Its box on Story stays shut until you open it all the same (29 December 2026: "Keep it locked")
+// a scene after the credits doesn't hold a name back: Black Widow's would keep Infinity War's until title 99, and release order hasn't any of them, so there two chapters would never be named
 // and an Extras chapter is known once its character box is opened too (owner, 6 November 2026: finished the Watcher's box, and the
 // Network still had no Beyond): the Characters path gets what the Chapters path gets
-const slNamed = c => !!state.unlocked[c.id] || !c.num && slAll(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
+const slNamed = c => !!state.unlocked[c.id] || !!(state.named || {})[c.id] || slMet(c) || Object.entries(MV_CHAPTER).some(([b, ch]) => ch === c.id && !!(state.charOpen || {})[b]);
 const slShown = c => !!c.num || !!state.unlocked[c.id] || ((c.id === INC_ID ? incOpen() : multiverseOpen()) && c.items.some(i => atlSeenT(i.t)));
 const slSeenK = (c, k) => !!((state.dSeen || {})[c.id] || {})[k];
 // a chapter's Period builds from what you've watched, in any order: each stage is one title's own span, and the years join into one range from
@@ -5835,8 +5837,8 @@ function achList() {
   const A = [], ex = state.eggs || {}, st = state.stones || {};
   DATA.chapters.forEach(c => A.push({ id: "ch-" + c.id, sec: "chapters", done: true, t: c.num ? "Ch. " + c.num : c.title.replace(/^The /, ""), d: "Complete.", extra: !c.num, cid: c.id,
     h: c.num ? "Watch every title in it." : c.id === INC_ID ? "Watch Avengers: Doomsday, then everything in it." : "Open the multiverse, then watch everything in it.",
-    x: c.num ? `Unlock Chapter ${c.num} and watch every title in it, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, unlock this Extras box and watch every title in it, in any list." : "After Loki S1, unlock this Extras box and watch every title in it, in any list.",
-    ok: () => !shutBox(c) && slAll(c) }));   // a chapter's story is done however you watched it, as the Story log counts it, once the chapter is open
+    x: c.num ? `Watch every title in Chapter ${c.num}, in any list.` : c.id === INC_ID ? "After Avengers: Doomsday, watch every title in it, in any list." : "After Loki S1, watch every title in it, in any list.",
+    ok: () => slShown(c) && slAll(c) }));   // a chapter's story is done however you watched it, as the Log counts it, its box on Story opened yet or not (owner, 1 January 2027: "Consistency?"); an Extras one, once there are Extras. The chapter page itself counts a box once it's opened ("not sure about like auto unlocking, right? Not on the chapter page")
   // every character box, the second page of the same section: In progress until its box is finished, then Complete
   DATA.chars.forEach(c => A.push({ id: "char-" + c.id, sec: "characters", done: true, t: c.title, d: "Complete.", ch: c,
     h: "Watch every title in the box.", x: `Check off every title in the ${c.title} box, in any list.`, ok: () => isDone(c) && !charAnon(c) && !(state.dusted || {})[c.id] }));   // a box you haven't met, or lost in the snap, says so once you have it
@@ -5870,10 +5872,11 @@ let achPending = [], achDefer = [], achFlushT = null, achHold = 0;
 
 function checkAch() {
   const A = achList();
-  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = 1; return; }
+  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = state.achShut = 1; return; }
   if (!state.achAny) { A.forEach(a => { if ((a.sec === "chapters" || /^act\d$/.test(a.id)) && a.ok()) state.achSeen[a.id] = 1; }); state.achAny = 1; }   // chapters now count in any list, and the acts are new
   if (!state.achChars) { A.forEach(a => { if (a.sec === "characters" && a.ok()) state.achSeen[a.id] = 1; }); state.achChars = 1; }   // boxes you'd already finished before characters were filed: no pile of pop-ups
   if (!state.achShare) { boxDoneInit(); A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); [...DATA.chapters, ...DATA.chars].forEach(c => { if (isDone(c)) state.boxDone[c.id] = 1; }); state.achShare = 1; }   // what the lists finished between them the day they became one: no pile of pop-ups either
+  if (!state.achShut) { boxDoneInit(); A.forEach(a => { if (a.cid && a.ok()) { state.achSeen[a.id] = 1; state.boxDone[a.cid] = 1; } }); state.achShut = 1; }   // the same for chapters finished before a shut one counted
   const fresh = [];
   for (let pass = 0; pass < 2; pass++) A.forEach(a => { if (!state.achSeen[a.id] && a.ok()) { state.achSeen[a.id] = 1; fresh.push(a); } });
   const fc = document.querySelector("#btnFile .fcount"); if (fc) fc.textContent = achCount();
