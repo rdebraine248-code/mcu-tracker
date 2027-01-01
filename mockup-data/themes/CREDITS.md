@@ -7,4 +7,8 @@ Typefaces, all under the SIL Open Font License 1.1 (the licences for Fantastic F
 - TVA: VT323, Workbench
 - Mystic Arts: Almendra, IM Fell DW Pica, IM Fell English SC, Vishanti (made for this app)
 
+## Maps
+
+- HYDRA's city (`hydra/art/city.webp`): made from NYC Open Data's Building Footprints (City of New York, free to use)
+
 Everything drawn in the themes is made in code here.
