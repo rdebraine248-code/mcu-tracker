@@ -32,9 +32,14 @@
   --padsize:auto, 22px 22px, auto, auto, auto;
   --shell:#0B1019; --ink:#EEF1F6; --muted:#9AA3B2; --line:#2A3140; --chip:#1A2030; --chip-ink:#EEF1F6;
   color-scheme: dark;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box; padding-top:var(--st,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+html{ scroll-padding-top:var(--st,0px); }
+/* the top of every page is the top of the phone (owner, 1 January 2027: "the top of the app is always below the camera, so there's a lot of wasted negative space ... It should be flush with the top of the phone"). --cam is the strip a phone keeps for its camera (nothing in a browser's own window), --st how far down a page starts: nothing.
+   The camera's a hole in the middle of that strip (on the owner's phone 21px across, 8px down), so what's read or pressed up there stands to either side of it: html.cam is a phone that has one */
+html{ --cam:env(safe-area-inset-top,0px); --st:0px; }
+html.cam .mast h1{ display:block; width:auto; white-space:normal; font-size:28px; line-height:1.06; } html.cam #app #mainTitle::before{ content:"" !important; position:static !important; display:block !important; float:right; width:calc(50vw - 6px); height:1em; margin:0 !important; background:none !important; filter:none !important; }   /* the front page's title: two lines, the first ending where the camera starts */
+h2.bycam{ flex:1 1 auto; } h2.bycam::before{ content:"" !important; position:static !important; display:block !important; float:right; width:var(--camw,0px); height:var(--camh,0px); margin:0 !important; background:none !important; border:0 !important; }
 #view{ overflow-x:clip; margin:0 -12px; padding:0 12px; }   /* a rating card swiped off the side never widens the page (which makes the phone zoom out). Not on html or body:
    the panels that cover the page lock its scrolling through body overflow, and that only reaches the page while both are left alone The 12px of padding let a box's corner dot hang over its edge without being cut off. */
 @media (prefers-color-scheme: dark){ :root{ color-scheme: dark; } }
@@ -215,7 +220,7 @@ html:is(.hydra, .mystic, .wakanda, .tva, .ff) .twm{ display:none; }   /* a theme
 .pfix{ position:fixed; inset:var(--pb, 0px); pointer-events:none; z-index:0; overflow:hidden; }   /* inside the box's frame, so its art never paints over the border */
 /* a box's top row sits the status bar plus 6px down, like every page's title (owner, November 2026: its headers were "so low"); pinTop measures
    each box, since some wear a band across their top (Chapter 1's stars) */
-.pin{ position:relative; z-index:2; max-width:760px; margin:0 auto; padding:var(--pinT, max(0px, calc(env(safe-area-inset-top,0px) - 8px))) 8px calc(90px + env(safe-area-inset-bottom,0px)); opacity:0; transition:opacity .3s ease .18s; }
+.pin{ position:relative; z-index:2; max-width:760px; margin:0 auto; padding:var(--pinT, max(0px, calc(var(--st,0px) - 8px))) 8px calc(90px + env(safe-area-inset-bottom,0px)); opacity:0; transition:opacity .3s ease .18s; }
 .panel.open .pin{ opacity:1; }
 .back{ display:inline-flex; align-items:center; gap:8px; border:1.5px solid currentColor; background:transparent; border-radius:999px; padding:8px 16px 8px 12px; font-size:15px; font-weight:500; cursor:pointer; }
 .ptop{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -300,7 +305,7 @@ body{ transition:background-color .4s ease; }
 .tl-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .sl-body .dlog .dt .sl-rate{ margin-left:auto; }   /* no "Recorded" tag (owner: useless): the rating sits at the right */ .sl-rate{ border:1px solid #33405C; border-radius:999px; background:transparent; color:#E9C46A; padding:2px 9px; font:11px/1.6 'Share Tech Mono','Courier New',monospace; letter-spacing:.5px; cursor:pointer; white-space:nowrap; }
 .sl-rate:focus-visible{ outline:2px solid #7FA6D8; outline-offset:2px; } .sl-avg{ color:#E9C46A !important; }
-#logHead{ position:fixed; left:0; right:0; top:0; z-index:75; padding:calc(6px + env(safe-area-inset-top,0px)) 20px 0; background-color:#0B1019; background-image:var(--padimg); background-size:auto, 22px 22px, 100vw 100vh, 100vw 100vh, 100vw 100vh; background-position:0 0; box-shadow:0 10px 14px -6px rgba(5,8,14,.85); pointer-events:none; }   /* the same screen as every page's, lined up with the page under it (owner: its header read darker than the rest) */
+#logHead{ position:fixed; left:0; right:0; top:0; z-index:75; padding:calc(6px + var(--st,0px)) 20px 0; background-color:#0B1019; background-image:var(--padimg); background-size:auto, 22px 22px, 100vw 100vh, 100vw 100vh, 100vw 100vh; background-position:0 0; box-shadow:0 10px 14px -6px rgba(5,8,14,.85); pointer-events:none; }   /* the same screen as every page's, lined up with the page under it (owner: its header read darker than the rest) */
 #logHead > *{ pointer-events:auto; } #logHead[hidden]{ display:none; }
 .logtabs{ position:relative; display:flex; margin-top:12px; border-bottom:1px solid #222C40; }
 .logtabs button{ flex:1; padding:10px 0 11px; border:0; background:none; color:#6F7C95; font:13px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; text-transform:uppercase; cursor:pointer; touch-action:manipulation; position:relative; }
@@ -444,7 +449,7 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 .dossier:not(.plog){ background-color:#0B1019; background-image:var(--padimg); background-size:var(--padsize); color:#EEF1F6; }
 .dossier[hidden]{ display:none !important; }
 .dscroll{ position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }   /* reaching the end of a log never carries on into the page behind */
-.dtop{ position:sticky; top:0; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px; border-bottom:1px solid #222A3A; background:rgba(12,17,28,.94); font:12px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; color:#7FA6D8; text-transform:uppercase; }
+.dtop{ position:sticky; top:0; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(12px + var(--st,0px)) 14px 12px; border-bottom:1px solid #222A3A; background:rgba(12,17,28,.94); font:12px/1 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; color:#7FA6D8; text-transform:uppercase; }
 .dtop .back{ color:#EEF1F6; font-size:14px; padding:7px 13px 7px 10px; }
 .dview{ max-width:760px; margin:0 auto; padding:14px 16px calc(40px + env(safe-area-inset-bottom,0px)); }
 .dhead{ padding:16px; border:1px solid #26314A; border-radius:14px; background:linear-gradient(180deg,#121A2A,#0D1320); }
@@ -972,7 +977,9 @@ body.booting #app, body.booting .dock{ visibility:hidden; }   /* nothing of the 
 .atl-pin.nolab span{ display:none; }
 .atl-pin span{ pointer-events:auto; cursor:pointer; }
 .atl-pin.sel i{ background:#fff; box-shadow:0 0 0 3px rgba(95,208,255,.5), 0 0 16px rgba(95,208,255,1); }
-.atl-pin.sel span{ color:#fff; }
+/* the one you're on, in a colour none of the others have (--pick; every theme has its own), so it can't be taken for one of the dots round it (owner, 1 January 2027) */
+.atl-map{ --pick:#FFC53D; } .atl-map.sky:is(.multi, .incursions){ --pick:#63F0FF; } .atl-pin.sel{ z-index:6; }
+.atl-map#atlMap .atl-pin.sel:not(.home) i{ background:var(--pick) !important; box-shadow:0 0 0 2px var(--prim,#0A0F1A), 0 0 0 3.5px var(--pick), 0 0 16px 4px var(--pick) !important; } .atl-map#atlMap .atl-pin.sel.home i{ box-shadow:0 0 0 2px var(--prim,#0A0F1A), 0 0 0 4px var(--pick), 0 0 18px 3px var(--pick) !important; } .atl-map#atlMap .atl-pin.sel span{ color:var(--pick) !important; }
 .atl-pin.home i{ left:-10px; top:-10px; width:20px; height:20px; background:radial-gradient(circle at 35% 32%, #A9E6FF, #2F6FB5 58%, #12305A); box-shadow:0 0 0 3px rgba(95,208,255,.18), 0 0 18px rgba(95,208,255,.7); }
 .atl-pin.home span{ left:16px; color:#EEF1F6; }
 .atl-pin.new{ animation:atlin .5s ease-out var(--d,0s) both; }
@@ -1271,7 +1278,7 @@ body{ padding-bottom:var(--dockh); }
 .netpanel{ position:fixed; left:0; right:0; top:0; bottom:var(--dockh); z-index:58; background:#0B1019; } .netpanel iframe{ position:relative; z-index:1; display:block; width:100%; height:100%; border:0; }
 /* while the Network's own page is still on its way, its title already stands where it will be (the page paints over it), never a blank screen */
 body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the file came from */
-.netpanel .net-ph{ position:absolute; z-index:0; left:20px; top:calc(6px + env(safe-area-inset-top,0px)); margin:0; }
+.netpanel .net-ph{ position:absolute; z-index:0; left:20px; top:calc(6px + var(--st,0px)); margin:0; }
 .uni-earth{ color:#9FC3FF; font-weight:400; } .rf-earth{ font-style:normal; color:#9FC3FF; letter-spacing:.5px; margin-right:6px; }
 .dock{ position:fixed; left:0; right:0; bottom:0; z-index:75; display:flex; align-items:stretch; height:var(--dockh); padding:0 4px env(safe-area-inset-bottom,0px); background:#0A0E17; border-top:1px solid #222A3A; }
 @keyframes dockin{ from{ transform:translateY(100%); opacity:0; } to{ transform:none; opacity:1; } }
@@ -1364,7 +1371,7 @@ body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the f
 .lnext{ opacity:.75; }
 /* the dock's pages share one header: the page's name in the title's style, its tabs as pills under it, and nothing else. The dock is the way out, so
    there's no Back (inside an Atlas city or universe, the map's own "‹ Earth" steps up a level). The Story log's title is the same */
-.dockpg .maptop{ position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:0 10px; padding:calc(6px + env(safe-area-inset-top,0px)) 20px 12px; background:transparent; border-bottom:0; }
+.dockpg .maptop{ position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:0 10px; padding:calc(6px + var(--st,0px)) 20px 12px; background:transparent; border-bottom:0; }
 .dockpg .maptop .back{ display:none; } #mapPanel.dockpg .maptop .back{ display:revert; }   /* Paths left the dock for the Log, so it has its way back again */
 .dockpg .maptop h2, .pgtitle{ position:relative; display:block; margin:0; font:400 28px/1.05 'Anton','Impact',sans-serif; letter-spacing:.5px; text-transform:uppercase; color:#EEF5FF; text-shadow:0 2px 0 rgba(0,0,0,.35); }
 .pgtitle{ margin:0; }   /* the Log's header already makes room for the status bar; counting it again pushed the title down */
@@ -1447,7 +1454,7 @@ button.atl-vn{ border-color:#6E737B; background:repeating-linear-gradient(135deg
 button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-vn small, button.atl-vn em{ color:#A9AFB6; }
 .vn-wall{ display:none; }
 .snap-mp{ display:inline-block; white-space:pre; overflow:hidden; vertical-align:bottom; }
-#vnPage{ position:fixed; inset:0; z-index:90; overflow-y:auto; overscroll-behavior:contain; background:linear-gradient(180deg,#0B1220 0%,#152238 38%,#1B2A3F 100%); padding:calc(54px + env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px)); }
+#vnPage{ position:fixed; inset:0; z-index:90; overflow-y:auto; overscroll-behavior:contain; background:linear-gradient(180deg,#0B1220 0%,#152238 38%,#1B2A3F 100%); padding:calc(54px + var(--st,0px)) max(14px, env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px)); }
 #vnPage .vn-sky{ position:fixed; inset:0; pointer-events:none; background:radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%); }
 #vnPage .vn-x{ position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); right:max(12px, env(safe-area-inset-right,0px)); z-index:2; width:36px; height:36px; border-radius:50%; border:1px solid rgba(200,205,212,.35); background:rgba(11,18,32,.7); color:#D3D7DC; font-size:20px; line-height:1; cursor:pointer; }
 .vn-mon{ position:relative; max-width:520px; margin:0 auto; }
@@ -1543,7 +1550,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
      middle", and it scrolled on the phone): a faint surface with a hairline edge like the dock rail; the title, the progress and its
      status stacked; the three views as a list down the panel, the one you're in lit. All of it fits a phone's 384px without scrolling */
   #app .lcol{ display:flex; flex-direction:column; gap:8px; position:fixed; z-index:3; top:0; bottom:var(--tkh, 0px); left:var(--dkl); width:var(--lcolw); box-sizing:border-box;
-    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:calc(6px + env(safe-area-inset-top,0px)) 18px 12px max(20px, env(safe-area-inset-left,0px));
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:calc(6px + var(--st,0px)) 18px 12px max(20px, env(safe-area-inset-left,0px));
     background:linear-gradient(180deg, rgba(255,255,255,.028), rgba(255,255,255,.008)); border-right:1px solid var(--line); }
   #app .lcol::-webkit-scrollbar{ display:none; }
   :root{ --lcolw:clamp(220px, 29vw, 300px); }
@@ -1594,7 +1601,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   .dockpg .maptop .atl-views{ margin:-4px 0; padding:4px 3px; }
   /* Story: the boxes stand two to a row, and the page starts level with the side panel's title */
   #view .saga:first-child, #view .tl:first-child{ margin-top:0; padding-top:0; }
-  #app.wrap{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+  #app.wrap{ padding-top:calc(6px + var(--st,0px)); }
   #app .grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
   #app .saga > h3{ margin-top:0; }
   #app .saga > .grid:first-child{ margin-top:7px; }
@@ -2673,6 +2680,7 @@ function renderPanel(e, fresh) {
     </div>`;
   newDots(); rcPlace();
   if (!fresh) panel.scrollTop = scrollY;
+  camTitles();
 }
 // a character box is a run of its own: it shows what you've checked there, plus the one title that's up next.
 // The next one slides in when you check it off, so a box never tells you where a character turns up later
@@ -2744,7 +2752,12 @@ const CH7_BG = (() => { const G = "#D9A441", ln = (d, c, w) => `<path d="${d}" f
     + `<span style="position: absolute; left: 44.03%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #15171D; border: 3.5px solid #F3EFE7; box-sizing: border-box"></span></div></div>`; })();
 function pinTop(el = panel) { el.style.removeProperty("--pinT"); const pin = el.querySelector(".pin"), row = pin && pin.firstElementChild; if (!row) return;   // a box, or a profile over it
   const pad = parseFloat(getComputedStyle(pin).paddingTop) || 0, base = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - pad;   // wherever it's scrolled to (a profile keeps its place)
-  el.style.setProperty("--pinT", Math.max(0, Math.round(netSat() + 6 - base)) + "px"); }
+  el.style.setProperty("--pinT", Math.max(0, Math.round(netSat() + 6 - base)) + "px");
+  camTitles(el); }
+// on a phone with its camera up there, a title starts beside it and goes on under it, in whole words: now, and once more when the theme's had its turn at it
+function camTitles(el = panel) { const q = () => { const h = el.querySelector(".pin > .hrow.big h2, .pin > h2"); if (h) camTitle(el, h); }; q(); requestAnimationFrame(q); }
+function camTitle(el, h) { h.classList.toggle("bycam", document.documentElement.classList.contains("cam")); if (!h.classList.contains("bycam")) return; const b = h.getBoundingClientRect(); h.style.setProperty("--camw", Math.max(0, Math.round(b.right - innerWidth / 2 + 13)) + "px"); h.style.setProperty("--camh", Math.max(0, Math.round(33 - (b.top - el.getBoundingClientRect().top + el.scrollTop))) + "px");
+  const t = h.firstChild; if (h.childNodes.length === 1 && t.nodeType === 3 && /\w-\w/.test(t.data)) h.innerHTML = esc(t.data).replace(/[^\s]+-[^\s]+/g, '<span style="white-space: nowrap">$&</span>'); }
 function openPanel(e, kind, fromEl) {
   newsCut();
   clearTimeout(closeTimer); if (closeDone) { const d = closeDone; closeDone = null; d(); }
@@ -4389,6 +4402,8 @@ function atlZoomAt(map, f, sx, sy, ms) {
   atlTo(map, { k, x: wx - sx / k, y: wy - sy / k }, ms);
 }
 const atlQueue = () => { if (!atlRaf) atlRaf = requestAnimationFrame(atlDraw); };
+// how far a new place has come in, nought to one: whatever's drawn under its dot comes with it, never before (owner, 1 January 2027: "It shouldn't already be visible before the dot comes in")
+const atlCome = (map, id) => { const d = map._in && map._in[id]; if (d == null || REDUCED) return 1; const k = (performance.now() - map._t0 - d) / 420; if (k < 1) atlQueue(); return Math.max(0, Math.min(1, k)); };
 function atlDraw() {
   atlRaf = 0; const map = document.getElementById("atlMap"); if (!map || !atlT) return;
   const cv = map.querySelector("canvas"), W = map.clientWidth, H = map.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), T = atlT; map._at = [T.x + W / 2 / T.k, T.y + H / 2 / T.k, T.k / atlKs(map).fit];   // what's in the middle and how close, for a turn of the phone
@@ -4422,8 +4437,8 @@ function atlDraw() {
     if (atlView === "incursions") {   // the TVA's wall of monitors: one screen per lost Earth, dark until you've watched it go
       const hgt = atlBounds()[3];   // the stars tile all the way down the wall, however long it grows
       for (let oy = 0; oy < hgt; oy += 1000) atlStars(atlView).forEach(([x, y, s, a]) => { g.fillStyle = `rgba(255,200,170,${a * .6})`; g.fillRect(x, y + oy, s * 1.2 * px, s * 1.2 * px); });
-      atlIncLit().forEach(q => { const [x, y] = atlIncAt(q); g.lineWidth = 1.2 * px; g.strokeStyle = `rgba(${col},.45)`; g.fillStyle = `rgba(${col},.07)`;
-        g.beginPath(); g.roundRect(x - 26, y - 34, 430, 68, 8); g.fill(); g.stroke(); });
+      atlIncLit().forEach(q => { const [x, y] = atlIncAt(q); g.globalAlpha = atlCome(map, q.id); g.lineWidth = 1.2 * px; g.strokeStyle = `rgba(${col},.45)`; g.fillStyle = `rgba(${col},.07)`;
+        g.beginPath(); g.roundRect(x - 26, y - 34, 430, 68, 8); g.fill(); g.stroke(); }); g.globalAlpha = 1;
       atlPlace(map, W, H); return; }
     atlStars(atlView).forEach(([x, y, s, a]) => { g.fillStyle = `rgba(210,225,255,${a})`; g.fillRect(x, y, s * 1.4 * px, s * 1.4 * px); });
     g.lineWidth = px; g.strokeStyle = `rgba(${col},.2)`; g.setLineDash([4 * px, 6 * px]);
@@ -4478,7 +4493,8 @@ function atlPins(map) {   // only places you've charted are on the map; the rest
   const pn = p => p.city && atlView === "earth" ? atlPlaces("city", p.city).reduce((a, q) => a + atlEvN(q), 0) : p.uni ? atlDeep(p.uni).reduce((a, q) => a + atlEvN(q), 0) : atlEvN(p);
   L.forEach(p => { if (!p.home && seen[key(p)] && N[key(p)] == null) N[key(p)] = pn(p); });   // places charted before this was kept start out caught up
   const upds = L.filter(p => !p.home && seen[key(p)] && N[key(p)] < pn(p)), step = Math.min(.22, 2.4 / Math.max(1, news.length + upds.length));   // a big batch still lands within a few seconds
-  map.querySelector(".atl-pins").innerHTML = L.map(p => { const fresh = !p.home && !seen[key(p)], upd = upds.includes(p);
+  map._in = {}; map._t0 = performance.now(); const late = (parseFloat(getComputedStyle(map).getPropertyValue("--come")) || 0) * 1000;   // how long a theme's own sign plays before its dot's there
+  map.querySelector(".atl-pins").innerHTML = L.map(p => { const fresh = !p.home && !seen[key(p)], upd = upds.includes(p); if (fresh) map._in[p.id] = d * step * 1000 + late;
     return `<button type="button" class="atl-pin${p.home ? " home" : ""}${fresh ? " new" : upd ? " upd" : ""}" data-p="${esc(p.id)}"${fresh || upd ? ` style="--d:${(d++ * step).toFixed(2)}s"` : ""} aria-label="${esc(p.n)}"><i></i><span>${esc(p.n)}</span></button>`; }).join("");
   const els = [...map.querySelectorAll(".atl-pin")];
   map._pins = L.map((p, i) => { const [x, y] = atlXY(p); return { id: p.id, x, y, el: els[i], w: p.home ? 99 : (p.e || []).filter(e => atlEvSeen(e)).length, lw: p.n.length * 7.3 }; });
@@ -8686,8 +8702,9 @@ let netCardUp = false, netSkip = false, netFreshN = 0;
 window.netKnow = ids => { const K = state.netKnown = state.netKnown || {}; ids.forEach(i => { K[i] = 1; }); persist(); };
 window.netFresh = n => { if (n === netFreshN) return; netFreshN = n; newDots(); };
 // the status bar's height, so the Network's title sits where every other page's does
-function netSat() { const d = document.createElement("div"); d.style.cssText = "position:fixed;top:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden"; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return v; }
-function netSync() { const w = document.getElementById("netFrame").contentWindow; if (w && w.netSeen) w.netSeen(t => atlSeenT(t), u => { if (u === "mcu") return true; const x = RF_UNI.find(x => x[0] === u); return !!x && rfUniName(x) !== "[ Classified ]"; }, netSat(), JSON.stringify(state.eps || {}), Object.keys(state.netKnown || {})); }
+{ const R = document.documentElement, p = document.createElement("i"), sync = () => R.classList.toggle("cam", p.offsetHeight > 20 && innerHeight > innerWidth); p.style.cssText = "position:fixed;left:0;top:0;width:1px;height:var(--cam);visibility:hidden;pointer-events:none"; p.setAttribute("aria-hidden", "true"); document.body.appendChild(p); sync(); new ResizeObserver(sync).observe(p); addEventListener("resize", sync); }   // a phone with its camera in the page's top strip
+function netSat() { const d = document.createElement("div"); d.style.cssText = "position:fixed;top:0;padding-top:var(--st,0px);visibility:hidden"; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return v; }
+function netSync() { const w = document.getElementById("netFrame").contentWindow; if (w && w.document) w.document.documentElement.classList.toggle("cam", document.documentElement.classList.contains("cam")); if (w && w.netSeen) w.netSeen(t => atlSeenT(t), u => { if (u === "mcu") return true; const x = RF_UNI.find(x => x[0] === u); return !!x && rfUniName(x) !== "[ Classified ]"; }, netSat(), JSON.stringify(state.eps || {}), Object.keys(state.netKnown || {})); }
 // the Network loads ahead, out of sight, a few seconds after launch (main serves it as its own file, "url:network.html", so the page the
 // app opens at launch stays small): by the time you tap Network it's ready, with nothing to load or lay out while you watch
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
@@ -8851,7 +8868,7 @@ function renderComms() {
   const nc = cv.querySelector(".cm-chips"); if (nc && cx) nc.scrollLeft = cx;   // the chip row stays where you'd scrolled it
 }
 let commsTab = "news";
-function openComms(tab) { commsTab = tab === "msg" ? "msg" : "news"; cmFresh = new Set();   // the ticker plays on over Comms (owner, November 2026); each story joins the list as it finishes { const cv = document.getElementById("commsView"); delete cv.dataset.tab; cv.replaceChildren(); }   // News is the landing; only tapping an incoming message opens Messages
+function openComms(tab) { setTimeout(mandGet, 1200); commsTab = tab === "msg" ? "msg" : "news"; cmFresh = new Set();   // the ticker plays on over Comms (owner, November 2026); each story joins the list as it finishes { const cv = document.getElementById("commsView"); delete cv.dataset.tab; cv.replaceChildren(); }   // News is the landing; only tapping an incoming message opens Messages
   if (newsRun) newsMark(newsRun.batch);   // what's on the ticker is in the list straight away; the ticker carries on
   renderComms(); const v = document.getElementById("commsView"); v.scrollTop = 0; document.getElementById("commsPanel").scrollTop = 0; document.getElementById("commsPanel").hidden = false; commsOpen = true; bodyLock(); pushNav("comms"); document.getElementById("commsBack").focus({ preventScroll: true }); }
 function closeComms(fromHistory) {
@@ -16630,104 +16647,69 @@ function atlExpo(map) {
   }, done);
 }
 /* ---------- I'm the Mandarin (Iron Man 3), in Comms: hold the News page, anywhere on it, and he takes the channel, as he took every channel in the
-   country: static, then the throne under the Ten Rings' burning sign and his own words to the President ("You know who I am. You don't know where
-   I am. And you'll never see me coming."); a clapperboard snaps in (it was staged, an actor on a set), the actor in the chair throws his hands up
-   ("Don't hurt the face! I'm an actor!", when Tony finds him), and the broadcast burns away from your finger outward, back to the news. (It was in Killian's Raft file, then on the one headline about him; owner, 24 December 2026: "The trigger is too
-   hidden".) ---------- */
+   country: static tears in over the page, then the man himself on a worn tape, with his own words to the President. Then it cuts, and it's the same
+   picture by plain daylight with a clapperboard snapping shut in front of it: it was a film set all along. Nobody says a word after the cut, since a
+   still can't (owner, 1 January 2027: "I don't like the lines ... just do like the director cut black stick thing"). The picture never moves or
+   changes, only its light does, and it burns away from your finger back to the news (owner, 1 January 2027: "update it to a still
+   image of the mandarin ... grainy video tape hostage video style thing and then the cut to natural light trevor but the image never changes"). The
+   picture's two lights are files of their own, made by mockup-data/mandarin/make.py and sent for once Comms has been opened. (It was in Killian's
+   Raft file, then on the one headline about him; owner, 24 December 2026: "The trigger is too hidden".) ---------- */
+let mandP = null; const mandGet = () => mandP = mandP || (window.THMAND ? Promise.all(["tape", "light"].map(k => new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => ok(im), () => ok(im)); im.onerror = no; im.src = THMAND[k]; }))) : Promise.reject()).catch(() => mandP = null);
 (() => {
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), out = t => 1 - Math.pow(1 - t, 3);
-  // the Mandarin's sign: ten rings round a burning centre
-  const sigil = (g, x, y, R, a) => { g.save(); g.translate(x, y); g.globalAlpha *= a;
-    const gl = g.createRadialGradient(0, 0, R * .2, 0, 0, R * 1.6); gl.addColorStop(0, 'rgba(255,90,40,.55)'); gl.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.6, 0, 7); g.fill();
-    g.strokeStyle = '#E8B04A'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R * .78, 0, 7); g.stroke();
-    for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2 - Math.PI / 2; g.lineWidth = 2.2; g.strokeStyle = '#F2C45A'; g.beginPath(); g.arc(Math.cos(t) * R, Math.sin(t) * R, R * .16, 0, 7); g.stroke(); g.fillStyle = '#A8241A'; g.fill(); }
-    // two hook swords crossed in the middle: a crook at the top, a crescent guard, a pointed pommel
-    [-1, 1].forEach(m => { g.save(); g.translate(0, R * .077); g.scale(m * .68, .68); g.rotate(-Math.PI / 4); const L = R * .72, col = '#F2C45A';
-      g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = R * .07;
-      g.beginPath(); g.moveTo(0, -L); g.lineTo(0, L * .62); g.stroke();                                                   // the blade
-      g.lineWidth = R * .06; g.beginPath(); g.arc(R * .11, -L, R * .11, Math.PI, Math.PI * 1.97); g.stroke();                // the crook
-      g.beginPath(); g.moveTo(R * .17, -L - R * .01); g.lineTo(R * .27, -L - R * .01); g.lineTo(R * .23, -L + R * .09); g.fill();
-      g.beginPath(); g.moveTo(-R * .26, L * .5); g.quadraticCurveTo(0, L * .62, R * .26, L * .5); g.quadraticCurveTo(R * .1, L * .58, R * .12, L * .4); g.quadraticCurveTo(0, L * .5, -R * .12, L * .4); g.quadraticCurveTo(-R * .1, L * .58, -R * .26, L * .5); g.fill();   // the crescent guard
-      g.lineWidth = R * .09; g.beginPath(); g.moveTo(0, L * .62); g.lineTo(0, L * .86); g.stroke();                         // the grip
-      g.beginPath(); g.moveTo(-R * .05, L * .86); g.lineTo(0, L * 1.02); g.lineTo(R * .05, L * .86); g.fill();               // the point at its end
-      g.strokeStyle = 'rgba(80,10,6,.6)'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -L + R * .05); g.lineTo(0, L * .45); g.stroke(); g.restore(); });
-    g.restore(); };
-  // the Mandarin on his throne: robe, long beard, topknot, lit from behind (owner, 28 November 2026: put him back on the chair)
-  const mandarin = (g, x, y, s, q = 0) => { g.save(); g.translate(x, y); g.scale(s, s); g.translate(0, -16.5);   // his head among the sign's lowest rings, as in the reference
-    // the throne behind him: solid dark wood, a thin line of light along its top
-    g.fillStyle = '#321808'; g.beginPath(); g.moveTo(-52, -13); g.lineTo(52, -13); g.lineTo(57, 65); g.lineTo(-57, 65); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(206,134,86,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-52, -13); g.lineTo(52, -13); g.stroke();
-    // the robe, cut to the reference's proportions: narrow at the neck, the shoulders sloping out to full width by mid-chest
-    const rg = g.createLinearGradient(0, 0, 0, 65); rg.addColorStop(0, '#3E4237'); rg.addColorStop(1, '#2E3128'); g.fillStyle = rg;
-    g.beginPath(); g.moveTo(-15, 2); g.quadraticCurveTo(0, 0, 15, 2); g.bezierCurveTo(28, 3, 34, 10, 37, 18); g.bezierCurveTo(40, 26, 43, 36, 43.5, 48); g.lineTo(43.5, 65);
-    g.lineTo(-43.5, 65); g.lineTo(-43.5, 48); g.bezierCurveTo(-43, 36, -40, 26, -37, 18); g.bezierCurveTo(-34, 10, -28, 3, -15, 2); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(130,135,112,.2)'; g.beginPath(); g.moveTo(-6, 1); g.lineTo(6, 1); g.lineTo(13, 65); g.lineTo(-13, 65); g.closePath(); g.fill();   // the lighter front
-    g.strokeStyle = '#C9A040'; g.lineWidth = 1.1; [-1, 1].forEach(m => { g.beginPath(); g.moveTo(m * 6, 1); g.lineTo(m * 13, 65); g.stroke(); });
-    // his hands, resting at his sides
-    if (!q) [-1, 1].forEach(m => { g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(m * 40, 25, 5, 3.2, 0, 0, 7); g.fill(); g.strokeStyle = '#B8923A'; g.lineWidth = .8; g.stroke(); });
-    // the head: face, glowing eyes, the cap and topknot with its pin, the long pointed beard; drawn larger than the body's scale, grown from
-    // the neck (owner, 28 November 2026: make the head and its features bigger, so the body reads smaller)
-    g.save(); g.translate(0, 5.5); g.scale(1.4, 1.4); g.translate(0, 1);   // lowered so his chin rests on the collar
-    g.fillStyle = '#E2BC8A'; g.beginPath(); g.arc(0, -13, 8, 0, 7); g.fill();
-    if (!q) { g.fillStyle = '#FFE3A8'; [-3.3, 3.3].forEach(ex => { g.beginPath(); g.ellipse(ex, -13.5, 1.4, .8, 0, 0, 7); g.fill(); }); }
-    else [-3.3, 3.3].forEach(ex => { g.fillStyle = '#FFFDF6'; g.beginPath(); g.arc(ex, -12.8, 2.1, 0, 7); g.fill(); g.fillStyle = '#1A1210'; g.beginPath(); g.arc(ex * .92, -12.6, .85, 0, 7); g.fill(); g.strokeStyle = '#1A1210'; g.lineWidth = .8; g.beginPath(); g.arc(ex, -13.6, 2.7, 3.6, 5.8); g.stroke(); });
-    g.fillStyle = '#100A08'; g.beginPath(); g.ellipse(0, -19.5, 7.6, 3.6, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -25, 3.5, 0, 7); g.fill();
-    g.strokeStyle = '#D8A84A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5.5, -25); g.lineTo(5.5, -25); g.stroke();
-    g.fillStyle = '#100A08'; g.beginPath(); g.moveTo(-6, -8); g.quadraticCurveTo(-5, 10, 0, 29); g.quadraticCurveTo(5, 10, 6, -8); g.quadraticCurveTo(0, -4, -6, -8); g.fill();
-    if (q) { g.fillStyle = '#7A2A22'; g.beginPath(); g.ellipse(0, -5.2, 1.7, 2.2 * q, 0, 0, 7); g.fill(); }
-    g.restore();
-    // caught: the hands up either side of his face
-    if (q) [-1, 1].forEach(m => { const hx = m * (40 - 17 * q), hy = 25 - 37 * q; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#474C3F'; g.lineWidth = 11; g.beginPath(); g.moveTo(m * 33, 18); g.lineTo(m * 41, 22 - 6 * q); g.lineTo(hx + m * 2, hy + 9); g.stroke(); g.strokeStyle = '#C9A040'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(hx - m * 3.5, hy + 5); g.lineTo(hx + m * 7, hy + 7); g.stroke();
-      g.strokeStyle = '#E2BC8A'; g.lineWidth = 2.3; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .26; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(a) * 10, hy + Math.sin(a) * 10); g.stroke(); } g.beginPath(); g.moveTo(hx, hy + 1); g.lineTo(hx - m * 7, hy - 3); g.stroke(); g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(hx, hy, 4.4, 5, 0, 0, 7); g.fill(); });
-    g.restore(); };
-  const clapper = (g, x, y, open) => { g.save(); g.translate(x, y);
-    g.fillStyle = '#16161A'; g.fillRect(-62, -18, 124, 70); g.strokeStyle = '#EDEDED'; g.lineWidth = 1; g.strokeRect(-62, -18, 124, 70);
-    g.fillStyle = '#EDEDED'; g.font = '700 9px "Share Tech Mono", monospace'; g.textAlign = 'left';
-    g.fillText('PROD.  A.I.M.', -56, -2); g.fillText('SCENE  MANDARIN', -56, 14); g.fillText('TAKE   7', -56, 30); g.fillText('TALENT  T. SLATTERY', -56, 46);
-    g.save(); g.translate(-62, -18); g.rotate(-open * .55); g.fillStyle = '#16161A'; g.fillRect(0, -14, 124, 14); g.strokeRect(0, -14, 124, 14);
-    g.fillStyle = '#EDEDED'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(8 + i * 20, -14); g.lineTo(18 + i * 20, -14); g.lineTo(10 + i * 20, 0); g.lineTo(0 + i * 20, 0); g.fill(); } g.restore();
-    g.restore(); };
-  let busy = false;
-  function hijack(ax, ay) {
-    if (busy) return; busy = true; haptic([20, 40, 20]);
-    const d = document.getElementById("dock").getBoundingClientRect(), k = document.getElementById("whih"), tk = k && !k.hidden && k.classList.contains("in") ? k.getBoundingClientRect() : null, side = d.height > d.width, X0 = pageL(), W = side ? X0 ? innerWidth - X0 : d.left : innerWidth, HD = side ? innerHeight : d.top, H = Math.min(HD, tk && tk.height ? tk.top : innerHeight);   // H, clear of the ticker, is what it's laid out in; it's drawn down to the dock (HD), in case the ticker leaves
-    ax -= X0; const cv = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = HD * dpr; cv.style.cssText = `position:fixed;left:${X0}px;top:0;width:${W}px;height:${HD}px;z-index:64;pointer-events:none`; document.body.appendChild(cv);
-    const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
-    const g = cv.getContext("2d"), u = Math.min(W / 126, (H - 128) / 158), top = Math.max(10, (H - 158 * u - 116) / 2), Y = top + 64 * u, band = Y + 86 * u, FAR = Math.hypot(Math.max(ax, W - ax), Math.max(ay, HD - ay)) * 1.35;
-    const rag0 = Array.from({ length: 64 }, () => .78 + Math.random() * .44), rag = rag0.map((v, i) => (rag0[(i + 63) % 64] + 2 * v + rag0[(i + 1) % 64]) / 4), embers = [];
-    // static, worked out small and drawn large
-    const nw = Math.ceil(W / 3), nh = Math.ceil(HD / 3), nc = document.createElement("canvas"); nc.width = nw; nc.height = nh; const ng = nc.getContext("2d"), ni = ng.createImageData(nw, nh); for (let i = 3; i < ni.data.length; i += 4) ni.data[i] = 255;
-    const snow = a => { for (let i = 0; i < ni.data.length; i += 4) { const v = Math.random() * 215 | 0; ni.data[i] = ni.data[i + 1] = ni.data[i + 2] = v; } ng.putImageData(ni, 0, 0); const s = g.globalAlpha; g.globalAlpha = s * a; g.imageSmoothingEnabled = false; g.drawImage(nc, 0, 0, nw * 3, nh * 3); g.globalAlpha = s; };
-    // his words, as he says them, each line on its own and as large as it will go
-    const F = "400 #px Anton, Impact, sans-serif", SAY = [["YOU KNOW WHO I AM.", 1000], ["YOU DON'T KNOW WHERE I AM.", 1950], ["AND YOU'LL NEVER SEE ME COMING.", 2950]].map(([l, at]) => { g.font = F.replace("#", 46); const m = g.measureText(l).width; return { l, at, fs: 46 * Math.min(1, (W - 44) / m) }; });
-    let snap = false;
-    fxRun(8700, t => {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HD);
-      const cut = t > 4350, burn = ease(cl((t - 6450) / 1500)), caught = out(cl((t - 4960) / 240)), R = burn * FAR, roll = t < 1100 ? Math.max(0, Math.sin(t / 60)) * 26 * (1 - cl((t - 500) / 600)) : 0;
-      g.save(); g.beginPath(); g.rect(0, 0, W, HD); if (R > 0) { g.moveTo(ax + R * rag[0], ay); for (let i = 64; i >= 0; i--) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r); } g.closePath(); } g.clip("evenodd"); g.globalAlpha = cl(t / 90);
-      if (t < 560) { g.fillStyle = "#0A0A0C"; g.fillRect(0, 0, W, HD); snow(.9); }
-      else { g.translate(0, roll);
-        const bg = g.createRadialGradient(W / 2, Y, 10, W / 2, Y, Math.max(W, H) * .72); bg.addColorStop(0, cut ? "#3A3428" : "#3A100A"); bg.addColorStop(1, cut ? "#141210" : "#070202"); g.fillStyle = bg; g.fillRect(0, -40, W, H + 80);
-        // the studio lights come up when the take is called
-        if (cut) { const q = cl((t - 4350) / 380); g.globalAlpha = q * .55; [[W * .08, 0], [W * .92, 0]].forEach(([x, y]) => { const lg = g.createRadialGradient(x, y, 2, x, y, H * .55); lg.addColorStop(0, "#FFF4D8"); lg.addColorStop(1, "rgba(255,244,216,0)"); g.fillStyle = lg; g.fillRect(0, 0, W, H); }); g.globalAlpha = 1; }
-        sigil(g, W / 2, Y, 52 * u, cut ? .45 : .9 + .1 * Math.sin(t / 200)); mandarin(g, W / 2 + (caught ? Math.sin(t / 34) * 1.3 * u * (1 - cl((t - 4960) / 1500) * .6) : 0), Y + 42 * u, 1.08 * u, caught);
-        const bh = Math.max(28, 11 * u); g.fillStyle = cut ? "rgba(40,40,40,.92)" : "rgba(150,20,14,.94)"; g.fillRect(0, band, W, bh); g.fillStyle = "#F4E6C8"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `400 ${Math.min(bh * .56, W / 23)}px Anton, Impact, sans-serif`; g.fillText(cut ? "TREVOR SLATTERY  ·  ACTOR" : "THE MANDARIN  ·  A MESSAGE TO THE PRESIDENT", 16, band + bh / 2 + 1);
-        // a word at a time, each line taking the place of the one before; nobody finishes the last one's echo once the slate's in
-        { const q = SAY.filter(o => t >= o.at).pop(); if (q && !caught) { const ws = q.l.split(" "), n = Math.min(ws.length, 1 + Math.floor((t - q.at) / 115)); g.font = F.replace("#", q.fs); g.textBaseline = "middle"; g.textAlign = "left"; const full = g.measureText(q.l).width; g.fillStyle = cut ? "rgba(240,230,210,.28)" : "#F6E7C6"; g.shadowColor = "#FF4A1A"; g.shadowBlur = cut ? 0 : 18; g.fillText(ws.slice(0, n).join(" "), (W - full) / 2, band + bh + 44); g.shadowBlur = 0; } }
-        // and himself: no more thunder, only a caption
-        if (caught) { const fs = Math.min(30, W / 13); g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = "#FFF6E4"; [["Don't hurt the face!", 5000, 32], ["I'm an actor!", 5650, 32 + fs * 1.3]].forEach(([l, at, y]) => { if (t < at) return; g.font = `600 ${fs * (1 + .16 * (1 - out(cl((t - at) / 160))))}px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif`; g.fillText(l, W / 2, band + bh + y); }); } g.textBaseline = "alphabetic";
-        // a TV's lines, and the signal catching
-        g.fillStyle = "rgba(0,0,0,.2)"; for (let y = (t / 40) % 3 - 40; y < H + 40; y += 3) g.fillRect(0, y, W, 1); if (t < 900) snow(.5 * (1 - (t - 560) / 340)); else if (t % 1700 < 70) snow(.22);
-        if (t > 3980 && t < 5200) { const q = t < 4350 ? out(cl((t - 3980) / 330)) : 1, open = t < 4490 ? 1 - cl((t - 4350) / 110) : 0, away = ease(cl((t - 4800) / 360)), z = Math.min(1.75, u * .7); g.save(); g.translate(W * .6, -150 + (Y + 34 * u + 150) * q * (1 - away) - 60 * away); g.rotate(-.06); g.scale(z, z); clapper(g, 0, 0, t < 4350 ? 1 : open); g.restore(); if (t > 4460 && !snap) { snap = true; haptic(45); } if (t > 4450 && t < 4540) { g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(0, -40, W, H + 80); } } }
+  const cl = x => Math.max(0, Math.min(1, x)), rnd = (a, b) => a + Math.random() * (b - a), SNOW = 520, CUT = 4700, SNAP = CUT + 430, DROP = SNAP + 620, BURN = 6650, END = 8050;
+  const LINES = [["You know who I am.", 900, 1950], ["You don't know where I am.", 2080, 3180], ["And you'll never see me coming.", 3310, 4640]];
+  let busy = false, N1 = null, N2 = null;
+  function hijack(ax, ay, [tape, light]) {
+    const d = document.getElementById("dock").getBoundingClientRect(), k = document.getElementById("whih"), tk = k && !k.hidden && k.classList.contains("in") ? k.getBoundingClientRect() : null, side = d.height > d.width, X0 = pageL(), W = side ? X0 ? innerWidth - X0 : d.left : innerWidth, HD = side ? innerHeight : d.top, H = Math.min(HD, tk && tk.height ? tk.top : innerHeight);   // H, clear of the ticker, is where the words go; the picture goes down to the dock (HD), in case the ticker leaves
+    ax -= X0; const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, dpr = Math.min(2, devicePixelRatio || 1), cv = mk(W * dpr, HD * dpr); cv.style.cssText = `position:fixed;left:${X0}px;top:0;width:${W}px;height:${HD}px;z-index:64;pointer-events:none`; document.body.appendChild(cv);
+    const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock); const g = cv.getContext("2d");
+    // where the picture lies: his head and shoulders, filling the page whichever way it's turned, and the very same place in both its lights
+    const IW = light.naturalWidth, IH = light.naturalHeight, s = Math.max(W / IW, HD / IH, Math.min(W / (.60 * IW), HD / (.70 * IH))), px = Math.max(W - IW * s, Math.min(0, W / 2 - .54 * IW * s)), py = Math.max(HD - IH * s, -.339 * IH * s), put = (c, im, q = 1) => c.drawImage(im, px * q, py * q, IW * s * q, IH * s * q);
+    // the tape: a small picture with a tape's few lines, worked on a dot at a time and drawn large
+    const LN = Math.min(1, 540 / HD, 760 / W), tw = Math.round(W * LN * .85), th = Math.round(HD * LN), tc = mk(tw, th), tg = tc.getContext("2d", { willReadFrequently: true }), bc = mk(tw, th), bg = bc.getContext("2d", { willReadFrequently: true }), im = tg.createImageData(tw, th), D = im.data; D.fill(255);
+    if (!N1) { const gs = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.7, n = 1 << 17; N1 = new Float32Array(n); N2 = new Float32Array(n); let a = 0, b = 0; for (let i = 0; i < n; i++) { a = a * .42 + gs() * .9; N1[i] = a; b = b * .86 + gs() * .52; N2[i] = b; } }   // grain lies along the lines, as it does on tape: one fine, one clotted
+    const MK = N1.length - 1; let base = null, sec = -1;
+    const load = n => { sec = n; bg.setTransform(1, 0, 0, 1, 0, 0); bg.fillStyle = "#000"; bg.fillRect(0, 0, tw, th); bg.scale(tw / W, th / HD); put(bg, tape); const fs = Math.max(21, Math.min(30, W / 15)), y = side ? 16 : Math.max(22, parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0) + 16;
+      bg.font = `700 ${fs}px "Share T\\65 ch Mono", monospace`;   // a letter of each name is spelled out, so a theme, which swaps the app's faces for its own, leaves the tape's alone
+      bg.textBaseline = "top"; bg.textAlign = "left"; bg.shadowColor = "#000"; bg.shadowBlur = 2; bg.fillStyle = "#E8281C"; bg.beginPath(); bg.arc(20 + fs * .34, y + fs * .5, fs * .3, 0, 7); bg.fill(); bg.fillStyle = "#EFEDE6"; bg.fillText("REC", 20 + fs, y); bg.textAlign = "right"; bg.fillText("0:00:" + String(n).padStart(2, "0"), W - 20, y); bg.shadowBlur = 0; base = bg.getImageData(0, 0, tw, th).data; };
+    // one picture off the tape. slip: how far its lines tear sideways; roll: how far it has rolled up; snow: how much of a dead channel is over it
+    const scan = (t, slip, roll, snow) => { const n = Math.min(59, 12 + Math.floor(t / 1000)); if (n !== sec) load(n); const fl = 1 + .035 * Math.sin(t / 47) + rnd(-.025, .025), band = (t * .11) % (th * 1.7) - th * .25, sw = Math.max(4, th * .016); let tear = 0, left = 0;
+      for (let y = 0, o = 0; y < th; y++) {
+        if (--left < 0) { left = rnd(2, 34); tear = slip ? rnd(-slip, slip) * (Math.random() < .6 ? 1 : .2) : 0; }
+        const low = y > th - sw ? (y - th + sw) / sw : 0, inb = Math.abs(y - band) < 9 ? 1 - Math.abs(y - band) / 9 : 0, dx = Math.round(tear + .7 * Math.sin(y * .043 + t * .009) + rnd(-.55, .55) + low * (16 + 10 * Math.sin(t / 90)) + inb * rnd(-3, 3)), sy = (y + (roll * th | 0)) % th, r1 = Math.random() * MK | 0, r2 = ((y >> 1) * 7919 + (t / 40 | 0) * 104729) & MK, hiss = .9 * snow + inb * .30 + low * .45, drop = Math.random() < .006 ? Math.random() * tw | 0 : -1, dn = drop < 0 ? 0 : drop + rnd(8, 46);
+        for (let x = 0; x < tw; x++, o += 4) { let sx = x + dx; sx = sx < 0 ? 0 : sx >= tw ? tw - 1 : sx; const i = (sy * tw + sx) * 4, a = N1[(r1 + x) & MK], b = N2[(r2 + x) & MK], c = N2[(r2 + 60000 + (x >> 2) * 3) & MK]; let R = base[i] * fl, G = base[i + 1] * fl, B = base[i + 2] * fl;
+          const l = (R + G + B) / 765, e = a * (15 + 30 * Math.sqrt(l) * (1.25 - l)) + b * (10 + 11 * l) + 5; R += e + c * 6; G += e - c * 3; B += e + c * 4 + 3;
+          if (hiss > .01) { const v = (a * .5 + .42) * 235; R += (v - R) * hiss; G += (v - G) * hiss; B += (v - B) * hiss; } if (x >= drop && x < dn && drop >= 0) { R += 120; G += 120; B += 120; }
+          D[o] = R; D[o + 1] = G; D[o + 2] = B; } }
+      tg.putImageData(im, 0, 0); };
+    const lines = mk(1, 4); { const c = lines.getContext("2d"); c.fillStyle = "rgba(0,0,0,.30)"; c.fillRect(0, 0, 1, 2); } const LP = g.createPattern(lines, "repeat");
+    const say = l => { const font = f => `600 ${f}px "IBM Ple\\78  Sans Condensed", "Arial Narrow", sans-serif`; g.font = font(100); const fs = Math.min(32, W / 13, (W - 40) / g.measureText(l).width * 100), y = H - Math.max(36, H * .075); g.font = font(fs); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.lineWidth = fs * .2; g.strokeStyle = "rgba(0,0,0,.72)"; g.strokeText(l, W / 2, y); g.fillStyle = "#F6F3EC"; g.fillText(l, W / 2, y); };
+    const rows = []; for (let y = 0; y < HD;) { const h = rnd(4, 40); rows.push([y, h, rnd(20, 330)]); y += h; }   // the page goes a strip at a time
+    const R9 = Math.hypot(Math.max(ax, W - ax), Math.max(ay, HD - ay)) * 1.25, WOB = [5, 11, 23, 51].map(n => Array.from({ length: n }, () => Math.random() * 2 - 1)), rag = a => { let v = 1; WOB.forEach((w, j) => { const u = a / (Math.PI * 2) * w.length, i = Math.floor(u), f = u - i; v += (w[i % w.length] * (1 - f) + w[(i + 1) % w.length] * f) * [.16, .10, .055, .03][j]; }); return v; }, bits = [];
+    // the clapperboard, held up from below the picture: an ordinary one, chalked. bw: how wide; the stick is hinged at its left end
+    const bw = Math.min(W * .74, HD * .56), bh = bw * .74, sh = bw * .115, bx = (W - bw) / 2, by = HD - bh * (side ? .60 : .66), part = (w, h, f) => { const c = mk(w * dpr, h * dpr), q = c.getContext("2d"); q.scale(dpr, dpr); f(q); return c; };
+    const bar = (q, lean) => { q.fillStyle = "#15171A"; q.fillRect(0, 0, bw, sh); q.fillStyle = "#E9E6DD"; const n = bw / 7; for (let i = -1; i < 8; i++) { q.beginPath(); q.moveTo(i * n, 0); q.lineTo(i * n + n / 2, 0); q.lineTo(i * n + n / 2 + lean * sh, sh); q.lineTo(i * n + lean * sh, sh); q.fill(); } const o = q.createLinearGradient(0, 0, 0, sh); o.addColorStop(0, "rgba(255,255,255,.22)"); o.addColorStop(.2, "rgba(255,255,255,0)"); o.addColorStop(1, "rgba(0,0,0,.34)"); q.fillStyle = o; q.fillRect(0, 0, bw, sh); };
+    const stick = part(bw, sh, q => bar(q, -1)), slate = part(bw, bh, q => { bar(q, 1); const o = q.createLinearGradient(0, sh, bw, bh); o.addColorStop(0, "#2A2E31"); o.addColorStop(.5, "#1D2022"); o.addColorStop(1, "#141618"); q.fillStyle = o; q.fillRect(0, sh, bw, bh - sh); for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(235,232,222,${rnd(0, .035)})`; q.fillRect(rnd(0, bw), rnd(sh, bh), rnd(8, bw * .3), rnd(.5, 2)); }
+      const y = k => sh + (bh - sh) * k; q.strokeStyle = "rgba(233,230,221,.8)"; q.lineWidth = Math.max(1, bw / 260); q.strokeRect(bw * .035, y(.05), bw * .93, (bh - sh) * .9); q.beginPath(); q.moveTo(bw * .035, y(.46)); q.lineTo(bw * .965, y(.46)); [.345, .655].forEach(k => { q.moveTo(bw * k, y(.05)); q.lineTo(bw * k, y(.46)); }); q.stroke(); q.textAlign = "center"; q.textBaseline = "alphabetic"; [["ROLL", "4", .19], ["SCENE", "12", .5], ["TAKE", "31", .81]].forEach(([a, b, k]) => { q.fillStyle = "rgba(233,230,221,.82)"; q.font = `600 ${bw * .038}px "IBM Ple\\78  Sans Condensed", sans-serif`; q.fillText(a, bw * k, y(.145)); q.fillStyle = "#F4F1E8"; q.font = `700 ${bw * .135}px "IBM Ple\\78  Sans Condensed", sans-serif`; q.fillText(b, bw * k, y(.39)); }); });
+    const clapper = t => { const k = cl((t - DROP) / 380), y = by + k * k * (bh * 1.5), a = t < SNAP ? -.50 * (1 - Math.pow(cl((t - SNAP + 110) / 110), 2)) : -.035 * Math.exp(-(t - SNAP) / 60) * Math.abs(Math.cos((t - SNAP) / 24)); if (k >= 1) return; g.save(); g.translate(bx + bw / 2, y + bh / 2); g.rotate(-.045); g.translate(-bw / 2, -bh / 2); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = bw * .09 * dpr; g.shadowOffsetY = bw * .03 * dpr; g.drawImage(slate, 0, 0, bw, bh); g.shadowBlur = bw * .03 * dpr; g.translate(sh * .5, 0); g.rotate(a); g.drawImage(stick, -sh * .5, -sh, bw, sh); g.shadowColor = "transparent"; g.fillStyle = "#8C8F93"; g.beginPath(); g.arc(0, -sh * .1, sh * .13, 0, 7); g.fill(); g.restore(); };
+    let last = -99, cut = false, snap = false;
+    fxRun(END, t => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HD); const burn = Math.pow(cl((t - BURN) / (END - BURN - 60)), 1.7), R = burn * R9, P = burn ? Array.from({ length: 180 }, (_, j) => { const a = j / 180 * Math.PI * 2, r = R * rag(a) + Math.min(2.4, R * .012) * Math.sin(a * 37 + 3 * Math.sin(a * 5) + t / 90); return [ax + Math.cos(a) * r, ay + Math.sin(a) * r]; }) : null, edge = () => { g.beginPath(); P.forEach((p, j) => j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+      g.save();
+      if (t < CUT) { if (t < 330) { g.beginPath(); rows.forEach(([y, h, at]) => { if (t > at || Math.random() < t / 2200) g.rect(0, y, W, h); }); g.clip(); }
+        if (t - last > 36) { last = t; const k = t - SNOW; scan(t, k < 0 ? 0 : k < 260 ? 46 * (1 - k / 260) : t > CUT - 90 ? 60 : t > 1990 && t < 2075 || t > 3215 && t < 3305 ? 9 : 0, k > 0 && k < 260 ? .35 * Math.pow(1 - k / 260, 2) : 0, k < 0 ? 1 : k < 300 ? .5 * (1 - k / 300) : t > CUT - 90 ? .35 : 0); }   // as fast as a tape runs, not as fast as the screen can
+        g.imageSmoothingEnabled = true; g.drawImage(tc, 0, 0, W, HD); g.save(); g.setTransform(dpr / 2, 0, 0, dpr / 2, 0, 0); g.fillStyle = LP; g.fillRect(0, 0, W * 2, HD * 2); g.restore(); }
+      else { if (!cut) { cut = true; haptic(12); } if (!snap && t >= SNAP) { snap = true; haptic(45); } if (P) { edge(); g.rect(0, 0, W, HD); g.clip("evenodd"); } put(g, light); clapper(t); }
+      const L = LINES.find(l => t >= l[1] && t < l[2]); if (L) say(L[0]);
+      if (P) { g.lineJoin = "round"; [[46, "rgba(14,7,3,.34)"], [26, "rgba(24,10,4,.6)"], [12, "rgba(70,24,6,.85)"], [5, "#E8701C"], [1.8, "#FFE9B4"]].forEach(([w, c]) => { edge(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }); }
       g.restore();
-      // the burn's edge, white-hot then orange, embers lifting off it
-      if (R > 0 && burn < 1) { g.save(); g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; i ? g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r) : g.moveTo(ax + r, ay); } g.closePath(); g.strokeStyle = "rgba(255,120,40,.9)"; g.lineWidth = 9; g.shadowColor = "#FF6A1A"; g.shadowBlur = 20; g.stroke(); g.strokeStyle = "#FFE6A8"; g.lineWidth = 2.4; g.stroke(); g.restore();
-        for (let i = 0; i < 7; i++) { const a = Math.random() * Math.PI * 2, r = R * rag[(a / (Math.PI * 2) * 64 | 0) % 64]; embers.push({ x: ax + Math.cos(a) * r, y: ay + Math.sin(a) * r, vx: (Math.random() - .5) * 1.4, vy: -1 - Math.random() * 2, l: 44 }); } }
-      embers.forEach(e => { e.x += e.vx; e.y += e.vy; e.l--; g.fillStyle = `rgba(255,${150 + (e.l * 2) % 100},60,${Math.max(0, e.l / 44)})`; g.fillRect(e.x, e.y, 2.4, 2.4); }); for (let i = embers.length - 1; i >= 0; i--) if (embers[i].l <= 0) embers.splice(i, 1);
+      if (P && burn < 1) for (let j = 0; j < 5; j++) { const p = P[Math.random() * 180 | 0]; if (p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < HD) bits.push([p[0], p[1], rnd(-.5, .5), rnd(-1.6, -.5), rnd(.5, 1), rnd(.7, 1.7)]); }
+      for (let j = bits.length - 1; j >= 0; j--) { const b = bits[j]; b[0] += b[2]; b[1] += b[3]; b[4] -= .024; if (b[4] <= 0) { bits.splice(j, 1); continue; } g.fillStyle = `rgba(255,${120 + 110 * b[4] | 0},${50 * b[4] | 0},${b[4]})`; g.beginPath(); g.arc(b[0], b[1], b[5] * b[4], 0, 7); g.fill(); }
     }, () => { cv.remove(); lock.remove(); busy = false; found("mandarin"); }); }
+  const onNews = () => commsOpen && commsTab === "news", start = (x, y) => { if (busy) return; busy = true; haptic([20, 40, 20]); const t0 = Date.now(); Promise.race([mandGet(), new Promise(r => setTimeout(r, 8000, null))]).then(I => { if (!I || Date.now() - t0 > 400 && !onNews()) { busy = false; if (!I && onNews()) toast("No signal."); return; } hijack(x, y, I); }); };
   // anywhere on the News page; the tabs, the outlets' buttons and the ticker keep doing what they do
   document.addEventListener("pointerdown", ev => { if (ev.button > 0 || busy || !commsOpen || commsTab !== "news") return; const e = ev.target; if (!e.closest || !e.closest("#commsPanel") || e.closest("button, input, a, b.bugle")) return;
-    const pn = document.getElementById("commsPanel"), v = document.getElementById("commsView"), y0 = pn.scrollTop + v.scrollTop, x = ev.clientX, y = ev.clientY; cxHold(ev, 520, () => { if (!commsOpen || commsTab !== "news" || Math.abs(pn.scrollTop + v.scrollTop - y0) > 4) return; REDUCED ? found("mandarin") : hijack(x, y); }); }, true);
+    const pn = document.getElementById("commsPanel"), v = document.getElementById("commsView"), y0 = pn.scrollTop + v.scrollTop, x = ev.clientX, y = ev.clientY; cxHold(ev, 520, () => { if (!commsOpen || commsTab !== "news" || Math.abs(pn.scrollTop + v.scrollTop - y0) > 4) return; REDUCED ? found("mandarin") : start(x, y); }); }, true);
   document.addEventListener("contextmenu", ev => { if (busy) ev.preventDefault(); }, true);
 })();
 Object.assign(ATL_MORE, { "city:Flushing Meadows, Queens": map => atlCity === "ny" && atlExpo(map) });

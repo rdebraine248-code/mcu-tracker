@@ -31,7 +31,7 @@ h1{ pointer-events:auto; display:inline-block; -webkit-user-select:none; user-se
 #cGrip{ display:block; flex:none !important; width:100%; height:18px; margin:-8px 0 2px; padding:0 !important; border:0 !important; background:none !important; cursor:grab; touch-action:none; position:relative; }
 #cGrip::before{ content:""; position:absolute; left:50%; top:6px; width:40px; height:4px; margin-left:-20px; border-radius:2px; background:#3A5684; }
 #card{ touch-action:none; max-height:calc(100dvh - 24px); display:flex; flex-direction:column; transition:transform .35s cubic-bezier(.2,.8,.3,1), top .35s cubic-bezier(.2,.8,.3,1); }
-#card > div{ min-height:0; } #card.big{ top:max(60px, env(safe-area-inset-top, 0px)); } #card.big #vOne:not([hidden]){ flex:1; display:flex; flex-direction:column; min-height:0; }
+#card > div{ min-height:0; } #card.big{ top:calc(60px + var(--sat, 0px)); } #card.big #vOne:not([hidden]){ flex:1; display:flex; flex-direction:column; min-height:0; }
 #cMore{ display:none; } #card.big #cMore{ display:block; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:6px -14px 0; padding:0 14px 8px; touch-action:pan-y; }
 #card.big #sConn{ display:none; }
 /* full height, the card is one scroll (owner, 13 November 2026: "if the network popup isnt interactive it shouldnt be stagnant and
@@ -95,7 +95,7 @@ h1{ pointer-events:auto; display:inline-block; -webkit-user-select:none; user-se
 header #hSearch{ display:flex; align-items:center; gap:10px; width:100%; margin:12px 0 0; padding:11px 14px; border:1px solid #2A3140; border-radius:12px; background:#121826; color:#7C8AA5; font:15px/1.2 var(--body); text-align:left; cursor:text; pointer-events:auto; }
 header #hSearch svg{ flex:none; color:#8EA2C2; } header #hSearch:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
 .unis{ display:flex; gap:8px; overflow-x:auto; margin:12px -20px 2px; padding:0 20px 2px; scrollbar-width:none; pointer-events:auto; } .unis::-webkit-scrollbar{ display:none; }
-.unis{ transition:opacity .25s ease; } .unis.under{ opacity:0; pointer-events:none; }
+.unis, header #hSearch{ transition:opacity .25s ease; } .unis.under, header #hSearch.under{ opacity:0; pointer-events:none; }
 .unis button{ flex:0 0 auto; border:1px solid #2A3140; border-radius:999px; padding:8px 14px; background:#1A2030; color:#EEF1F6; font:500 14.5px var(--body); cursor:pointer; touch-action:manipulation; }
 .unis button[aria-selected="true"]{ background:#EEF1F6; color:#0B1019; border-color:#EEF1F6; }
 /* a universe with someone you haven't seen there yet wears the app's new dot, as Story's mode buttons do */
@@ -770,7 +770,7 @@ function moreHTML(p, L) {
 // settles full height, back near where it started it settles small again. Tap the grip to go all the way either way. Pulling the
 // list down from its top drags the card down too
 let cardBig = false, dragged = 0, cd = null;
-const TOPMIN = 60, cardTop = () => card.getBoundingClientRect().top;
+const satOf = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0, cardTop = () => card.getBoundingClientRect().top;
 const moreFill = () => { if (sel && card._more !== sel) { card._more = sel; $('cMore').innerHTML = moreHTML(sel, card._L || []); $('cMore').scrollTop = 0; card.scrollTop = 0; } };   // a new card starts at its top
 const setBig = (v, top) => { if (v) moreFill();
   if (v && !card.classList.contains('big') && top != null) { card.style.transition = 'none'; card.style.top = cardTop() + 'px'; card.classList.add('big'); $('cMore').scrollTop = 0; $('lBody').scrollTop = 0; card.scrollTop = 0; void card.offsetHeight; card.style.transition = ''; }   // slides up from where it stands, the way it slides down, its list at the top
@@ -779,12 +779,12 @@ const setBig = (v, top) => { if (v) moreFill();
 self.cardReady = true;   // home() runs while the page starts, before the card's code exists
 const settle = top => { card.style.transition = '';
   if (top > card._ct - 48) { if (!cardBig) return; card.style.top = card._ct + 'px'; const k = card._k = (card._k || 0) + 1; setTimeout(() => { if (card._k === k && !cd) setBig(false); }, 330); }
-  else setBig(true, top < TOPMIN + 48 ? TOPMIN : top); };
+  else setBig(true, top < (60 + satOf()) + 48 ? (60 + satOf()) : top); };
 // raised over the universes' tabs, the card hides them: the row runs to the screen's edge, so the last one stuck out from behind it (owner's picture, 29 December 2026)
-new MutationObserver(() => { const u = document.querySelector('.unis'); u.classList.toggle('under', card.classList.contains('big') && card.classList.contains('on') && !landOn() && (parseFloat(card.style.top) || TOPMIN) < u.getBoundingClientRect().bottom); }).observe(card, { attributes: true, attributeFilter: ['class', 'style'] });
+new MutationObserver(() => { const u = document.querySelector('.unis'); document.getElementById('hSearch').classList.toggle('under', card.classList.contains('big') && card.classList.contains('on') && !landOn() && (parseFloat(card.style.top) || 60) < document.getElementById('hSearch').getBoundingClientRect().bottom - 20); u.classList.toggle('under', card.classList.contains('big') && card.classList.contains('on') && !landOn() && (parseFloat(card.style.top) || (60 + satOf())) < u.getBoundingClientRect().bottom); }).observe(card, { attributes: true, attributeFilter: ['class', 'style'] });
 const dragStart = y => { moreFill(); card._k = (card._k || 0) + 1; if (!cardBig) card._ct = cardTop(); cd = { y, t: cardTop(), on: false }; };
 const dragMove = y => { if (!cd) return false; const dy = y - cd.y; if (!cd.on && Math.abs(dy) < 6) return false; if (!cd.on) { cd.on = true; card.style.transition = 'none'; }
-  const top = Math.max(TOPMIN, cd.t + dy);
+  const top = Math.max((60 + satOf()), cd.t + dy);
   if (top > card._ct) { if (cardBig) { cardBig = false; card.classList.remove('big'); card.style.top = ''; } card.style.transform = `translateY(${top - card._ct}px)`; cd.down = top - card._ct; return true; }   // below where it rests: on its way out
   cd.down = 0; card.style.transform = '';
   if (!card.classList.contains('big')) { card.classList.add('big'); $('cMore').scrollTop = 0; $('lBody').scrollTop = 0; card.scrollTop = 0; }   // every card's list starts at its top (owner)
@@ -792,7 +792,7 @@ const dragMove = y => { if (!cd) return false; const dy = y - cd.y; if (!cd.on &
 const dragEnd = () => { if (!cd) return; const on = cd.on, down = cd.down || 0; cd = null; if (!on) return; dragged = performance.now(); card.style.transition = '';
   if (down > 70) { card.style.transform = ''; home(); return; }   // pulled down far enough: it slides the rest of the way and closes (owner: "slide it all the way down to close it")
   if (down > 0) { card.style.transform = ''; return; } settle(cardTop()); };
-$('cGrip').onclick = () => { if (performance.now() - dragged < 400) return; if (cardBig) { card._ct = card._ct || cardTop(); settle(1e4); } else { card._ct = cardTop(); setBig(true, TOPMIN); } };
+$('cGrip').onclick = () => { if (performance.now() - dragged < 400) return; if (cardBig) { card._ct = card._ct || cardTop(); settle(1e4); } else { card._ct = cardTop(); setBig(true, (60 + satOf())); } };
 card.addEventListener('pointerdown', e => { if (e.target.closest('#cMore, .strip') || cardBig && e.target.closest('#lBody') || landOn()) return;   // sideways the card is a panel and never slides
   if (cardBig && e.pointerType === 'touch' && !e.target.closest('#cGrip')) return;   // full height, a finger scrolls the card; the touch handlers pull it down from its top
   dragStart(e.clientY); cd.pid = e.pointerId; });
@@ -820,7 +820,7 @@ function fillCard(p) {
 }
 function cardIn() { if (card.classList.contains('on')) return; const k = card._in = (card._in || 0) + 1; card.style.transition = 'none'; void card.offsetHeight; card.style.transition = '';
   requestAnimationFrame(() => requestAnimationFrame(() => { if (card._in === k && sel) card.classList.add('on'); })); }
-function showOne() { const was2 = card.classList.contains('two'); card.classList.remove('two'); link = null; MUT = null; if (was2 && !!card._oneBig !== cardBig) { card.style.transition = ''; setBig(!!card._oneBig, card._oneBig ? TOPMIN : null); }   /* back to their card as you left it, slid up or not */ stopSel = null; atStop = null; $('vOne').hidden = false; $('vTwo').hidden = true; $('vThree').hidden = true; }
+function showOne() { const was2 = card.classList.contains('two'); card.classList.remove('two'); link = null; MUT = null; if (was2 && !!card._oneBig !== cardBig) { card.style.transition = ''; setBig(!!card._oneBig, card._oneBig ? (60 + satOf()) : null); }   /* back to their card as you left it, slid up or not */ stopSel = null; atStop = null; $('vOne').hidden = false; $('vTwo').hidden = true; $('vThree').hidden = true; }
 // how two people are connected: what they are to each other, in a sentence, with the title it's shown in; the fights on file; every
 // title they're both in
 function showLink(b) {
