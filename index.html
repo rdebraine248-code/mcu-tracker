@@ -9543,6 +9543,7 @@ const gType = (s, t0, t, cps) => s.slice(0, Math.max(0, Math.floor((t - t0) / 10
 // what the terminal says it's loading: the datapad's own pages, as S.H.I.E.L.D. would call them, and every line comes up clear (owner, 28 December 2026: "Titles and tva access denied ... doesnt feel diagetic and a quick glimpse kf access denied is weird no?")
 const gateLog = () => [["SECURE BOOT · S.H.I.E.L.D. OS 8.2", "OK"], ["SATELLITE UPLINK", "OK"], ["MISSION ARCHIVE", "DECRYPTED"], ["WORLD ATLAS", "SYNCED"], ["COMMS CHANNEL", "SECURE"], ["AGENT FILE", state.codename ? String(state.codename).toUpperCase() : "NEW RECRUIT"]];
 function gateFrame(t) {
+  if (window.gateSkin && STORY.on() === "shield") return gateSkin(t);   // S.H.I.E.L.D.'s own first start: themes/screen/boot.js
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, [, ly] = GATE_LOGO(), tp = GATE.tap, bt = tp == null ? -1 : t - tp;
@@ -9619,6 +9620,7 @@ function showBoot() {
 }
 function bootFrame(t) {
   if (window.bootSkin) { if (t > 0 && window.skinOn) document.getElementById("gate").classList.add("own"); return bootSkin(t); }   // a theme's own opening
+  if (window.padBoot && STORY.on() === "shield") return padBoot(t);   // and its every start after that
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, cy = H / 2, clamp = clamp01, out = f => 1 - Math.pow(1 - clamp(f), 3);
