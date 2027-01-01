@@ -160,3 +160,8 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 - **Anything that opens over a page and waits calls `layerUp`, and `layerOff` when it closes.**
 - **Look at the tilt over the table sideways and on a tablet too** (`doors/tools/ph.sh`): the floor picture (`under`) has to be taken from above anything it would cut through (it left black holes in Reed's lab), and what no picture sees is filled from beside it (the `v.x` flag in `engine.js`), not with a second lamp.
 - A lamp you can see in a render is a white blob: light rooms with spots. A tile of a pattern has to end on a whole row, or its seam is a black line across the roof.
+
+## Loading and the tops of pages (owner, 1 January 2027)
+
+- Nothing loads as a level going up ("looks like water") or a line going down ("a sweep down not a loading"). A hologram loads as points of light, in patches, with texture, each part on its own.
+- The top of every page is on one grid: everything 20px in from both sides, the title's shelf and the first row under it at the same height on every page. Measure it with the phone's camera strip (`SAT=37`), at 412 and 360, and on a small phone held sideways (640x360).
