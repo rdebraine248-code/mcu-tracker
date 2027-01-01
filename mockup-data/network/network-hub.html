@@ -1141,7 +1141,7 @@ function drawMap(t, pos) { const k = mapK(); if (k <= 0 || !mcam || !MAP) return
   g.font = "600 11px 'IBM Plex Sans Condensed', sans-serif"; g.textAlign = 'left'; g.textBaseline = 'middle';
   if (ms * 40 >= 12) M.cols.forEach((c, ci) => { const x = MX(c.x); if (x < -10 || x > W + 120) return; g.globalAlpha = k * (onCols && !onCols.has(ci) ? .3 : .95);
     g.save(); g.translate(x + 2, 272); g.rotate(-.96); g.fillStyle = !c.seen ? '#56637E' : onCols && onCols.has(ci) ? '#E9C46A' : '#DDE5F0'; g.fillText(c.seen ? c.t : '[ Classified ]', 0, 0); g.restore(); });
-  g.font = "600 12px 'IBM Plex Sans Condensed', sans-serif"; g.textBaseline = 'bottom'; g.lineWidth = 3.5; g.strokeStyle = '#0B1019';
+  g.font = "600 12px 'IBM Plex Sans Condensed', sans-serif"; g.textBaseline = 'bottom'; g.lineWidth = 3.5; g.strokeStyle = HUES.bg;   // the page's own ground round the names, in every theme
   M.rows.forEach((r, ri) => { const y = MY(r.y) - 4; if (y < 292 || y > H - 30) return; g.globalAlpha = k * (typeof F === 'number' && F !== ri ? .4 : 1);
     const nm = r.named ? r.n : '[ CLASSIFIED ]'; g.fillStyle = r.named ? r.c : '#6A7894'; g.strokeText(nm, 12, y); g.fillText(nm, 12, y); });
   g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; }

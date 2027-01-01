@@ -25,3 +25,4 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `tick.js ROOT theme [id] [times slower]`: four ticks and unticks in an open box at a phone's speed: how far a row moves in one frame, how many rows are made again, how long the tap takes, the slowest frames.
 - `side.js ROOT theme` (`W=360`, `EV=` every how many records): which index page or record can be pushed sideways, and what sticks out.
 - `dkd.js ROOT OUT theme ...`: how many pixels of the dock change while a box opens, before its page reaches it. It should be 0.
+- `words.js ROOT theme ...`: where S.H.I.E.L.D.'s word for a secret is still read in another theme (pages, picker, messages, Network, aria), and whether a row of the Log wraps or prints over itself at 412 and 360.
