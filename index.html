@@ -2243,8 +2243,7 @@ function tlRow(e, i, show, stepOf) {
   const on = !!state.checks[tk(e.t)];
   const cross = show && ((e.joins || []).length || (last && after));
   const d = stepOf(i);
-  const crossTxt = !cross ? "" : (last ? `<span class="lane" style="--lc:${LANES.main.c}">Every timeline converges</span>`
-                                          : `<span class="lane" style="--lc:${LANES.main.c}">Crossover: ${e.joins.map(b => LANES[b].name).join(", ")}</span>`);
+  const crossTxt = !cross || last ? "" : `<span class="lane" style="--lc:${LANES.main.c}">Crossover: ${e.joins.map(b => LANES[b].name).join(", ")}</span>`;
   const laneTxt = isBranch ? `<span class="lane" style="--lc:${L.c}">${L.name}</span>` : "";
   const side = isBranch && LEFT[e.lane] ? "l" : "r";
   const hidden = isBranch && !show;
