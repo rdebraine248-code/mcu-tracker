@@ -28,7 +28,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(onTitle !== 'none', 'title press still shrinks the box (' + onTitle + ')');
   // a side lane of the Sacred Timeline (only the main lane redraws the whole list)
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message)); await p2.goto('http://t/'); await sleep(1500);
-  const tlr = await p2.evaluate(async () => { state.mode = 'timeline'; state.tlMode = 'story'; state.checks['tl::Loki S1'] = true; persist(); renderAll(); await new Promise(r => setTimeout(r, 800));
+  const tlr = await p2.evaluate(async () => { state.mode = 'timeline'; state.tlMode = 'story'; state.tlOpen = true; state.checks['tl::Loki S1'] = true; persist(); renderAll(); await new Promise(r => setTimeout(r, 800));
     const r = document.querySelector(`.tl-row[data-tl="X-Men '97"]`); if (!r) return 'no row';
     const before = !!r.querySelector('.epl'); r.scrollIntoView({ block: 'center' }); r.querySelector('.tl-text').click(); await new Promise(z => setTimeout(z, 400));
     const r2 = document.querySelector(`.tl-row[data-tl="X-Men '97"]`); return [before, r2.getAttribute('aria-pressed'), !!r2.querySelector('.epl')]; });
