@@ -17,6 +17,8 @@ All of them want `ROOT=<the live form>` (what goes to main: `split.py`'s output 
 - `tops.js ROOT OUTDIR theme [log]`: a picture of the top of every page a theme opens (env `IDS`, `BW`, `BH`, `CLIP`, `PART=0/2`).
 - `heights.js ROOT theme [ids]`: where each top's name, button, quote, bar and first row stand.
 - `sheets.js ROOT theme [id]`: what a phone has to make as a box opens and shuts (a sheet made as it starts to shut is blank for a moment), and whether the page behind jumps.
+- `every.js ROOT theme [from to]`: every character and chapter page, one after another: untick and retick a title, close it, and the titles must stay where they are until it's gone. When the owner names a fault on one page, this is how to check it on all of them.
+- `late.js` and `sheets.js` take `ALL=1` (everything watched) and `TICK=700` (untick and retick, that many ms before shutting).
 - `late.js ROOT theme [id]`: what's drawn while a box is already moving. Only the cut should be.
 - `tick.js ROOT theme [id] [times slower]`: four ticks and unticks in an open box at a phone's speed: how far a row moves in one frame, how many rows are made again, how long the tap takes, the slowest frames.
 - `side.js ROOT theme` (`W=360`, `EV=` every how many records): which index page or record can be pushed sideways, and what sticks out.

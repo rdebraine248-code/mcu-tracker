@@ -2831,7 +2831,7 @@ function openPanel(e, kind, fromEl) {
 }
 const bwOwn = e => !!e && e.bw != null && !REDUCED && !!bwP && bwShown();   // a region of Battleworld comes up off the map itself
 function closePanel() {
-  if (!openEntry) return; blStop(); rcClear(); listHold = null;
+  if (!openEntry) return; blStop(); rcT = rcLast = null; listHold = null;   // the stars under a title go with the page: closing their space first slid the rows up while the page was shutting
   if (charging) charging.release(); if (soulPending) { soulPending.stop(); soulPending = null; }
   if (gest) { const g = gest; gest = null; if (g.k === "loki") lokiSlip(g); else if (g.k === "doodle") { g.len = 0; doodleEnd(g); } else if (g.k === "tb" && !g.done) tbClear(g, 0); }
   const from = document.querySelector(`.tile[data-id="${CSS.escape(openEntry.id)}"]`) || openFrom;
@@ -5278,8 +5278,8 @@ function rfUnis() { return RF_UNI; }
 // each file names its world by Earth number (owner, October 2026: "so that we know Peter Parker is from Earth x y z, the other Peter
 // Parker is from Earth x y z"; Earth numbers "are very in theme with this datapad"). A mockup: only the test build fills EARTHS in
 const EARTHS = /*EARTHS*/{};
-let earthTw = false;   // a villain file shares its hero file's Earth (filled in on first use, once the files exist)
-const earthOfFile = o => { if (!Object.keys(EARTHS).length) return ""; if (!earthTw) { earthTw = true; ALLIES.forEach(a => { if (a.rf && a.id in EARTHS && !(a.rf in EARTHS)) EARTHS[a.rf] = EARTHS[a.id]; }); }
+let earthTw = false, earthN = -1;   // earthN: how many it holds, counted once (counted at every call it held a phone for a second as a report opened). A villain file shares its hero file's Earth (filled in on first use, once the files exist)
+const earthOfFile = o => { if (earthN < 0) earthN = Object.keys(EARTHS).length; if (!earthN) return ""; if (!earthTw) { earthTw = true; ALLIES.forEach(a => { if (a.rf && a.id in EARTHS && !(a.rf in EARTHS)) EARTHS[a.rf] = EARTHS[a.id]; }); }
   return o.id in EARTHS ? EARTHS[o.id] || "" : rfUniOf(o) === "mcu" ? "Earth-199999" : ""; };   // null: another world with no number
 // the universe goes in the file's name box, under who they are (owner, November 2026: a whole box "for such a small amount of info")
 const uniLine = o => { const n = rfUniName(RF_UNI.find(u => u[0] === rfUniOf(o))), e = n !== "[ Classified ]" && earthOfFile(o); return `<span class="id-uni">${n}${e ? ` · <span style="white-space:nowrap">${esc(e)}</span>` : ""}</span>`; };
@@ -8773,7 +8773,7 @@ function netLoad() { const f = document.getElementById("netFrame"); if (f.datase
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
 if (NET_SRC) { let at = 0, down = false; const E = ["pointerdown", "pointerup", "pointercancel", "scroll"], on = e => { at = Date.now(); if (e.type !== "scroll") down = e.type === "pointerdown"; }; E.forEach(k => addEventListener(k, on, { capture: true, passive: true }));
-  addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || window.padUp || !document.getElementById("gate").hidden || Date.now() - at < (down ? 9000 : 900)) setTimeout(go, 400); else { E.forEach(k => removeEventListener(k, on, { capture: true })); netLoad(); } }, 1000)); }   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn; and never with a finger down or just up, as it holds the page for a moment and a press would be lost in it */
+  addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || window.padUp || !document.getElementById("gate").hidden || Date.now() - at < (down ? 9000 : 900) || astir()) setTimeout(go, 400); else { E.forEach(k => removeEventListener(k, on, { capture: true })); netLoad(); } }, 1000)); }   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn; and never with a finger down or just up, as it holds the page for a moment and a press would be lost in it */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
@@ -9192,7 +9192,7 @@ async function snap() { const w = await snapNet(); if (!w) return; const P = w.n
 async function unsnap() { const w = await snapNet(); if (w) SNAP_MERGED = w.netPool().merged || {}; const n = Object.keys(state.snapP || {}).length; await snapPlay({}, true); state.snapRep = snapBack(n); snapNewsSync(); persist(); if (atlOpen) renderAtlas(); say("All life restored", null, undefined, undefined, true, undefined, undefined, true); }
 // the Network learns who's lost as soon as it loads
 document.getElementById("netFrame").addEventListener("load", () => { const w = document.getElementById("netFrame").contentWindow;
-  if (w && w.netSnapIds) w.netSnapIds(Object.keys(state.snapP || {})); if (w && w.netPool) setTimeout(() => { try { SNAP_MERGED = w.netPool().merged || {}; } catch (e) {} }, 0); });
+  if (w && w.netSnapIds) w.netSnapIds(Object.keys(state.snapP || {})); if (w && w.netMerged) SNAP_MERGED = w.netMerged(); });   // never netPool here: it has the whole room worked out at once, which held the page for a second on a phone
 
 // the Snap's report (owner, 7 November 2026: "some in-theme damage or Avengers report on the snap reporting how many were snapped, who,
 // where etc right like in the movie"; then "build the report, ticker, memorial etc ... let me get my hands on everything"). Worked out
