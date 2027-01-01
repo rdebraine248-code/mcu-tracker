@@ -5,13 +5,21 @@ A Marvel watch tracker, built as a single-file PWA (a "S.H.I.E.L.D. datapad"). *
 
 ## Starting a new chat
 
-1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/vigilant-maxwell-sfr865`, not on main** (it carries on from `claude/confident-keller-mmbnw8`)**:** main holds only the built app. Start your session's own branch from it:
-   `git fetch origin claude/vigilant-maxwell-sfr865 && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
+1. The repo is `rdebraine248-code/mcu-tracker`. **The source is on the branch `claude/funny-bohr-4vx32b`, not on main** (it carries on from `claude/vigilant-maxwell-sfr865`)**:** main holds only the built app. Start your session's own branch from it:
+   `git fetch origin claude/funny-bohr-4vx32b && git checkout -B <your session's branch> FETCH_HEAD`, push your own branch from then on, and put its name here. Every other branch on GitHub is older.
 2. If the owner uploads a copy of this file and it differs from the branch's, the branch's is newer. There is only this one handoff; don't make another.
 3. Read this top part. Before touching an area, read its notes in the Reference (search for its name). Read the memory notes too, if the session has them.
 4. Start with "What's next" below. Don't reopen anything listed under "Done and closed".
 
-## Where things stand (31 December 2026)
+## Where things stand (1 January 2027)
+
+- **WITH THE OWNER (1 January 2027), on the branch and not on main: S.H.I.E.L.D.'s History page is one page again.** "It's like a page on top of a page. Plus it's grainier. The text is not super legible ... Make the history and the timeline and the globe and the title and all of that part of the main page."
+  - *Why it was like that:* History was drawn first, as a whole screen of its own; then every page got that same frame (`screen/glass.js`) and History's own was never taken off.
+  - *What went:* its second emblem, edge, rails and lights, the strip along its top (year, kind of event, number, a count for each timeline), and the ruled glass that lay over the words. The year is still on the globe's plate.
+  - *What it uses now:* the page's own edge, emblem, rail and lights, with the title, bar and buttons in the same places and colours as Chapters, so changing tab moves nothing. Watched titles are brighter, years have no line through them, Story Order and Reveal are cut from the same glass. The words no longer flicker.
+  - *Checked:* 412 with the camera strip, 360, sideways, 1280; 0, 24 and 75 watched; after the split; the start-up; TVA and Mystic Arts unchanged; `history/built.js` (now also checks there is one edge and one emblem), ct89, ct91. **The full suite is still to run before a push.**
+- **WAITING ON A PICTURE FROM THE OWNER: the Mandarin egg as one still picture.** "update it to a still image of the mandarin ... grainy video tape hostage video style thing and then the cut to natural light trevor but the image never changes". Then, on the lines after the cut: "I don't like the lines, don't hurt the face, I'm an actor, because it doesn't work with what it looks like after the cut ... or just do like the, the director cut black stick thing." So after the cut nobody speaks: a clapperboard snaps shut, the picture holds, and it burns away.
+  - It's finished but for the picture, and kept as a patch: `mockup-data/mandarin/README.md`. The picture has to come from the owner; a still from the film isn't ours to publish. Not Canva, not a drawn or made-up man ("That's not him, though, and I didn't ask for you to use Canva"). The app still has the old egg until then.
 
 - **DRAFTS WITH THE OWNER (31 December 2026): two takes on a Scarlet Witch theme, not answered yet, and how S.H.I.E.L.D.'s History page came to be (answered; what it led to is the next entry).**
   - *Their words:* "drop the magic. And what I meant about the Westview one is that Atlas eggs used to and kind of somewhat still have a language about them, which is they live in the Atlas and they're holographic. And this one is cut to a scene ... Unless there's nothing else, drop those 2 eggs, I think, and then draft up 1 page in what would be a Scarlet Witch theme. I'm not saying Westview theme, I'm not saying like TV theme, right? But don't ignore those. I'm saying Scarlet Witch, magic, chaos magic, red magic, reality bending powers, Wanda Maximoff, Scarlet Witch." Then: "maie sure it isnt just chaps magic from when she was bad in murliverse if madness. This is supposed ti be the entire character. She also has a quick but nice looking fight scene flash back in doomsday"; "maie sure it isnt just RED or else it'll clash with hydra"; "Snowstorm? Why ? Is that wanda themed?" (dropped).
