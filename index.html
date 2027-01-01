@@ -1042,7 +1042,9 @@ body.booting #app, body.booting .dock{ visibility:hidden; }   /* nothing of the 
 .pg-q .pg-qx{ flex:none; width:26px; height:26px; border:0; border-radius:50%; background:#1C2638; color:#AFC0D6; font-size:15px; line-height:1; cursor:pointer; } .pg-q .pg-qx[hidden]{ display:none; }
 .pg-q mark, .atl-row mark, .rf-row mark{ background:rgba(95,168,255,.28); color:inherit; border-radius:2px; }
 .sr-empty{ margin:28px 0 0; color:#7D8BA6; text-align:center; font:12px/1.6 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; text-transform:uppercase; }
-.collpanel{ z-index:63; }
+.collpanel{ z-index:63; overflow-x:hidden; }   /* a list never slides sideways under a thumb */
+/* an index is opened from the Agent File, the Atlas or another file, so it's closed like a box is: Close, at the right of its name (owner, 1 January 2027: "It doesn't look like field reports [...] have a close button, so I don't know how to exit it") */
+#collPanel .maptop{ flex-wrap:nowrap; align-items:flex-start; } #collPanel .maptop h2{ flex:1 1 auto; min-width:0; } #collPanel .maptop #collBack{ position:relative; z-index:2; display:inline-flex; margin:2px 0 0; padding:7px 14px; font-size:15px; }
 .co{ max-width:760px; margin:0 auto; padding-top:12px; }
 .co-top small, .co-h{ display:block; font:11px/1.4 'Share Tech Mono','Courier New',monospace; letter-spacing:3px; text-transform:uppercase; color:#7FA6D8; }
 .co-top h3{ margin:2px 0 4px; font-family:'Anton','Impact',sans-serif; font-weight:400; font-size:34px; line-height:1.05; letter-spacing:1px; text-transform:uppercase; color:#EEF1F6; }
@@ -1374,7 +1376,7 @@ body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the f
 @keyframes rowin{ from{ opacity:0; transform:translateY(-8px); clip-path:inset(0 0 100% 0); } to{ opacity:1; transform:none; clip-path:inset(0 0 0 0); } }
 .lnext{ opacity:.75; }
 /* the dock's pages share one header: the page's name in the title's style, its tabs as pills under it, and nothing else. The dock is the way out, so
-   there's no Back (inside an Atlas city or universe, the map's own "‹ Earth" steps up a level). The Story log's title is the same */
+   there's no Back (the indexes, which open over another page, have a Close: owner, 1 January 2027; inside an Atlas city or universe, the map's own "‹ Earth" steps up a level). The Story log's title is the same */
 .dockpg .maptop{ position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:0 10px; padding:calc(6px + var(--st,0px)) 20px 12px; background:transparent; border-bottom:0; }
 .dockpg .maptop .back{ display:none; } #mapPanel.dockpg .maptop .back{ display:revert; }   /* Paths left the dock for the Log, so it has its way back again */
 .dockpg .maptop h2, .pgtitle{ position:relative; display:block; margin:0; font:400 28px/1.05 'Anton','Impact',sans-serif; letter-spacing:.5px; text-transform:uppercase; color:#EEF5FF; text-shadow:0 2px 0 rgba(0,0,0,.35); }
@@ -1624,9 +1626,9 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   .dossier.plog .pin{ max-width:860px; }
   .dossier.plog .pin h2.big{ font-size:clamp(24px, 3.2vw, 36px) !important; }
   .dossier.plog .lrows{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:28px; }
-  /* the indexes: what kind of file and how many, at the right of the title's own row */
+  /* the indexes: what kind of file and how many, at the right of the title's own row, before Close */
   .collpanel .maptop{ padding-bottom:4px; }
-  .collpanel .co-top{ position:relative; justify-content:flex-end; margin:-40px 0 15px auto; width:fit-content; gap:14px; } .collpanel .co-top small, .collpanel .co-top .co-sub{ letter-spacing:1.5px; white-space:nowrap; } .collpanel.repx .co-top small, .collpanel.repx .co-top .co-sub{ letter-spacing:.8px; }
+  .collpanel .co-top{ position:relative; justify-content:flex-end; margin:-40px 0 15px auto; padding-right:82px; box-sizing:border-box; width:fit-content; gap:14px; } .collpanel .co-top small, .collpanel .co-top .co-sub{ letter-spacing:1.5px; white-space:nowrap; } .collpanel.repx .co-top small, .collpanel.repx .co-top .co-sub{ letter-spacing:.8px; }
   .collpanel .co > .rf-tabs, .collpanel .co > .pg-q{ margin:4px 0 7px; }
   .collpanel .rf-grp .rf-seg button{ padding:4px 9px; } .collpanel [class$="-body"] > .rf-grp{ gap:6px; margin-right:9px; }
   .collpanel .rf-sec{ margin-top:0; } .collpanel .rf-sh{ padding:9px 2px 7px; }
@@ -1634,7 +1636,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   .cp-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px 9px; } .dc-list2{ display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:7px 9px; } .dc-row{ margin:0; padding:9px 12px; }
   .rf-sec:not(.shut) .rf-list{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:30px; }
   /* a file: the way back stands on the title's row */
-  .collpanel .co-crumb{ position:relative; z-index:2; display:flex; width:fit-content; margin:-47px 0 22px auto; }
+  .collpanel .co-crumb{ position:relative; z-index:2; display:flex; width:fit-content; margin:-47px 82px 22px auto; }
   .co-rec .co-tiles{ grid-template-columns:repeat(4, minmax(0, 1fr)); } .co-tiles .wide{ grid-column:auto; } .repx .co-tiles .wide{ grid-column:span 2; }
   /* the Agent ID, whole on one screen; the archives two to a row */
   .hf-head{ max-width:none; padding:12px 16px 14px; }
@@ -1686,7 +1688,7 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
   <div class="fileview" id="fileView"></div>
 </div>
 <div class="filepanel collpanel dockpg" id="collPanel" hidden role="dialog" aria-modal="true" aria-label="The Collection">
-  <div class="maptop"><button type="button" class="back" id="collBack"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back</button><h2 data-glow="The Collection">The Collection</h2></div>
+  <div class="maptop"><h2 data-glow="The Collection">The Collection</h2><button type="button" class="back pclose" id="collBack">Close</button></div>
   <div class="fileview" id="collView"></div>
 </div>
 <div class="filepanel atlpanel dockpg" id="atlasPanel" hidden role="dialog" aria-modal="true" aria-label="Atlas">
@@ -4890,8 +4892,11 @@ function openColl(mode, keep, step) {   // step: going back to an index (or jump
   cp.hidden = false; collOpen = true; bodyLock(); collTab(); ixLook(); cp.scrollTop = 0;   // once it's shown: a hidden panel ignores scrollTop and would keep the last index's place
   if (!step) try { history.pushState({ mcu: "coll", cm: collMode }, ""); } catch (e) {}   // stacked on the Atlas, so back returns to Knowhere
   if (!rpm) found(raft ? "raft" : cpm ? "compound" : "collector");
-  document.getElementById("collBack").focus({ preventScroll: true });
+  document.getElementById("collBack").focus({ preventScroll: true }); ixFit(); requestAnimationFrame(ixFit);
 }
+// an index's name on one line beside its Close, whatever the theme calls it and letters it in: a long one is set smaller
+function ixFit() { const h = document.querySelector("#collPanel .maptop h2"); if (!collOpen || !h) return; h.style.zoom = ""; h.style.whiteSpace = "nowrap"; const w = h.clientWidth, n = h.scrollWidth; if (w && n > w) h.style.zoom = Math.max(.6, Math.floor(w / n * 100) / 100); }
+window.addEventListener("resize", ixFit);
 function closeColl(fromHistory) {
   if (!fromHistory && (navAt("coll") || navAt("collrec"))) { history.go(navAt("collrec") && history.state.g ? -2 : -1); return; }   // a file with no list under it is one step
   document.getElementById("collPanel").hidden = true; collOpen = false; collRec = null; dcOnlyF = null; rfIntake = 0; rfQ = ""; cpIntake = 0; cpQ = ""; cpTeamF = ""; rfOppF = ""; rfTeamF = ""; cxIntake = 0; cxQ = ""; cxHoldF = ""; bodyFree(); ixLook();
