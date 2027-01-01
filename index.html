@@ -4707,20 +4707,22 @@ function renderAtlas() {
   const local = (x, y) => { const r = map.getBoundingClientRect(); return [x - r.left, y - r.top]; };
   const rebase = () => { base = { T: { ...atlT }, P: [...ptr.values()] }; };
   // hold a place for its egg: Midtown in New York, New Mexico, Sokovia, Titan, Celestial Island. In the Multiverse, an Earth you hold lifts off and can be dropped on another
-  let battleT = 0, battleHeld = false, grab = null;
+  let battleT = 0, battleHeld = false, grab = null, due = null;
+  // after ms of holding still; and if the page was busy just then (the Network loading, say) and the clock ran late, when the finger lifts, as long as it was down that long
+  const after = (ev, ms, go) => { const run = () => { due = null; go(); }; due = { at: ev.timeStamp, ms, run }; battleT = setTimeout(run, ms); };
   const ATL_HOLD = { "city:Midtown": () => atlCity === "ny" && atlBattle(map), "earth:nm": () => atlBifrost(map), "earth:sokovia": () => atlSokovia(map), "cosmos:titan": () => atlMoon(map), "earth:indianocean": () => atlSeenT("Eternals") && atlTiamut(map),
     "beyond:dark": () => atlSeenT("Doctor Strange") && atlDormammu(map), "beyond:duat": () => atlSeenT("Moon Knight") && atlDuat(map), "beyond:witches": () => atlSeenT("Agatha All Along") && atlWitches(map) };
-  map.addEventListener("pointerdown", ev => { battleHeld = false; clearTimeout(battleT); const pin = ev.target.closest(".atl-pin");
+  map.addEventListener("pointerdown", ev => { battleHeld = false; clearTimeout(battleT); due = null; const pin = ev.target.closest(".atl-pin");
     if (!pin) { if (atlView === "cosmos" && !ev.target.closest(".atl-zoom")) { const [x, y] = local(ev.clientX, ev.clientY);
-      battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }, 650); } return; }
+      after(ev, 650, () => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); atlJump(map, x, y); } }); } return; }
     const own = atlView + ":" + pin.dataset.p, r0 = map.getBoundingClientRect(), by = ATL_HOLD[own] || ATL_MORE[own] ? null : (map._pins || []).filter(q => !q.off && (ATL_MORE[atlView + ":" + q.id] || ATL_HOLD[atlView + ":" + q.id]) && Math.hypot(q.sx + r0.left - ev.clientX, q.sy + r0.top - ev.clientY) < 15)[0];   // where the dots crowd, a finger right on a place's dot counts for it, whichever button is on top
     const at = by ? atlView + ":" + by.id : own, fn = ATL_HOLD[at] || ATL_MORE[at];
-    if (fn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); fn(map, ev); } }, 650);
+    if (fn) after(ev, 650, () => { if (!moved && ptr.size === 1) { battleHeld = true; haptic(12); fn(map, ev); } });
     else if (atlView === "multi" && !atlFxOn) battleT = setTimeout(() => { if (!moved && ptr.size === 1) { const p = atlPinAt(map, pin.dataset.p); if (!p) return; battleHeld = true; haptic(20); grab = { p, x0: p.sx, y0: p.sy }; p.el.classList.add("grab"); } }, 550);
   }, true);
   map.addEventListener("pointermove", ev => { if (!grab) return; ev.stopImmediatePropagation(); const r = map.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; grab.x = x; grab.y = y; grab.p.el.style.transform = `translate(${x}px,${y}px)`; }, true);
   const drop = ev => { if (ev.type === "pointerleave" && ev.target !== map) return;   // a mouse leaving a dot is not a drop, only leaving the map is
-    clearTimeout(battleT); if (!grab) return; const G = grab; grab = null; G.p.el.classList.remove("grab");
+    clearTimeout(battleT); if (due && ev.type === "pointerup" && ev.timeStamp - due.at >= due.ms) due.run(); due = null; if (!grab) return; const G = grab; grab = null; G.p.el.classList.remove("grab");
     const off = q => Math.hypot(q.sx - G.x, q.sy - G.y), hit = G.x != null && (map._pins || []).filter(q => q !== G.p && !q.off && off(q) < 28).sort((a, b) => off(a) - off(b))[0];   // the world you dropped it on is the nearest one, not the first within reach
     if (!hit) { G.p.el.style.transform = `translate(${G.x0}px,${G.y0}px)`; return; }
     // the dragged Earth stays where you let it go, and the incursion pulls it in from there
@@ -5937,7 +5939,7 @@ function cxTrack(ev, move, up) {
 }
 function cxHold(ev, ms, fire) {
   const x = ev.clientX, y = ev.clientY; let t = setTimeout(() => { t = null; fire(); }, ms);
-  cxTrack(ev, e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) { clearTimeout(t); t = null; } }, () => { if (t) { clearTimeout(t); t = null; } });
+  cxTrack(ev, e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) { clearTimeout(t); t = null; } }, e => { if (!t) return; clearTimeout(t); t = null; if (e.type === "pointerup" && e.timeStamp - ev.timeStamp >= ms) fire(); });   // the page was busy and the clock ran late: what counts is how long the finger was down
 }
 const cxCenter = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
