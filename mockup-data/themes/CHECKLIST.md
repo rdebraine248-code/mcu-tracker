@@ -53,6 +53,7 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 
 ## From the notes on the second Mystic Arts clip
 - **What's new in a log comes in the theme's own way**, never the app's scan line going down (`window.dnewInk`; Mystic Arts: `quill.js`). Same for anything else that wipes downward.
+- **No scan line on a loop**, on any page (owner, 1 January 2027). `check/loops.js` finds them.
 - **A notification finishes its own exit**: whatever it opened into closes again before it leaves, also the quick ones, the tapped ones and the ones another takes over from. Check with a plain reply, news, news on news, a reply on news, and a tap.
 - **The first start**: the opening, the watch order screen (`.ordpick`), the empty Story page and the first message. All of it, dressed.
 - **Ruled lines made with a background** (`background-size: 1px 100%`) come out as whole colored blocks in the eggs that copy the page: draw them in `sheetSkin`.

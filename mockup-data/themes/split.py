@@ -33,7 +33,7 @@ way=''
 if DRAFT: B=r('mystic/skin/build.py'); a=B.index("(async () => { if (state.draft === 1)"); b=B.index("  { const k = THEMES.now(), T = %OBJS%[k];"); way=B[a:b]; c=B.index("if (state.draft === 2) {",b); d=B.index("THEMES.start(); })();",c); way+='  '+B[c:d]+'THEMES.launch(); })();'
 else: way='THEMES.launch();'
 # S.H.I.E.L.D. as its own film screens (owner, 1 January 2027: "The shield theme can be pushed"): the glass every page shares, History's screen, the Atlas's map, the other pages, the Network's (a page in a frame, so its parts are handed to it)
-GLASSCSS=['history/history.css','history/screen.css','screen/glass.css','screen/atlas.css','screen/pages.css']; GLASSJS=['history/globe.js','history/models.js','history/screen.js','screen/glass.js',None,'screen/atlas.js','screen/pages.js','screen/eggs.js','screen/boot.js']
+GLASSCSS=['history/history.css','history/screen.css','screen/glass.css','screen/atlas.css','screen/pages.css']; GLASSJS=['history/globe.js','history/screen.js','screen/glass.js',None,'screen/atlas.js','screen/pages.js','screen/eggs.js','screen/boot.js']
 tag=lambda x: '<script>'+x+'</script>\n'; net='GLASS.netcss = '+json.dumps(r('screen/net.css'))+'; GLASS.netjs = '+json.dumps(r('screen/net.js'))+';'
 add='<style>'+r('story.css')+''.join(r(f) for f in GLASSCSS)+r('switch.css')+'</style>\n'+tag('window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THDOORS = '+json.dumps(DOORS)+'; window.THMAND = '+json.dumps(MAND)+';')+''.join(tag(r(f)) for f in P.PAGEJS)+tag(r('story.js'))+''.join(tag(r(f) if f else net) for f in GLASSJS)+tag(r('switch.js'))+tag(way)
 k=s.rindex('</body>') if '</body>' in s else len(s); s=s[:k]+add+s[k:]
