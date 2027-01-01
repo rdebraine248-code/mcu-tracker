@@ -268,7 +268,7 @@ input, textarea, select, [contenteditable="true"]{ -webkit-user-select:text; use
 .row[aria-pressed="true"] .box svg{ opacity:1; transform:scale(1); }
 .row .t{ font-size:clamp(17px,2.4vw,20px); line-height:1.3; }
 .row .t.short{ font-style:italic; font-size:clamp(15px,2.1vw,17px); }   /* a short, a one-shot or a post-credits scene: set apart by italics only, in the box's own ink */
-.row[aria-pressed="true"] .t{ opacity:.55; text-decoration:line-through; text-decoration-thickness:1.5px; }
+.row[aria-pressed="true"] .t{ opacity:.55; text-decoration-thickness:1.5px; }
 .row:not([aria-pressed="true"]) .tag{ display:none; }
 .row[aria-pressed="true"] .tag{ background:#1E4D2B; color:#F3E7B3; border-color:#D4AF37; opacity:1; }
 .row[aria-pressed="true"] .tag.inc{ background:#2A1C10; color:#FFB347; border-color:#E8A33D; }   /* Doomsday's alert wears the Incursions' amber */
@@ -336,10 +336,11 @@ body.jumpprof .dock{ z-index:40 !important; }   /* a character log on top covers
 .tl-switch button[aria-pressed="true"]{ background:rgba(255,179,71,.16); color:#FFB347; }
 .tl-switch button:focus-visible{ outline:2px solid #FFB347; outline-offset:2px; }
 .tl h3{ margin:0; font-family:'Anton','Impact',sans-serif; font-weight:400; font-size:28px; letter-spacing:1px; text-transform:uppercase; color:#FFB347; text-shadow:0 0 14px rgba(255,160,50,.45); }
-.tl .legend{ display:flex; flex-wrap:wrap; gap:2px 6px; margin:10px -8px 14px; font-size:13px; color:#E7D8C2; }
+/* the key to the timelines is one line, whether the Sacred Timeline stands alone in it or all five share it, so nothing under it moves when the others come in (owner, 1 January 2027: "do something proper, so that it works before and after") */
+.tl .legend{ display:flex; flex-wrap:nowrap; justify-content:space-between; margin:10px -4px 14px; font-size:13px; color:#E7D8C2; } .tl .legend.solo{ justify-content:flex-start; }
 .tl.grow .legend .lg{ animation:sagaIn 1.2s ease both; }
 .tl .legend .lg{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
-.tl .legend .lg{ display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; background:transparent; color:inherit; font:inherit; font-size:13px; padding:5px 8px; border-radius:999px; cursor:pointer; touch-action:manipulation; transition:opacity .2s ease, border-color .2s ease; }
+.tl .legend .lg{ display:inline-flex; align-items:center; gap:4px; border:1px solid transparent; background:transparent; color:inherit; font:inherit; font-size:min(13px, calc((100vw - 147px) / 18)); white-space:nowrap; padding:6px 3px; border-radius:999px; cursor:pointer; touch-action:manipulation; transition:opacity .2s ease, border-color .2s ease; }
 .tl .legend .lg[aria-pressed="true"]{ border-color:#FFB347; background:rgba(255,179,71,.10); }
 .tl[data-focus] .legend .lg[aria-pressed="false"]{ opacity:.45; }
 .tl .legend .lg:focus-visible{ outline:2px solid #FFB347; outline-offset:2px; }
@@ -353,7 +354,7 @@ body.jumpprof .dock{ z-index:40 !important; }   /* a character log on top covers
 .tl[data-focus="fox"] li[data-lane="fox"] .tl-text, .tl[data-focus="fox"] li[data-lane="fox"] .tl-node, .tl[data-focus="fox"] li[data-joins~="fox"] .tl-text, .tl[data-focus="fox"] li[data-joins~="fox"] .tl-node,
 .tl[data-focus="spider"] li[data-lane="spider"] .tl-text, .tl[data-focus="spider"] li[data-lane="spider"] .tl-node, .tl[data-focus="spider"] li[data-joins~="spider"] .tl-text, .tl[data-focus="spider"] li[data-joins~="spider"] .tl-node,
 .tl[data-focus="pruned"] li[data-lane="pruned"] .tl-text, .tl[data-focus="pruned"] li[data-lane="pruned"] .tl-node, .tl[data-focus="pruned"] li[data-joins~="pruned"] .tl-text, .tl[data-focus="pruned"] li[data-joins~="pruned"] .tl-node, .tl[data-focus="incursions"] li[data-lane="incursions"] .tl-text, .tl[data-focus="incursions"] li[data-lane="incursions"] .tl-node, .tl[data-focus="incursions"] li[data-joins~="incursions"] .tl-text, .tl[data-focus="incursions"] li[data-joins~="incursions"] .tl-node{ opacity:1; }
-.tl .legend i{ width:18px; height:3px; border-radius:2px; display:inline-block; }
+.tl .legend i{ width:9px; height:3px; border-radius:2px; display:inline-block; flex:none; }
 /* pruned timelines (an easter egg, for this visit only) */
 .tl[data-pruned~="beyond"] li[data-lane="beyond"], .tl[data-pruned~="fox"] li[data-lane="fox"], .tl[data-pruned~="spider"] li[data-lane="spider"], .tl[data-pruned~="pruned"] li[data-lane="pruned"], .tl[data-pruned~="incursions"] li[data-lane="incursions"]{ display:none; }
 .tl[data-pruned~="beyond"] .tl-lanes [data-ln="beyond"], .tl[data-veil~="beyond"] .tl-lanes [data-ln="beyond"], .tl[data-pruned~="fox"] .tl-lanes [data-ln="fox"], .tl[data-veil~="fox"] .tl-lanes [data-ln="fox"], .tl[data-pruned~="spider"] .tl-lanes [data-ln="spider"], .tl[data-veil~="spider"] .tl-lanes [data-ln="spider"], .tl[data-pruned~="pruned"] .tl-lanes [data-ln="pruned"], .tl[data-veil~="pruned"] .tl-lanes [data-ln="pruned"], .tl[data-pruned~="incursions"] .tl-lanes [data-ln="incursions"], .tl[data-veil~="incursions"] .tl-lanes [data-ln="incursions"]{ opacity:0 !important; }
@@ -436,7 +437,10 @@ body[data-hex-era="3"] .hx-band{ opacity:1; }
 #embers i.smoke{ border-radius:50%; box-shadow:none !important; background:radial-gradient(circle, rgba(124,74,176,.95) 0, rgba(78,38,116,.8) 36%, rgba(42,20,64,.35) 58%, rgba(42,20,64,0) 72%) !important; }
 #embers i.smoke.lt{ background:radial-gradient(circle, rgba(214,196,245,.95) 0, rgba(150,110,210,.75) 38%, rgba(90,50,140,.3) 60%, rgba(90,50,140,0) 72%) !important; }
 .tyr{ display:inline-block; vertical-align:.2em; font-size:.72em; opacity:.6; letter-spacing:.5px; }   /* its own box, so a crossed-out title's line doesn't run along the bottom of the smaller year */
-.row[aria-pressed="true"] .tyr, .tl-row[aria-pressed="true"] .tyr{ text-decoration:line-through; text-decoration-thickness:1px; }
+/* watched, it's crossed out, the same in every theme: in a box the title and its year, on the timeline the title, when it happens and the timeline it's on (owner, 1 January 2027: "If a theme
+   crosses out a title and its subtitles ... it needs to be crossed out in every theme"). A theme may colour the line; it can't take it away */
+.row[aria-pressed="true"] :is(.t, .tyr), .tl-row[aria-pressed="true"] .tl-text :is(.tt, .tyr, .era, .lane:not(.incm)){ text-decoration-line:line-through !important; }
+.row[aria-pressed="true"] .tyr, .tl-row[aria-pressed="true"] .tyr{ text-decoration-thickness:1px; }
 .cm-red.dec{ width:auto; background:none; color:#E9C46A; font-family:'Share Tech Mono','Courier New',monospace; letter-spacing:.5px; }
 @keyframes fxscan{ from{ top:10%; } to{ top:90%; } } @keyframes fxspin{ to{ transform:rotate(360deg); } }
 .atl-pin.grab{ z-index:7; filter:drop-shadow(0 0 10px #FF6A5A); transition:none; }
@@ -770,8 +774,8 @@ button.rc{ cursor:pointer; touch-action:manipulation; } .rc.on{ border-color:#C9
 .tl-text.l{ grid-column:1; grid-row:1; text-align:right; align-items:flex-end; }
 .tl-text.r{ grid-column:3; grid-row:1; text-align:left; align-items:flex-start; }
 .tl-text .tt{ font-size:15.5px; line-height:1.25; }
-.tl-row[aria-pressed="true"] .tl-text .tt{ opacity:.55; text-decoration:line-through; }
-.tl-row[aria-pressed="true"] .tl-text .meta > span{ opacity:.75; text-decoration:line-through; text-decoration-thickness:1px; }
+.tl-row[aria-pressed="true"] .tl-text .tt{ opacity:.55; }
+.tl-row[aria-pressed="true"] .tl-text .meta > span{ opacity:.75; text-decoration-thickness:1px; }
 .tl-text .meta{ display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-family:'Share Tech Mono','Courier New',monospace; font-size:12px; color:#D9A75A; }
 .tl-text.l .meta{ justify-content:flex-end; }
 .tl-text .era{ color:var(--lc); }
@@ -2192,17 +2196,20 @@ const LANES = { main: { name: "Sacred Timeline", c: "#FFB347", p: 50 }, beyond: 
   fox: { name: "FoX-Men", c: "#3B7DDD", p: 30 }, spider: { name: "Spider-Verse", c: "#E53935", p: 66 }, pruned: { name: "Pruned Timelines", c: "#9C8FB0", p: 82 } };
 const BR = ["beyond", "fox", "spider", "pruned"];   // the Sacred Timeline is the MCU and its multiverse; the Incursions live in their own box and Atlas tab
 const LEFT = { beyond: 1, fox: 1 };
+const KEY_N = { main: "Sacred", beyond: "Beyond", fox: "FoX-Men", spider: "Spider-Verse", pruned: "Pruned" };   // the five on one line
 const REL_MODE = () => state.tlMode === "release";
 const TLX = () => REL_MODE() ? DATA.timelineRelease : DATA.timeline;
 const splitOf = () => TLX().findIndex(e => e.t === "Loki S1");
 const tk = t => (REL_MODE() ? "tr::" : "tl::") + t;
 const branched = () => !!state.checks[tk("Loki S1")];
-// the Sacred Timeline folds away just after your next title on it, and opens out with a button; the branch timelines are extras you can
-// watch whenever, so they carry on all the way down regardless. -1 when it's open (or there's nothing left to fold)
+// the timeline folds away just after your next title on the Sacred Timeline, every line with it, and opens out with a button (owner, 1 January 2027: "Hide should
+// hide, and reveal should reveal"). -1 when it's open (or there's nothing left to fold)
 // each order keeps its own Reveal / Hide
 const TL_OPEN = () => REL_MODE() ? "trOpen" : "tlOpen";
 const tlFoldAt = all => { if (state[TL_OPEN()] && !all) return -1; const X = TLX(), i = X.findIndex(e => e.lane === "main" && !state.checks[tk(e.t)]); return i >= 0 && X.slice(i + 1).some(e => e.lane === "main") ? i : -1; };
 // it folds just after the first title you haven't watched, whatever you've watched further on in another list (owner, 30 December 2026: "Hide and reveal goes to the latest watched and not the earliest unwatched like in the app")
+// the branches are on the page: the multiverse is open, and Loki S1, where they split, isn't folded away
+const brShown = () => { if (!branched()) return false; const F = tlFoldAt(); return F < 0 || F >= splitOf(); };
 let growNext = false;
 let tlFocus = null; // which timeline is in focus (from the key), if any
 // the focused timeline, when it is showing on a timeline page; the meter and Up next follow it
@@ -2210,12 +2217,12 @@ let prunedLanes = {};   // timelines pruned this visit (easter egg): lane -> the
 // Sacred Timeline and Release Order each keep their own focus and pruned timelines; the other order's wait here while you're on this one
 let tlBy = {};
 const tlOrd = () => REL_MODE() ? "release" : "universe";
-const focusLane = () => state.mode === "timeline" && tlFocus && !prunedLanes[tlFocus] && (tlFocus === "main" || branched()) ? tlFocus : null;
+const focusLane = () => state.mode === "timeline" && tlFocus && !prunedLanes[tlFocus] && (tlFocus === "main" || brShown()) ? tlFocus : null;
 // the titles the meter, Up next and the "Now in" line describe
 const meterList = () => { const f = focusLane(), all = branched() ? TLX().filter(e => !prunedLanes[e.lane]) : TLX().filter(e => e.lane === "main"); return f ? all.filter(e => e.lane === f) : all; };
 // where the branch timelines end: every one of them converges on this row, and only the Sacred Timeline runs on below it
 let TL_CONV = () => TLX().length - 1;
-function tlRow(e, i, show, stepOf, folded) {
+function tlRow(e, i, show, stepOf) {
   const C = TL_CONV(), SPLIT = splitOf(), L = LANES[e.lane], after = i > SPLIT && i <= C, at = i === SPLIT, last = i === C;
   const isBranch = e.lane !== "main";
   const M = LANES.main.p;
@@ -2237,18 +2244,17 @@ function tlRow(e, i, show, stepOf, folded) {
   const on = !!state.checks[tk(e.t)];
   const cross = show && ((e.joins || []).length || (last && after));
   const d = stepOf(i);
-  const crossTxt = !cross ? "" : (last ? `<span class="lane" style="--lc:${LANES.main.c}">Every timeline converges</span>`
-                                          : `<span class="lane" style="--lc:${LANES.main.c}">Crossover: ${e.joins.map(b => LANES[b].name).join(", ")}</span>`);
+  const crossTxt = !cross || last ? "" : `<span class="lane" style="--lc:${LANES.main.c}">Crossover: ${e.joins.map(b => LANES[b].name).join(", ")}</span>`;
   const laneTxt = isBranch ? `<span class="lane" style="--lc:${L.c}">${L.name}</span>` : "";
   const side = isBranch && LEFT[e.lane] ? "l" : "r";
   const hidden = isBranch && !show;
   if (hidden) return "";   // not built at all until the timeline branches (branching redraws the timeline anyway)
   return `<li class="${isBranch ? "br" : ""}${hidden ? " hidden" : ""}" data-lane="${e.lane}" data-joins="${show ? ((e.joins || []).concat(last && after ? BR : [])).join(" ") : ""}" style="--d:${d}ms"><button type="button" class="tl-row size-${e.size || "sm"}${at ? " split" : ""}${cross ? " cross" : ""}" aria-pressed="${on}" data-tl="${esc(e.t)}" style="--lc:${L.c}">
     <span class="tl-lanes" aria-hidden="true">
-      ${folded ? "" : `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${main}</svg>`}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">${main}</svg>
       ${br ? `<svg class="tl-br" viewBox="0 0 100 100" preserveAspectRatio="none" style="--d:${d}ms">${br}</svg>` : ""}
       <span class="tl-node ${e.size || "sm"}" style="left:${L.p}%">${CHECK("#120D09")}</span></span>
-    <span class="tl-text ${side}"><span class="tt">${tnh(e.t)}</span><span class="meta">${e.era ? `<span class="era">${esc(e.era)}</span>` : ""}${laneTxt}${crossTxt}${at && show ? `<span class="lane" style="--lc:#FFD08A">The timeline branches here</span>` : ""}${e.t === INC_MARK && on ? incMark() : ""}</span>${epChipT(e.t, on)}</span>
+    <span class="tl-text ${side}"><span class="tt">${tnh(e.t)}</span><span class="meta">${e.era ? `<span class="era">${esc(e.era)}</span>` : ""}${laneTxt}${crossTxt}${e.t === INC_MARK && on ? incMark() : ""}</span>${epChipT(e.t, on)}</span>
   </button></li>`;
 }
 // owner, 22 December 2026: on the Sacred Timeline every line crosses into Avengers: Doomsday, then the one line runs on into Secret Wars
@@ -2270,28 +2276,28 @@ function tlSetFocus(lane) {
   renderMeter();
 }
 function renderTimeline(v) {
-  const show = branched(), grow = growNext && show && !REDUCED;
+  const show = brShown(), grow = growNext && show && !REDUCED;
   if (grow) setTimeout(() => { const s = document.querySelector(".tl.grow"); if (s) s.classList.remove("grow"); }, TLX().length * 28 + 900);
   growNext = false;
   // stagger: each row after the split starts a little after the one above it, so the lines appear to grow downward
   let step = 0; const delays = {};
   const SPLIT = splitOf(); TLX().forEach((e, i) => { if (i >= SPLIT) delays[i] = (step++) * 28; });
   const stepOf = i => delays[i] || 0;
-  const legendKeys = ["main", "beyond", "fox", "spider", "pruned"];
+  // the Sacred Timeline's key is always there (held, it marks the line watched); the others share its line while theirs are on the page, and all five go by short names to fit
+  const legendKeys = show ? ["main", "beyond", "fox", "spider", "pruned"] : ["main"];
   const rel = REL_MODE();
   if (tlFocus && tlFocus !== "main" && !show) tlFocus = null;
-  if (!show) prunedLanes = {};
+  if (!branched()) prunedLanes = {};   // folded away, a pruned one stays pruned
   const cut = Object.keys(prunedLanes);
   v.innerHTML = `<section class="tl${grow ? " grow" : ""}"${tlFocus ? ` data-focus="${tlFocus}"` : ""}${cut.length ? ` data-pruned="${cut.join(" ")}"` : ""}><div class="tl-head">
       <div class="tl-switch" role="group" aria-label="Timeline order"><button type="button" data-tlmode="universe" aria-pressed="${!rel}">Sacred Timeline</button><button type="button" data-tlmode="release" aria-pressed="${rel}">Release Order</button></div></div>
-    ${!show ? "" : `<div class="legend" role="group" aria-label="Focus on one timeline">${legendKeys.map(k => `<button type="button" class="lg${prunedLanes[k] ? " cut" : ""}" data-focus-lane="${k}" aria-pressed="${tlFocus === k}"><i style="background:${LANES[k].c}"></i>${LANES[k].name}</button>`).join("")}</div>`}
+    <div class="legend${show ? "" : " solo"}" role="group" aria-label="Focus on one timeline">${legendKeys.map(k => `<button type="button" class="lg${prunedLanes[k] ? " cut" : ""}" data-focus-lane="${k}" aria-pressed="${tlFocus === k}" aria-label="${LANES[k].name}"><i style="background:${LANES[k].c}"></i>${show ? KEY_N[k] : LANES[k].name}</button>`).join("")}</div>
     <ol class="tl-list">${(() => { const F = tlFoldAt(true), open = !!state[TL_OPEN()], SPLIT = splitOf();
-      // one button, just after your next title on the Sacred Timeline: Reveal carries the line on down, Hide folds it away again there;
-      // the branch lines run on through it either way
-      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="100" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
+      // one button, just after your next title on the Sacred Timeline: Reveal carries the lines on down, Hide folds them away again there
+      const lanes = show && F >= SPLIT && F < TL_CONV() ? BR.map(b => `<line data-ln="${b}" x1="${LANES[b].p}" y1="0" x2="${LANES[b].p}" y2="${open ? 100 : 34}" stroke="${LANES[b].c}" stroke-width="2.2" vector-effect="non-scaling-stroke" opacity="0.8"/>`).join("") : "";
       const foldLi = `<li class="tl-fold"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line data-ln="main" x1="50" y1="0" x2="50" y2="${open ? 100 : 34}" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/>${lanes}</svg></span>
         <button type="button" class="tl-foldbtn" data-tlfold="${open ? "close" : "open"}">${open ? "Hide" : "Reveal"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button></li>`;
-      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : e.lane === "main" ? "" : tlRow(e, i, show, stepOf, true)).join(""); })()}
+      return TLX().map((e, i) => F < 0 || open || i <= F ? tlRow(e, i, show, stepOf) + (i === F ? foldLi : "") : "").join(""); })()}
       ${tlFoldAt() >= 0 ? "" : `<li class="tl-next" aria-label="What's next?"><span class="tl-lanes" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="0" x2="50" y2="14" stroke="${LANES.main.c}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
         <i style="top:34%;opacity:.85"></i><i style="top:56%;opacity:.55"></i><i style="top:78%;opacity:.28"></i></span></li>`}
@@ -2465,15 +2471,14 @@ function tlSlide(run, stay) {   // stay: see tlStay; with it, what slides is mea
   });
   return grew;
 }
-// Reveal draws the Sacred Timeline on down from the button, as if it's being traced in: the tip of the line travels down at a steady speed,
+// Reveal draws the timeline on down from the button, branches and all, as if it's being traced in: the tip of the line travels down at a steady speed,
 // filling each row's line as it passes and bringing its title in. Hide runs the tip back up into the button, then the list closes.
 // It keeps playing while you scroll: anything you scroll past is simply done, and the tip carries on from the edge of the screen
 let tlDrawing = false;   // "hide" while it runs back up; while it draws on down, a handle to finish it at once
 function tlDraw(open, then) {
   const fold = document.querySelector("#view .tl-list > .tl-fold");
   if (REDUCED || !fold) { if (then) then(); return; }
-  // on a branch's row only the Sacred Timeline's own line comes and goes; the branch itself stays put
-  const parts = l => { const main = l.dataset.lane === "main"; return { line: main ? l.querySelector(".tl-lanes") : l.querySelector(".tl-lanes > svg:not(.tl-br)"), rest: main ? [l.querySelector(".tl-node"), l.querySelector(".tl-text")].filter(Boolean) : [] }; };
+  const parts = l => ({ line: l.querySelector(".tl-lanes"), rest: [l.querySelector(".tl-node"), l.querySelector(".tl-text")].filter(Boolean) });
   const R = []; for (let l = fold.nextElementSibling; l; l = l.nextElementSibling) if (l.querySelector(".tl-row")) { const b = l.getBoundingClientRect(); R.push({ ...parts(l), top: b.top + scrollY, h: b.height, f: -1, on: true }); }
   const fl = fold.querySelector(".tl-lanes svg"), fb = fold.getBoundingClientRect(), fTop = fb.top + scrollY, STUB = .34, start = fTop + fb.height * STUB;
   const end = R.length ? R[R.length - 1].top + R[R.length - 1].h : fTop + fb.height;
@@ -2568,10 +2573,15 @@ function paintUpNext() {
   const lab = u.kind === "chapter" || u.kind === "char" ? `Jump to<span class="uc"> · ${esc(u.label)}</span>` : "Jump to";
   b.innerHTML = `<span class="ul">${lab}</span><span class="ut">${esc(u.kind === "unlock" ? u.e.label : tnY(u.t))}</span>`;
 }
+// a title's row on the timeline; still folded away behind Reveal, the line's let down first
+function tlRowOut(t) {
+  const q = () => document.querySelector(`#view .tl-row[data-tl="${CSS.escape(t)}"]`); if (q() || state[TL_OPEN()] || !TLX().some(e => e.t === t && (e.lane === "main" || branched()))) return q();
+  state[TL_OPEN()] = true; persist(); renderMeter(); renderView(); return q();
+}
 function goUpNext() {
   const u = upNext(); if (!u) return;
   if (u.kind === "tl") {
-    const r = document.querySelector(`.tl-row[data-tl="${CSS.escape(u.t)}"]`); if (!r) return;
+    const r = tlRowOut(u.t); if (!r) return;
     scrollToRow(r); r.classList.remove("nexus"); void r.offsetWidth; r.classList.add("nexus"); return;
   }
   const tile = document.querySelector(`.tile[data-id="${CSS.escape(u.e.id)}"]`); if (!tile) return;
@@ -2979,8 +2989,10 @@ document.getElementById("view").addEventListener("click", ev => {
     if (tlDrawing === "hide") return;
     if (tlDrawing) tlDrawing.stop();   // Hide while it's still drawing: it finishes, then runs back up
     haptic(10); const open = fb.dataset.tlfold === "open"; if (open) state[TL_OPEN()] = true; else delete state[TL_OPEN()]; persist();
-    const draw = () => { const y = window.scrollY; renderView(); window.scrollTo(0, y); };   // wherever you are by then, if you scrolled meanwhile
-    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw));
+    // wherever you are by then, if you scrolled meanwhile; and the button stays where it was on the screen
+    const at = () => { const b = document.querySelector("#view .tl-fold"); return b ? b.getBoundingClientRect().top : 0; };
+    const draw = () => { const y = window.scrollY, t = at(); renderMeter(); renderView(); window.scrollTo(0, y); const d = at() - t; if (Math.abs(d) >= .5) window.scrollBy({ top: d, behavior: "instant" }); };
+    if (open) { draw(); tlDraw(true); } else tlDraw(false, () => tlSlide(draw, () => {}));   // measured on the screen
     return;
   }
   const sw = ev.target.closest("[data-tlmode]");
@@ -3002,7 +3014,7 @@ document.getElementById("view").addEventListener("click", ev => {
     const lanes = ev.target.closest(".tl-lanes");
     if (lanes) { // touching the line itself: focus the timeline nearest to the touch
       const rc = lanes.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * 100;
-      const keys = branched() ? ["beyond", "fox", "main", "spider", "pruned"] : ["main"];
+      const keys = brShown() ? ["beyond", "fox", "main", "spider", "pruned"] : ["main"];
       let best = null, bd = 1e9; keys.forEach(k => { const dd = Math.abs(LANES[k].p - px); if (dd < bd) { bd = dd; best = k; } });
       if (best && bd < 11) { tlSetFocus(best); haptic(HAPTIC.tap); }
     }
@@ -6613,7 +6625,7 @@ document.getElementById("view").addEventListener("pointerdown", ev => {
   }
   const lanes = ev.target.closest(".tl-lanes"); if (!lanes || ev.target.closest(".tl-node")) return;
   const rc = lanes.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * 100;
-  const keys = branched() ? ["beyond", "fox", "main", "spider", "pruned"].filter(k => !prunedLanes[k]) : ["main"];
+  const keys = brShown() ? ["beyond", "fox", "main", "spider", "pruned"].filter(k => !prunedLanes[k]) : ["main"];
   let best = null, bd = 1e9; keys.forEach(k => { const dd = Math.abs(LANES[k].p - px); if (dd < bd) { bd = dd; best = k; } });
   if (!best || bd >= 11) return;
   laneStart = [ev.clientX, ev.clientY];
@@ -8315,7 +8327,7 @@ function tlRowAt(t) {
   haptic(10); closeAllOver();
   if (state.mode !== "timeline") document.getElementById("btnTimeline").click();
   dockSync();
-  setTimeout(() => { const r = document.querySelector(`#view .tl-row[data-tl="${CSS.escape(t)}"]`); if (!r) return;
+  setTimeout(() => { const r = tlRowOut(t); if (!r) return;
     scrollToRow(r); r.classList.remove("nexus"); void r.offsetWidth; r.classList.add("nexus"); }, 350);   // the same as "Jump to" on a timeline
 }
 // open the Agent File on the file a pop-up announced: its page, scrolled to it, with a glow so you can find it
@@ -17324,7 +17336,7 @@ body.glass .dossier .sl-pg .act{ flex:1; display:flex; align-items:center; gap:1
 body.glass[data-mode="timeline"] .mast h1{ color:#EEF5FF; text-shadow:0 2px 0 rgba(0,0,0,.35); } body.glass[data-mode="timeline"] .mast h1::before{ content:none; } html body.glass[data-mode="timeline"] .mast h1::after{ background:#1C2536 !important; box-shadow:none !important; } html body.glass[data-mode="timeline"] .meter .bar span{ background:linear-gradient(90deg,#3E8FD6,#8FE0FF) !important; }
 @media not all and (orientation:landscape) and (max-height:540px){ body.glass[data-mode="timeline"] .meter .num{ min-height:25px; } }
 body.glass .tl-switch button{ font:500 15px/18px 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; letter-spacing:0; text-transform:none; } body.glass .tl-list{ margin-top:22px; } body.glass .tl .legend + .tl-list{ margin-top:12px; }
-body.glass .tl-text .tt{ color:#EEF1F6; } body.glass .tl-row[aria-pressed="true"] .tl-text .tt{ opacity:1; color:#A3B1C6; text-decoration-color:rgba(163,177,198,.6); text-decoration-thickness:1px; } body.glass .tl-row[aria-pressed="true"] .tl-text .meta > span{ opacity:.9; text-decoration:none; } body.glass .tl-row[aria-pressed="true"] .tyr{ text-decoration:none; }
+body.glass .tl-text .tt{ color:#EEF1F6; } body.glass .tl-row[aria-pressed="true"] .tl-text .tt{ opacity:1; color:#A3B1C6; text-decoration-color:rgba(163,177,198,.6); text-decoration-thickness:1px; } body.glass .tl-row[aria-pressed="true"] .tl-text .meta > span{ opacity:.9; }
 body.glass .tl-foldbtn{ padding:11px 20px; border:0 solid transparent; border-color:transparent !important; border-radius:0; background:#0E1826 !important; background-clip:padding-box; box-shadow:none !important; clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px)); border-image:var(--cut) 11 fill / 11px stretch; }
 /* everything under the top stands on the same two edges as the top does: 20 in from each side */
 body.glass .dview{ padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px)); } body.glass :is(#filePanel, #commsPanel, #collPanel) .fileview{ padding-left:20px; padding-right:20px; } body.glass .cm-chips{ margin-left:-20px; margin-right:-20px; padding-left:20px; padding-right:20px; }
@@ -17415,7 +17427,7 @@ html.mystic #thPick .thl .thd{ border:1.5px solid #4A2C16; border-radius:3px; ba
 #thBtn.nw::after{ position:absolute; top:-1px; right:-1px; } #thPick .thn.nw::after{ display:inline-block; margin-left:9px; vertical-align:.45em; }
 html.mystic 
 </style>
-<script>window.THPACK = {"kit": "kit.78edfa034961.js", "hydra": "t-hydra.2f1e66538b2f.js", "mystic": "t-mystic.c6cc044ea2cf.js", "wakanda": "t-wakanda.7041575c7d30.js", "tva": "t-tva.076ed0180882.js", "ff": "t-ff.2383d8fafa1f.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.a3d542f5d884.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
+<script>window.THPACK = {"kit": "kit.78edfa034961.js", "hydra": "t-hydra.2f1e66538b2f.js", "mystic": "t-mystic.cb2594c5a11d.js", "wakanda": "t-wakanda.7f041cc6826c.js", "tva": "t-tva.0161474dda70.js", "ff": "t-ff.d787845eaa65.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.a3d542f5d884.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
 <script>// What the eggs paint of a page. The app's own painter (pageSheet) knows colours and gradients; this theme is made of pictures: vellum, leather, cartouches set round a box as a border, and boxes that wear
 // their leather on ::before. Without this they came out as black or flat boxes in every egg that burns, folds or breaks the page. The two ways in are pageSheet's sheetSkin and cssBg.
 // Shared by every theme (30 December 2026). A theme adds itself once, SKINFX.add({ on, ... }), with what its eggs need: see themes/eggs.js for the list
