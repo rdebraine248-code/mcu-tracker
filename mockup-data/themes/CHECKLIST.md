@@ -163,5 +163,5 @@ The owner, 29 December 2026: "Remember all these bugs and notes when we build th
 
 ## Loading and the tops of pages (owner, 1 January 2027)
 
-- Nothing loads as a level going up ("looks like water") or a line going down ("a sweep down not a loading"). A hologram loads as points of light, in patches, with texture, each part on its own.
+- Nothing loads as a level going up ("looks like water") or a line going down ("a sweep down not a loading"). It loads in pixels ("make it pixels"): square, in patches, each part on its own, then each pixel turns into its piece of the picture.
 - The top of every page is on one grid: everything 20px in from both sides, the title's shelf and the first row under it at the same height on every page. Measure it with the phone's camera strip (`SAT=37`), at 412 and 360, and on a small phone held sideways (640x360).

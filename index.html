@@ -8693,7 +8693,7 @@ function netSync() { const w = document.getElementById("netFrame").contentWindow
 function netLoad() { const f = document.getElementById("netFrame"); if (f.dataset.on) return; f.dataset.on = 1;
   f.addEventListener("load", () => { netSync(); const w = f.contentWindow; if (w && w.netShow) w.netShow(netOpen); netPrevFill(); }, { once: true });
   if (NET_SRC.startsWith("url:")) f.src = NET_SRC.slice(4); else f.srcdoc = NET_SRC; }
-if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || !document.getElementById("gate").hidden) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
+if (NET_SRC) addEventListener("load", () => setTimeout(function go() { if (!state.entered || homeLock || window.padUp || !document.getElementById("gate").hidden) setTimeout(go, 700); else netLoad(); }, 1000));   /* while the boot screen still plays; on a first start, once the page has drawn itself in, so nothing heavy lands on the emblem being drawn */
 function openNet() { if (!NET_SRC) return; const f = document.getElementById("netFrame"); netLoad();
   document.getElementById("netPanel").hidden = false; netOpen = true; document.body.classList.add("netopen"); bodyLock(); pushNav("net");
   const w = f.contentWindow; if (w && w.netSeen) { netSync(); w.netShow(true); } }
@@ -9597,7 +9597,7 @@ function gateFrame(t) {
 function gateTap() {
   if (GATE.boot) { bootClose(); return; }
   if (REDUCED) { gateOpen(); return; }
-  if (GATE.t < 2500) { GATE.t = 2500; return; }
+  const ask = window.gateSkin && STORY.on() === "shield" ? gateSkin.ask : 2500; if (GATE.t < ask) { GATE.t = ask; return; }   // (a press before it asks only skips to the question)
   if (GATE.tap != null) return; GATE.tap = GATE.t;   // (the press itself already buzzes, like every button)
 }
 document.getElementById("gate").addEventListener("click", gateTap);
