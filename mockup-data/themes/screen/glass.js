@@ -24,7 +24,10 @@ const GLASS = (() => { const ON = () => STORY.on() === "shield", root = document
   const PAGES = [["#atlasPanel .maptop", 2], ["#commsPanel .maptop", 4], ["#filePanel .maptop", 5, 52], ["#collPanel .maptop", 5, 0, 330], ["#logHead", 1], ["#netPanel", 3]];
   function heads() { PAGES.forEach(([q, i, end, sw]) => { const m = $(q); if (!m) return; const sd = side(), w = sd ? Math.round(sd.left) : innerWidth; let g = m.querySelector(":scope > .gh"); if (!g) { g = el("", "", "gh"); m.prepend(g); } if (g._w !== w) { g._w = w; g.innerHTML = HEAD(w, i, sw && low() ? w - sw : end); } }); net(); }
   // the Network is a page of its own in a frame: the same glass goes into it
-  function net() { const f = document.getElementById("netFrame"), w = f && f.contentWindow; let d; try { d = w && w.document; } catch (e) { return; } if (!d || !d.body || !d.querySelector("header")) return; let s = d.getElementById("scNet"); if (!s) { s = d.createElement("style"); s.id = "scNet"; s.textContent = GLASS.netcss || ""; d.head.append(s); const j = d.createElement("script"); j.textContent = GLASS.netjs || ""; d.head.append(j); } }
+  function net() { const f = document.getElementById("netFrame"), w = f && f.contentWindow; let d; try { d = w && w.document; } catch (e) { return; } if (!d || !d.body || !d.querySelector("header")) return; let s = d.getElementById("scNet"); if (!s) { s = d.createElement("style"); s.id = "scNet"; s.textContent = GLASS.netcss || ""; d.head.append(s); }
+    // the page's own script has to have run first
+    if (d.readyState === "loading") { if (!s.wait) { s.wait = 1; d.addEventListener("DOMContentLoaded", () => ON() && net(), { once: true }); } return; }
+    if (!s.ran) { s.ran = 1; const j = d.createElement("script"); j.textContent = GLASS.netjs || ""; d.head.append(j); } }
   { const f = document.getElementById("netFrame"); if (f) f.addEventListener("load", () => setTimeout(() => ON() && net(), 0)); }
 
   /* the right rail: what's on the page, a tick each, and where you are */
