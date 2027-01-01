@@ -4,3 +4,5 @@ H = os.path.dirname(os.path.abspath(__file__)); pics = lambda d: json.dumps({f[:
 THEMES = [t for t in ('shield', 'hydra', 'mystic', 'wakanda', 'tva', 'ff') if os.path.exists(f'{H}/{t}/show.js')]
 def core(): return r('draw.js') + r('engine.js')
 def show(t): return f'window.DOORART_{t} = ' + pics(f'{H}/{t}/art') + ';\n' + r(t + '/show.js')
+# the Mandarin's broadcast (../mandarin): its pictures and what plays them, sent for when Comms opens
+def mand(): return 'window.MANDART = ' + pics(f'{H}/../mandarin/art') + ';\n' + r('../mandarin/show.js')

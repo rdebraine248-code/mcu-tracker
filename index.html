@@ -8851,7 +8851,7 @@ function renderComms() {
   const nc = cv.querySelector(".cm-chips"); if (nc && cx) nc.scrollLeft = cx;   // the chip row stays where you'd scrolled it
 }
 let commsTab = "news";
-function openComms(tab) { commsTab = tab === "msg" ? "msg" : "news"; cmFresh = new Set();   // the ticker plays on over Comms (owner, November 2026); each story joins the list as it finishes { const cv = document.getElementById("commsView"); delete cv.dataset.tab; cv.replaceChildren(); }   // News is the landing; only tapping an incoming message opens Messages
+function openComms(tab) { setTimeout(mandGet, 1200); commsTab = tab === "msg" ? "msg" : "news"; cmFresh = new Set();   // the ticker plays on over Comms (owner, November 2026); each story joins the list as it finishes { const cv = document.getElementById("commsView"); delete cv.dataset.tab; cv.replaceChildren(); }   // News is the landing; only tapping an incoming message opens Messages
   if (newsRun) newsMark(newsRun.batch);   // what's on the ticker is in the list straight away; the ticker carries on
   renderComms(); const v = document.getElementById("commsView"); v.scrollTop = 0; document.getElementById("commsPanel").scrollTop = 0; document.getElementById("commsPanel").hidden = false; commsOpen = true; bodyLock(); pushNav("comms"); document.getElementById("commsBack").focus({ preventScroll: true }); }
 function closeComms(fromHistory) {
@@ -16630,101 +16630,15 @@ function atlExpo(map) {
   }, done);
 }
 /* ---------- I'm the Mandarin (Iron Man 3), in Comms: hold the News page, anywhere on it, and he takes the channel, as he took every channel in the
-   country: static, then the throne under the Ten Rings' burning sign and his own words to the President ("You know who I am. You don't know where
-   I am. And you'll never see me coming."); a clapperboard snaps in (it was staged, an actor on a set), the actor in the chair throws his hands up
-   ("Don't hurt the face! I'm an actor!", when Tony finds him), and the broadcast burns away from your finger outward, back to the news. (It was in Killian's Raft file, then on the one headline about him; owner, 24 December 2026: "The trigger is too
-   hidden".) ---------- */
+   country: static, the Ten Rings on the color bars, then the man himself, close, with his own words to the President; a slate claps, and it cuts to
+   behind the scenes, where he's an actor in a chair. The film burns away from your finger and the news is where it was. What plays is a file of its
+   own (mockup-data/mandarin), sent for once Comms has been opened. (It was in Killian's Raft file, then on the one headline about him; owner,
+   24 December 2026: "The trigger is too hidden".) ---------- */
+let mandP = null; const mandGet = () => mandP = mandP || new Promise((ok, no) => { if (!window.THDOORS || !THDOORS.mand) return no(); const s = document.createElement("script"); s.src = THDOORS.mand; s.onload = () => ok(window.MANDFILM); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); }).catch(() => mandP = null);
 (() => {
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, cl = x => Math.max(0, Math.min(1, x)), out = t => 1 - Math.pow(1 - t, 3);
-  // the Mandarin's sign: ten rings round a burning centre
-  const sigil = (g, x, y, R, a) => { g.save(); g.translate(x, y); g.globalAlpha *= a;
-    const gl = g.createRadialGradient(0, 0, R * .2, 0, 0, R * 1.6); gl.addColorStop(0, 'rgba(255,90,40,.55)'); gl.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.6, 0, 7); g.fill();
-    g.strokeStyle = '#E8B04A'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R * .78, 0, 7); g.stroke();
-    for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2 - Math.PI / 2; g.lineWidth = 2.2; g.strokeStyle = '#F2C45A'; g.beginPath(); g.arc(Math.cos(t) * R, Math.sin(t) * R, R * .16, 0, 7); g.stroke(); g.fillStyle = '#A8241A'; g.fill(); }
-    // two hook swords crossed in the middle: a crook at the top, a crescent guard, a pointed pommel
-    [-1, 1].forEach(m => { g.save(); g.translate(0, R * .077); g.scale(m * .68, .68); g.rotate(-Math.PI / 4); const L = R * .72, col = '#F2C45A';
-      g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = R * .07;
-      g.beginPath(); g.moveTo(0, -L); g.lineTo(0, L * .62); g.stroke();                                                   // the blade
-      g.lineWidth = R * .06; g.beginPath(); g.arc(R * .11, -L, R * .11, Math.PI, Math.PI * 1.97); g.stroke();                // the crook
-      g.beginPath(); g.moveTo(R * .17, -L - R * .01); g.lineTo(R * .27, -L - R * .01); g.lineTo(R * .23, -L + R * .09); g.fill();
-      g.beginPath(); g.moveTo(-R * .26, L * .5); g.quadraticCurveTo(0, L * .62, R * .26, L * .5); g.quadraticCurveTo(R * .1, L * .58, R * .12, L * .4); g.quadraticCurveTo(0, L * .5, -R * .12, L * .4); g.quadraticCurveTo(-R * .1, L * .58, -R * .26, L * .5); g.fill();   // the crescent guard
-      g.lineWidth = R * .09; g.beginPath(); g.moveTo(0, L * .62); g.lineTo(0, L * .86); g.stroke();                         // the grip
-      g.beginPath(); g.moveTo(-R * .05, L * .86); g.lineTo(0, L * 1.02); g.lineTo(R * .05, L * .86); g.fill();               // the point at its end
-      g.strokeStyle = 'rgba(80,10,6,.6)'; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -L + R * .05); g.lineTo(0, L * .45); g.stroke(); g.restore(); });
-    g.restore(); };
-  // the Mandarin on his throne: robe, long beard, topknot, lit from behind (owner, 28 November 2026: put him back on the chair)
-  const mandarin = (g, x, y, s, q = 0) => { g.save(); g.translate(x, y); g.scale(s, s); g.translate(0, -16.5);   // his head among the sign's lowest rings, as in the reference
-    // the throne behind him: solid dark wood, a thin line of light along its top
-    g.fillStyle = '#321808'; g.beginPath(); g.moveTo(-52, -13); g.lineTo(52, -13); g.lineTo(57, 65); g.lineTo(-57, 65); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(206,134,86,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-52, -13); g.lineTo(52, -13); g.stroke();
-    // the robe, cut to the reference's proportions: narrow at the neck, the shoulders sloping out to full width by mid-chest
-    const rg = g.createLinearGradient(0, 0, 0, 65); rg.addColorStop(0, '#3E4237'); rg.addColorStop(1, '#2E3128'); g.fillStyle = rg;
-    g.beginPath(); g.moveTo(-15, 2); g.quadraticCurveTo(0, 0, 15, 2); g.bezierCurveTo(28, 3, 34, 10, 37, 18); g.bezierCurveTo(40, 26, 43, 36, 43.5, 48); g.lineTo(43.5, 65);
-    g.lineTo(-43.5, 65); g.lineTo(-43.5, 48); g.bezierCurveTo(-43, 36, -40, 26, -37, 18); g.bezierCurveTo(-34, 10, -28, 3, -15, 2); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(130,135,112,.2)'; g.beginPath(); g.moveTo(-6, 1); g.lineTo(6, 1); g.lineTo(13, 65); g.lineTo(-13, 65); g.closePath(); g.fill();   // the lighter front
-    g.strokeStyle = '#C9A040'; g.lineWidth = 1.1; [-1, 1].forEach(m => { g.beginPath(); g.moveTo(m * 6, 1); g.lineTo(m * 13, 65); g.stroke(); });
-    // his hands, resting at his sides
-    if (!q) [-1, 1].forEach(m => { g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(m * 40, 25, 5, 3.2, 0, 0, 7); g.fill(); g.strokeStyle = '#B8923A'; g.lineWidth = .8; g.stroke(); });
-    // the head: face, glowing eyes, the cap and topknot with its pin, the long pointed beard; drawn larger than the body's scale, grown from
-    // the neck (owner, 28 November 2026: make the head and its features bigger, so the body reads smaller)
-    g.save(); g.translate(0, 5.5); g.scale(1.4, 1.4); g.translate(0, 1);   // lowered so his chin rests on the collar
-    g.fillStyle = '#E2BC8A'; g.beginPath(); g.arc(0, -13, 8, 0, 7); g.fill();
-    if (!q) { g.fillStyle = '#FFE3A8'; [-3.3, 3.3].forEach(ex => { g.beginPath(); g.ellipse(ex, -13.5, 1.4, .8, 0, 0, 7); g.fill(); }); }
-    else [-3.3, 3.3].forEach(ex => { g.fillStyle = '#FFFDF6'; g.beginPath(); g.arc(ex, -12.8, 2.1, 0, 7); g.fill(); g.fillStyle = '#1A1210'; g.beginPath(); g.arc(ex * .92, -12.6, .85, 0, 7); g.fill(); g.strokeStyle = '#1A1210'; g.lineWidth = .8; g.beginPath(); g.arc(ex, -13.6, 2.7, 3.6, 5.8); g.stroke(); });
-    g.fillStyle = '#100A08'; g.beginPath(); g.ellipse(0, -19.5, 7.6, 3.6, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -25, 3.5, 0, 7); g.fill();
-    g.strokeStyle = '#D8A84A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-5.5, -25); g.lineTo(5.5, -25); g.stroke();
-    g.fillStyle = '#100A08'; g.beginPath(); g.moveTo(-6, -8); g.quadraticCurveTo(-5, 10, 0, 29); g.quadraticCurveTo(5, 10, 6, -8); g.quadraticCurveTo(0, -4, -6, -8); g.fill();
-    if (q) { g.fillStyle = '#7A2A22'; g.beginPath(); g.ellipse(0, -5.2, 1.7, 2.2 * q, 0, 0, 7); g.fill(); }
-    g.restore();
-    // caught: the hands up either side of his face
-    if (q) [-1, 1].forEach(m => { const hx = m * (40 - 17 * q), hy = 25 - 37 * q; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#474C3F'; g.lineWidth = 11; g.beginPath(); g.moveTo(m * 33, 18); g.lineTo(m * 41, 22 - 6 * q); g.lineTo(hx + m * 2, hy + 9); g.stroke(); g.strokeStyle = '#C9A040'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(hx - m * 3.5, hy + 5); g.lineTo(hx + m * 7, hy + 7); g.stroke();
-      g.strokeStyle = '#E2BC8A'; g.lineWidth = 2.3; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .26; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(a) * 10, hy + Math.sin(a) * 10); g.stroke(); } g.beginPath(); g.moveTo(hx, hy + 1); g.lineTo(hx - m * 7, hy - 3); g.stroke(); g.fillStyle = '#E2BC8A'; g.beginPath(); g.ellipse(hx, hy, 4.4, 5, 0, 0, 7); g.fill(); });
-    g.restore(); };
-  const clapper = (g, x, y, open) => { g.save(); g.translate(x, y);
-    g.fillStyle = '#16161A'; g.fillRect(-62, -18, 124, 70); g.strokeStyle = '#EDEDED'; g.lineWidth = 1; g.strokeRect(-62, -18, 124, 70);
-    g.fillStyle = '#EDEDED'; g.font = '700 9px "Share Tech Mono", monospace'; g.textAlign = 'left';
-    g.fillText('PROD.  A.I.M.', -56, -2); g.fillText('SCENE  MANDARIN', -56, 14); g.fillText('TAKE   7', -56, 30); g.fillText('TALENT  T. SLATTERY', -56, 46);
-    g.save(); g.translate(-62, -18); g.rotate(-open * .55); g.fillStyle = '#16161A'; g.fillRect(0, -14, 124, 14); g.strokeRect(0, -14, 124, 14);
-    g.fillStyle = '#EDEDED'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(8 + i * 20, -14); g.lineTo(18 + i * 20, -14); g.lineTo(10 + i * 20, 0); g.lineTo(0 + i * 20, 0); g.fill(); } g.restore();
-    g.restore(); };
-  let busy = false;
-  function hijack(ax, ay) {
-    if (busy) return; busy = true; haptic([20, 40, 20]);
-    const d = document.getElementById("dock").getBoundingClientRect(), k = document.getElementById("whih"), tk = k && !k.hidden && k.classList.contains("in") ? k.getBoundingClientRect() : null, side = d.height > d.width, X0 = pageL(), W = side ? X0 ? innerWidth - X0 : d.left : innerWidth, HD = side ? innerHeight : d.top, H = Math.min(HD, tk && tk.height ? tk.top : innerHeight);   // H, clear of the ticker, is what it's laid out in; it's drawn down to the dock (HD), in case the ticker leaves
-    ax -= X0; const cv = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = HD * dpr; cv.style.cssText = `position:fixed;left:${X0}px;top:0;width:${W}px;height:${HD}px;z-index:64;pointer-events:none`; document.body.appendChild(cv);
-    const lock = document.createElement("div"); lock.className = "fx-lock"; document.body.appendChild(lock);
-    const g = cv.getContext("2d"), u = Math.min(W / 126, (H - 128) / 158), top = Math.max(10, (H - 158 * u - 116) / 2), Y = top + 64 * u, band = Y + 86 * u, FAR = Math.hypot(Math.max(ax, W - ax), Math.max(ay, HD - ay)) * 1.35;
-    const rag0 = Array.from({ length: 64 }, () => .78 + Math.random() * .44), rag = rag0.map((v, i) => (rag0[(i + 63) % 64] + 2 * v + rag0[(i + 1) % 64]) / 4), embers = [];
-    // static, worked out small and drawn large
-    const nw = Math.ceil(W / 3), nh = Math.ceil(HD / 3), nc = document.createElement("canvas"); nc.width = nw; nc.height = nh; const ng = nc.getContext("2d"), ni = ng.createImageData(nw, nh); for (let i = 3; i < ni.data.length; i += 4) ni.data[i] = 255;
-    const snow = a => { for (let i = 0; i < ni.data.length; i += 4) { const v = Math.random() * 215 | 0; ni.data[i] = ni.data[i + 1] = ni.data[i + 2] = v; } ng.putImageData(ni, 0, 0); const s = g.globalAlpha; g.globalAlpha = s * a; g.imageSmoothingEnabled = false; g.drawImage(nc, 0, 0, nw * 3, nh * 3); g.globalAlpha = s; };
-    // his words, as he says them, each line on its own and as large as it will go
-    const F = "400 #px Anton, Impact, sans-serif", SAY = [["YOU KNOW WHO I AM.", 1000], ["YOU DON'T KNOW WHERE I AM.", 1950], ["AND YOU'LL NEVER SEE ME COMING.", 2950]].map(([l, at]) => { g.font = F.replace("#", 46); const m = g.measureText(l).width; return { l, at, fs: 46 * Math.min(1, (W - 44) / m) }; });
-    let snap = false;
-    fxRun(8700, t => {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HD);
-      const cut = t > 4350, burn = ease(cl((t - 6450) / 1500)), caught = out(cl((t - 4960) / 240)), R = burn * FAR, roll = t < 1100 ? Math.max(0, Math.sin(t / 60)) * 26 * (1 - cl((t - 500) / 600)) : 0;
-      g.save(); g.beginPath(); g.rect(0, 0, W, HD); if (R > 0) { g.moveTo(ax + R * rag[0], ay); for (let i = 64; i >= 0; i--) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r); } g.closePath(); } g.clip("evenodd"); g.globalAlpha = cl(t / 90);
-      if (t < 560) { g.fillStyle = "#0A0A0C"; g.fillRect(0, 0, W, HD); snow(.9); }
-      else { g.translate(0, roll);
-        const bg = g.createRadialGradient(W / 2, Y, 10, W / 2, Y, Math.max(W, H) * .72); bg.addColorStop(0, cut ? "#3A3428" : "#3A100A"); bg.addColorStop(1, cut ? "#141210" : "#070202"); g.fillStyle = bg; g.fillRect(0, -40, W, H + 80);
-        // the studio lights come up when the take is called
-        if (cut) { const q = cl((t - 4350) / 380); g.globalAlpha = q * .55; [[W * .08, 0], [W * .92, 0]].forEach(([x, y]) => { const lg = g.createRadialGradient(x, y, 2, x, y, H * .55); lg.addColorStop(0, "#FFF4D8"); lg.addColorStop(1, "rgba(255,244,216,0)"); g.fillStyle = lg; g.fillRect(0, 0, W, H); }); g.globalAlpha = 1; }
-        sigil(g, W / 2, Y, 52 * u, cut ? .45 : .9 + .1 * Math.sin(t / 200)); mandarin(g, W / 2 + (caught ? Math.sin(t / 34) * 1.3 * u * (1 - cl((t - 4960) / 1500) * .6) : 0), Y + 42 * u, 1.08 * u, caught);
-        const bh = Math.max(28, 11 * u); g.fillStyle = cut ? "rgba(40,40,40,.92)" : "rgba(150,20,14,.94)"; g.fillRect(0, band, W, bh); g.fillStyle = "#F4E6C8"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `400 ${Math.min(bh * .56, W / 23)}px Anton, Impact, sans-serif`; g.fillText(cut ? "TREVOR SLATTERY  ·  ACTOR" : "THE MANDARIN  ·  A MESSAGE TO THE PRESIDENT", 16, band + bh / 2 + 1);
-        // a word at a time, each line taking the place of the one before; nobody finishes the last one's echo once the slate's in
-        { const q = SAY.filter(o => t >= o.at).pop(); if (q && !caught) { const ws = q.l.split(" "), n = Math.min(ws.length, 1 + Math.floor((t - q.at) / 115)); g.font = F.replace("#", q.fs); g.textBaseline = "middle"; g.textAlign = "left"; const full = g.measureText(q.l).width; g.fillStyle = cut ? "rgba(240,230,210,.28)" : "#F6E7C6"; g.shadowColor = "#FF4A1A"; g.shadowBlur = cut ? 0 : 18; g.fillText(ws.slice(0, n).join(" "), (W - full) / 2, band + bh + 44); g.shadowBlur = 0; } }
-        // and himself: no more thunder, only a caption
-        if (caught) { const fs = Math.min(30, W / 13); g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = "#FFF6E4"; [["Don't hurt the face!", 5000, 32], ["I'm an actor!", 5650, 32 + fs * 1.3]].forEach(([l, at, y]) => { if (t < at) return; g.font = `600 ${fs * (1 + .16 * (1 - out(cl((t - at) / 160))))}px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif`; g.fillText(l, W / 2, band + bh + y); }); } g.textBaseline = "alphabetic";
-        // a TV's lines, and the signal catching
-        g.fillStyle = "rgba(0,0,0,.2)"; for (let y = (t / 40) % 3 - 40; y < H + 40; y += 3) g.fillRect(0, y, W, 1); if (t < 900) snow(.5 * (1 - (t - 560) / 340)); else if (t % 1700 < 70) snow(.22);
-        if (t > 3980 && t < 5200) { const q = t < 4350 ? out(cl((t - 3980) / 330)) : 1, open = t < 4490 ? 1 - cl((t - 4350) / 110) : 0, away = ease(cl((t - 4800) / 360)), z = Math.min(1.75, u * .7); g.save(); g.translate(W * .6, -150 + (Y + 34 * u + 150) * q * (1 - away) - 60 * away); g.rotate(-.06); g.scale(z, z); clapper(g, 0, 0, t < 4350 ? 1 : open); g.restore(); if (t > 4460 && !snap) { snap = true; haptic(45); } if (t > 4450 && t < 4540) { g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(0, -40, W, H + 80); } } }
-      g.restore();
-      // the burn's edge, white-hot then orange, embers lifting off it
-      if (R > 0 && burn < 1) { g.save(); g.beginPath(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R * rag[i % 64]; i ? g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r) : g.moveTo(ax + r, ay); } g.closePath(); g.strokeStyle = "rgba(255,120,40,.9)"; g.lineWidth = 9; g.shadowColor = "#FF6A1A"; g.shadowBlur = 20; g.stroke(); g.strokeStyle = "#FFE6A8"; g.lineWidth = 2.4; g.stroke(); g.restore();
-        for (let i = 0; i < 7; i++) { const a = Math.random() * Math.PI * 2, r = R * rag[(a / (Math.PI * 2) * 64 | 0) % 64]; embers.push({ x: ax + Math.cos(a) * r, y: ay + Math.sin(a) * r, vx: (Math.random() - .5) * 1.4, vy: -1 - Math.random() * 2, l: 44 }); } }
-      embers.forEach(e => { e.x += e.vx; e.y += e.vy; e.l--; g.fillStyle = `rgba(255,${150 + (e.l * 2) % 100},60,${Math.max(0, e.l / 44)})`; g.fillRect(e.x, e.y, 2.4, 2.4); }); for (let i = embers.length - 1; i >= 0; i--) if (embers[i].l <= 0) embers.splice(i, 1);
-    }, () => { cv.remove(); lock.remove(); busy = false; found("mandarin"); }); }
+  let busy = false; const onNews = () => commsOpen && commsTab === "news";
+  const hijack = (x, y) => { if (busy) return; busy = true; haptic([20, 40, 20]); const t0 = Date.now(), off = () => { busy = false; };
+    Promise.race([mandGet(), new Promise(r => setTimeout(r, 9000, null))]).then(F => { if (!F) { off(); if (onNews()) toast("No signal."); return; } if (Date.now() - t0 > 300 && !onNews()) return off(); F.play({ x, y, done: () => { off(); found("mandarin"); } }); }); };
   // anywhere on the News page; the tabs, the outlets' buttons and the ticker keep doing what they do
   document.addEventListener("pointerdown", ev => { if (ev.button > 0 || busy || !commsOpen || commsTab !== "news") return; const e = ev.target; if (!e.closest || !e.closest("#commsPanel") || e.closest("button, input, a, b.bugle")) return;
     const pn = document.getElementById("commsPanel"), v = document.getElementById("commsView"), y0 = pn.scrollTop + v.scrollTop, x = ev.clientX, y = ev.clientY; cxHold(ev, 520, () => { if (!commsOpen || commsTab !== "news" || Math.abs(pn.scrollTop + v.scrollTop - y0) > 4) return; REDUCED ? found("mandarin") : hijack(x, y); }); }, true);
