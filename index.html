@@ -2340,10 +2340,11 @@ const boxNameHtml = e => snapName(e) ? snapNameHtml(e) : PART_NAME[e.id] && !par
 // what's been revealed stays revealed: box names, the rest of a partial name, and insignia, kept the moment they're earned
 function nameKeep() {
   const nm = state.named = state.named || {}, eo = state.embOpen = state.embOpen || {};
+  DATA.chars.forEach(charHush);   // who's still behind a lock, before any of them has a name
   DATA.chars.forEach(c => { if (!nm[c.id] && charNamedNow(c)) nm[c.id] = 1; if (PART_NAME[c.id] && !nm[c.id + ":full"] && PART_NAME[c.id][1].some(atlSeenT)) nm[c.id + ":full"] = 1; });
   DATA.chapters.forEach(c => { if (!nm[c.id] && slMet(c)) nm[c.id] = 1; });
-  // and a box you've watched all of, in whatever list, is open (owner, 2 January 2027: "do chapters reveal when all of their things have been watched, just like logs?" · "does that make sense to leave it alone now?"). It was "Keep it locked" in December 2026, when a character's box
-  // had no lock; now theirs opens by itself once their films have named them, and so does this. By the Log's own rule (slMet), in any order; the Extras once the story's there. selfOpen: 1 while its lock waits for you to see it go (charsOut), 2 until you first open it, where its line is said. Taken back before you've seen it, it's shut again
+  // and a box you've watched all of, in whatever list, is open wherever its name comes up (owner, 2 January 2027: "do chapters reveal when all of their things have been watched, just like logs?" · "does that make sense to leave it alone now?"), by the Log's own rule (slMet), in any order; the Extras once the
+  // story's there. Its lock stays on the box for you to take off (selfOpen: 1): for a day such boxes opened by themselves as you came to them ("I want to press the unlock. I don't want it to be done automatically"). Taken back before you've pressed it, it's shut again
   const so = state.selfOpen || {}, own = (c, S, can) => { const k = state[S] = state[S] || {}; if (!k[c.id] && can && slMet(c)) { k[c.id] = true; so[c.id] = 1; } else if (so[c.id] === 1 && !slMet(c)) { delete k[c.id]; delete so[c.id]; } };
   DATA.chapters.forEach(c => own(c, "unlocked", !extraShut(c))); DATA.chars.forEach(c => { if (MV_BOXES[c.id]) own(c, "charOpen", charGate(c)); }); state.selfOpen = so;
   Object.keys(EMBLEMS).forEach(k => { if (!eo[k] && embWon(k)) eo[k] = 1; });
@@ -2361,14 +2362,8 @@ const charNamed = e => !!(state.named || {})[e.id] || charNamedNow(e);
 const charNamedNow = e => { if (charMet(e) || (MV_BOXES[e.id] && !charHidden(e))) return true;   /* an Extras box you've opened says who it is (charUnlock) */ if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
 const charAnon = e => String(e.id).startsWith("cx-") && !!CHAR_QUOTES[e.title] && !charNamed(e);
 // somebody you haven't met is locked as a chapter is, and unlocked as one: their line, then who they are, on the page; a second tap opens them (owner, 2 January 2027: "let's have the characters act just like the chapters where unlocking reveals the preview box with the
-// emblem and the name and stuff like that, and the quote. And then opening the thing is just have them act the same"). .cover.nw is that lock: no number on it, and no name. A name you come by in somebody else's box stays shut behind the page till you're back
-const HUSH = new Set(), charHush = e => { if (charHidden(e)) return false; if (charAnon(e)) HUSH.add(e.id); return HUSH.has(e.id); };
-// a name you've come by somewhere else (one of their films, checked in another list): theirs gives way by itself, where you can see it. And so does a box you've finished without ever opening it, a chapter or an Extras one (HELD)
-function charsOut() { if (openEntry && !panel.hidden) return; let n = 0, kept = false; document.querySelectorAll("#view .tile > .cover:not(.open)").forEach(cv => { const t = cv.parentElement, ch = t.dataset.kind === "chapter", e = (ch ? DATA.chapters : DATA.chars).find(c => c.id === t.dataset.id); if (!e || (typeof WARD === "object" && WARD.on(t))) return;   // what holds the Extras comes off first, and calls again
-  if (boxHeld(e)) { state.selfOpen[e.id] = 2; kept = true; } else if (!cv.classList.contains("nw") || charAnon(e)) return; HUSH.delete(e.id);
-  if (ch) { t.firstElementChild.removeAttribute("aria-hidden"); t.setAttribute("aria-label", e.title + ", " + e.label); } else charBare(e, t); const r = t.getBoundingClientRect(), out = () => { cv.remove(); t.classList.remove("un", "hush"); };
-  if (REDUCED || r.bottom < 0 || r.top > innerHeight) out(); else setTimeout(() => cv.isConnected && reveal(cv, t, e.id, out), 300 * n++); }); if (kept) persist(); }
-const charsOutSoon = () => setTimeout(() => BOXGO.calm(charsOut), REDUCED ? 0 : 480);
+// emblem and the name and stuff like that, and the quote. And then opening the thing is just have them act the same"). .cover.nw is that lock: no number on it, and no name. It waits for your tap, even when one of their films, checked in another list, has already said who they are (state.hush: who's behind one)
+const charHush = e => { if (charHidden(e)) return false; const H = state.hush = state.hush || {}; if (charAnon(e)) H[e.id] = 1; return !!H[e.id]; };
 // their insignia, big and faint at the right of their box, behind its words, as it is on their page (owner, 31 December 2026: "The one on the right, definitely. Like the background, bigger, fainter one")
 function tileMark(e) { const k = String(e.id).startsWith("cx-") && charEmb(e); return k ? `<span class="twm${charAnon(e) || (k === "watcher" && !embOpen(k)) ? " anon" : ""}" aria-hidden="true">${embHTML(k)}</span>` : ""; }
 function tileInner(e) { return scoped(e.tileDecor || e.decor) + tileMark(e) + stampHTML(e) + tbodyHTML(e); }
@@ -2436,7 +2431,7 @@ function syncTile(e, kind) {
   else if (want && !os) { const s = document.createElement("div"); s.innerHTML = want; el.querySelector(".tbody").before(s.firstElementChild); }
 }
 let boxTouched = false;   // something was checked in the box that's open: the other boxes and the timeline behind it have it too
-function syncTiles() { document.querySelectorAll("#view .tile[data-id]").forEach(t => { const e = (t.dataset.kind === "char" ? DATA.chars : DATA.chapters).find(c => c.id === t.dataset.id); if (e) syncTile(e, t.dataset.kind); }); charsOutSoon(); }
+function syncTiles() { document.querySelectorAll("#view .tile[data-id]").forEach(t => { const e = (t.dataset.kind === "char" ? DATA.chars : DATA.chapters).find(c => c.id === t.dataset.id); if (e) syncTile(e, t.dataset.kind); }); }
 function refreshChapterChrome() {
   if (state.mode !== "chapters") return;
   document.querySelectorAll('#view .tile[data-kind="chapter"]').forEach(t => {
@@ -2552,7 +2547,6 @@ function renderView() {
     const here = DATA.chars.filter(c => !(state.dusted || {})[c.id]);
     v.innerHTML = sec("", here.filter(c => !MV_BOXES[c.id])) + sec("Extras", here.filter(c => MV_BOXES[c.id]));
   }
-  charsOutSoon();
 }
 let pcTimer = null, pcObs = null;
 
@@ -2906,12 +2900,12 @@ function closePanel() {
 /* ---------- interactions ---------- */
 // A locked box on the Characters page, somebody's or an Extras one: one tap and there they are, their line, then picture and name, the way the theme opens every locked box (owner, 2 January 2027: "is that my rule that for the extras, you have to unlock it and then
 // reveal it? That seems annoying". It was nobody's: the cover that waits for a tap and the name that waits for the page, two rules of October 2026, had added up to two steps)
-// what else holds an Extras box that waits for the story (themes/ward.js): off in its own time when you open the box early, at once if you tap while it's still going
+// what else holds an Extras box that waits for the story (themes/ward.js): off in its own time, when you open the box
 const wardSays = el => typeof WARD === "object" ? WARD.warn(el) : "";   // what it has to say for itself when it's tapped
-const wardOff = (el, now) => { if (typeof WARD !== "object" || !WARD.on(el)) return Promise.resolve(); if (!now) return WARD.off(el); WARD.drop(el); return Promise.resolve(); };
+const wardOff = el => typeof WARD === "object" && WARD.on(el) ? WARD.off(el) : Promise.resolve();
 function charUnlock(e, el) {
   const cv = el.querySelector(".cover"), q = CHAR_QUOTES[e.title];
-  if (charHidden(e)) (state.charOpen = state.charOpen || {})[e.id] = true; if (state.selfOpen) delete state.selfOpen[e.id]; (state.named = state.named || {})[e.id] = 1; (state.seen = state.seen || {})[e.id] = true; HUSH.delete(e.id); persist(); charBare(e, el);
+  if (charHidden(e)) (state.charOpen = state.charOpen || {})[e.id] = true; if (state.selfOpen) delete state.selfOpen[e.id]; (state.named = state.named || {})[e.id] = 1; (state.seen = state.seen || {})[e.id] = true; if (state.hush) delete state.hush[e.id]; persist(); charBare(e, el);
   if (q) boxLine(q, e, true, BL_CH_MS + (REDUCED ? 0 : BL_LAG[state.theme] || 0));   // under the lock, as a chapter's is
   const done = () => { if (cv) cv.remove(); renderMeter(); if (el.isConnected) el.focus({ preventScroll: true }); if (!q) boxNews(e, "Unlocked"); };
   if (cv && !REDUCED) reveal(cv, el, e.id, done); else { el.classList.remove("un", "hush"); done(); }
@@ -2921,7 +2915,7 @@ function charBare(e, el) { el.firstElementChild.removeAttribute("aria-hidden"); 
 function activate(el) {
   const id = el.dataset.id, kind = el.dataset.kind;
   if (typeof WARD === "object" && WARD.going(el)) return;   // what guards it is on its way off
-  if (typeof WARD === "object" && WARD.held(el)) { haptic(HAPTIC.tap); WARD.off(el).then(() => { const t = document.querySelector(`#view .tile[data-id="${CSS.escape(id)}"]`); if (t) activate(t); }); return; }   // one that had stopped for your tap: it goes the rest of the way, and straight on into the box's own line
+  if (typeof WARD === "object" && WARD.ready(el)) { haptic(HAPTIC.tap); WARD.off(el).then(() => { const t = document.querySelector(`#view .tile[data-id="${CSS.escape(id)}"]`); if (t) activate(t); }); return; }   // the story's got there: your tap takes it off, and goes straight on into the box's own line
   if (kind === "char") {
     const ce = DATA.chars.find(x => x.id === id);
     if (ce && charSealed(ce)) {   // sealed until the multiverse opens: the same taps as a sealed Extras chapter, and the same choice at the end
@@ -2935,7 +2929,6 @@ function activate(el) {
       return;
     }
     if (ce && (charHidden(ce) || boxHeld(ce))) {   // the multiverse is open: tap to reveal, and it stays revealed
-      wardOff(el, true);
       charUnlock(ce, el); haptic(HAPTIC.tap);
       return;
     }
@@ -2967,7 +2960,7 @@ function activate(el) {
     return;
   }
   if (kind === "chapter" && (!state.unlocked[id] || boxHeld(e))) {
-    wardOff(el, true); state.unlocked[id] = true; if (state.selfOpen) delete state.selfOpen[id]; persist();
+    state.unlocked[id] = true; if (state.selfOpen) delete state.selfOpen[id]; persist();
     const cv = el.querySelector(".cover");
     el.firstElementChild.removeAttribute("aria-hidden");
     // reveal only: the cover peels away and the chapter stays on the page; tap again to open it
@@ -2985,12 +2978,12 @@ function activate(el) {
     else finish();
     return;
   }
-  // somebody whose name you came by from their films, or a box that opened by itself, opened for the first time: nobody had to unlock it, so its line hasn't been said yet, and it's said here
-  const line = kind === "char" ? CHAR_QUOTES[e.title] : (QUOTES[id] || [])[0], firstOpen = line && (kind === "char" ? !(state.seen || {})[e.id] : (state.selfOpen || {})[id] === 2);
+  // somebody whose name you came by before these boxes had locks, opened for the first time: nobody had to unlock it, so its line hasn't been said yet, and it's said here
+  const line = kind === "char" && CHAR_QUOTES[e.title], firstOpen = line && !(state.seen || {})[e.id];
   if (firstOpen) { pqHoldUntil = Date.now() + (REDUCED ? 0 : 380) + BL_MS + 500; listHold = e.id; const net = () => { const left = pqHoldUntil + 400 - Date.now(); if (left > 30) setTimeout(net, left); else listLet(e); }; net(); }   // the list waits for the line (and comes anyway if the line is cut short)
   openPanel(e, kind, el);
   if (firstOpen) {
-    if (kind === "char") { state.seen = state.seen || {}; state.seen[e.id] = true; } if (state.selfOpen) delete state.selfOpen[id]; persist();
+    state.seen = state.seen || {}; state.seen[e.id] = true; persist();
     const meet = () => { if (BOXGO.on) return void requestAnimationFrame(meet);   // the page first: the line starts when it's all there, never on the way
       if (openEntry === e) boxLine(line, e, true); }; setTimeout(meet, REDUCED ? 0 : 380);
   }
