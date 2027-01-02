@@ -4478,7 +4478,7 @@ function atlShore(geo, W, H, e) {
 }
 // is the map on the move? It is when it isn't where the last frame left it; once it's stopped it's drawn again, whole
 function atlMoving(map) { const T = atlT, l = map._last, key = atlKey(), on = !!map._nm && map._nm === map._anim, mv = !REDUCED && !!l && l[0] === key && (l[1] !== T.k || l[2] !== T.x || l[3] !== T.y); map._last = [key, T.k, T.x, T.y];
-  if (mv || on) { map._mv = performance.now() + 120; clearTimeout(map._mvT); map._mvT = setTimeout(function f() { if (!map.isConnected) return; if (map._nm && map._nm === map._anim) { map._mvT = setTimeout(f, 130); return; } map._mv = 0; atlQueue(); }, 130); } return mv || on || map._mv > performance.now(); }
+  if (mv || on) { map._mv = performance.now() + 120; clearTimeout(map._mvT); map._mvT = setTimeout(function f() { if (!map.clientWidth) return; if (map._nm && map._nm === map._anim) { map._mvT = setTimeout(f, 130); return; } map._mv = 0; atlQueue(); }, 130); } return mv || on || map._mv > performance.now(); }
 // which names show is worked out when the map stops, or a few times a second under a finger: not for every frame of a zoom
 function atlNaming(map) { const n = performance.now(); if (map._nm && map._nm === map._anim || map._mv > n && n - (map._nt || 0) < 130) return false; map._nt = n; return true; }
 function atlStars(v) {
