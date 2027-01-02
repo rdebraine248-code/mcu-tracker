@@ -1300,7 +1300,6 @@ body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the f
 .dock svg{ width:22px; height:22px; }
 .dock button[aria-current="page"]{ color:#EEF1F6; }
 .dock button:focus-visible{ outline:2px solid #7FA6D8; outline-offset:-4px; border-radius:10px; }
-#gate:not([hidden]) ~ .dock{ display:none; } #gate.own:not([hidden]) ~ .dock{ display:flex; }   /* the opening uncovers the page with its dock in place: it doesn't arrive after it */
 #panelW:has(> #panel:not([hidden])) ~ .dock{ z-index:40; }   /* an open box covers the dock as it grows, and uncovers it as it shrinks, instead of the dock blinking off and on */
 .filepanel, .mappanel, .dossier:not(.plog){ bottom:var(--dockh); }
 .dossier.plog{ z-index:80; }
@@ -9771,7 +9770,7 @@ function showBoot() {
   if (state.reign) return; bootFrame(0); gateClock(bootFrame);   // Battleworld's own begins on the dark (bwBoot)
 }
 function bootFrame(t) {
-  if (window.bootSkin) { if (t > 0 && window.skinOn) document.getElementById("gate").classList.add("own"); return bootSkin(t); }   // a theme's own opening
+  if (window.bootSkin) return bootSkin(t);   // a theme's own opening
   if (window.padBoot && STORY.on() === "shield") return padBoot(t);   // and its every start after that
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -9802,7 +9801,7 @@ function bootFrame(t) {
   if (t > 1450) bootClose();
 }
 function bootClose() {
-  if (GATE.done) return; GATE.done = true; const g = document.getElementById("gate"); g.classList.add("own");   // the dock comes up with the page, not after it
+  if (GATE.done) return; GATE.done = true; const g = document.getElementById("gate");
   g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = () => { g.hidden = true; g.getAnimations().forEach(a => a.cancel()); g.querySelector(".gseal").setAttribute("aria-label", "Initialize"); bodyFree(); };
 }
 // the terminal clears away, leaving the page's own grid, and the home page builds itself on it
