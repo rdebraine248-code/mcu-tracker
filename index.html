@@ -1985,7 +1985,7 @@ let bl = null;
 const QUOTE_FONT = { "cx-shang-chi-the-ten-rings": "'Cormorant Garamond', serif" }, quoteFont = e => QUOTE_FONT[e.id] || fontOf(e.h2) || "inherit";
 const BL_MS = 4580;   // every box's line plays for the same time, as long as Thor's
 const BL_CH_MS = 3800;   // a chapter's line, on its tile as the cover peels away, a little shorter
-const BL_LAG = { mystic: 1200, ff: 500, tva: 500, wakanda: 300 };   // and how much longer a theme's lock takes to get out of its way, so it can be read for as long in every one
+const BL_LAG = { mystic: 1200, ff: 500, tva: 500, wakanda: 1100 };   // and how much longer a theme's lock takes to get out of its way, so it can be read for as long in every one
 function boxLine(line, e, settle, len) {
   blStop(); const ms = REDUCED ? 2600 : len || BL_MS;
   bl = { e, q: "“" + line.replace(" / ", "” “") + "”", settle, end: Date.now() + ms, els: [], tm: [] };
@@ -2907,6 +2907,7 @@ function closePanel() {
 // A locked box on the Characters page, somebody's or an Extras one: one tap and there they are, their line, then picture and name, the way the theme opens every locked box (owner, 2 January 2027: "is that my rule that for the extras, you have to unlock it and then
 // reveal it? That seems annoying". It was nobody's: the cover that waits for a tap and the name that waits for the page, two rules of October 2026, had added up to two steps)
 // what else holds an Extras box that waits for the story (themes/ward.js): off in its own time when you open the box early, at once if you tap while it's still going
+const wardSays = el => typeof WARD === "object" ? WARD.warn(el) : "";   // what it has to say for itself when it's tapped
 const wardOff = (el, now) => { if (typeof WARD !== "object" || !WARD.on(el)) return Promise.resolve(); if (!now) return WARD.off(el); WARD.drop(el); return Promise.resolve(); };
 function charUnlock(e, el) {
   const cv = el.querySelector(".cover"), q = CHAR_QUOTES[e.title];
@@ -2919,12 +2920,14 @@ function charUnlock(e, el) {
 function charBare(e, el) { el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", e.title); el.querySelectorAll("h2.anon" + (e.id === "cx-the-watcher" && !embOpen("watcher") ? "" : ", .twm.anon")).forEach(h => h.classList.remove("anon")); }
 function activate(el) {
   const id = el.dataset.id, kind = el.dataset.kind;
+  if (typeof WARD === "object" && WARD.going(el)) return;   // what guards it is on its way off
+  if (typeof WARD === "object" && WARD.held(el)) { haptic(HAPTIC.tap); WARD.off(el).then(() => { const t = document.querySelector(`#view .tile[data-id="${CSS.escape(id)}"]`); if (t) activate(t); }); return; }   // one that had stopped for your tap: it goes the rest of the way, and straight on into the box's own line
   if (kind === "char") {
     const ce = DATA.chars.find(x => x.id === id);
     if (ce && charSealed(ce)) {   // sealed until the multiverse opens: the same taps as a sealed Extras chapter, and the same choice at the end
       el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
       const n = sealedTap("extras"), look = DATA.chapters.find(c => c.id === MV_CHAPTER[id]) || null;   // the toast dresses like its Extras chapter's cover
-      if (n < 10) { if (n >= 5) { const left = 10 - n; toast(`Override: ${left} to go.`, look, !!look); } else toast("Classified. Clearance required.", look, !!look); return; }
+      if (n < 10) { if (n >= 5) { const left = 10 - n; toast(`Override: ${left} to go.`, look, !!look); } else toast(wardSays(el) || "Classified. Clearance required.", look, !!look); return; }
       sealedRun.extras.n = 0; found("sealed");
       ask(id === "cx-incursions" ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => {
         if (ok) wardOff(el).then(() => charUnlock(ce, el));
@@ -2951,7 +2954,7 @@ function activate(el) {
         ask(id === INC_ID ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => { if (ok) wardOff(el).then(() => { forceOpen = id; activate(el); forceOpen = null; }); });
       }
       else if (sealedTaps >= 5) { const left = 10 - sealedTaps; toast(`Override: ${left} to go.`, e, true); }
-      else toast("Classified. Clearance required.", e, true);
+      else toast(wardSays(el) || "Classified. Clearance required.", e, true);
     } else {   // the same as a sealed box: keep tapping and you can choose to open it early
       const sk = e.num ? id : "extras"; sealedTaps = sealedTap(sk); const p = prevOf(e);
       if (sealedTaps >= 10 && p) {
