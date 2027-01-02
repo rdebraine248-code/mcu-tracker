@@ -212,6 +212,7 @@ html:is(.hydra, .mystic, .wakanda, .tva, .ff) .twm{ display:none; }   /* a theme
 .cover .ctap.ccl{ font:13px/1.3 'Share Tech Mono','Courier New',monospace; letter-spacing:2px; text-transform:uppercase; }
 .cover.csealed{ background-color:#10141D; background-image:radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1.4px), radial-gradient(ellipse 90% 70% at 50% 40%, rgba(64,108,214,.16), rgba(64,108,214,0) 70%); background-size:14px 14px, 100% 100%; border:2px dashed #3A4458; }
 .cover.csealed .clabel, .cover.csealed .ctap{ color:#C9D1E0; }
+.cover.nw{ background:none; } .tile:has(> .cover.nw:not(.open)) .tbody{ visibility:hidden; }
 .cover.peel{ transform:rotate(-14deg) translate(18%,-125%); opacity:0; }
 /* full-screen chapter / character view */
 .panel{ position:fixed !important; inset:0 !important; z-index:50; overflow-y:auto !important; overflow-x:hidden !important; border-radius:0 !important;
@@ -1299,7 +1300,6 @@ body.netup .netpanel{ z-index:62; }   /* opened from a file: over the page the f
 .dock svg{ width:22px; height:22px; }
 .dock button[aria-current="page"]{ color:#EEF1F6; }
 .dock button:focus-visible{ outline:2px solid #7FA6D8; outline-offset:-4px; border-radius:10px; }
-#gate:not([hidden]) ~ .dock{ display:none; } #gate.own:not([hidden]) ~ .dock{ display:flex; }   /* the opening uncovers the page with its dock in place: it doesn't arrive after it */
 #panelW:has(> #panel:not([hidden])) ~ .dock{ z-index:40; }   /* an open box covers the dock as it grows, and uncovers it as it shrinks, instead of the dock blinking off and on */
 .filepanel, .mappanel, .dossier:not(.plog){ bottom:var(--dockh); }
 .dossier.plog{ z-index:80; }
@@ -1985,6 +1985,7 @@ let bl = null;
 const QUOTE_FONT = { "cx-shang-chi-the-ten-rings": "'Cormorant Garamond', serif" }, quoteFont = e => QUOTE_FONT[e.id] || fontOf(e.h2) || "inherit";
 const BL_MS = 4580;   // every box's line plays for the same time, as long as Thor's
 const BL_CH_MS = 3800;   // a chapter's line, on its tile as the cover peels away, a little shorter
+const BL_LAG = { mystic: 1200, ff: 500, tva: 500, wakanda: 1100 };   // and how much longer a theme's lock takes to get out of its way, so it can be read for as long in every one
 function boxLine(line, e, settle, len) {
   blStop(); const ms = REDUCED ? 2600 : len || BL_MS;
   bl = { e, q: "“" + line.replace(" / ", "” “") + "”", settle, end: Date.now() + ms, els: [], tm: [] };
@@ -2319,7 +2320,6 @@ function stampHTML(e) {
   return n === t && t ? `<span class="stamp" aria-label="Complete" style="color:${esc(e.box || e.fg || "currentColor")}">Complete</span>` : "";
 }
 // a character you haven't met yet: the box shows its colours but not its name, until you open it the first time
-const charMeeting = new Set();   // boxes opened for the first time whose name hasn't faded in yet
 // its name is known once you've opened the box, or once its insignia is yours from watching its films (or from its hint).
 let charEmbK = null;
 const charEmb = e => { if (!charEmbK) { const n = x => String(x).toLowerCase().replace(/\*/g, "").replace(/\band\b/g, "&").trim(); charEmbK = {};
@@ -2340,8 +2340,13 @@ const boxNameHtml = e => snapName(e) ? snapNameHtml(e) : PART_NAME[e.id] && !par
 // what's been revealed stays revealed: box names, the rest of a partial name, and insignia, kept the moment they're earned
 function nameKeep() {
   const nm = state.named = state.named || {}, eo = state.embOpen = state.embOpen || {};
+  DATA.chars.forEach(charHush);   // who's still behind a lock, before any of them has a name
   DATA.chars.forEach(c => { if (!nm[c.id] && charNamedNow(c)) nm[c.id] = 1; if (PART_NAME[c.id] && !nm[c.id + ":full"] && PART_NAME[c.id][1].some(atlSeenT)) nm[c.id + ":full"] = 1; });
   DATA.chapters.forEach(c => { if (!nm[c.id] && slMet(c)) nm[c.id] = 1; });
+  // and a box you've watched all of, in whatever list, is open wherever its name comes up (owner, 2 January 2027: "do chapters reveal when all of their things have been watched, just like logs?" · "does that make sense to leave it alone now?"), by the Log's own rule (slMet), in any order; the Extras once the
+  // story's there. Its lock stays on the box for you to take off (selfOpen: 1): for a day such boxes opened by themselves as you came to them ("I want to press the unlock. I don't want it to be done automatically"). Taken back before you've pressed it, it's shut again
+  const so = state.selfOpen || {}, own = (c, S, can) => { const k = state[S] = state[S] || {}; if (!k[c.id] && can && slMet(c)) { k[c.id] = true; so[c.id] = 1; } else if (so[c.id] === 1 && !slMet(c)) { delete k[c.id]; delete so[c.id]; } };
+  DATA.chapters.forEach(c => own(c, "unlocked", !extraShut(c))); DATA.chars.forEach(c => { if (MV_BOXES[c.id]) own(c, "charOpen", charGate(c)); }); state.selfOpen = so;
   Object.keys(EMBLEMS).forEach(k => { if (!eo[k] && embWon(k)) eo[k] = 1; });
 }
 // the box is open when its name grows (Loki S1 checked in Loki's box): the new part fades in after the name, on the quote's curve, and stays
@@ -2352,9 +2357,13 @@ function boxNameGrow(e, was) {
   h.innerHTML = head + `<span>${e.titleHtml.slice(head.length)}</span>`;
   if (!REDUCED) h.lastElementChild.animate([{ opacity: 0 }, { opacity: 1, offset: 600 / BL_MS }, { opacity: 1 }], { duration: BL_MS, easing: "ease-in-out" });
 }
+const boxHeld = e => (state.selfOpen || {})[e.id] === 1;   // open, and its lock still there until you've seen it go
 const charNamed = e => !!(state.named || {})[e.id] || charNamedNow(e);
-const charNamedNow = e => { if (charMet(e)) return true; if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
-const charAnon = e => String(e.id).startsWith("cx-") && !!CHAR_QUOTES[e.title] && (!charNamed(e) || charMeeting.has(e.id));
+const charNamedNow = e => { if (charMet(e) || (MV_BOXES[e.id] && !charHidden(e))) return true;   /* an Extras box you've opened says who it is (charUnlock) */ if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
+const charAnon = e => String(e.id).startsWith("cx-") && !!CHAR_QUOTES[e.title] && !charNamed(e);
+// somebody you haven't met is locked as a chapter is, and unlocked as one: their line, then who they are, on the page; a second tap opens them (owner, 2 January 2027: "let's have the characters act just like the chapters where unlocking reveals the preview box with the
+// emblem and the name and stuff like that, and the quote. And then opening the thing is just have them act the same"). .cover.nw is that lock: no number on it, and no name. It waits for your tap, even when one of their films, checked in another list, has already said who they are (state.hush: who's behind one)
+const charHush = e => { if (charHidden(e)) return false; const H = state.hush = state.hush || {}; if (charAnon(e)) H[e.id] = 1; return !!H[e.id]; };
 // their insignia, big and faint at the right of their box, behind its words, as it is on their page (owner, 31 December 2026: "The one on the right, definitely. Like the background, bigger, fainter one")
 function tileMark(e) { const k = String(e.id).startsWith("cx-") && charEmb(e); return k ? `<span class="twm${charAnon(e) || (k === "watcher" && !embOpen(k)) ? " anon" : ""}" aria-hidden="true">${embHTML(k)}</span>` : ""; }
 function tileInner(e) { return scoped(e.tileDecor || e.decor) + tileMark(e) + stampHTML(e) + tbodyHTML(e); }
@@ -2373,20 +2382,21 @@ function tbodyHTML(e) {
     </div>`;
 }
 function tile(e, kind) {
-  const locked = kind === "chapter" && !state.unlocked[e.id];
+  const locked = kind === "chapter" && (!state.unlocked[e.id] || boxHeld(e));
   const cls = "tile" + (e.cls ? " " + e.cls : "");
   const cover = locked ? `<div class="cover ${esc(e.cover.cls || "")}" style="${esc(e.cover.style)};position:absolute;inset:0;margin:0;">
       ${scoped(e.cover.decor)}
       <span class="clabel" style="color:${e.cover.ink}">${esc(e.label)}</span>
       <span class="ctap${available(e) ? "" : " ccl"}" style="color:${e.cover.ink}">${available(e) ? "Unlock" : "[ Classified ]"}</span></div>` : "";
-  const sealedC = kind === "char" && charHidden(e), shut = sealedC && !charGate(e);
+  const sealedC = kind === "char" && (charHidden(e) || boxHeld(e)), shut = sealedC && !charGate(e);
   const name = locked ? e.label + ", locked." : sealedC ? "Classified box." : e.title + (kind === "chapter" ? ", " + e.label : "");
   // a sealed multiverse character box wears the same cover as its Extras chapter
   const mc = sealedC && DATA.chapters.find(c => c.id === MV_CHAPTER[e.id]), cc = mc && mc.cover, known = sealedC && charNamed(e);   // a name you already know reads on the cover; the box still waits for its reveal
   const ccover = !sealedC ? "" : cc ? `<div class="cover ${esc(cc.cls || "")}" style="${esc(cc.style)};position:absolute;inset:0;margin:0;">${scoped(cc.decor)}<span class="clabel" style="color:${cc.ink}">${known ? esc(boxName(e)) : "Extras"}</span><span class="ctap${shut ? " ccl" : ""}" style="color:${cc.ink}">${shut ? "[ Classified ]" : "Unlock"}</span></div>`
     : `<div class="cover csealed" style="position:absolute;inset:0;margin:0;"><span class="clabel">${known ? esc(boxName(e)) : "Extras"}</span><span class="ctap${shut ? " ccl" : ""}">${shut ? "[ Classified ]" : "Unlock"}</span></div>`;
-  return `<div class="${esc(cls)}" style="${esc(e.style)}" role="button" tabindex="0" data-id="${esc(e.id)}" data-kind="${kind}" aria-label="${esc(name)}">
-      <div ${locked || sealedC ? 'aria-hidden="true"' : ""} style="display:contents">${tileInner(e)}</div>${cover}${ccover}</div>`;
+  const nw = kind === "char" && charHush(e);
+  return `<div class="${esc(cls)}" style="${esc(e.style)}" role="button" tabindex="0" data-id="${esc(e.id)}" data-kind="${kind}" aria-label="${nw ? "Character, locked." : esc(name)}">
+      <div ${locked || sealedC || nw ? 'aria-hidden="true"' : ""} style="display:contents">${tileInner(e)}</div>${cover}${ccover}${nw ? `<div class="cover nw"><span class="clabel" style="--n:${boxName(e).length}"></span><span class="ctap">Unlock</span></div>` : ""}</div>`;
 }
 function sagaHeads() {
   const open = multiverseOpen();
@@ -2888,30 +2898,41 @@ function closePanel() {
 }
 
 /* ---------- interactions ---------- */
+// A locked box on the Characters page, somebody's or an Extras one: one tap and there they are, their line, then picture and name, the way the theme opens every locked box (owner, 2 January 2027: "is that my rule that for the extras, you have to unlock it and then
+// reveal it? That seems annoying". It was nobody's: the cover that waits for a tap and the name that waits for the page, two rules of October 2026, had added up to two steps)
+// what else holds an Extras box that waits for the story (themes/ward.js): off in its own time, when you open the box
+const wardSays = el => typeof WARD === "object" ? WARD.warn(el) : "";   // what it has to say for itself when it's tapped
+const wardOff = el => typeof WARD === "object" && WARD.on(el) ? WARD.off(el) : Promise.resolve();
+function charUnlock(e, el) {
+  const cv = el.querySelector(".cover"), q = CHAR_QUOTES[e.title];
+  if (charHidden(e)) (state.charOpen = state.charOpen || {})[e.id] = true; if (state.selfOpen) delete state.selfOpen[e.id]; (state.named = state.named || {})[e.id] = 1; (state.seen = state.seen || {})[e.id] = true; if (state.hush) delete state.hush[e.id]; persist(); charBare(e, el);
+  if (q) boxLine(q, e, true, BL_CH_MS + (REDUCED ? 0 : BL_LAG[state.theme] || 0));   // under the lock, as a chapter's is
+  const done = () => { if (cv) cv.remove(); renderMeter(); if (el.isConnected) el.focus({ preventScroll: true }); if (!q) boxNews(e, "Unlocked"); };
+  if (cv && !REDUCED) reveal(cv, el, e.id, done); else { el.classList.remove("un", "hush"); done(); }
+}
+// what was under a character's lock, free to be seen (the Watcher's own insignia still waits for What If...?)
+function charBare(e, el) { el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", e.title); el.querySelectorAll("h2.anon" + (e.id === "cx-the-watcher" && !embOpen("watcher") ? "" : ", .twm.anon")).forEach(h => h.classList.remove("anon")); }
 function activate(el) {
   const id = el.dataset.id, kind = el.dataset.kind;
+  if (typeof WARD === "object" && WARD.going(el)) return;   // what guards it is on its way off
+  if (typeof WARD === "object" && WARD.ready(el)) { haptic(HAPTIC.tap); WARD.off(el).then(() => { const t = document.querySelector(`#view .tile[data-id="${CSS.escape(id)}"]`); if (t) activate(t); }); return; }   // the story's got there: your tap takes it off, and goes straight on into the box's own line
   if (kind === "char") {
     const ce = DATA.chars.find(x => x.id === id);
     if (ce && charSealed(ce)) {   // sealed until the multiverse opens: the same taps as a sealed Extras chapter, and the same choice at the end
       el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
       const n = sealedTap("extras"), look = DATA.chapters.find(c => c.id === MV_CHAPTER[id]) || null;   // the toast dresses like its Extras chapter's cover
-      if (n < 10) { if (n >= 5) { const left = 10 - n; toast(`Override: ${left} to go.`, look, !!look); } else toast("Classified. Clearance required.", look, !!look); return; }
+      if (n < 10) { if (n >= 5) { const left = 10 - n; toast(`Override: ${left} to go.`, look, !!look); } else toast(wardSays(el) || "Classified. Clearance required.", look, !!look); return; }
       sealedRun.extras.n = 0; found("sealed");
       ask(id === "cx-incursions" ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => {
-        if (!ok) return;
-        (state.charOpen = state.charOpen || {})[id] = true; persist();
-        const cv = el.querySelector(".cover"); el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", ce.title);
-        if (cv && !REDUCED) { cv.classList.add("peel"); setTimeout(() => cv.remove(), 690); } else if (cv) cv.remove();
+        if (ok) wardOff(el).then(() => charUnlock(ce, el));
       });
       return;
     }
-    if (ce && charHidden(ce)) {   // the multiverse is open: tap to reveal, and it stays revealed
-      (state.charOpen = state.charOpen || {})[id] = true; persist();
-      const cv = el.querySelector(".cover"); el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", ce.title);
-      if (cv && !REDUCED) { cv.classList.add("peel"); setTimeout(() => cv.remove(), 690); } else if (cv) cv.remove();
-      haptic(HAPTIC.tap);
+    if (ce && (charHidden(ce) || boxHeld(ce))) {   // the multiverse is open: tap to reveal, and it stays revealed
+      charUnlock(ce, el); haptic(HAPTIC.tap);
       return;
     }
+    if (ce && charHush(ce) && !(state.dusted || {})[id]) { charUnlock(ce, el); haptic(HAPTIC.tap); return; }   // not met yet
   }
   if (kind === "char" && !(state.dusted || {})[id]) { state.lastChar = id; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} paintUpNext(); }
   if (kind === "char" && (state.dusted || {})[id]) { toast("Subject lost in the snap."); return; }
@@ -2923,10 +2944,10 @@ function activate(el) {
       sealedTaps = sealedTap("extras");
       if (sealedTaps >= 10) {   // the hint and the choice come together: open this box early, or leave it sealed
         sealedRun.extras.n = 0; found("sealed");
-        ask(id === INC_ID ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => { if (ok) { forceOpen = id; activate(el); forceOpen = null; } });
+        ask(id === INC_ID ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => { if (ok) wardOff(el).then(() => { forceOpen = id; activate(el); forceOpen = null; }); });
       }
       else if (sealedTaps >= 5) { const left = 10 - sealedTaps; toast(`Override: ${left} to go.`, e, true); }
-      else toast("Classified. Clearance required.", e, true);
+      else toast(wardSays(el) || "Classified. Clearance required.", e, true);
     } else {   // the same as a sealed box: keep tapping and you can choose to open it early
       const sk = e.num ? id : "extras"; sealedTaps = sealedTap(sk); const p = prevOf(e);
       if (sealedTaps >= 10 && p) {
@@ -2938,8 +2959,8 @@ function activate(el) {
     }
     return;
   }
-  if (kind === "chapter" && !state.unlocked[id]) {
-    state.unlocked[id] = true; persist();
+  if (kind === "chapter" && (!state.unlocked[id] || boxHeld(e))) {
+    state.unlocked[id] = true; if (state.selfOpen) delete state.selfOpen[id]; persist();
     const cv = el.querySelector(".cover");
     el.firstElementChild.removeAttribute("aria-hidden");
     // reveal only: the cover peels away and the chapter stays on the page; tap again to open it
@@ -2952,23 +2973,19 @@ function activate(el) {
       if (!QUOTES[id]) boxNews(e, "Unlocked"); };
     refreshChapterChrome();
     // the chapter's quote waits under the cover, so the first thing the peel shows is the line
-    if (QUOTES[id]) boxLine(QUOTES[id][0], e, true, BL_CH_MS);
+    if (QUOTES[id]) boxLine(QUOTES[id][0], e, true, BL_CH_MS + (REDUCED ? 0 : BL_LAG[state.theme] || 0));
     if (cv && !REDUCED) reveal(cv, el, id, finish);
     else finish();
     return;
   }
-  const firstOpen = kind === "char" && CHAR_QUOTES[e.title] && !(state.seen || {})[e.id];
+  // somebody whose name you came by before these boxes had locks, opened for the first time: nobody had to unlock it, so its line hasn't been said yet, and it's said here
+  const line = kind === "char" && CHAR_QUOTES[e.title], firstOpen = line && !(state.seen || {})[e.id];
   if (firstOpen) { pqHoldUntil = Date.now() + (REDUCED ? 0 : 380) + BL_MS + 500; listHold = e.id; const net = () => { const left = pqHoldUntil + 400 - Date.now(); if (left > 30) setTimeout(net, left); else listLet(e); }; net(); }   // the list waits for the line (and comes anyway if the line is cut short)
   openPanel(e, kind, el);
   if (firstOpen) {
-    if (!charNamed(e)) charMeeting.add(e.id); state.seen = state.seen || {}; state.seen[e.id] = true; persist();
+    state.seen = state.seen || {}; state.seen[e.id] = true; persist();
     const meet = () => { if (BOXGO.on) return void requestAnimationFrame(meet);   // the page first: the line starts when it's all there, never on the way
-      // the name fades in where it sits, as the quote does; the box on the page has it from now on
-      charMeeting.delete(e.id);
-      document.querySelectorAll(`.tile[data-id="${CSS.escape(e.id)}"] :is(h2, .twm).anon`).forEach(h => h.classList.remove("anon"));
-      panel.querySelectorAll(".pwm.anon").forEach(w => w.classList.remove("anon"));
-      const pt = openEntry === e && document.querySelector("#panelTitle.anon"); if (pt) { pt.classList.remove("anon"); if (!REDUCED) pt.animate([{ opacity: 0 }, { opacity: 1, offset: 600 / BL_MS }, { opacity: 1 }], { duration: BL_MS, easing: "ease-in-out" }); }   // the quote's own fade-in, step for step
-      if (openEntry === e) boxLine(CHAR_QUOTES[e.title], e, true); }; setTimeout(meet, REDUCED ? 0 : 380);
+      if (openEntry === e) boxLine(line, e, true); }; setTimeout(meet, REDUCED ? 0 : 380);
   }
 }
 // tap a section's name on the Chapters page to fold it away, tap again to open it
@@ -5884,11 +5901,12 @@ let achPending = [], achDefer = [], achFlushT = null, achHold = 0;
 
 function checkAch() {
   const A = achList();
-  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = state.achShut = 1; return; }
+  if (!state.achSeen) { state.achSeen = {}; A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); state.achChars = state.achAny = state.achShare = state.achShut = state.achSelf = 1; return; }
   if (!state.achAny) { A.forEach(a => { if ((a.sec === "chapters" || /^act\d$/.test(a.id)) && a.ok()) state.achSeen[a.id] = 1; }); state.achAny = 1; }   // chapters now count in any list, and the acts are new
   if (!state.achChars) { A.forEach(a => { if (a.sec === "characters" && a.ok()) state.achSeen[a.id] = 1; }); state.achChars = 1; }   // boxes you'd already finished before characters were filed: no pile of pop-ups
   if (!state.achShare) { boxDoneInit(); A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); [...DATA.chapters, ...DATA.chars].forEach(c => { if (isDone(c)) state.boxDone[c.id] = 1; }); state.achShare = 1; }   // what the lists finished between them the day they became one: no pile of pop-ups either
   if (!state.achShut) { boxDoneInit(); A.forEach(a => { if (a.cid && a.ok()) { state.achSeen[a.id] = 1; state.boxDone[a.cid] = 1; } }); state.achShut = 1; }   // the same for chapters finished before a shut one counted
+  if (!state.achSelf && state.selfOpen) { boxDoneInit(); A.forEach(a => { if (a.ok()) state.achSeen[a.id] = 1; }); [...DATA.chapters, ...DATA.chars].forEach(c => { if (isDone(c)) state.boxDone[c.id] = 1; }); state.achSelf = 1; }   // and for what was finished, and still shut, the day such boxes opened by themselves
   const fresh = [];
   for (let pass = 0; pass < 2; pass++) A.forEach(a => { if (!state.achSeen[a.id] && a.ok()) { state.achSeen[a.id] = 1; fresh.push(a); } });
   const fc = document.querySelector("#btnFile .fcount"); if (fc) fc.textContent = achCount();
@@ -5901,19 +5919,20 @@ function flushAch() {
   if (Date.now() < achHold) { clearTimeout(achFlushT); achFlushT = setTimeout(flushAch, achHold - Date.now()); return; }   // a stone is still on its way to the bar
   let list = achPending.splice(0);
   if (openEntry) { achDefer.push(...list.filter(a => a.done)); list = list.filter(a => !a.done); }   // completions ride on the box's "Completed" pop-up
+  list = list.filter(a => a.sec !== "characters");   // a character finished from somewhere else is filed without a word, and the dock's dot says there's something new; the pop-up is for finishing them in their own box (closePanel, and a hold on the box) (owner, 1 January 2027: "I'm not sure if I want those characters pills to pop up or not when a character's completed outside of their character boxes")
   if (!list.length) return;
   if (list.some(a => a.id === "excelsior")) setTimeout(excelsior, 700);
-  // one title can finish a lot of boxes now: past two, they share a pop-up
-  ["chapters", "characters"].forEach(sec => { boxDoneInit(); const of = a => sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch, L = list.filter(a => a.sec === sec && !state.boxDone[of(a).id]); if (L.length < 3) return;
+  // one title can finish a lot of chapters now: past two, they share a pop-up
+  { boxDoneInit(); const of = a => DATA.chapters.find(c => c.id === a.cid), L = list.filter(a => a.sec === "chapters" && !state.boxDone[of(a).id]); if (L.length > 2) {
     const E = L.map(of); E.forEach(e => { state.boxDone[e.id] = 1; boxSaid[e.id] = Date.now(); }); list = list.filter(a => !L.includes(a)); persist();
-    say(`${sec === "chapters" ? E[0].title : boxName(E[0])} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} ${sec === "chapters" ? "Chapters" : "Characters"} Completed` }); });
+    say(`${E[0].title} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} Chapters Completed` }); } }
   // each one gets its own moment, one after another: a box finished first, then what it earned, the final files last
-  const rank = a => a.sec === "chapters" || a.sec === "characters" ? 0 : a.sec === "final" ? 2 : 1;
+  const rank = a => a.sec === "chapters" ? 0 : a.sec === "final" ? 2 : 1;
   list.sort((a, b) => rank(a) - rank(b)).forEach(achSay);
 }
 function achSay(a) {
-  if (a.sec === "chapters" || a.sec === "characters") {   // a finished box is announced as itself (its name, Chapter 4 Completed), once
-    const e = a.sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch;
+  if (a.sec === "chapters") {   // a finished box is announced as itself (its name, Chapter 4 Completed), once
+    const e = DATA.chapters.find(c => c.id === a.cid);
     if (e) { if (Date.now() - (boxSaid[e.id] || 0) > 8000) boxNews(e, "Complete", undefined, true); return; }
   }
   // the very last file says your name: Excelsior, Agent R!
@@ -8163,6 +8182,14 @@ const DP_BY = { dp1: {
   wakanda: ["Wade Wilson forever", "Bestie! I'm moving in. You've got a hidden country and nobody's using the guest room. I asked the TVA for a desk and they gave me a lanyard, so I'm squatting here now. I did the arms thing at the border and they let me through. I think they felt bad. Also, if a short angry guy with claws comes looking for me, hide the good metal. He'll get jealous."],
   tva: ["About that desk", "Bestie! Remember that desk I asked for? They gave me a lanyard. So I took your TemPad instead. I live in it now. I've got a timeline, a map and all the pie I can steal. Don't mind the red, I redecorated. Somebody had to. Also, if a short angry guy with claws comes looking for me, I was never here. File it under \"never happened.\" You're good at that."],
   ff: ["Dibs on the bunk", "Bestie! I'm moving in. You've got a spaceship, a robot and a family dinner every Sunday, and there's an empty chair. I counted. I asked the TVA for a desk and they gave me a lanyard, so I'm yours now. Don't mind the red on all that blue, it's called an accent. Also, if a short angry guy with claws comes looking for me, I was never here. He's not a dinner guy."] } };
+// and so does the very first one: whoever it is you've joined welcomes you (owner, 2 January 2027: Red Skull, the Ancient One, King T'Chaka, "the three heads" the TVA thought were in charge, Mr. Fantastic). Each does what S.H.I.E.L.D.'s does: says what this thing is, and sends you to choose a name and an insignia
+const WELCOME_BY = {   // from, to, clearance, re, and what it says
+  hydra: ["Red Skull", "New soldier", "Secret", "Hail HYDRA", "So. You were given a choice, and you chose strength. This datapad belonged to S.H.I.E.L.D. until you turned it on. Now it answers to me. It records every file you close and every report you send, and I read all of it. Your first order: take a codename and an insignia in your Soldier File. Serve well and you will stand beside me at the top of the world. Fail, and two more shall take your place."],
+  mystic: ["The Ancient One", "New sorcerer", "None needed", "Open your eyes", "You've spent your life looking at the world through a keyhole. This book is the door. It keeps everything you study: each chapter you finish, each spell you learn, and each mistake, which will teach you more than either. Begin with something small. Turn to the Sorcerer's page, inscribe your name and choose your insignia. After that, turn whichever page you like. No knowledge here is forbidden. Only certain practices."],
+  wakanda: ["King T'Chaka", "New warrior", "By word of the king", "Welcome to Wakanda", "Wakanda opens her doors to very few. Today she opens them to you. The beads in your hand are vibranium, as old as our people, and they will remember all you do: every story you finish and every tribe you come to know. I have told my son that a man must prepare his children for the day he is gone. So let us prepare you. Choose a codename and an insignia on your Warrior page. Then go, and see what we have hidden from the world. Wakanda forever."],
+  tva: ["The Time-Keepers", "New analyst", "Approved", "For all time. Always.", "Welcome to the Time Variance Authority. You were created for this work. Once there was a great war between the timelines, and we brought them together into one. It is your purpose to help us keep it. This TemPad files all that you do: every case you close and every variant you process. Your first assignment is a codename and an insignia, in your Analyst File. We know which ones you will choose. Choose them anyway."],
+  ff: ["Reed Richards", "New astronaut", "Open channel", "Welcome to the Future Foundation", "Welcome to the Future Foundation. I wrote a longer version of this. It had eleven pages and a diagram, and Sue tells me nobody would have finished it. So, briefly: this console keeps track of everything you do, every mission you finish and every page of your logbook. H.E.R.B.I.E. checks the figures, and I check H.E.R.B.I.E. First, choose a codename and an insignia in your Astronaut file. Ben has set a place for you at dinner. Johnny says he won't be late. He will be. Together, there is nothing we can't do."] };
+{ const m = COMMS.find(m => m.t === "__welcome"); ["f", "to", "cl", "re", "b"].forEach((k, i) => { const own = m[k]; Object.defineProperty(m, k, { enumerable: true, get: () => (WELCOME_BY[state.theme] || [])[i] || own }); }); }
 COMMS.forEach(m => { const D = DP_BY[m.id]; if (D) ["re", "b"].forEach((k, i) => { const own = m[k]; Object.defineProperty(m, k, { enumerable: true, get: () => (D[state.theme] || [])[i] || own }); }); });
 const MSG_ALSO = Object.fromEntries(COMMS.filter(m => m.also).map(m => [m.t, m.also]));
 const WELCOME = "__welcome", msgLive = t => t === WELCOME ? !!state.booted : t === "__snap" ? !!state.snapRep : MSG_ALSO[t] ? [t, ...MSG_ALSO[t]].every(atlSeenT) : atlSeenT(t);
@@ -8353,7 +8380,7 @@ const TL_ORDER = (() => { const o = {}; DATA.timeline.forEach((e, i) => { if (!(
 const cmWhen = t => String(t).startsWith("__snap:") ? 1e9 : epNo(t) ? cmWhen(epBase(t)) + epNo(t) / 1000 : TL_ORDER[t] ?? DATA.timeline.findIndex(e => e.t.startsWith(t + " "));
 // channel chips: Messages sort by who sent them, News by outlet. A dot marks a channel with something you haven't looked at in it yet
 const CM_CHANS = [["", "All"], ["shield", "S.H.I.E.L.D."], ["avengers", "Avengers"], ["tva", "TVA"], ["intercepts", "Intercepts"], ["other", "Other"]];
-const cmChan = m => m.snap ? "avengers" : m.k === "tva" || /Time Variance/.test(m.f) ? "tva" : m.k === "intercept" ? "intercepts"
+const cmChan = m => m.snap ? "avengers" : m.k === "tva" || /Time Variance|Time-Keepers/.test(m.f) ? "tva" : m.k === "intercept" ? "intercepts"
   : /Avengers Facility|Rhodes|Pepper|Sam Wilson|Tony Stark|Natasha/.test(m.f) ? "avengers" : /S\.H\.I\.E\.L\.D\.|Fury|Maria Hill|Coulson|Mackenzie|Howard Stark/.test(m.f) ? "shield" : "other";
 const CM_OUTLETS = [["", "All"], ["whih", "WHIH"], ["bugle", "Daily Bugle"], ["bulletin", "Bulletin"], ["e828", "Earth-828"]];
 let cmPick = { msg: "", news: "" };
@@ -8387,7 +8414,7 @@ function cmCaseFile(L) {
     ${cmLogOpen ? `<ol class="cm-log">${L.map(m => `<li${cmFresh.has(cmMK(m)) ? ' class="nw"' : ""}><b>${esc(m.re)}</b><small>${tnh(m.t)}</small><p>${esc(m.b)}</p></li>`).join("")}</ol>` : ""}</article>`;
 }
 // who a message is to: you by your codename, wherever it's addressed to you, once you've chosen one (Deadpool has something to say either way)
-const CM_YOU = { "Recruit": "Agent", "Agent": "Agent", "New agent": "Agent", "Variant": "Variant", "Candidate": "Candidate" };
+const CM_YOU = { "Recruit": "Agent", "Agent": "Agent", "New agent": "Agent", "Variant": "Variant", "Candidate": "Candidate", "New soldier": "Soldier", "New sorcerer": "Sorcerer", "New warrior": "Warrior", "New analyst": "Analyst", "New astronaut": "Astronaut" };
 function cmTo(m) {
   const cn = state.codename;
   if (m.f === "Deadpool" && m.to === "Whoever's holding this") return cn ? `${cn} (cool name, I'd have gone with Deadpool 2)` : "Whoever's holding this (no codename? Bold. Mysterious. I respect it)";
@@ -8472,7 +8499,7 @@ document.getElementById("btnChapters").addEventListener("click", () => { state.m
 document.getElementById("btnChars").addEventListener("click", () => { state.mode = "chars"; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderMeter(); renderView(); });
 function reveal(cv, tile, id, done) {
   cv.classList.add("peel");
-  setTimeout(done, 690);
+  setTimeout(done, REDUCED ? 0 : 690);
 }
 document.getElementById("upNext").addEventListener("click", goUpNext);
 
@@ -9072,7 +9099,7 @@ const GATE_LOGO = () => { const g = document.getElementById("gate"); return [g.c
 function showGate() {
   const g = document.getElementById("gate"); g.hidden = false; g.classList.remove("own"); g.style.opacity = ""; document.body.style.overflow = "hidden";
   Object.assign(GATE, { run: GATE.run + 1, t: 0, tap: null, done: false, buzz: {}, boot: false });
-  if (REDUCED) { gateFrame(2600); return; }
+  if (REDUCED) { if (window.gateSkin) gateSkin(0); return; }   // (straight to the theme screen; the very first time, as soon as it's loaded: themes/first.js)
   // it holds on the launch picture until its lettering is here and the app has finished waking up behind it (a second and a half at most), then plays
   let ready = 0; const go = () => { ready = 1; }; setTimeout(go, 1500); try { document.fonts.load("11px 'Share Tech Mono'").then(() => setTimeout(go, 60), go); } catch (e) { go(); }
   gateClock(gateFrame, () => ready);
@@ -9107,7 +9134,8 @@ const gType = (s, t0, t, cps) => s.slice(0, Math.max(0, Math.floor((t - t0) / 10
 // what the terminal says it's loading: the datapad's own pages, as S.H.I.E.L.D. would call them, and every line comes up clear (owner, 28 December 2026: "Titles and tva access denied ... doesnt feel diagetic and a quick glimpse kf access denied is weird no?")
 const gateLog = () => [["SECURE BOOT · S.H.I.E.L.D. OS 8.2", "OK"], ["SATELLITE UPLINK", "OK"], ["MISSION ARCHIVE", "DECRYPTED"], ["WORLD ATLAS", "SYNCED"], ["COMMS CHANNEL", "SECURE"], ["AGENT FILE", state.codename ? String(state.codename).toUpperCase() : "NEW RECRUIT"]];
 function gateFrame(t) {
-  if (window.gateSkin && STORY.on() === "shield") return gateSkin(t);   // S.H.I.E.L.D.'s own first start: themes/screen/boot.js
+  if (window.gateSkin) return gateSkin(t);   // the first start: a plain datapad, then your theme (themes/first.js)
+  if (!t && !REDUCED) return;   // (still coming in: nothing on it yet)
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, [, ly] = GATE_LOGO(), tp = GATE.tap, bt = tp == null ? -1 : t - tp;
@@ -9160,8 +9188,8 @@ function gateFrame(t) {
 // tap the eagle: the boot runs. A tap before it's finished drawing just skips to it
 function gateTap() {
   if (GATE.boot) { bootClose(); return; }
-  if (REDUCED) { gateOpen(); return; }
-  const ask = window.gateSkin && STORY.on() === "shield" ? gateSkin.ask : 2500; if (GATE.t < ask) { GATE.t = ask; return; }   // (a press before it asks only skips to the question)
+  if (REDUCED) { if (!window.gateSkin) gateOpen(); return; }
+  const ask = window.gateSkin ? gateSkin.ask : 2500; if (GATE.t < ask) { GATE.t = ask; return; }   // (a press before it asks only skips to the question)
   if (GATE.tap != null) return; GATE.tap = GATE.t;   // (the press itself already buzzes, like every button)
 }
 document.getElementById("gate").addEventListener("click", gateTap);
@@ -9183,7 +9211,7 @@ function showBoot() {
   if (state.reign) return; bootFrame(0); gateClock(bootFrame);   // Battleworld's own begins on the dark (bwBoot)
 }
 function bootFrame(t) {
-  if (window.bootSkin) { if (t > 0 && window.skinOn) document.getElementById("gate").classList.add("own"); return bootSkin(t); }   // a theme's own opening
+  if (window.bootSkin) return bootSkin(t);   // a theme's own opening
   if (window.padBoot && STORY.on() === "shield") return padBoot(t);   // and its every start after that
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -9214,7 +9242,7 @@ function bootFrame(t) {
   if (t > 1450) bootClose();
 }
 function bootClose() {
-  if (GATE.done) return; GATE.done = true; const g = document.getElementById("gate"); g.classList.add("own");   // the dock comes up with the page, not after it
+  if (GATE.done) return; GATE.done = true; const g = document.getElementById("gate");
   g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = () => { g.hidden = true; g.getAnimations().forEach(a => a.cancel()); g.querySelector(".gseal").setAttribute("aria-label", "Initialize"); bodyFree(); };
 }
 // the terminal clears away, leaving the page's own grid, and the home page builds itself on it
@@ -17317,6 +17345,21 @@ body.glass :is(.upnext, .modes button){ position:relative; border:0; border-radi
 body.glass .modes{ gap:6px; } body.glass .modes button{ flex:1 1 0; padding:12px 6px; text-align:center; } body.glass .modes button[aria-pressed="true"]{ color:#07121D !important; background:none !important; font-weight:600; } body.glass .modes button[aria-pressed="true"]::before{ border-image-source:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M.6.6H29L39.4 11V39.4H11L.6 29Z' fill='%235CCBFF' stroke='%23D9F3FF' stroke-width='1.2'/%3E%3C/svg%3E"); filter:drop-shadow(0 0 7px rgba(92,203,255,.55)); }
 /* a heading runs on into the rail */
 body.glass .saga h3{ display:flex; align-items:center; gap:12px; } body.glass .saga h3::after{ content:""; flex:1; height:11px; background:var(--run); opacity:.75; }
+/* a file that isn't open yet: a sheet of this glass laid over the box itself, with the agency's seal on it. The box's own edge and colors still show through, so you can tell whose it might be and choose to open it or leave it (owner, 1 January 2027: "kind of tell which
+   of these are what characters, and then choose", and "redesign them to make it shield themed like every other theme does until it is unlocked and then revealed"). A name you don't know yet is blacked out at its own length */
+body.glass .tile .cover::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:var(--seal) right 16px center/92px no-repeat, repeating-linear-gradient(0deg,rgba(169,221,248,.055) 0 1px,transparent 1px 4px), radial-gradient(ellipse 60% 90% at 84% 50%,rgba(92,203,255,.13),rgba(92,203,255,0)), linear-gradient(rgba(8,18,31,.66),rgba(8,18,31,.84)); }   /* all of it, to the top edge (owner, 2 January 2027: "the top part of some of the boxes": a strip there was left clear) */
+/* its edge is under the glass with the rest of it, and every file that isn't open has the same one, a hair of light (owner, 2 January 2027: "The border should also be part of what's hidden as well, right? [...] some are thicker than others, some are brighter than others, they
+   should all be part of the background for uniform's sake"). Its own comes back as the glass clears. Nothing moves: the edge keeps its width, and the glass is carried out over it */
+body.glass .tile:has(> .cover:not(.open)){ border-color:transparent !important; border-image:linear-gradient(rgba(8,18,31,.66),rgba(8,18,31,.84)) 1 !important; box-shadow:none !important; outline:1px solid #47647C; outline-offset:-1px; background-origin:border-box !important; } body.glass .tile .cover{ border-width:0 !important; box-shadow:none !important; } body.glass .tile[data-id$="-incursions"] .cover::before{ box-shadow:inset 0 0 0 1px #47647C; }
+body.glass .tile:has(> .cover.open){ outline:1px solid transparent; outline-offset:-1px; animation:glEdge .42s linear .5s backwards; } @keyframes glEdge{ from{ border-color:#101C2A; outline-color:#47647C; } }
+/* opened, it's decrypted: the seal lights, the black comes off the words, and the glass goes out line by line from the seal outward (owner, 1 January 2027: "I don't like the card slide away anymore [...] band out or decrypt, or the screen turns on") */
+@property --gb{ syntax:"<length>"; inherits:true; initial-value:0px; } @property --gr{ syntax:"<percentage>"; inherits:true; initial-value:-30%; }
+body.glass .tile .cover.open{ -webkit-mask:repeating-linear-gradient(0deg,#000 0 var(--gb),transparent var(--gb) 9px), radial-gradient(circle at calc(100% - 62px) 50%,transparent var(--gr),#000 calc(var(--gr) + 16%)); -webkit-mask-composite:source-in; mask:repeating-linear-gradient(0deg,#000 0 var(--gb),transparent var(--gb) 9px), radial-gradient(circle at calc(100% - 62px) 50%,transparent var(--gr),#000 calc(var(--gr) + 16%)); mask-composite:intersect; animation:glClear .82s linear .2s both; } @keyframes glClear{ 0%{ --gb:9px; --gr:-20%; } 30%{ --gb:7px; } 100%{ --gb:1px; --gr:118%; } }
+body.glass .tile .cover.open::after{ content:""; position:absolute; z-index:3; right:16px; top:50%; width:92px; height:92px; margin-top:-46px; background:var(--seal) center/contain no-repeat; filter:brightness(2.4) drop-shadow(0 0 9px #5CCBFF); opacity:0; animation:glSeal .72s ease-out both; pointer-events:none; } @keyframes glSeal{ 30%{ opacity:1; } 100%{ opacity:0; } }
+body.glass .tile .cover.open{ pointer-events:none; }
+body.glass .tile .cover.nw .clabel{ width:min(214px, var(--n) * 12.4px); height:22px; margin-bottom:3px; background:repeating-linear-gradient(115deg,rgba(169,221,248,.1) 0 2px,transparent 2px 7px),#050A12; box-shadow:0 0 0 1px rgba(169,221,248,.42); }
+body.glass .tile .cover{ justify-content:flex-end !important; align-items:flex-start !important; gap:7px; padding:14px 16px 15px 18px !important; } body.glass .tile .cover::before{ z-index:1; } body.glass .tile .cover .clabel{ font:400 25px/1.05 'Anton','Impact',sans-serif; letter-spacing:1px; text-transform:uppercase; color:#EAF6FF !important; text-shadow:0 1px 6px rgba(4,9,17,.8); } body.glass .tile .cover .ctap{ color:#9CC4E0 !important; opacity:1; }
+body.glass .tile .cover .ctap:not(.ccl){ padding:5px 15px 4px; font-family:inherit; font-weight:600; font-size:15px; line-height:1.2; color:#07121D !important; background:#5CCBFF; clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px)); }
 /* the dock is the lower rail */
 body.glass .dock{ background:#0A111C; border-top:0; } body.glass #scLamp{ position:absolute; inset:0; } body.glass #scLamp svg{ width:100%; height:100%; } #scLamp .d{ stroke:#A9DDF8; stroke-opacity:.28; } body.glass .dock button{ z-index:1; } body.glass .dock button[aria-current="page"]{ color:#fff; text-shadow:0 0 8px #5CCBFF; } body.glass .dock button[aria-current="page"] svg{ filter:drop-shadow(0 0 5px rgba(92,203,255,.9)); }
 #scLamp u{ position:absolute; left:0; top:0; bottom:0; background:linear-gradient(rgba(92,203,255,.30),rgba(92,203,255,0) 78%); box-shadow:inset 0 2px 0 #C9EEFF; clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%); transition:transform .3s cubic-bezier(.3,.7,.2,1); }
@@ -17426,8 +17469,29 @@ html.mystic #thPick .thl .thd{ border:1.5px solid #4A2C16; border-radius:3px; ba
 #thBtn.nw::after, #thPick .thn.nw::after{ content:""; width:7px; height:7px; border-radius:var(--dotr); background:var(--dot); box-shadow:var(--dots); }
 #thBtn.nw::after{ position:absolute; top:-1px; right:-1px; } #thPick .thn.nw::after{ display:inline-block; margin-left:9px; vertical-align:.45em; }
 html.mystic 
+/* The first start, before there's a theme: a plain datapad, and the screen where you choose one (first.js). Nobody's colors on it, so each theme's own are the only ones there */
+@font-face{ font-family:thWakanda; src:url(data:font/woff2;base64,d09GMgABAAAAAAT4AA4AAAAACIQAAASmAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAVAgOCYRlEQgKg3yDQgE2AiQDGAsOAAQgBYMcByAMBxtFB1GUKk4H8aMwbnwuwam08lSmF7VyrvaeFh/IyqF9FvmftvR9SQtH2NlWANdItA4w9hn3KQmhDVdc+QikZZu9/daVKODQYFSTD8rjVPJI04VEx89sv70ekyP7Q2az4HP5LaIyi1p6sZ5sV5AHXmqrWpUcv9+sd4gmKiSxFCmdUu7fYe+AuSbzkNlC21JaNLGQF3nI5hr1b2j7GmDtc/ttDOydXQCwF92dPt00BjBqxzud3Kr2tWgQufK0dFmp2vtCd9Sa2YO7kmSEGYCP+XGEBoTcETsdI2vLU6hCtZYKQamxJl/WpbqoszoILiEEnpqrQhUDGEjvREmfoGPdQdnaEGppa7Vjf/qeo1cE6dFhBGL5jYTSKDCuGJBm60wEzmZIyO0Tg1wXQbD1BsaabfnTd06rDsi//okTswGKLISWdUffhjDiPY0dE2MRVD46OdjvE9B+54QGXASNj04Fd93mOntTqTwewcJyL86lb/WdI/D8MksQBeVQfeIX/Szhc8u0MU57hn1AYpatK9iRolNYVIdtLJ+36Hp2lnFopZ1C1GpbZtdIaGHOC6uqI7jVG8hrgB+zXvopEdX6b0QdkK5FYp8udsus5Ay2YfV7aIymd985II8F7QQMi2/RnHDxFHqPf3lL0jmoDciJhygos34K+TJvZ22yQIBG3UcC04oe3P68nHcb1D+Lti+Z2RjuAz4m/9Yde66hfOHVoYGmzip9KTzSz8eoC+oaGoLOixQ1rxDWb2qSvEG92DkCbIPuQAOOkMve6EiRapxvOAqI8mLQPHIWY+E6AwxBp4Xl8P8/ohCqEBcAUAGAHaAB0gHtAAAQgF+AMAyhma4L1W5vWXc/W3te7DarYtvzcvOL5j2vN72yWkXPyKo4Bi/W4bcWxxjZYDOf5xb2nubqfGzttnU9tfUsDVv4vOXTgpy40NY5NPV674Xeg7ef+3PKgbAtp65M7Lclf2PyxvMXwi+cralaMM9IhE2ffCQs+TK2izswZdn2Hcs0s3rpePi4g4FNAxsHcof8NNiJ+uTnLbMAAMc0wAieEHh4VTiMdkSPSQsZjirwHIKlnW8cI7Wia0LWEc6HecQdE/SKSfMm7rSREerD9Jh5nK7hVJU0sLGgmnDlHpEAVmBN9HBSStW28PxBHewgpvOHwd2pzQ1hFV9bs1qNj1zNZjHSQUZq3HNIUtPuVrMnmRbSpgC3kaqO2SFbka4Xil/oryH48ARcVI7873Fl/usR/QvA3b//A+g5Q7srtR/mCwE6BgAIWHKnM28U4PcqIN+D1Pbb7TCZd6gzMGTNsG64T+FRjqoqaT/BECYIhI4AANC042hkAXADMk7sbiBzPolzhT5UC7W4YnKTJVX0N/cWWGiVxUwjRi0lzTRgFilerDixIkmCTqnf4CukQn3mMw2ZSyq3wKj5llhgvmhSvXBkSJ8lyMggaVk2gyQuNksNdAgV1trzLCEtMCwcaVCmMgdqLBybTyp2j0vDlUwD9vlzo1UZMrIRZh7JAdGknDdi1CxWYtfheNFiV6aTpsKUjZyKkiRq87V5Ja2BJs4XkYBJJOekkLhvptAW8WafodC2EPsA) format('woff2'); }
+@font-face{ font-family:thTva; src:url(data:font/woff2;base64,d09GMgABAAAAAAU0ABIAAAAADYQAAATPAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCA/SFZBUi8GYD9TVEFUgT4nOABEL4EoEQgKg0SDJjCEOgE2AiQDEgsSAAQgBYluByAMBxsZDCMRdntwGpvgnwe2e5QtxokQ2CoaiokZGOFOjvVj+2W7h+I2Hv7f7r/2uVVP+GgPjLbDARSpxogAhLM6egMoaigasgJg/tf5cedBzgtRinlvVSlLIe51uR3TvDjnQZnKActPnVkP0vII/O/XfpWLWmI2fTuYhsSnlhV7c1FJNJMdpqtWfohQglpmiOKR6daIRJKlRE+oW6FRbA8mTJEiQUrx4e65py/QtIWtxPSZ85ery6EsAQFGsRuAQFugLyEAQZ7EHSqke9MpWDD/W3GKIgpStdKo1VJeqSEAYO6MhcsMTLEyK8qCXEBAKrIC2wgh1CWMamEHadm0KQsDU+fPmB4hjLWdvRxmpqWOcYZLXOU2AZHK9xEQefm5hWq5EdQBTWNA246gaxpS30lyhhTD5BQjdqFslL14SOqDgXefeffe1Sevgc75nafGvThuY2pt6rnJJpMNBsD8OiRkGJUJjMrtg7q6hCmWW1mWxqnloHyxfEEA/LaByai67vW0mxDHSRCXXMqqJyLBOyKLnOu5EJUaFIhaCNFQpm5Ei6kb0WHqRvSYPghiSIiy1AN10EeOfXAAvscWQNnViiraeP641s3PXflss3nT08UzO1vFDg7pBLed3203dHbibONUBDwwf+yHiQ9tRcCeq7b4L/H3yJ+QwzTkB2knFexcG4V2omBrcNdMDlQJLkIDVUUiI0dNxSCTsHOtAnFhgBLkJicNNXn4qbGhWf2Ar4ERzmF2bJKcJFZCKhqkjNqemfNQbtZNE7IL7DxHxrcWrjCQVLCTOjgMDNvBQS72pM+DySa3GxhgYLKiYrwkk4SEJJckUW/tRslW3IJRouI2MAB5aAvqkZ56e7ZezF8Q/swLWyy4ySeQZFDWjYohYa6p/4mMxUhV/91uv8keIeniLzf6LyOcZZkp1uvFzHLS602aXV6w6NlGb1RQn0+1rhnbPmT5sY25jUZ30o6I9Abk0Q1BDlD+kRIKVdASzVgQsFn8Wyz/Q9r4yP5bU777COmP7At79QZ8srnFKDeCyFbCFntSFYFTZJUNHsFzt5BJEYeBoQUaGmsHrL6Vq7Qw/SjyB+QRmQSSqdMWrHr72N4RvzE4B29sTmwBa6+79qNycylNyKEqgeA/UZVQQZuXEbrWSLRKO2dzeAeBurawwcimYR+3RayUibyBARbCsAGSrs+QOcQa5LaL8aiYGIeJ6jp0+aBgOC4BQjNuQNKPu5DZLx5Frh1foGKvWIOqduqiZq80EXXNNHtyIx5N/bQULfulE9A2Nt2DjkPSs6Kbw9ZRL+xP9HWzfTBkn+woGg47ByP62aV3Oaqdnd2alhdjxQhtUOAFPvpQQP+8EjFkibjRo+rkkGw7l21DN0TdWHOVdfOiXrguYeTmbewkuXKdRMayaJsxCcKlXBnwXDTZLFjZOM8C1fqBv9ELSCujKnA8zw9P29s73J7G1pFIfyjpB+6a5ZNQ4FhDxHt5niiTLIN6JQHSDahKBmjAdViMFFIhX3V4lyHU8A4t244PIEcMKcNDrOeMeQ0fbvdWYBnxG5Yc3pPvcVStLiqKMjw/etckGPRTZ5Ni+DI83uYaDUy1ym0YbngX5wZwVEQjLXkarb/np3o3VZ6ROZSFAtENfCXKa1/ObwUA) format('woff2'); }
+@font-face{ font-family:thFf; src:url(data:font/woff2;base64,d09GMgABAAAAAAS0ABAAAAAACFgAAARYAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmA/U1RBVEQAZBEICoVwhGcBNgIkAzALGgAEIAWDcgcgDAcbnwZRVFESKL4c4MloeA4KFnXVGPVGLWqJc43VTrlXENhpOWFJOOzXVtRU2CjFsREe4cUr+H/yrzr3VTXrD7UWUqfT2SBaBIkUERkRQUi3h9b5P1cYSQlQ8r1R0kLeSh8i7PYXkCdhAJZ69X8bZ+P5/NNkAljzfgFyhHD5L9lKTR67DG2A/3DYICcrqUnlQWYi9//fO/0P7C+Q1hKJQry1/6pwLZrLiwLqJNQJaOPCtQA3h9EHT2VsZlyJAXbcAQIiAMAQIiAEpKnWhEaNWRwgGx4gCwAISNNJF67R91xrAyChyF4uMVCkA2KUty52wQzWINAQEwfREhpxQabiTtefAlyhmdmz8r8bvotUIASgW4WgGUOIJAYUM6AV27oWk2AI1p8HBYcQnnwCUFhIf4cw1UyMLOOA4gYWgfBMEz9fPgc0M1zfyNTa8QPGV3a/7ZQU0GDHHRLkF+oczYOjF7sc5IMnoEEAgIdrIRwSTEjJp1t4OlMyv9hkKu1p88zNOUXn2aHZgViyjjS3Mrb57S003k17oRIblnCaHgNWe0ctz3Opr0tzFFkpWeBDbKlvq60Jw251rHvyhaZHjYU5CRCujNY+4wvnkxZ0GR2bFRprg9qj14hpDK0eSLrmztrpVvR4p8+N10sZky2S8orz5jCWJYn18Lj12cdyam8RG/pxafAhFpS71Kb0urTMsowVsO5obMgvClo4z/rtvCp/K95Wa38XXq2CLh7jkJ4O7Mz8BX/Zu2ZWtfYP6jJ/J4O26dNDEAB4N/4a0HrXf2l0DTO7dOCQgTkwpFVvPdxVNY4VwIYLTARuu8Bgjv16/myoD+F08UgkM9nW2cVLW2a6ugKAOYNm2ITLVMuOlSs7wDbYKXumgo6p0yb6rHaLTWCHxSsZaeOz+/3hoV/33uVw8EJfvVcL+4g3/8hq07thZ+hGxD7NxdU+tRQJHcPUfU4fmxQcWmDiZBIhdgfageaGYje1X9FwdzWuUDjRIcbPemcHs53ckgxcnbOM7CLszDQ9hpyadL2yz4FT1YrV1/yfirXhwM/AfyZpxKtD23hPx2QVG+tkFS9H0OzwOnjbboiXg4N9e7sbdAAIcCdvbdM+faN1/+Gd+wh4mIlXA8Gz5aWZ2Z7CRNaG41hXgTfHlDbBGnsgaNVIf1EnsKtkZ7Sqj0nJxfhwwRQhRs3slWSdxG2fsb8NsYAF0YLmBRpwyKeAwwAUIslhhZHLMYWjkysKT7mvihiVMcnjlCdiIIjURxHIT09RTaQZu9WQ1hL6WBydAIfCSGJ66FZCxszCCGQmYIkN/NMIIEMAXtA/nCwwmMYvEB2inXUQMlw2pq2rrtbCNdtN9lSxEotWtR7jDRBJBPKQoCGeKFRu1HGA6vSevHj6DoCSUR4ETV301V03A60nKRjYvFM5dGiNxYInYAsM3qiLERu4veGiZ+DQmD1g6PCP9bAob1OSBwruZYdFe2AYASB7PVD5GWmfaQAAAA==) format('woff2'); }
+#first{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; color:#F3F3F4; font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif; --cw:min(66vw, calc((100dvh - 240px - var(--st,0px)) * .4619)); --ch:calc(var(--cw) * 2.165); -webkit-tap-highlight-color:transparent; }
+#first .ft{ flex:none; padding:calc(34px + var(--st,0px)) 20px 0; text-align:center; } #first h1{ margin:0; font:600 27px/1.1 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; letter-spacing:.2px; }
+/* the six of them, each a whole page of it with its dock: swiped through, one in the middle */
+#first .fl{ flex:1 1 auto; min-height:0; display:flex; align-items:center; gap:16px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scroll-snap-type:x mandatory; scrollbar-width:none; padding:0 calc(50% - var(--cw) / 2); } #first .fl::-webkit-scrollbar{ display:none; }
+#first .fc{ flex:none; width:var(--cw); height:var(--ch); padding:0; border:0; background:#090909; border-radius:17px; position:relative; overflow:hidden; scroll-snap-align:center; cursor:pointer; box-shadow:0 0 0 1px #39393C, 0 18px 40px rgba(0,0,0,.6); transform:scale(calc(.88 + .12 * var(--on,0))); } #first .fd{ position:absolute; inset:0; background:#0B0B0C; opacity:calc(.58 - .58 * var(--on,0)); } #first .fc img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 100%; }
+#first .fc[aria-pressed="true"]{ box-shadow:0 0 0 1.5px #CDCDD0, 0 18px 40px rgba(0,0,0,.6); }
+/* its name, in its own letters */
+#first .fn{ flex:none; height:34px; margin:0 0 15px; display:grid; place-items:center; text-align:center; } #first .fn span{ grid-area:1/1; opacity:0; transition:opacity .18s; white-space:nowrap; font:400 27px/34px 'Anton','Impact',sans-serif; letter-spacing:.8px; } #first .fn span.on{ opacity:1; }
+#first .fn [data-n="shield"]{ color:#8FE0FF; } #first .fn [data-n="hydra"]{ color:#FF4332; } #first .fn [data-n="mystic"]{ font:700 31px/34px thMystic,Almendra,serif; letter-spacing:0; color:#F0B860; } #first .fn [data-n="wakanda"]{ font:400 31px/34px thWakanda,Megrim,serif; letter-spacing:.04em; color:#D9B8F8; -webkit-text-stroke:.6px currentColor; } #first .fn [data-n="tva"]{ font:400 32px/34px thTva,Workbench,monospace; letter-spacing:0; color:#FFA63E; } #first .fn [data-n="ff"]{ font:600 26px/34px thFf,Jost,sans-serif; letter-spacing:.8px; color:#7CC4F2; }
+#first .fb{ flex:none; padding:0 20px calc(26px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; align-items:center; gap:17px; } #first .fp{ display:flex; gap:7px; } #first .fp i{ width:20px; height:3px; border-radius:2px; background:#3E3E42; transition:background .2s; } #first .fp i.on{ background:#ECECEE; }
+#first .fgo{ width:min(100%,360px); min-height:52px; border:0; border-radius:13px; background:#ECECEE; color:#0B0B0C; font:600 19px/1 'IBM Plex Sans Condensed','Arial Narrow',sans-serif; letter-spacing:.2px; cursor:pointer; } #first .fgo:active{ background:#fff; } #first .fgo[disabled]{ background:#2D2D30; color:#CDCDD0; }
+#first:focus{ outline:none; }
+#first button:focus-visible{ outline:2px solid #fff; outline-offset:4px; }
+#first.go{ pointer-events:none; }
+/* a phone on its side: the page at the left, the rest beside it */
+@media (max-height:520px) and (orientation:landscape){ #first{ display:grid; grid-template-columns:1.25fr 1fr; grid-template-rows:1fr auto auto 1fr; --cw:calc((100dvh - 44px) * .4619); } #first .fl{ grid-row:1/-1; padding:0 calc((100vw * 1.25 / 2.25 - var(--cw)) / 2); } #first .ft{ grid-column:2; align-self:end; padding:0 24px 20px; } #first .fn{ grid-column:2; } #first .fb{ grid-column:2; padding:0 24px; } }
+@media (min-width:700px) and (min-height:521px){ #first{ --cw:min(300px, calc((100dvh - 290px) * .4619)); } }
 </style>
-<script>window.THPACK = {"kit": "kit.78edfa034961.js", "hydra": "t-hydra.2f1e66538b2f.js", "mystic": "t-mystic.cb2594c5a11d.js", "wakanda": "t-wakanda.7f041cc6826c.js", "tva": "t-tva.0161474dda70.js", "ff": "t-ff.d787845eaa65.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.a3d542f5d884.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
+<script>window.THPACK = {"kit": "kit.fd36ec63034d.js", "hydra": "t-hydra.d20d7a13f485.js", "mystic": "t-mystic.1909837639c9.js", "wakanda": "t-wakanda.95a6368819a2.js", "tva": "t-tva.b15ac9bf964d.js", "ff": "t-ff.7f848aa650cc.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THPAGE = {"shield": "page-shield.93b5cb76ef2a.webp", "hydra": "page-hydra.3e90d2b89b08.webp", "mystic": "page-mystic.e6ad6acbb886.webp", "wakanda": "page-wakanda.57fe6f7925fe.webp", "tva": "page-tva.8b706d68405a.webp", "ff": "page-ff.b00ef606e801.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.a3d542f5d884.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
 <script>// What the eggs paint of a page. The app's own painter (pageSheet) knows colours and gradients; this theme is made of pictures: vellum, leather, cartouches set round a box as a border, and boxes that wear
 // their leather on ::before. Without this they came out as black or flat boxes in every egg that burns, folds or breaks the page. The two ways in are pageSheet's sheetSkin and cssBg.
 // Shared by every theme (30 December 2026). A theme adds itself once, SKINFX.add({ on, ... }), with what its eggs need: see themes/eggs.js for the list
@@ -17543,12 +17607,40 @@ const STORY = (() => {
   return { names, on };
 })();
 </script>
+<script>// The Extras nobody can open yet, in every theme: one more thing holding them shut, over the lock itself (owner, 2 January 2027: "for the extras that require an extra layer of like protection when they're locked and unsealable, maybe have exactly that [...] So for Mystic, maybe it's a
+// scroll with a wax seal, because then you unscroll it and it's the spell, and then you do the spell. Maybe with Shield it's a classified file or bars or encryption of that preview window. Maybe TVA, it's a half pruned or half dusted"). Only the boxes that wait for the story, the
+// multiverse's and the Incursions; a chapter that waits its turn has the lock alone. When the story gets there the box says Unlock, and that one tap takes this off and goes on into the box's own line, so there's never a second thing to tap ("you have to unlock it and then reveal it? That seems annoying").
+// Each theme gives WARD.of[theme] = { ms, draw(g, w, h, q, o) } : q is 0 while it holds and goes to 1 as it gives way; o = { id, n its place among them, t milliseconds since it began to } · host(tile) where it's hung, if not on the box itself · ready() what it has to load · inset how far inside
+// its host's edge it starts · z where it hangs · warn what a tap on it says · key what its button says, for a theme whose own button is under it. o.again() paints it once more, for what came in late. While it's there the box has .warded, .wready once it can be opened, and .wgo while it goes. WARD.off(tile) takes it off now, and says when it has; WARD.drop(tile) at once
+const WARD = (() => { const of = {}, kept = new Map(), busy = new WeakMap(), view = document.getElementById("view"), th = () => STORY.on(), now = () => performance.now(), ID = ["beyond-the-mcu", "the-watcher", "the-spider-verse", "the-sony-spider-men", "the-fox-men", "pruned-timelines", "pruned-characters", "incursions"];
+  const entry = t => t.dataset.kind === "chapter" ? DATA.chapters.find(c => c.id === t.dataset.id && !c.num) : MV_BOXES[t.dataset.id] ? DATA.chars.find(c => c.id === t.dataset.id) : null, shut = (e, k) => k === "chapter" ? !state.unlocked[e.id] && extraShut(e) : charSealed(e);
+  const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
+  // cloud, w by h, as coarse as z, from 0 to 1
+  function cloud(w, h, z, seed, oct = 4) { const o = new Float32Array(w * h); let amp = 1, sum = 0; for (let k = 0; k < oct; k++, z /= 2, amp *= .5) { const gw = Math.ceil(w / z) + 2, gh = Math.ceil(h / z) + 2, r = rng(seed + k * 77), G = Float32Array.from({ length: gw * gh }, r); sum += amp; for (let y = 0, i = 0; y < h; y++) { const v = y / z, b = v | 0, f = v - b, t = f * f * (3 - 2 * f); for (let x = 0; x < w; x++, i++) { const u = x / z, a = u | 0, e = u - a, s = e * e * (3 - 2 * e), p = b * gw + a; o[i] += amp * ((G[p] * (1 - s) + G[p + 1] * s) * (1 - t) + (G[p + gw] * (1 - s) + G[p + gw + 1] * s) * t); } } } let lo = 9, hi = -9; for (const v of o) { if (v < lo) lo = v; if (v > hi) hi = v; } for (let i = 0; i < o.length; i++) o[i] = (o[i] - lo) / (hi - lo); return o; }
+  const place = t => Math.max(0, ID.indexOf(t.dataset.id.replace(/^c[hx]-/, ""))), look = () => of[th()], host = t => { const P = look(t); return P && P.host ? P.host(t) : t; }, on = t => t.classList.contains("warded");
+  const paint = (c, q, t = 0) => { const P = c._p, g = c.getContext("2d"), { w, h, D, o } = c._w; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.save(); o.t = t; P.draw(g, w, h, q, o); g.restore(); };
+  function put(t) { const P = look(t), b = P && host(t); if (!b || !b.clientWidth) return null; const m = P.inset || 0, w = b.clientWidth - m * 2, h = b.clientHeight - m * 2, D = Math.min(2.5, window.devicePixelRatio || 1), k = [th(), t.dataset.id, w, h, D].join(), old = b.querySelector(":scope > .ward"); if (old && old._k === k) return old; if (old) old.remove();
+    let c = kept.get(k); if (!c) { c = document.createElement("canvas"); c.className = "ward"; c.setAttribute("aria-hidden", "true"); c.width = Math.round(w * D); c.height = Math.round(h * D); c.style.cssText = `position:absolute;left:${m}px;top:${m}px;width:${w}px;height:${h}px;z-index:${P.z || 7};pointer-events:none`; c._k = k; c._w = { w, h, D, o: { id: t.dataset.id, n: place(t), again: () => { if (!c._go) paint(c, c._at || 0, 1e6); } } }; c._p = P; if (kept.size > 24) kept.delete(kept.keys().next().value); kept.set(k, c);
+      const go = () => { try { if (!c._go) paint(c, c._at || 0, 1e6); } catch (e) { console.error(e); } }; P.ready ? Promise.resolve(P.ready()).then(go) : go(); }
+    b.appendChild(c); t.classList.add("warded"); return c; }
+  const clear = t => { const c = t.querySelector(".ward"); if (c) { c.remove(); kept.delete(c._k); } t.querySelectorAll(".wkey").forEach(k => k.remove()); t.classList.remove("warded", "wgo", "wready"); };
+  function off(t) { const c = t.querySelector(".ward"), P = c && c._p; if (!c || REDUCED) { clear(t); return Promise.resolve(); } if (busy.has(t)) return busy.get(t); kept.delete(c._k); c._go = true; t.classList.add("wgo"); const t0 = now(), p = new Promise(ok => (function step() { const q = (now() - t0) / P.ms; if (q >= 1 || !c.isConnected) { clear(t); busy.delete(t); return ok(); } paint(c, q, now() - t0); requestAnimationFrame(step); })()); busy.set(t, p); return p; }
+  // It never goes by itself: when the story gets there it says Unlock, and your tap takes it off and goes straight on to the box's own line (owner, 2 January 2027: "No, I don't want that. I want to press the unlock. I don't want it to be done automatically"). .wready while it's waiting for that tap;
+  // where the theme's own button is under it, a copy of it stands on top (.wkey)
+  const ready = t => on(t) && !busy.has(t) && !shut(entry(t), t.dataset.kind);
+  const due = (e, k) => boxHeld(e) || (k === "chapter" ? !state.unlocked[e.id] : charHidden(e));   // still locked, and not just opened
+  function tend() { view.querySelectorAll(".tile[data-id]").forEach(t => { const e = entry(t); if (!e || !ID.includes(t.dataset.id.replace(/^c[hx]-/, ""))) return; const cv = t.querySelector(".cover"); if (!cv || cv.classList.contains("open") || !due(e, t.dataset.kind)) { if (on(t) && !t.classList.contains("wgo")) clear(t); return; } if (t.classList.contains("wgo")) return; if (!put(t)) return; const P = look(t), go = !shut(e, t.dataset.kind); t.classList.toggle("wready", go); let k = t.querySelector(":scope > .wkey"); if (go && P.key && !k) { k = document.createElement("span"); k.className = "wkey"; k.setAttribute("aria-hidden", "true"); k.textContent = P.key; t.appendChild(k); } else if (k && !(go && P.key)) k.remove(); }); }
+  new MutationObserver(tend).observe(view, { childList: true }); ["refreshChapterChrome"].forEach(k => { const f = window[k]; if (f) window[k] = function () { const r = f.apply(this, arguments); tend(); return r; }; }); let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(tend, 160); });
+  return { of, off, drop: clear, on, tend, rng, cloud, ready, going: t => busy.has(t), warn: t => on(t) && (look(t) || {}).warn || "" }; })();
+</script>
 <script>// S.H.I.E.L.D. brought up to its own screens (owner, 31 December 2026: "Or do we bring the rest of the app up to that level, since now we have themes?", then "Yes bring the theme up").
 // The app is one sheet of the glass Fury's bridge runs on (The Avengers; the file and map screens in Agents of S.H.I.E.L.D.): the bright edge with its corners cut, a ring at the top left with the page's title on the shelf beside it, slanted tabs, and the dock as the lower rail. The boxes, their order and every word stay as they are.
 // The ruled lines and the lights are behind everything: nothing's drawn over what you read. The right rail is the page itself, a tick for every box or row and where you are among them.
 // This file is the frame every page shares; the Atlas's map is atlas.js, the start-up open.js, everything on the other pages pages.js and pages.css.
 const GLASS = (() => { const ON = () => STORY.on() === "shield", root = document.documentElement, app = document.getElementById("app"), dock = document.getElementById("dock"), $ = q => document.querySelector(q), el = (id, h, c) => { const e = document.createElement("div"); if (id) e.id = id; if (c) e.className = c; e.setAttribute("aria-hidden", "true"); e.innerHTML = h; return e; };
-  const back = el("scBack", "<i></i><i></i><i></i><i></i>"), edge = el("scEdge", ""), mark = el("scMark", ""), lamp = el("scLamp", ""); document.body.prepend(back); document.body.append(edge); app.querySelector(".mast").append(mark); dock.prepend(lamp);
+  const back = el("scBack", "<i></i><i></i><i></i><i></i>"), edge = el("scEdge", ""), mark = el("scMark", ""), lamp = el("scLamp", ""); { const sv = (b, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' ${b}>${h}</svg>`)}")`, d = ((EMBLEMS.eagle || {}).l || []).map(l => l.d).sort((a, b) => b.length - a.length)[0] || "";   // the agency's seal for a file that isn't open yet (glass.css)
+    document.body.style.setProperty("--seal", sv("viewBox='0 0 64 64'", `<g fill='none' stroke='#A9DDF8'><circle cx='32' cy='32' r='30.6' stroke-width='.9' stroke-opacity='.5'/><circle cx='32' cy='32' r='27.6' stroke-width='.4' stroke-opacity='.4'/></g><path transform='translate(5.1 5.1) scale(.84)' fill='#A9DDF8' fill-opacity='.34' fill-rule='evenodd' d='${d}'/>`)); }
+  document.body.prepend(back); document.body.append(edge); app.querySelector(".mast").append(mark); dock.prepend(lamp);
   const ticks = (r0, r1, r2, n = 60, m = 5) => { let t = ""; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = i % m ? r1 : r0; t += `M${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}L${(r2 * Math.cos(a)).toFixed(1)} ${(r2 * Math.sin(a)).toFixed(1)}`; } return t; };
   const DEF = '<radialGradient id="scEd" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#5CCBFF" stop-opacity=".62"/><stop offset=".7" stop-color="#5CCBFF" stop-opacity=".2"/><stop offset="1" stop-color="#5CCBFF" stop-opacity=".34"/></radialGradient><linearGradient id="scEg" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#5CCBFF"/></linearGradient>';
   // the edge of the glass and the rail down its left side: W across, b the top of the dock
@@ -17586,7 +17678,22 @@ const GLASS = (() => { const ON = () => STORY.on() === "shield", root = document
   const soon = () => { if (!raf) raf = requestAnimationFrame(draw); }; document.addEventListener("scroll", soon, { passive: true, capture: true }); addEventListener("resize", () => { key = ""; lay(); }); { const o = new ResizeObserver(() => lay()); o.observe(dock); o.observe(mark); }   // the dock's away while the app starts: its rail is drawn when it comes
  
   { const r0 = window.renderAll; window.renderAll = function () { const r = r0.apply(this, arguments); lay(); lit(); soon(); return r; }; } new MutationObserver(() => { lit(); heads(); soon(); setTimeout(soon, 350); }).observe(dock, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+  // a locked file, opened (glass.css): what it says changes, and the glass over it clears
+  { const r0 = window.reveal; window.reveal = function (cv, t, id, done) { if (!ON()) return r0.apply(this, arguments); const k = cv.querySelector(".ctap"); if (k) k.textContent = "Access granted"; cv.classList.add("open"); setTimeout(done, REDUCED ? 0 : 1060); }; }
   return { ON, lay, ticks, lines, size, DEF, soon }; })();
+</script>
+<script>// What's over an Extras file in S.H.I.E.L.D.'s own screens before anyone has the clearance (ward.js): the whole window is encrypted, the agency's seal with it. Cipher from edge to edge, whole lines of it blacked out, and the seal cut in squares that don't belong where they are. Cleared, the
+// squares go back where they came from and the cipher's read away from there outward (owner, 2 January 2027: "Maybe with Shield it's a classified file or bars or encryption of that preview window")
+WARD.of.shield = (() => { const CW = 8, CH = 13, SET = "0123456789ABCDEF<>/\\[]{}#*+=:;%$&", N = 8, SZ = 92, cl = v => v < 0 ? 0 : v > 1 ? 1 : v; let seal = null; const P = new Map();
+  const ready = () => seal ? 0 : Promise.all([document.fonts.load("11px 'Share Tech Mono'"), new Promise(ok => { const im = new Image(), u = getComputedStyle(document.body).getPropertyValue("--seal").trim(); im.onload = () => { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = SZ * 3; g.drawImage(im, 0, 0, SZ * 3, SZ * 3); g.globalCompositeOperation = "lighter"; g.globalAlpha = .55; g.drawImage(im, 0, 0, SZ * 3, SZ * 3); seal = c; ok(); }; im.onerror = ok; im.src = u.slice(5, -2); })]);
+  function plan(w, h, n) { const k = [w, h, n].join(); if (P.has(k)) return P.get(k); const r = WARD.rng(41 + n * 97), C = Math.ceil(w / CW), R = Math.ceil(h / CH), f = WARD.cloud(C, R, 9, 3 + n * 19, 3), ch = Array.from({ length: C * R }, () => r() * SET.length | 0), a = f.map(v => .12 + v * .46 + (r() > .955 ? .4 : 0)), bars = []; for (let y = 1; y < R - 1; y++) { if (r() > .6) continue; let x = r() * 12 | 0; while (x < C - 4) { const l = 5 + r() * 13 | 0; bars.push([x, y, Math.min(l, C - x)]); x += l + 5 + r() * 20 | 0; } }
+    const S = []; for (let i = 0; i < N * N; i++) S.push(i); for (let i = S.length - 1; i > 0; i--) { if (r() > .8) continue; const x = i % N, y = i / N | 0, j = Math.min(N - 1, Math.max(0, x + (r() * 7 | 0) - 3)) + N * Math.min(N - 1, Math.max(0, y + (r() * 5 | 0) - 2)); [S[i], S[j]] = [S[j], S[i]]; } const out = S.map(() => r() > .84 ? [-(1 + r() * 9 | 0) * 1.5, 0] : [0, 0]), at = S.map(() => .06 + r() * .3); const o = { C, R, ch, a, bars, S, out, at }; P.set(k, o); return o; }
+  function draw(g, w, h, q, o) { const p = plan(w, h, o.n), X = w - 16 - SZ / 2, Y = h / 2, far = w * 1.02, R = Math.random, wave = (x, y) => (q - .34) / .5 - Math.hypot(x - X, (y - Y) * 1.3) / far * .96;   // 0 when the clearing gets there, and a breath later it's gone
+    g.font = "11px 'Share Tech Mono'"; g.textBaseline = "middle"; g.textAlign = "center"; const B = CW * 2, H = CH; for (let y = 0; y < p.R; y++) for (let x = 0; x < p.C; x += 2) { const u = q ? wave((x + 1) * CW, (y + .5) * CH) : -1; if (u > .1) continue; g.fillStyle = `rgba(8,17,29,${.87 * (1 - cl(u / .1))})`; g.fillRect(x * CW, y * H, B, H); }
+    for (let y = 0, i = 0; y < p.R; y++) for (let x = 0; x < p.C; x++, i++) { const cx = (x + .5) * CW, cy = (y + .5) * CH, u = q ? wave(cx, cy) : -1; if (u > .1) continue; const hot = u > -.13, l = cl((cx - 150) / 60) + cl((h - 72 - cy) / 26), d = Math.hypot(cx - X, cy - Y), v = p.a[i] * (.2 + .8 * cl(l)) * (d < SZ * .5 ? .3 : 1); if (hot) { g.fillStyle = `rgba(205,240,255,${.85 * (1 - cl(u / .1)) * (.3 + .7 * cl(l))})`; } else g.fillStyle = `rgba(122,196,236,${v})`; g.fillText(SET[q && (hot || R() > .93) ? R() * SET.length | 0 : p.ch[i]], cx, cy + .5); }
+    for (const [x, y, l] of p.bars) { const u = q ? wave((x + l / 2) * CW, (y + .5) * CH) : -1, k = 1 - cl((u + .16) / .16), cx = x * CW; if (k <= 0 || ((y + .5) * CH > h - 66 && cx < 168)) continue; g.fillStyle = "#02060C"; g.fillRect(cx, y * CH + 1.5, l * CW * k, CH - 3); g.strokeStyle = "rgba(169,221,248,.2)"; g.lineWidth = .7; g.strokeRect(cx + .35, y * CH + 1.85, Math.max(0, l * CW * k - .7), CH - 3.7); }
+    if (!seal) return; const z = SZ / N, t = SZ * 3 / N, fade = q ? 1 - cl((wave(X, Y) + .02) / .12) : 1; if (fade <= 0) return; g.save(); p.S.forEach((s, i) => { const k = q > p.at[i] ? 1 : 0, x = i % N, y = i / N | 0, [ox, oy] = k ? [0, 0] : p.out[i], m = k ? i : s, near = q && Math.abs(q - p.at[i]) < .035; g.globalAlpha = fade * (near ? 1 : .86); g.drawImage(seal, m % N * t, (m / N | 0) * t, t, t, X - SZ / 2 + (x + ox) * z, Y - SZ / 2 + (y + oy) * z, z, z); if (near) { g.globalAlpha = fade * .5; g.fillStyle = "#A9DDF8"; g.fillRect(X - SZ / 2 + x * z, Y - SZ / 2 + y * z, z, z); } }); g.restore(); }
+  return { ms: 1500, host: t => t.querySelector(".cover"), z: 1, ready, draw }; })();
 </script>
 <script>GLASS.netcss = "html.emb, body.emb{ --x:0; } h1{ margin-left:50px !important; font-size:25px !important; line-height:27px !important; } @media (orientation:landscape) and (max-height:540px){ .unis, header #hSearch{ position:relative; top:-4px; } } header{ padding-top:calc(14px + var(--sat, env(safe-area-inset-top, 0px))) !important; }\nheader #hSearch, .unis button{ border:0 solid transparent !important; border-radius:0 !important; background:none !important; border-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M.6.6H29L39.4 11V39.4H11L.6 29Z' fill='%2318263A' fill-opacity='.97' stroke='%23A9DDF8' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/svg%3E\") 11 fill / 11px stretch !important; } .unis{ gap:6px; } @media not all and (orientation:landscape) and (max-height:540px){ header #hSearch{ margin-top:17px; } .unis{ padding-top:7px; margin-top:3px; } } .unis button{ padding:9px 15px; }\n.unis button[aria-selected=\"true\"]{ color:#07121D !important; font-weight:600; border-image-source:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M.6.6H29L39.4 11V39.4H11L.6 29Z' fill='%235CCBFF' stroke='%23D9F3FF' stroke-width='1.2'/%3E%3C/svg%3E\") !important; filter:drop-shadow(0 0 6px rgba(92,203,255,.5)); }\n#card{ border:12px solid transparent !important; border-radius:0 !important; padding:0 2px 2px !important; background:none !important; box-shadow:none !important; border-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M.6.6H29L39.4 11V39.4H11L.6 29Z' fill='%23101B2C' stroke='%23A9DDF8' stroke-opacity='.8' stroke-width='1.2'/%3E%3C/svg%3E\") 11 fill / 12px stretch !important; }\n/* slid up, what scrolls in it stays inside its edge: run over, the edge lost its top and its foot the moment it opened (owner, 1 January 2027: \"I tap on their card to bring it up, it bugs a little bit\") */\n#card.big{ overflow-x:hidden; padding-bottom:0 !important; } #cGrip::before{ top:9px !important; } #card.big #cGrip{ top:0 !important; height:24px !important; margin:0 -2px -12px !important; width:calc(100% + 4px) !important; background:linear-gradient(#101B2C 11px,rgba(16,27,44,0) 12px) !important; } #card.big #cGrip::before{ top:1px !important; } html.land #card{ overflow-x:hidden; } #card.big :is(#cRow, #vTwo .row), html.land #card :is(#cRow, #vTwo .row){ margin-left:-2px !important; margin-right:-2px !important; padding:10px 2px 2px !important; background:linear-gradient(180deg,rgba(16,27,44,0),#101B2C 30%) !important; }\n#card .row button{ border:0 solid transparent !important; border-radius:0 !important; background:none !important; border-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M.6.6H29L39.4 11V39.4H11L.6 29Z' fill='%237FB6DE' fill-opacity='.13' stroke='%23A9DDF8' stroke-opacity='.55' stroke-width='1.1'/%3E%3C/svg%3E\") 11 fill / 9px stretch !important; }\n"; GLASS.netjs = "// S.H.I.E.L.D.'s glass in the Network: a disc is lit from its edge and marked round like a dial, long marks at the quarters; a person's plain. Drawn before the ring in the group's own color goes on\nif (typeof HUES === \"object\" && !HUES.on) { const T = Math.PI * 2; HUES.p = \"#10233A\"; HUES.c = \"#0D1D32\"; HUES.on = (g, x, y, r, k) => { const a = g.globalAlpha; if (k === \"earth\") { g.lineWidth = 1; g.strokeStyle = \"rgba(169,221,248,.3)\"; g.stroke(); if (r < 60) return; const n = Math.max(48, Math.round(r / 3) * 4); g.beginPath(); for (let i = 0; i < n; i++) { const b = i / n * T, l = i % (n / 4) ? 3 : 8; g.moveTo(x + Math.cos(b) * r, y + Math.sin(b) * r); g.lineTo(x + Math.cos(b) * (r - l), y + Math.sin(b) * (r - l)); } g.stroke(); return; }\n  if (r < 9) return; const f = g.createRadialGradient(x, y, r * .35, x, y, r); f.addColorStop(0, \"rgba(92,203,255,.05)\"); f.addColorStop(1, \"rgba(92,203,255,.30)\"); g.fillStyle = f; g.fill(); if (k !== \"crew\" || r < 34) return; const n = r > 44 ? 72 : 60; g.beginPath(); for (let i = 0; i < n; i++) { const b = i / n * T, l = i % (n / 4) ? 2 : 5, q = r - 2.6; g.moveTo(x + Math.cos(b) * q, y + Math.sin(b) * q); g.lineTo(x + Math.cos(b) * (q - l), y + Math.sin(b) * (q - l)); } g.lineWidth = .9; g.strokeStyle = \"rgba(201,238,255,.7)\"; g.stroke(); g.globalAlpha = a; }; restWake(); }\n";</script>
 <script>// The Atlas's maps as light standing in the page's own glass, made of what History's Earth is made of (owner, 1 January 2027, of a lit blue field with a grid and a frame: "Atlas map looks like a blue print and not a holographic map that is part of the app"). So: no field, no grid, no frame; the page shows through. The land is a thin slab of light, dotted, brighter near the emitter along its foot;
@@ -17655,23 +17762,17 @@ const GLASS = (() => { const ON = () => STORY.on() === "shield", root = document
     if (a > .9) { const X = x + w - 48, Y = y - 7, h = 23; c.fillStyle = "#5CCBFF"; c.beginPath(); c.moveTo(X + 6, Y); c.lineTo(X + 48, Y); c.lineTo(X + 48, Y + h - 6); c.lineTo(X + 42, Y + h); c.lineTo(X, Y + h); c.lineTo(X, Y + 6); c.closePath(); c.fill(); c.fillStyle = "#07121D"; c.font = "400 16px 'Anton','Impact',sans-serif"; c.textAlign = "center"; c.fillText(Math.round(p * 100) + "%", X + 24, Y + h / 2 + 1); } c.restore(); }
   const say = (c, s, x, y, col, al = "left") => { c.textAlign = al; c.fillStyle = `rgba(${col})`; c.fillText(s, x, y); };
 
-  /* ---- 1. it checks itself: every figure's the phone's own, or what it's short of ---- */
-  const cores = navigator.hardwareConcurrency || 8, CHECK = () => [[0, "S.H.I.E.L.D. MOBILE OPS"], [60, "FIRMWARE 8.2  SECURE BOOT"], [0], [200, "PROCESSOR", cores + " CORES", "OK", 130], [380, "MEMORY", k => Math.round(16384 * k / 512) * 512 + " MB", "OK", 330], [770, "DISPLAY", innerWidth + " X " + innerHeight, "OK", 90], [910, "TOUCH", "10 POINT", "OK", 80], [1040, "STORAGE", "512 GB", "EMPTY", 150, GOLD], [1240, "UPLINK", "S.H.I.E.L.D. NETWORK", "CONNECTED", 260], [0], [1600, "NO OPERATING SYSTEM FOUND", "", "", 0, GOLD], [1720, "S.H.I.E.L.D. OS 8.2 AVAILABLE"]];
-  const POST0 = 240, POST1 = 1760, QUICK = .70;   // on the screen from, and gone by
-  function post(c, W, H, t) { if (t < POST0 - 200 || t > POST1) return; const w = Math.min(W - 44, 470), lh = Math.min(21, (H - 50) / 13), x = 22, x2 = x + Math.round(w * .31), x3 = x + w, y0 = 36 + sat(), u = (t - POST0) / QUICK, gone = Math.max(0, (t - POST1 + 130) / 130); mono(c, 13); let y = y0, last = y0; CHECK().forEach(([at, l, v, s, d = 0, col = OKC], i) => { if (l && u >= at && i / 12 >= gone) { const m = i === 10; say(c, l, x, y, i && !m ? PALE + ",.86" : (m ? GOLD : LT) + ",1"); if (v) say(c, typeof v === "function" ? v(cl((u - at) / d)) : v, x2, y, PALE + ",.6"); if (s) { if (u >= at + d) say(c, s, x3, y, col + ",1", "right"); else if (i === 8) say(c, ".".repeat(1 + Math.floor((u - at) / 70) % 4), x3, y, PALE + ",.6", "right"); } last = y + lh; } y += lh; });
-    if (Math.floor(t / 130) % 2 && !gone) { c.fillStyle = `rgba(${LT},.9)`; c.fillRect(x, (u < 0 ? y0 : last) - 6, 7, 13); } }
-
-  /* ---- 2. the emblem, and what it's waiting for. Where everything stands ---- */
-  const FAST = 1.18, READY = 2560, NAME = ["STRATEGIC HOMELAND INTERVENTION,", "ENFORCEMENT AND LOGISTICS DIVISION"];
+  /* ---- the emblem, and what it's waiting for. Where everything stands ---- */
+  const FAST = 1.18, LEAD = 1640, READY = 2560, NAME = ["STRATEGIC HOMELAND INTERVENTION,", "ENFORCEMENT AND LOGISTICS DIVISION"];
   const PK = [["MISSION ARCHIVE", 1.24], ["FIELD LOG", .31], ["WORLD ATLAS", .86], ["PERSONNEL NETWORK", .74], ["COMMS CHANNEL", .22], ["AGENT FILE", .13]], GB = PK.reduce((a, b) => a + b[1], 0);
   function seat(W, H) { const low = H < 470, R = low ? Math.min(80, H * .22) : H < 720 ? 68 : 85, top = sat(); if (low) { const x = Math.round(W * .47); return { low, x: Math.round(W * .235), y: Math.round(H * .44), R, lx: x, lw: W - 28 - x - (innerWidth > 800 ? 20 : 0), ly: Math.round(H * .17), lh: Math.min(25, (H * .83 - 78) / 6) }; } const y = Math.round(Math.max(R + 40 + top, Math.min(H * .4, H - R - 312))), lw = Math.min(W - 56, 430), ly = y + R + 84; return { x: W / 2, y, R, lx: (W - lw) / 2, lw, ly, lh: Math.min(27, (H - ly - 92) / 6) }; }
   // what's come down by now: in runs and stalls, the way a download goes
   const RUN = [[0, 0], [.10, .13], [.19, .17], [.34, .46], [.43, .49], [.60, .74], [.70, .79], [.86, .965], [.93, .975], [1, 1]], load = u => { u = cl(u); for (let i = 1; i < RUN.length; i++) if (u <= RUN[i][0]) { const [a, b] = RUN[i - 1], [d, e] = RUN[i]; return b + (e - b) * (u - a) / (d - a); } return 1; };
   const DL0 = 260, DL1 = 1660, DONE = 1900, OFF = 2030;   // after the press: it starts, it's all here, it's checked, the screen's cleared
-  function fetch0(c, S, bt) { const p = load((bt - DL0) / (DL1 - DL0)), on = cl((bt - DL0 + 130) / 220), x = S.lx, w = S.lw, gone = cl((bt - DONE) / 150), cut = k => k / 9 < gone; if (on <= 0) return; mono(c, 12); let y = S.ly; if (!cut(0)) { const s = bt < DL1 + 90 ? "DOWNLOADING S.H.I.E.L.D. OS 8.2" : "SIGNATURE VERIFIED"; say(c, s, x, y, (bt < DL1 + 90 ? LT : OKC) + ",1"); } y += 18; if (!cut(1)) bar(c, x, y, w, p, on); y += 27; if (!cut(2) && on >= 1) { mono(c, 11); say(c, (GB * p).toFixed(2) + " / " + GB.toFixed(2) + " GB", x, y, PALE + ",.6"); }
+  function fetch0(c, S, bt) { const p = load((bt - DL0) / (DL1 - DL0)), on = cl((bt - DL0 + 20) / 120), x = S.lx, w = S.lw, gone = cl((bt - DONE) / 150), cut = k => k / 9 < gone; if (on <= 0) return; mono(c, 12); let y = S.ly; if (!cut(0)) { const s = bt < DL1 + 90 ? "DOWNLOADING S.H.I.E.L.D. OS 8.2" : "SIGNATURE VERIFIED"; say(c, s, x, y, (bt < DL1 + 90 ? LT : OKC) + ",1"); } y += 18; if (!cut(1)) bar(c, x, y, w, p, on); y += 27; if (!cut(2) && on >= 1) { mono(c, 11); say(c, (GB * p).toFixed(2) + " / " + GB.toFixed(2) + " GB", x, y, PALE + ",.6"); }
     y += S.low ? 26 : 32; mono(c, 12.5); let sum = 0; PK.forEach(([n, g], i) => { const a = sum / GB, b = (sum + g) / GB; sum += g; if (p <= a && i || on < 1 || cut(i + 3)) return; const Y = y + i * S.lh, k = cl((p - a) / (b - a)), v = k < 1 ? g.toFixed(2) + " GB" : "RECEIVED", n0 = c.measureText(n + " ").width, n1 = c.measureText(" " + v).width, dw = c.measureText(".").width; say(c, n, x, Y, PALE + ",.9"); say(c, ".".repeat(Math.max(0, Math.floor((w - n0 - n1) / dw))), x + n0, Y, "120,140,170,.45"); say(c, v, x + w, Y, k < 1 ? PALE + ",.6" : OKC + ",1", "right"); }); }
 
-  /* ---- 3. the app comes up: each part's outline is drawn where it stands, a box has its code typed in it, then the scan runs down it and it's there; from the top down, the outlines ahead of the scans. k: its pace (the app's first start-up's is 1) ---- */
+  /* ---- the app comes up: each part's outline is drawn where it stands, a box has its code typed in it, then the scan runs down it and it's there; from the top down, the outlines ahead of the scans. k: its pace (the app's first start-up's is 1) ---- */
   let R0 = null; const stop = () => { if (!R0) return; const r = R0; R0 = null; window.padUp = false; cancelAnimationFrame(r.raf); document.removeEventListener("pointerdown", stop, true); r.an.forEach(a => a.cancel()); r.parts.forEach(o => o.es.forEach(([e]) => bare(e))); r.cv.remove(); setHomeLock(false); bodyFree(); };
   const bare = e => { e.style.removeProperty("clip-path"); if (!e.getAttribute("style")) e.removeAttribute("style"); }, GROW = 380, SCAN = 460;   // how long an outline takes, and the scan
   function rise(k, first, big) { stop(); const $ = q => document.querySelector(q), W = innerWidth, H = innerHeight, D = dprOf(), an = [], parts = [], dock = document.getElementById("dock"), mark = document.getElementById("scMark"), edge = document.getElementById("scEdge"), T = v => v * k, play = (e, f, o) => { const a = e.animate(f, { fill: "backwards", ...o }); an.push(a); return a; };
@@ -17710,14 +17811,14 @@ const GLASS = (() => { const ON = () => STORY.on() === "shield", root = document
   const open = g => { g.hidden = true; g.classList.remove("own"); g.style.background = ""; g.querySelector(".gseal").setAttribute("aria-label", "Initialize"); };
 
   /* ---- the first time ---- */
-  let last = null; window.gateSkin = t => { const g = document.getElementById("gate"), [c, W, H, D] = size(g.querySelector("canvas")), S = seat(W, H); t *= FAST; gateSkin.t = t; const tp = GATE.tap == null ? null : GATE.tap * FAST, bt = tp == null ? -1 : t - tp; if (t < 260) { c.globalAlpha = 1 - t / 260; bootSplash(c, W, H, D); c.globalAlpha = 1; }
-    if (REDUCED) t = READY + 480; if (t > 300) gBuzz("on", 12); if (t < READY) post(c, W, H, t); const draw = cl((t - 1760) / 780); if (t >= READY - 20) gBuzz("lit", [8, 30, 8]); const p = bt < 0 ? 0 : load((bt - DL0) / (DL1 - DL0)); emblem(c, S.x, S.y, S.R, draw, p, REDUCED ? 0 : bt < 0 ? (t - READY) / 640 : bt < DL0 || bt > DL0 + 1400 ? 0 : (bt - DL0) % 700 / 660); last = [S.x, S.y, S.R];
+  let last = null; window.shieldFirst = (t, tap, at) => { const g = document.getElementById("gate"), [c, W, H, D] = size(g.querySelector("canvas")), S = at || seat(W, H); t = t * FAST + LEAD; const tp = tap == null ? null : tap * FAST + LEAD, bt = tp == null ? -1 : t - tp;
+    const draw = cl((t - 1760) / 780); if (t >= READY - 20) gBuzz("lit", [8, 30, 8]); const p = bt < 0 ? 0 : load((bt - DL0) / (DL1 - DL0)); emblem(c, S.x, S.y, S.R, draw, p, bt < 0 ? (t - READY) / 640 : bt < DL0 || bt > DL0 + 1400 ? 0 : (bt - DL0) % 700 / 660); last = [S.x, S.y, S.R];
     if (bt < OFF) { mono(c, 10.5); NAME.forEach((s, i) => say(c, gType(s, 2220 + i * 260, t, 110), S.x, S.y + S.R + 24 + i * 16, `200,215,235,${.75 * (1 - cl((bt - DONE) / (OFF - DONE)))}`, "center")); }
-    if (t > READY + 160 && bt < 200) { mono(c, 12.5); const yes = bt >= 0; say(c, yes ? "AUTHORIZED" : "AWAITING AUTHORIZATION", S.low ? S.lx + S.lw / 2 : S.x, S.low ? S.y : S.ly + 4, yes ? OKC + ",1" : `${LT},${.5 + .45 * Math.cos((t - READY) / 480)}`, "center"); }
+    if (t > READY + 160 && bt < 235) { mono(c, 12.5); const yes = bt >= 0; say(c, yes ? "AUTHORIZED" : "AWAITING AUTHORIZATION", S.low ? S.lx + S.lw / 2 : S.x, S.low ? S.y : S.ly + 4, yes ? `${OKC},${1 - cl((bt - 150) / 85)}` : `${LT},${.5 + .45 * Math.cos((t - READY) / 480)}`, "center"); }
     if (bt >= 0) { fetch0(c, S, bt); PK.reduce((a, [, v], i) => { if (p >= (a + v) / GB - 1e-6) gBuzz("pk" + i, 6); return a + v; }, 0); if (bt > DL1 + 90) gBuzz("granted", [18, 40, 26]); }
     if (bt > OFF && !GATE.done) { GATE.done = true; const first = !state.entered; if (first) state.mode = "chapters"; renderAll(); scrollTo(0, 0); state.entered = true; state.booted = true; if (!state.since) state.since = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} open(g); rise(.66, true, last); } };
 
-  gateSkin.ask = READY / FAST;
+  Object.assign(shieldFirst, { ask: (READY - LEAD) / FAST, FAST, NAME, PK, GB, emblem, seat, sat });   // (HYDRA's breaks in on this one: hydra/first.js)
   /* ---- every time after: the same datapad, with its system in ---- */
   const LOAD0 = 360, LOAD1 = 1180, CLEAR = 1210, GO = 1300;
   window.padBoot = t => { t *= 1.2; const g = document.getElementById("gate"), [c, W, H, D] = size(g.querySelector("canvas")), R = H < 470 ? 52 : 60, x = W / 2, y = Math.round(H / 2 - (H < 470 ? 26 : 0)); if (GATE.done) return; if (t > 0 && !g.classList.contains("own")) { g.classList.add("own"); GLASS.lay(); } if (t > 100) gBuzz("on", 10); if (t < 220) { c.globalAlpha = 1 - t / 220; bootSplash(c, W, H, D); c.globalAlpha = 1; }
@@ -17797,13 +17898,13 @@ html.skyall:not(#_):not(#_) #logHead{ background:var(--skyg), var(--sky) 0 0/var
 <script>// Themes: the mark of the one you're wearing sits at the right of the Agent File's title; it opens the list, each theme shown as its own dock
 // (owner, 29 December 2026: "in agent file on the same row as the page title on the right side of the screen some button or emblem or something in the current theme which opens a list of long rectangle previews of the dock of the different theme with their names")
 const THEMES = (() => {
-  // S.H.I.E.L.D. is everyone's; each of the others opens when one title's been watched (owner, 30 December 2026: "Unlocking themes are fine after watching a specific movie. Mystic arts is dr strange").
+  // The one you chose on the first start is yours (state.home; S.H.I.E.L.D. for everyone who had the app before there was a choice, 2 January 2027); each of the others opens when one title's been watched (owner, 30 December 2026: "Unlocking themes are fine after watching a specific movie. Mystic arts is dr strange").
   // Until then it's a sealed box with no name on it, and once open it stays open, as everything else the app reveals does. Only Reset datapad shuts it again
   // In the order they open (owner: HYDRA "will be unlocked with Winter Solider and Wakanda with Black Panther. Order them accordingly"): HYDRA goes before Mystic Arts and Wakanda after it, when they're made
   // A theme's files come when it's first wanted: PACK says where they are (split.py); in a page that carries them all, they're here already
   const PACK = window.THPACK || {}, OBJ = { mystic: () => typeof MYS === "object" && MYS, tva: () => typeof TPAD === "object" && TPAD, hydra: () => typeof HSKIN === "object" && HSKIN, wakanda: () => typeof WSKIN === "object" && WSKIN, ff: () => typeof FSKIN === "object" && FSKIN }, SKIN = {}, GOT = {}, find = k => { const s = OBJ[k] && OBJ[k](); if (s && s.boot) SKIN[k] = s; return SKIN[k]; }; Object.keys(OBJ).forEach(find);
   const file = u => GOT[u] = GOT[u] || new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => { delete GOT[u]; s.remove(); no(new Error(u)); }; document.head.appendChild(s); }), load = k => k === "shield" || SKIN[k] || !PACK[k] ? Promise.resolve() : file(PACK.kit).then(() => file(PACK[k])).then(() => { if (!find(k)) throw new Error(k); });
-  const L = [["shield", "S.H.I.E.L.D."], ["hydra", "HYDRA", "Captain America: The Winter Soldier"], ["mystic", "Mystic Arts", "Doctor Strange"], ["wakanda", "Wakanda", "Black Panther"], ["tva", "TVA", "Loki S1"], ["ff", "Fantastic Four", "The Fantastic Four: First Steps"]].filter(([k]) => k === "shield" || SKIN[k] || PACK[k]), now = () => SKIN[state.theme] ? state.theme : "shield", IMG = window.THDOCK || {}, has = k => !L.find(l => l[0] === k)[2] || !!(state.themes || {})[k], fresh = () => L.filter(([k, , t]) => t && has(k) && !(state.thSeen || {})[k]);
+  const L = [["shield", "S.H.I.E.L.D.", "The Avengers"], ["hydra", "HYDRA", "Captain America: The Winter Soldier"], ["mystic", "Mystic Arts", "Doctor Strange"], ["wakanda", "Wakanda", "Black Panther"], ["tva", "TVA", "Loki S1"], ["ff", "Fantastic Four", "The Fantastic Four: First Steps"]].filter(([k]) => k === "shield" || SKIN[k] || PACK[k]), now = () => SKIN[state.theme] ? state.theme : "shield", IMG = window.THDOCK || {}, home = () => state.home || "shield", has = k => k === home() || !!(state.themes || {})[k], fresh = () => L.filter(([k]) => k !== home() && has(k) && !(state.thSeen || {})[k]);
   const mark = { shield: () => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">${EMBLEMS.eagle.l.map(l => `<path d="${l.d}"/>`).join("")}</svg>`, mystic: () => `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13.4"/><circle class="t" cx="16" cy="16" r="11.2"/><path d="M4.8 16C10 7.4 22 7.4 27.2 16M4.8 16C10 24.6 22 24.6 27.2 16M9.4 6.8L22.6 25.2M22.6 6.8L9.4 25.2"/></svg>`, tva: () => `<svg viewBox="-68 -68 136 136" aria-hidden="true"><path d="${TPAD.MARK}" fill="currentColor" stroke="none"/></svg>`,
     hydra: () => `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">${MYMARKS.hydra.map(l => `<path d="${l.d}"${l.f ? ' fill="currentColor"' : ""}/>`).join("")}</svg>`, wakanda: () => WSKIN.mark, ff: () => FSKIN.mark };
   let from = null; const close = () => { const p = document.getElementById("thPick"); if (!p || p.classList.contains("out")) return; p.classList.add("out"); layerOff("themes"); setTimeout(() => p.remove(), REDUCED ? 0 : 200); if (from) from.focus({ preventScroll: true }); };
@@ -17840,7 +17941,7 @@ const THEMES = (() => {
   const FACES = ["700 20px Almendra", "20px Almendra", "italic 20px 'IM Fell DW Pica'", "20px 'IM Fell DW Pica'", "20px 'IM Fell English SC'", "20px Vishanti"]; let R0 = null, R1 = null; const R2 = {};
   const ready = k => load(k).then(() => make(k)), make = k => k === "shield" ? null : SKIN[k] && SKIN[k].K ? R2[k] = R2[k] || Promise.all((SKIN[k].faces || []).map(f => document.fonts.load(f).catch(() => {}))).then(() => SKIN[k].make()) : k === "tva" ? R1 = R1 || Promise.all(["20px Workbench", "20px VT323"].map(f => document.fonts.load(f).catch(() => {}))).then(() => TPAD.make()) : R0 = R0 || Promise.all([...FACES.map(f => document.fonts.load(f).catch(() => {})), ...Object.entries(MYART).map(([k, u]) => { const i = new Image(); i.src = u; return i.decode().then(async () => { (MYS.pics = MYS.pics || {})[k] = k === 'earth' || k === 'sea' ? await createImageBitmap(i) : i; }).catch(() => {}); })]).then(() => MYS.make());
   // the title's checked, in any list: it opens, and says so once
-  function opens() { const G = L.filter(([k, , t]) => t && !has(k) && anyChecked(t)); if (!G.length) return; state.themes = state.themes || {}; G.forEach(([k]) => { state.themes[k] = 1; }); say(G[0][1] + (G.length > 1 ? ` and ${G.length - 1} more` : ""), null, "Agent File", undefined, true, undefined, { label: G.length > 1 ? "Themes Unlocked" : "Theme Unlocked" }); }
+  function opens() { if (!state.entered) return; const G = L.filter(([k, , t]) => !has(k) && anyChecked(t)); if (!G.length) return; state.themes = state.themes || {}; G.forEach(([k]) => { state.themes[k] = 1; }); say(G[0][1] + (G.length > 1 ? ` and ${G.length - 1} more` : ""), null, "Agent File", undefined, true, undefined, { label: G.length > 1 ? "Themes Unlocked" : "Theme Unlocked" }); }
   // new, until the list's been opened: a dot on its button and on the Agent File
   function dots() { const n = fresh().length > 0, b = document.getElementById("thBtn"), d = document.querySelector('#dock [data-dock="file"]'); if (b) b.classList.toggle("nw", n); if (d && n) d.classList.add("nw"); }
   { const p0 = window.persist, d0 = window.newDots, r0 = window.readAll; window.persist = function () { try { opens(); } catch (e) {} return p0.apply(this, arguments); }; window.newDots = function () { const r = d0.apply(this, arguments); dots(); return r; };
@@ -17854,8 +17955,61 @@ const THEMES = (() => {
       SKIN[k].boot.warm(); try { rehearse(SKIN[k].boot); } catch (e) { console.error("rehearse", e.message); } SKINFX.paint.soon(); two(() => { window.skinOn = 1; }); } catch (e) { window.bootSkin = null; renderAll(); } } else { window.bootSkin = null; renderAll(); } start();
     // what's been opened is kept for when there's no signal
     if (PACK.kit && navigator.serviceWorker && navigator.serviceWorker.controller) setTimeout(() => { const U = L.map(l => l[0]).filter(q => q !== "shield" && has(q)).map(q => PACK[q]); if (U.length) [PACK.kit, ...U].reduce((p, u) => p.then(() => fetch(u)).catch(() => {}), Promise.resolve()); }, 9000); }
-  return { now, open, close, start, launch, ready, load, has, L, skin: k => SKIN[k] };
+  // the first start (first.js): the one that's been chosen is brought in and put on, behind the screen, and everything its opening draws is made and drawn once before it's seen
+  const begin = async k => { await Promise.race([ready(k), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 20000))]); try { await Promise.race([TLSCENE.ready(k), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} wear(k); renderAll(); if (SKIN[k]) SKIN[k].boot.warm(); };
+  return { now, open, close, start, launch, ready, load, has, begin, L, skin: k => SKIN[k] };
 })();
+</script>
+<script>// The first start (owner, 2 January 2027: "we need an app-wide standard initialization screen and then a choose your own theme, because I mean, people know the MCU, right? Like, there's no putting the genie back in the bottle. Choose your own theme, and then the other ones are unlocked as they are, and so Shield would be unlocked
+// with the Avengers" · "not a shield themed blank data pad, right? It needs to, like the OS needs to boot up. Then a OS style selection screen for each theme. Then that theme initializes. Then we get started").
+// 1. A plain datapad, nobody's: it's switched on and checks itself, and has no theme. 2. The six of them, as a phone shows its own themes: whole pages, swiped through, one button. 3. The one you chose starts up for the first time, in its own way (FIRST.own[theme], or its everyday opening where it has none), and it's yours (state.home,
+// switch.js); the others open with their titles. It runs on the front door's own clock (gateClock), and a phone asking for no motion goes straight from one to the next.
+const FIRST = (() => { const cl = clamp01, INK = "243,243,244", DIM = "160,160,164", own = {}, gate = () => document.getElementById("gate"); let at = "post", t0 = 0, el = null, pick = "", ready = null;
+  const size = () => { const g = gate(), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * D) || cv.height !== Math.round(H * D)) { cv.width = Math.round(W * D); cv.height = Math.round(H * D); } const c = cv.getContext("2d"); c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); return [c, W, H, D]; };
+  const sat = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0, installed = () => ["fullscreen", "standalone"].some(m => matchMedia(`(display-mode: ${m})`).matches);
+
+  /* ---- 1. it's switched on, and checks itself: every figure's the phone's own, or what it's short of ---- */
+  const cores = navigator.hardwareConcurrency || 8, CHECK = () => [[0, "MARVEL DATAPAD"], [60, "SECURE BOOT"], [0], [200, "PROCESSOR", cores + " CORES", "OK", 130], [380, "MEMORY", k => Math.round(16384 * k / 512) * 512 + " MB", "OK", 330], [770, "DISPLAY", innerWidth + " X " + innerHeight, "OK", 90], [910, "DIGITIZER", "10 POINT", "OK", 80], [1040, "STORAGE", "512 GB", "OK", 150], [1240, "NETWORK", "", "CONNECTED", 260], [0], [1620, "NO THEME INSTALLED"], [1800, "6 AVAILABLE"]], FROM = 420, GONE = 2560, PICK = 2700;
+  function post(t) { const [c, W, H, D] = size(), on = cl((t - 120) / 420); if (t < 260 && installed()) { c.globalAlpha = 1 - t / 260; bootSplash(c, W, H, D); c.globalAlpha = 1; }
+    // the screen's own light comes up
+    const f = c.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, Math.hypot(W, H) * .62); f.addColorStop(0, `rgba(33,33,35,${on})`); f.addColorStop(1, `rgba(11,11,12,${on})`); c.globalCompositeOperation = "destination-over"; c.fillStyle = f; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; if (on < .2) return; gBuzz("on", 12);
+    const w = Math.min(W - 44, 470), lh = Math.min(22, (H - 50) / 13), x = 22, x2 = x + Math.round(w * .31), x3 = x + w, y0 = 40 + sat(), u = t - FROM, gone = cl((t - GONE) / 130); let y = y0, last = y0; c.font = "14px 'Share Tech Mono','Courier New',monospace"; c.textBaseline = "middle"; const say = (s, X, Y, k, al = "left") => { c.textAlign = al; c.fillStyle = `rgba(${k})`; c.fillText(s, X, Y); };
+    CHECK().forEach(([a, l, v, s, d = 0], i) => { if (l && u >= a && i / 12 >= gone) { say(l, x, y, INK + (i < 2 || i > 9 ? ",1" : ",.82")); if (v) say(typeof v === "function" ? v(cl((u - a) / d)) : v, x2, y, DIM + ",1"); if (s) { if (u >= a + d) say(s, x3, y, INK + ",1", "right"); else if (i === 8) say(".".repeat(1 + Math.floor((u - a) / 70) % 4), x3, y, DIM + ",1", "right"); } last = y + lh; } y += lh; });
+    if (Math.floor(t / 130) % 2 && !gone) { c.fillStyle = `rgba(${INK},.9)`; c.fillRect(x, (u < 0 ? y0 : last) - 7, 8, 14); } if (u > 1620) gBuzz("none", [10, 40, 10]); }
+  function ground() { const [c, W, H] = size(), f = c.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, Math.hypot(W, H) * .62); f.addColorStop(0, "rgb(33,33,35)"); f.addColorStop(1, "rgb(11,11,12)"); c.fillStyle = f; c.fillRect(0, 0, W, H); }
+
+  /* ---- 2. the six of them ---- */
+  function choose() { if (el) return; at = "pick"; const L = THEMES.L, IMG = window.THPAGE || {}; el = document.createElement("div"); el.id = "first"; el.tabIndex = -1; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Choose your theme");
+    el.innerHTML = `<div class="ft"><h1>Choose your theme</h1></div><div class="fl" tabindex="-1">${L.map(([k, n]) => `<button type="button" class="fc" data-k="${k}" aria-label="${esc(n)}" aria-pressed="false"><img src="${IMG[k]}" alt="" draggable="false" decoding="async"><i class="fd"></i></button>`).join("")}</div><div class="fn" aria-live="polite">${L.map(([k, n]) => `<span data-n="${k}">${k === "ff" || k === "wakanda" ? esc(n).toUpperCase() : esc(n)}</span>`).join("")}</div><div class="fb"><div class="fp" aria-hidden="true">${L.map(() => "<i></i>").join("")}</div><button type="button" class="fgo"></button></div>`;
+    const g = gate(), seal = g.querySelector(".gseal"); seal.hidden = true; ground(); g.appendChild(el); const row = el.querySelector(".fl"), C = [...el.querySelectorAll(".fc")], go = el.querySelector(".fgo"), dots = [...el.querySelectorAll(".fp i")], names = [...el.querySelectorAll(".fn span")]; let raf = 0;
+    const mid = b => b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2, near = () => { raf = 0; const x = row.scrollLeft, step = C[1].offsetLeft - C[0].offsetLeft; let best = 0, bd = 1e9; C.forEach((b, i) => { const d = Math.abs(mid(b) - x); b.style.setProperty("--on", Math.max(0, 1 - d / step).toFixed(3)); if (d < bd) { bd = d; best = i; } }); const k = C[best].dataset.k; if (k === pick) return; if (pick) haptic(6); pick = k; C.forEach((b, i) => b.setAttribute("aria-pressed", i === best)); dots.forEach((d, i) => d.classList.toggle("on", i === best)); names.forEach((n, i) => { n.classList.toggle("on", i === best); n.setAttribute("aria-hidden", i !== best); }); go.textContent = "Start with " + L[best][1]; clearTimeout(near.tm); near.tm = setTimeout(() => THEMES.load(k).catch(() => {}), 420); };
+    row.addEventListener("scroll", () => { raf = raf || requestAnimationFrame(near); }, { passive: true }); row.addEventListener("click", e => { const b = e.target.closest(".fc"); if (b) row.scrollTo({ left: mid(b), behavior: REDUCED ? "auto" : "smooth" }); }); el.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, i = C.findIndex(b => b.dataset.k === pick) + d; if (d && C[i]) { e.preventDefault(); row.scrollTo({ left: mid(C[i]), behavior: REDUCED ? "auto" : "smooth" }); } });
+    addEventListener("resize", el._rz = () => { const b = C.find(b => b.dataset.k === pick); if (b) row.scrollLeft = mid(b); near(); }); near(); go.addEventListener("click", () => take(pick)); if (!REDUCED) arrive(C, row); el.focus({ preventScroll: true }); }
+  // how they come up: the app's own first start-up, in plain white: an outline where each part stands, then one bright line down it and it's there
+  function arrive(C, row) { const W = innerWidth, H = innerHeight, D = Math.min(2, devicePixelRatio || 1), cv = document.createElement("canvas"), g = cv.getContext("2d"), P = []; cv.width = W * D; cv.height = H * D; cv.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px;z-index:3;pointer-events:none`; el.appendChild(cv); g.scale(D, D);
+    const add = (e, out, rev, dur, rad, pad = 0) => { const r = e.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > W) return; P.push({ x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2, out, rev, dur, rad }); e.animate([{ clipPath: "inset(-2px -2px 100% -2px)" }, { clipPath: "inset(-2px -2px -2px -2px)" }], { duration: dur, delay: rev, easing: "linear", fill: "backwards" }); };
+    add(el.querySelector("h1"), 0, 420, 300, 4, 3); C.forEach((b, i) => add(b, 160 + i * 110, 720 + i * 130, 620, 17 * (i ? .88 : 1))); add(el.querySelector(".fn"), 420, 1180, 260, 4); add(el.querySelector(".fp"), 480, 1300, 200, 2); add(el.querySelector(".fgo"), 420, 1320, 300, 13);
+    const s = performance.now(), E = easeIO; (function f() { const t = performance.now() - s; g.clearRect(0, 0, W, H); let left = false; for (const o of P) { const p = E((t - o.out) / 380), q = cl((t - o.rev) / o.dur); if (q < 1) left = true; if (p <= 0 || q >= 1) continue; const a = 1 - q, per = 2 * (o.w + o.h); g.strokeStyle = `rgba(${INK},${.8 * a})`; g.lineWidth = 1.1; g.setLineDash([per * p, per]); g.beginPath(); g.roundRect(o.x + .5, o.y + .5, o.w - 1, o.h - 1, Math.min(o.rad, o.h / 2)); g.stroke(); g.setLineDash([]); g.fillStyle = `rgba(${INK},${.04 * p * a})`; g.fill(); if (q > 0) { g.fillStyle = `rgba(255,255,255,${.95 - .3 * q})`; g.shadowColor = "#fff"; g.shadowBlur = 9; g.fillRect(o.x, o.y + o.h * q - 1, o.w, 2); g.shadowBlur = 0; } } if (left && cv.isConnected) requestAnimationFrame(f); else cv.remove(); })(); }
+
+  /* ---- 3. yours: it's put on behind the screen, and starts up for the first time ---- */
+  // (a theme repaints everything the app has as it goes on: this screen is held as it is, every last property of it, until it's gone; and it only starts to go once the theme is on and the phone has caught up, or the fade is lost in the wait and it snaps to black)
+  const hold = on => { const A = [el, ...el.querySelectorAll("*")]; if (!on) { A.forEach(e => e.removeAttribute("style")); el._rz(); return; } A.map(e => { const s = getComputedStyle(e); return [e, [...s].filter(p => !/^(width|height|(inline|block)-size|top|left|right|bottom|inset.*|transform|.*-origin)$/.test(p) && (e !== el || p !== "opacity") && !(e.className === "fl" && p.startsWith("padding"))).map(p => [p, s.getPropertyValue(p)])]; }).forEach(([e, v]) => v.forEach(([p, x]) => e.style.setProperty(p, x, "important"))); };
+  const caught = () => new Promise(ok => { const s = performance.now(); let q = s, n = 0; (function f(t) { const z = performance.now(); n = z - q < 40 ? n + 1 : 0; q = z; if (n > 3 || z - s > 1200) ok(); else requestAnimationFrame(f); })(); });
+  function take(k) { if (at !== "pick") return; at = "load"; haptic([16, 40, 26]); hold(1); if (k !== "shield" && k !== "hydra") gate().style.background = "#0B0B0C"; const go = el.querySelector(".fgo"), slow = setTimeout(() => { go.disabled = true; go.textContent = "Loading"; go.style.setProperty("background-color", "#2D2D30", "important"); ["color", "-webkit-text-fill-color"].forEach(p => go.style.setProperty(p, "#CDCDD0", "important")); }, 380); el.classList.add("go");
+    THEMES.begin(k).then(async () => { clearTimeout(slow); window.firstRun = true; if (own[k] && own[k].warm && !REDUCED) own[k].warm(); if (!REDUCED) await caught(); removeEventListener("resize", el._rz); const old = el; el = null; const out = () => { old.remove(); gate().querySelector(".gseal").hidden = false; };
+      if (REDUCED) { out(); settle(k); return; } const a = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: "ease-in", fill: "forwards" }), cv = gate().querySelector("canvas"); cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: "ease-in" }); a.onfinish = () => { out(); size(); if (own[k]) { at = "own"; GATE.tap = null; GATE.buzz = {}; t0 = GATE.t; } else play(k, 0); }; })
+      .catch(() => { clearTimeout(slow); at = "pick"; hold(0); go.disabled = false; go.textContent = "Start with " + THEMES.L.find(l => l[0] === k)[1]; el.classList.remove("go"); toast("No signal. Try again."); }); }
+  // it's been started: from now on it opens as it does every day
+  function settle(k) { state.home = k; state.theme = k; state.mode = "chapters"; state.entered = true; state.booted = true; if (!state.since) state.since = new Date().toISOString(); persist(); if (REDUCED) { const g = gate(); renderAll(); scrollTo(0, 0); g.hidden = true; bodyFree(); } }
+  // the app's there, behind what's been drawn over it: the screen that did it goes
+  function done(k) { if (at === "done") return; at = "done"; const g = gate(); GATE.done = true; settle(k); g.hidden = true; g.style.background = ""; g.classList.remove("own"); g.querySelector(".gseal").setAttribute("aria-label", "Initialize"); window.skinOn = 1; bodyFree(); }
+  // its everyday opening, from `from` milliseconds in
+  function play(k, from) { at = "done"; settle(k); window.skinOn = k !== "shield" ? 1 : 0; window.bootSkin = k === "shield" ? null : t => THEMES.skin(k).boot(t); showBoot(); GATE.t = from; if (from) bootFrame(from); }
+  window.gateSkin = t => { if (at === "post") { if (REDUCED || t >= PICK) return choose(); return post(t); } if (at === "own") own[pick](t - t0, GATE.tap == null ? null : GATE.tap - t0); }; Object.defineProperty(gateSkin, "ask", { get: () => at === "post" ? PICK : at === "own" ? t0 + (own[pick].ask || 0) : 0 });
+  if (REDUCED && !state.entered && !gate().hidden) setTimeout(() => gateSkin(0), 0);   // no motion: nothing to wait for
+  return { own, play, done, settle, size, sat, get at() { return at; }, get pick() { return pick; } }; })();
+// S.H.I.E.L.D.'s own first start is the one it's always had, from where its emblem's drawn (screen/boot.js): the datapad has already checked itself
+if (window.shieldFirst) FIRST.own.shield = Object.assign((t, tap) => { state.home = "shield"; shieldFirst(t, tap); }, { ask: shieldFirst.ask });
 </script>
 <script>THEMES.launch();</script>
 </body>
