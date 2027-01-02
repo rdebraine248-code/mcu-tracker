@@ -1514,12 +1514,11 @@ button.atl-vn i{ border-color:rgba(200,205,212,.5); color:#C9CDD3; } button.atl-
 .ms-p small{ margin-left:5px; font-size:11px; opacity:.7; }
 .ms-p.mv{ border-color:color-mix(in srgb, var(--sc) 75%, #0B1019); background:color-mix(in srgb, var(--sc) 16%, #0B1019); color:#F2F6FC; }
 /* the two windows: a lit edge with a corner cut off, and on it an angled tab for each; the open one is a solid plate and its window is the one in front (Fury's screen on the helicarrier) */
-.ms-win{ --e:var(--ix); --et:var(--ixt); position:relative; margin:0 -8px 24px; } .ms-win.br{ --e:#7F9CC4; --et:#B4CBEA; }
-.ms-tabs{ display:flex; align-items:flex-end; height:46px; padding-left:0; } .ms-tabs button{ position:relative; height:38px; margin:0 -6px 0 0; padding:0 30px 0 16px; border:0; background:none; color:#9FB0CB; font:400 17px/38px 'Anton','Impact',sans-serif; letter-spacing:.8px; text-transform:uppercase; cursor:pointer; touch-action:manipulation; isolation:isolate; }
-.ms-tabs button::before, .ms-tabs button::after{ content:""; position:absolute; z-index:-1; inset:0; clip-path:polygon(0 9px,9px 0,calc(100% - 24px) 0,100% 100%,0 100%); background:#33445F; } .ms-tabs button::after{ inset:1px 1.5px 0 1px; background:#0E1626; }
-.ms-tabs button[aria-selected="true"]{ z-index:1; height:44px; color:#08110D; line-height:44px; font-size:19px; } .ms-tabs button[aria-selected="true"]::before{ background:linear-gradient(180deg,var(--et),var(--e)); filter:none; } .ms-tabs button[aria-selected="true"]::after{ display:none; }
+.ms-win{ --e:var(--ix); --et:var(--ixt); position:relative; margin:0 -8px 24px; }
+.ms-tabs{ display:flex; align-items:flex-end; height:46px; } .ms-tabs h4{ position:relative; z-index:1; height:44px; margin:0; padding:0 30px 0 16px; color:#08110D; font:400 19px/44px 'Anton','Impact',sans-serif; letter-spacing:.8px; text-transform:uppercase; isolation:isolate; }
+.ms-tabs h4::before{ content:""; position:absolute; z-index:-1; inset:0; clip-path:polygon(0 9px,9px 0,calc(100% - 24px) 0,100% 100%,0 100%); background:linear-gradient(180deg,var(--et),var(--e)); }
 .ms-in{ position:relative; isolation:isolate; padding:16px 14px 2px; } .ms-in::before, .ms-in::after{ content:""; position:absolute; z-index:-1; inset:0; clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%); background:color-mix(in srgb, var(--e) 62%, #0B1019); } .ms-in::after{ inset:2px 1px 1px; background:#0B1220; }
-.ms-win .co-h{ color:var(--et); } .ms-in.on > *{ animation:msIn .22s ease backwards; } @keyframes msIn{ from{ opacity:0; transform:translateY(6px); } }
+.ms-win .co-h{ color:var(--et); }
 .ms [hidden]{ display:none !important; }
 /* the status runs in ahead of its first names and the rest fill the line under it, so no empty column stands beside a long list */
 .ms-in .ms-g{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:10px 0; } .ms-in .ms-ns{ display:contents; } .ms-in .ms-k{ margin:0; min-width:86px; text-align:center; padding:5px 7px; }
@@ -3901,24 +3900,43 @@ const atlXY = p => { const g = atlGeo(); return g[0] === "earth" ? [p.at[1] + 18
 // the incursions wall shows a screen only for each Earth you've watched go, packed in order, two to a row
 const atlIncLit = () => ATLAS.incursions.filter(q => atlLit(q));
 const atlIncAt = p => { const i = Math.max(0, atlIncLit().indexOf(p)); return [i % 2 ? 540 : 60, 48 + Math.floor(i / 2) * 88]; };
-function atlLand() {   // a coastline that crosses the date line is cut there and closed along the map's edge
-  if (atlPath) return atlPath; const P = new Path2D();
-  LAND.split(";").forEach(r => { const a = r.split(",").map(Number), pts = []; let x = 0, y = 0;
-    for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; pts.push([x / 5, y / 5]); }
-    const cuts = []; for (let i = 1; i < pts.length; i++) if (Math.abs(pts[i][0] - pts[i - 1][0]) > 180) cuts.push(i);
-    if (!cuts.length) { pts.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); return; }
+const atlRingC = {};
+function atlRings(id) {   // every coast of a map, as rings. One that crosses the date line is cut there and closed along the map's edge
+  if (atlRingC[id]) return atlRingC[id]; const R = [], city = id !== "earth" && atlCityGeo(id);
+  (city ? city.C.land : LAND).split(";").forEach(r => { if (!r) return; const a = r.split(",").map(Number), pts = []; let x = 0, y = 0;
+    for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; pts.push(city ? [x / 1e4 * city.cs * city.S, y / 1e4 * city.S] : [x / 5, y / 5]); }
+    const cuts = []; if (!city) for (let i = 1; i < pts.length; i++) if (Math.abs(pts[i][0] - pts[i - 1][0]) > 180) cuts.push(i);
+    if (!cuts.length) { R.push({ p: pts }); return; }
     const rot = pts.slice(cuts[0]).concat(pts.slice(0, cuts[0])), segs = [[rot[0]]];
     for (let i = 1; i < rot.length; i++) { if (Math.abs(rot[i][0] - rot[i - 1][0]) > 180) segs.push([]); segs[segs.length - 1].push(rot[i]); }
-    segs.forEach(sg => { sg.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); });
-  });
-  return atlPath = P;
+    segs.forEach(sg => R.push({ p: sg })); });
+  R.forEach(o => { const X = o.p.map(q => q[0]), Y = o.p.map(q => q[1]); o.b = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; });
+  return atlRingC[id] = R;
 }
-function atlCityLand(id) {
-  if (atlCityPath[id]) return atlCityPath[id]; const G = atlCityGeo(id), P = new Path2D();
-  G.C.land.split(";").forEach(r => { if (!r) return; const a = r.split(",").map(Number); let x = 0, y = 0;
-    for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; const X = x / 1e4 * G.cs * G.S, Y = y / 1e4 * G.S; i ? P.lineTo(X, Y) : P.moveTo(X, Y); } P.closePath(); });
-  return atlCityPath[id] = P;
+const atlPathOf = id => { const P = new Path2D(); atlRings(id).forEach(o => { o.p.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); }); return P; };
+function atlLand() { return atlPath || (atlPath = atlPathOf("earth")); }
+function atlCityLand(id) { return atlCityPath[id] || (atlCityPath[id] = atlPathOf(id)); }
+// how much each corner of a coast matters: how far off the line would be without it
+function atlWeigh(R) { R.forEach(o => { if (o.v) return; const p = o.p, n = p.length, v = o.v = new Float32Array(n), S = [[0, n - 1, 1e9]]; v[0] = v[n - 1] = 1e9;
+  while (S.length) { const [a, b, m] = S.pop(); if (b - a < 2) continue; const [ax, ay] = p[a], dx = p[b][0] - ax, dy = p[b][1] - ay, L = Math.hypot(dx, dy); let w = -1, k = a + 1;
+    for (let i = a + 1; i < b; i++) { const ex = p[i][0] - ax, ey = p[i][1] - ay, d = L > 1e-9 ? Math.abs(ex * dy - ey * dx) / L : Math.hypot(ex, ey); if (d > w) { w = d; k = i; } }
+    v[k] = Math.min(m, w); S.push([a, k, v[k]], [k, b, v[k]]); } }); return R; }
+// the coast a frame draws: what's on the map and no more, and while it moves only the corners that could be told at that distance (e: how far off a line may be, in px). Standing still it's all there
+// (owner, 2 January 2027: "when the atlas is full and I go from one to zoom in to zoom out all the way, it stutters": 13,929 corners, gone over up to eight times a frame)
+function atlShore(geo, W, H, e) {
+  const R = atlRings(geo[0] === "earth" ? "earth" : geo[1]), T = atlT, m = 18 / T.k, x0 = T.x - m, y0 = T.y - m, x1 = T.x + W / T.k + m, y1 = T.y + H / T.k + m, t = e ? e / T.k : 0, P = new Path2D(); if (t) atlWeigh(R);
+  const at = q => (q[0] < x0 ? 1 : q[0] > x1 ? 2 : 0) | (q[1] < y0 ? 4 : q[1] > y1 ? 8 : 0);
+  for (const { p, b, v } of R) { if (b[0] > x1 || b[2] < x0 || b[1] > y1 || b[3] < y0) continue; const all = b[0] >= x0 && b[2] <= x1 && b[1] >= y0 && b[3] <= y1, n = p.length; P.moveTo(p[0][0], p[0][1]);
+    if (all) { for (let i = 1; i < n; i++) if (!t || v[i] >= t) P.lineTo(p[i][0], p[i][1]); }
+    else { let lo = at(p[0]), c = null, co = 0; for (let i = 1; i < n; i++) { if (t && v[i] < t) continue; const q = p[i], o = at(q); if (c && !(lo & co & o)) { P.lineTo(c[0], c[1]); lo = co; } c = q; co = o; } if (c) P.lineTo(c[0], c[1]); }   // a stretch that stays off one side of the map is one line
+    P.closePath(); }
+  return P;
 }
+// is the map on the move? It is when it isn't where the last frame left it; once it's stopped it's drawn again, whole
+function atlMoving(map) { const T = atlT, l = map._last, key = atlKey(), on = !!map._nm && map._nm === map._anim, mv = !REDUCED && !!l && l[0] === key && (l[1] !== T.k || l[2] !== T.x || l[3] !== T.y); map._last = [key, T.k, T.x, T.y];
+  if (mv || on) { map._mv = performance.now() + 120; clearTimeout(map._mvT); map._mvT = setTimeout(function f() { if (!map.clientWidth) return; if (map._nm && map._nm === map._anim) { map._mvT = setTimeout(f, 130); return; } map._mv = 0; atlQueue(); }, 130); } return mv || on || map._mv > performance.now(); }
+// which names show is worked out when the map stops, or a few times a second under a finger: not for every frame of a zoom
+function atlNaming(map) { const n = performance.now(); if (map._nm && map._nm === map._anim || map._mv > n && n - (map._nt || 0) < 130) return false; map._nt = n; return true; }
 function atlStars(v) {
   if (atlSky[v]) return atlSky[v]; let s = v === "cosmos" ? 7 : v === "multi" ? 23 : 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   return atlSky[v] = Array.from({ length: 260 }, () => [r() * 1000, r() * 1000, r() * .8 + .4, r() * .5 + .15]);
@@ -3941,7 +3959,9 @@ function atlHome(map) {
 function atlTo(map, to, ms) {   // ease the view to a new position
   const from = { ...atlT }, t0 = performance.now(), run = map._anim = (map._anim || 0) + 1; atlClamp(map, to);
   if (REDUCED || !ms) { atlT = to; atlTs[atlKey()] = atlT; atlQueue(); return; }
-  const f = now => { if (map._anim !== run) return; const q = easeIO(Math.min(1, (now - t0) / ms)), lk = Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * q;
+  BOXGO.hush(ms + 200);   // nothing out of sight is worked on till it's there
+  map._nm = 0; if (to.k < from.k) { atlT = to; map._mv = 0; atlPlace(map, map.clientWidth, map.clientHeight); atlT = from; } map._nm = run;   // going out, the names that will fit are the ones it goes with; going in, more come when it's there
+  const f = now => { if (map._anim !== run) return; const q = easeIO(Math.min(1, (now - t0) / ms)); if (q >= 1) map._nm = map._mv = map._nt = 0; const lk = Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * q;
     atlT = { k: Math.exp(lk), x: from.x + (to.x - from.x) * q, y: from.y + (to.y - from.y) * q }; atlTs[atlKey()] = atlT; atlDraw(); if (q < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
@@ -3968,13 +3988,13 @@ function atlDraw() {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   g.setTransform(dpr * T.k, 0, 0, dpr * T.k, -T.x * T.k * dpr, -T.y * T.k * dpr); const px = 1 / T.k;
-  const geo = atlGeo();
+  const geo = atlGeo(), mv = atlMoving(map);
   if (geo[0] !== "sky") {
     const [x0, y0, x1, y1] = atlBounds(), step = geo[0] === "earth" ? 15 : 50;
     g.lineWidth = px; g.strokeStyle = "rgba(90,140,210,.13)"; g.beginPath();
     for (let x = x0; x <= x1 + .01; x += step) { g.moveTo(x, y0); g.lineTo(x, y1); }
     for (let y = y0; y <= y1 + .01; y += step) { g.moveTo(x0, y); g.lineTo(x1, y); }
-    g.stroke(); const P = geo[0] === "earth" ? atlLand() : atlCityLand(geo[1]);
+    g.stroke(); const P = atlShore(geo, W, H, mv ? .35 : 0);
     g.fillStyle = "rgba(60,130,220,.15)"; g.fill(P); g.lineWidth = 1.1 * px; g.strokeStyle = "rgba(125,198,255,.75)"; g.stroke(P);
     const rv = geo[0] === "city" && ATL_CITY[geo[1]].river;
     if (rv) { const G = atlCityGeo(geo[1]); g.beginPath(); rv.forEach(([la, lo], i) => { const [X, Y] = G.xy(la, lo); i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
@@ -4038,6 +4058,7 @@ function atlPlace(map, W, H) {   // move the pins, then show as many names as fi
   const T = atlT, pins = map._pins || [], used = [[W - 58, 0, W, 156, null]];   // keep names out from under the zoom buttons
   pins.forEach(p => { p.sx = (p.x - T.x) * T.k; p.sy = (p.y - T.y) * T.k; p.off = p.sx < -30 || p.sy < -30 || p.sx > W + 30 || p.sy > H + 30;
     p.el.style.transform = `translate(${(p.sx + (p.ox || 0)).toFixed(1)}px,${(p.sy + (p.oy || 0)).toFixed(1)}px)`; p.el.style.visibility = p.off ? "hidden" : ""; });
+  if (!atlNaming(map)) return;
   pins.filter(p => !p.off).sort((a, b) => (b.id === atlSel) - (a.id === atlSel) || b.w - a.w).forEach(p => {
     const left = p.sx + 12 + p.lw > W - 50, r = left ? [p.sx - 10 - p.lw, p.sy - 8, p.sx - 6, p.sy + 8] : [p.sx + 6, p.sy - 8, p.sx + 10 + p.lw, p.sy + 8];
     const hit = used.some(q => q[4] !== p && r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]), show = !hit || p.id === atlSel;
@@ -4059,7 +4080,7 @@ function atlPins(map) {   // only places you've charted are on the map; the rest
   snapLSPins(map);   // the Snap's Last seen layer, when it's on
   // a place only counts as seen once its ping has played out on screen, so leaving early keeps the rest for next time
   const run = map._run = (map._run || 0) + 1;
-  L.filter(p => news.includes(p) || upds.includes(p)).forEach((p, i) => setTimeout(() => { if (!atlOpen || map._run !== run || !map.isConnected) return; seen[key(p)] = 1; N[key(p)] = pn(p); persist(); }, (i * step + 1.4) * 1000));
+  L.filter(p => news.includes(p) || upds.includes(p)).forEach((p, i) => setTimeout(() => { if (!atlOpen || map._run !== run || !map.isConnected) return; seen[key(p)] = 1; N[key(p)] = pn(p); map._sv = map._sv || setTimeout(() => { map._sv = 0; persist(); }, 400); }, (i * step + 1.4) * 1000));   // kept a few at a time: saving for each of a hundred was in the way of everything else
   atlLooked.add(atlView + "|" + (sub || ""));
 }
 // looking over a map catches you up on its plain places (no tapping each one), but only once you leave the Atlas: moving between its maps keeps
@@ -4260,7 +4281,7 @@ function renderAtlas() {
   low.addEventListener("input", ev => { if (ev.target.id !== "atlQ") return; atlQ = ev.target.value; low.querySelector(".pg-qx").hidden = !atlQ; renderAtlasList(); });
   low.addEventListener("keydown", ev => { if (ev.target.id === "atlQ" && ev.key === "Enter") ev.target.blur(); });
   atlPins(map); atlT = atlHome(map);
-  atlTs[atlKey()] = atlT; atlOrbInset(map); atlDraw();
+  atlTs[atlKey()] = atlT; atlOrbInset(map); atlDraw(); { const q = atlGeo(); if (q[0] !== "sky") setTimeout(() => atlWeigh(atlRings(q[0] === "earth" ? "earth" : q[1])), 600); }
   const ptr = new Map(); let base = null, moved = false, start = null;
   const local = (x, y) => { const r = map.getBoundingClientRect(); return [x - r.left, y - r.top]; };
   const rebase = () => { base = { T: { ...atlT }, P: [...ptr.values()] }; };
@@ -16729,31 +16750,29 @@ const MS_EM = [[/Avengers/, "avengers"], [/S\.H\.I\.E\.L\.D\./, "eagle"], [/Guar
 // ("Everything in pruned timeline should get the Pruned or tva one", the same day: whoever's in it, that box is the TVA's)
 function msMark(T) { const w = repU(T) === "pr" ? ["", "tva"] : MS_EM.find(([r, k]) => r.test(T) && EMBLEMS[k]), B = msBoxOf(T), own = w ? w[1] : /^cx-|fox-men/.test(B.id) ? charEmb(B) : (ALLIES.find(o => !o.grp && o.em && EMBLEMS[o.em] && T.includes(cpName(o).replace(/^The /, "")) && o.st.some(s => msIn(s, T) && atlSeenStep(s))) || {}).em; return own && EMBLEMS[own] && embOpen(own) ? `<span class="cp-ph em" aria-hidden="true">${embHTML(own)}</span>` : ""; }
 const msCast = T => msEarths(msPeople(T)).map(p => { if (!MS_CL[p.a]) p.a = "Active"; if (p.b && !MS_CL[p.b]) p.b = "Active"; return p; });
-// a report is two windows, the way S.H.I.E.L.D.'s own screens in The Avengers are built: an angled tab standing on each, the open one lit. The Briefing is who and what was on file going in;
-// the Debrief is what became of them, with everything the mission left behind. You open one or the other: nothing changes by itself (owner, 28 December 2026: "it needs to be 2 different things")
-var msSide = 0;   // a report opens on its Briefing; coming back to it from a file keeps the window you left
-function msBoard(P, now) { const at = s => MS_ST.findIndex(x => x[0] === s), G = {}, rk = p => !now ? 0 : p.b && p.b !== p.a ? 0 : p.b ? 2 : 1; P.forEach(p => { const k = now ? p.a : p.b; if (k) (G[k] = G[k] || []).push(p); });
-  const chip = (p, hid) => { const nm = `${esc(p.n)}${p.w ? `<small>${esc(p.w.replace("Earth-", "E-"))}</small>` : ""}`, c = `class="ms-p${now ? p.a !== p.b ? " mv" : " st" : ""}"${hid ? " hidden" : ""}`; const tw = ixFile(p.tg, p.o.id) ? null : ufTwin(p.o), tg = !tw ? p.tg : p.tg === "A" ? "T" : "A", o = ixFile(tg, (tw || p.o).id);   // someone whose whole record is kept in the other index opens it there
+// a report is one window, built the way S.H.I.E.L.D.'s own screens in The Avengers are, its name standing on it at an angle: the Debrief, what became of everyone and everything on the mission
+// (owner, 2 January 2027: "I think we should cut the briefing part of the field report. And just keep the debrief")
+function msBoard(P) { const at = s => MS_ST.findIndex(x => x[0] === s), G = {}, rk = p => p.b && p.b !== p.a ? 0 : p.b ? 2 : 1; P.forEach(p => { if (p.a) (G[p.a] = G[p.a] || []).push(p); });
+  const chip = (p, hid) => { const nm = `${esc(p.n)}${p.w ? `<small>${esc(p.w.replace("Earth-", "E-"))}</small>` : ""}`, c = `class="ms-p${p.a !== p.b ? " mv" : " st"}"${hid ? " hidden" : ""}`; const tw = ixFile(p.tg, p.o.id) ? null : ufTwin(p.o), tg = !tw ? p.tg : p.tg === "A" ? "T" : "A", o = ixFile(tg, (tw || p.o).id);   // someone whose whole record is kept in the other index opens it there
     return o ? `<button type="button" ${c} data-msp="${tg}:${esc(o.id)}">${nm}</button>` : `<span ${c}>${nm}</span>`; };
-  return Object.entries(G).sort((x, y) => at(x[0]) - at(y[0])).map(([a, L]) => { L.sort((x, y) => rk(x) - rk(y)); const still = now ? L.filter(p => p.a === p.b).length : L.length, few = still > 12 ? L.length - still + 8 : L.length;
+  return Object.entries(G).sort((x, y) => at(x[0]) - at(y[0])).map(([a, L]) => { L.sort((x, y) => rk(x) - rk(y)); const still = L.filter(p => p.a === p.b).length, few = still > 12 ? L.length - still + 8 : L.length;
     return `<div class="ms-g st-${MS_CL[a]}"><b class="ms-k">${a}</b><div class="ms-ns">${L.map((p, i) => chip(p, i >= few)).join("")}${few < L.length ? `<button type="button" class="ms-p ms-more">${L.length - few} more</button>` : ""}</div></div>`; }).join(""); }
 function msHTML(T) { const e = DATA.timeline.find(x => x.t === T) || {}, P = msCast(T), ch = DATA.chapters.find(c => c.items.some(i => i.t === T)), R = rateOf(T), L = msList(), i = L.indexOf(T), end = (t, k) => t ? `<div><small>${k}</small>${atlSeenT(t) ? `<button type="button" data-msgo="${esc(t)}">${tnh(t)}</button>` : tnh(t)}</div>` : "<div></div>";
   const at = {}; [["A", ALLIES], ["T", THREATS], ["C", COLLX]].forEach(([g, F]) => F.forEach(o => o.st.forEach((s, k) => { if (msIn(s, T) && atlSeenStep(s)) ((AT_CASE[g + ":" + o.id + ":" + k] || {}).at || []).forEach(x => { at[x] = (at[x] || 0) + 1; }); })));
   const places = Object.keys(at).sort((a, b) => at[b] - at[a]).map(k => [k, atPlace(k)]).filter(([, r]) => r && atlLit(r.p)), inc = DC.filter(d => dcSeen(d) && msOfT(dcT(d), "", T));
-  const items = COLLX.map(o => { const S = o.st.filter(atlSeenStep), k = S.findIndex(s => msIn(s, T)); if (k < 0) return null; let j = k; S.forEach((s, q) => { if (msIn(s, T)) j = q; }); return { o, b: k ? S[k - 1][2] : "", a: S[j][2], ch: k ? S[k - 1][2] !== S[j][2] : /Destroyed|Lost/.test(S[j][2]), nw: !k }; }).filter(Boolean).sort((a, b) => b.ch - a.ch || b.nw - a.nw), had = items.filter(x => x.b), side = P.some(p => p.b) || had.length ? msSide : 1;
-  const things = (L, now) => { const few = now ? Math.min(10, Math.max(6, L.filter(x => x.ch).length)) : 6, cut = L.length > few + 2, tag = state.collIn ? "button" : "span"; return L.length ? `<div class="co-h">Items on file</div><div class="cp-teams ms-chips">${L.map((x, i) => { const st = now ? x.a : x.b; return `<${tag}${tag === "button" ? ' type="button"' : ""}${i >= few && cut ? " hidden" : ""}${tag === "button" ? ` data-held="${esc(x.o.id)}"` : ""} class="${tag === "span" ? "cp-tm " : ""}st-${st === "Destroyed" ? "imp" : st === "Lost" ? "fug" : "ok"}">${esc(msName(x.o, T))}${!now || x.ch ? `<em>${esc(st)}</em>` : ""}</${tag}>`; }).join("")}${cut ? `<button type="button" class="ms-more">${L.length - few} more</button>` : ""}</div>` : ""; };
+  const items = COLLX.map(o => { const S = o.st.filter(atlSeenStep), k = S.findIndex(s => msIn(s, T)); if (k < 0) return null; let j = k; S.forEach((s, q) => { if (msIn(s, T)) j = q; }); return { o, b: k ? S[k - 1][2] : "", a: S[j][2], ch: k ? S[k - 1][2] !== S[j][2] : /Destroyed|Lost/.test(S[j][2]), nw: !k }; }).filter(Boolean).sort((a, b) => b.ch - a.ch || b.nw - a.nw);
+  const things = L => { const few = Math.min(10, Math.max(6, L.filter(x => x.ch).length)), cut = L.length > few + 2, tag = state.collIn ? "button" : "span"; return L.length ? `<div class="co-h">Items on file</div><div class="cp-teams ms-chips">${L.map((x, i) => { const st = x.a; return `<${tag}${tag === "button" ? ' type="button"' : ""}${i >= few && cut ? " hidden" : ""}${tag === "button" ? ` data-held="${esc(x.o.id)}"` : ""} class="${tag === "span" ? "cp-tm " : ""}st-${st === "Destroyed" ? "imp" : st === "Lost" ? "fug" : "ok"}">${esc(msName(x.o, T))}${x.ch ? `<em>${esc(st)}</em>` : ""}</${tag}>`; }).join("")}${cut ? `<button type="button" class="ms-more">${L.length - few} more</button>` : ""}</div>` : ""; };
   const news = Object.keys(NEWS).filter(k => msOfT(k, "", T) && atlSeenT(k)).sort((a, b) => epNo(a) - epNo(b)).flatMap(k => NEWS[k]).map(h => typeof h === "string" ? h : h.h || h.t || h[0]).filter(Boolean);
   const stars = `<span class="ms-stars">${[1, 2, 3, 4, 5].map(n => starSvg(n <= (R.r || 0), 15)).join("")}</span>`;
   return `<div class="co co-rec uf ms"><button type="button" class="co-crumb" data-co-back><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Field reports</button>
     <div class="ms-top"><div class="uf-top"><span>No. ${msNo(T)}</span><b class="uf-st">Complete</b></div><div class="uf-who">${msMark(T) ? `<span class="uf-mark em">${msMark(T)}</span>` : ""}<div><h3>${tnh(T)}</h3><p>${[e.era, ch && slNamed(ch) && ch.title].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" &middot; ")}</p><button type="button" class="ms-rate" data-msrate aria-label="Your rating">${stars}</button></div></div></div>
     <div class="uf-path"><div class="uf-line"><i></i><span></span><i style="background:var(--acc)"></i><span></span><i></i></div><div class="uf-ends">${end(L[i - 1], "Previous")}${end(L[i + 1], "Next")}</div></div>
-    <div class="ms-win${side ? " de" : " br"}"><div class="ms-tabs" role="tablist">${[["Briefing", 0], ["Debrief", 1]].map(([n, k]) => k || P.some(p => p.b) || had.length ? `<button type="button" role="tab" data-msside="${k}" aria-selected="${side === k}"><span>${n}</span></button>` : "").join("")}</div><div class="ms-in">
-    ${side ? `${P.length ? `<div class="co-h">Personnel</div><div class="ms-board">${msBoard(P, 1)}</div>` : ""}
+    <div class="ms-win"><div class="ms-tabs"><h4>Debrief</h4></div><div class="ms-in">
+    ${P.length ? `<div class="co-h">Personnel</div><div class="ms-board">${msBoard(P)}</div>` : ""}
     ${inc.length ? `<div class="co-h">Incident reports</div><ul class="uf-list ms-inc">${inc.map(d => `<li><button type="button" data-dcr="${esc(d.id)}"><span>${esc(d.n)}<small>${esc(d.where)}</small></span><em>&#8250;</em></button></li>`).join("")}</ul>` : ""}
     ${places.length ? `<div class="co-h">Locations</div><div class="cp-teams ms-chips">${places.map(([k, r]) => `<button type="button" data-atp="${esc(k)}">${esc(r.p.n)}</button>`).join("")}</div>` : ""}
-    ${things(items, 1)}
-    ${news.length ? `<div class="co-h">Headlines</div><ul class="ms-news">${news.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}` : `${P.some(p => p.b) ? `<div class="co-h">Personnel</div><div class="ms-board">${msBoard(P, 0)}</div>` : ""}
-    ${things(had, 0)}`}</div></div></div>`; }
+    ${things(items)}
+    ${news.length ? `<div class="co-h">Headlines</div><ul class="ms-news">${news.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}</div></div></div>`; }
 /* ---------- the field reports: an index like the other four, one report for every title you've watched, in the Agent File's archives (owner, 28 December 2026: "It would have to be in agent file
    somewhere so that i can't click on future movies"; of the shelves of covers that stood here first: "If it's gonna be an index let it be an index"). A row wears its hero's own mark ---------- */
 const MS_BOX = Object.fromEntries(Object.entries({"cx-wanda-vision": ["WandaVision", "Agatha All Along", "VisionQuest"], "cx-falcon-winter-soldier": ["The Falcon and the Winter Soldier", "Captain America: Brave New World"], "cx-loki-the-tva": ["Loki S1", "Loki S2"], "cx-ant-man-the-wasp": ["Ant-Man", "Ant-Man and the Wasp", "Ant-Man and the Wasp: Quantumania"], "cx-black-panther-wakanda": ["Black Panther", "Black Panther: Wakanda Forever", "Eyes of Wakanda"], "cx-doctor-strange-wong": ["Doctor Strange", "Doctor Strange in the Multiverse of Madness"], "cx-shang-chi-the-ten-rings": ["Shang-Chi and the Legend of the Ten Rings"], "cx-captain-marvel": ["The Marvels"], "cx-nick-fury": ["Secret Invasion"], "cx-spider-man": ["Peter's To-Do List", "The Daily Bugle"], "cx-guardians-of-the-galaxy": ["I Am Groot S1", "I Am Groot S2"], "cx-the-watcher": ["What If...? S1", "What If...? S2", "What If...? S3"], "ch-the-fox-men": ["X-Men '97 S1", "X-Men '97 S2", "Deadpool & Wolverine"], "cx-the-sony-spider-men": ["Venom", "Venom: Let There Be Carnage", "Venom: The Last Dance", "Morbius", "Madame Web", "Kraven the Hunter"]}).flatMap(([k, L]) => L.map(t => [t, k]))), msBoxOf = T => { const all = DATA.chars.concat(DATA.chapters), own = MS_BOX[T] && all.find(c => c.id === MS_BOX[T]); if (own) return own; const has = DATA.chars.filter(c => c.items.some(i => i.t === T)), bare = c => c.title.replace(/^The /, ""); return has.find(c => T.includes(bare(c))) || DATA.chapters.find(c => c.items.some(i => i.t === T)) || has[0] || DATA.chapters[0]; };
@@ -16773,7 +16792,7 @@ const repText = T => { const e = DATA.timeline.find(x => x.t === T) || {}, c = r
    if (state.collIn) COLLX.forEach(o => { if (o.st.some(s => atlSeenStep(s) && msIn(s, T))) out.push(cxName(o)); }); return out; };
 const repInit = T => T.replace(/\(.*?\)| S\d.*$|:.*$/g, "").split(/[\s-]+/).filter(w => /^[A-Z0-9]/.test(w) && !/^The$/.test(w)).slice(0, 2).map(w => w[0]).join("");   // Agent Carter S2 is AC
 const repYr = T => { const e = (DATA.timeline.find(x => x.t === T) || {}).era || ""; return (/\d{4}s?/.exec(e) || [])[0] || e || "Undated"; };
-function renderRep() { const v = document.getElementById("collView"); if (collRec && DC.some(d => d.id === collRec)) { if (dcSeen(DC.find(d => d.id === collRec))) return renderDc(); collRec = null; } if (collRec) { if (repGo === collRec) msSide = 0; repGo = null; if (!atlSeenT(collRec)) { collRec = null; renderRep(); return; } v.innerHTML = msHTML(collRec); return; }
+function renderRep() { const v = document.getElementById("collView"); if (collRec && DC.some(d => d.id === collRec)) { if (dcSeen(DC.find(d => d.id === collRec))) return renderDc(); collRec = null; } if (collRec) { repGo = null; if (!atlSeenT(collRec)) { collRec = null; renderRep(); return; } v.innerHTML = msHTML(collRec); return; }
   repP = repPeople(); const n = repSeen().length, k = DC.filter(dcSeen).length;
   v.innerHTML = `<div class="co"><div class="co-top"><small>Mission records · Damage Control</small><p class="co-sub">${n} report${n === 1 ? "" : "s"}, ${k} incident${k === 1 ? "" : "s"} on file</p></div>
     <div class="rf-tabs" role="tablist">${RF_UNI.map(x => `<button type="button" role="tab" aria-selected="${x[0] === repUni}"${ixTab("rep", x[0])} data-repu="${x[0]}">${rfUniName(x)}</button>`).join("")}</div>
@@ -16804,7 +16823,6 @@ document.getElementById("collView").addEventListener("click", ev => { if (collMo
   if (on(".pg-qx")) return eat(() => { repQ = ""; renderColl(); });
   // an incident opens on top of its report, and its crumb leads up to it, wherever you came to it from
   if (e = on("[data-dcr]")) return eat(() => { const from = collRec; collShow(e.dataset.dcr); if (from) try { history.replaceState({ ...history.state, up: from }, ""); } catch (x) {} });
-  if (e = on("[data-msside]")) return eat(() => { if (+e.dataset.msside === msSide) return; msSide = +e.dataset.msside; const y = collPanel.scrollTop; renderRep(); collPanel.scrollTop = y; const w = document.querySelector(".ms-in"); if (w && !REDUCED) w.classList.add("on"); });
   if (on("[data-repup]")) return eat(() => { const T = dcT(DC.find(d => d.id === collRec)); if (history.state && history.state.up === T) { navBack(); return; } if (!msList().includes(T)) { collGrid(); return; } collRec = T; (state.repNew = state.repNew || {})[T] = 1; persist(); try { history.replaceState({ ...history.state, cr: T, y: 0 }, ""); } catch (x) {} renderColl(); document.getElementById("collPanel").scrollTop = 0; });
   if (e = on("[data-rep]")) return eat(() => { repGo = e.dataset.rep; collShow(repGo); });
   if (e = on(".ms-more")) return eat(() => { e.parentNode.querySelectorAll("[hidden]").forEach(x => { x.hidden = false; }); e.remove(); });
@@ -17464,8 +17482,9 @@ body.glass .co-top small{ letter-spacing:2.3px; }   /* "Recovered from the ruins
 #thPick .thr{ display:block; width:100%; margin:0 0 26px; padding:0; border:0; background:none; text-align:left; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 #thPick .thn{ display:block; margin:0 0 9px 2px; font:400 20px/1 'Anton','Impact',sans-serif; letter-spacing:.6px; text-transform:uppercase; color:#AFC0DA; }
 #thPick .thr[aria-current="true"] .thn{ color:#EEF5FF; }
-#thPick .thd{ position:relative; display:block; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px #26344C, 0 8px 18px rgba(0,0,0,.45); transition:transform .16s ease; }
-#thPick .thr:active .thd{ transform:scale(.985); }
+#thPick .thd{ position:relative; display:block; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px #26344C, 0 8px 18px rgba(0,0,0,.45); }
+/* a pressed one only dims. Springing back gave it a layer of its own, and every one under it too, all to be painted afresh while the theme's being unpacked: on the phone they were gone till it was over (owner, 2 January 2027: "the Shield tab broke during the animation into the theme") */
+#thPick .thr:active .thd{ opacity:.8; }
 #thPick .thr[aria-current="true"] .thd{ box-shadow:0 0 0 2px #7FC0FF, 0 0 18px rgba(90,170,255,.4), 0 8px 18px rgba(0,0,0,.45); }
 #thPick img{ display:block; width:100%; height:auto; }
 #thPick [data-th="mystic"] .thd{ background:#2A170D; border-radius:3px; }
@@ -17509,7 +17528,7 @@ html.mystic
 @media (max-height:520px) and (orientation:landscape){ #first{ display:grid; grid-template-columns:1.25fr 1fr; grid-template-rows:1fr auto auto 1fr; --cw:calc((100dvh - 44px) * .4619); } #first .fl{ grid-row:1/-1; padding:0 calc((100vw * 1.25 / 2.25 - var(--cw)) / 2); } #first .ft{ grid-column:2; align-self:end; padding:0 24px 20px; } #first .fn{ grid-column:2; } #first .fb{ grid-column:2; padding:0 24px; } }
 @media (min-width:700px) and (min-height:521px){ #first{ --cw:min(300px, calc((100dvh - 290px) * .4619)); } }
 </style>
-<script>window.THPACK = {"kit": "kit.fefd8f8d9df0.js", "hydra": "t-hydra.a7c8a4f0b762.js", "mystic": "t-mystic.7e430f5e2205.js", "wakanda": "t-wakanda.34cff1cade87.js", "tva": "t-tva.c8d8436ec1dc.js", "ff": "t-ff.6dd47b543d1d.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THPAGE = {"shield": "page-shield.93b5cb76ef2a.webp", "hydra": "page-hydra.3e90d2b89b08.webp", "mystic": "page-mystic.e6ad6acbb886.webp", "wakanda": "page-wakanda.57fe6f7925fe.webp", "tva": "page-tva.8b706d68405a.webp", "ff": "page-ff.b00ef606e801.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.d4bcc2952c0e.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
+<script>window.THPACK = {"kit": "kit.fefd8f8d9df0.js", "hydra": "t-hydra.a7c8a4f0b762.js", "mystic": "t-mystic.7c8800ee806e.js", "wakanda": "t-wakanda.333823306d9a.js", "tva": "t-tva.3215dd36aadf.js", "ff": "t-ff.6dd47b543d1d.js"}; window.THDOCK = {"shield": "dock-shield.ed12643a21c8.webp", "hydra": "dock-hydra.da978627dc1d.webp", "mystic": "dock-mystic.7923225db914.webp", "wakanda": "dock-wakanda.6ed3c3288097.webp", "tva": "dock-tva.4d3554734871.webp", "ff": "dock-ff.2657d7d8228b.webp"}; window.THPAGE = {"shield": "page-shield.93b5cb76ef2a.webp", "hydra": "page-hydra.3e90d2b89b08.webp", "mystic": "page-mystic.e6ad6acbb886.webp", "wakanda": "page-wakanda.57fe6f7925fe.webp", "tva": "page-tva.8b706d68405a.webp", "ff": "page-ff.b00ef606e801.webp"}; window.THDOORS = {"core": "doors.7d27715237e3.js", "shield": "doors-shield.f900d081443e.js", "hydra": "doors-hydra.d4bcc2952c0e.js", "mystic": "doors-mystic.3bddfe2208a7.js", "wakanda": "doors-wakanda.2c21b3a6b63e.js", "tva": "doors-tva.bf65290bb127.js", "ff": "doors-ff.dd63854da48b.js"}; window.THMAND = {"pic": "mand-pic.2faf4f336a56.webp", "back": "mand-back.2cc84ee745b0.webp", "boom": "mand-boom.f54b1aa92aab.webp", "mon": "mand-mon.ab8ec38afac5.webp", "chair": "mand-chair.ee46e4b86b8d.webp", "slate": "mand-slate.d719f390f4e1.webp", "stick": "mand-stick.25a1171eec43.webp"};</script>
 <script>// What the eggs paint of a page. The app's own painter (pageSheet) knows colours and gradients; this theme is made of pictures: vellum, leather, cartouches set round a box as a border, and boxes that wear
 // their leather on ::before. Without this they came out as black or flat boxes in every egg that burns, folds or breaks the page. The two ways in are pageSheet's sheetSkin and cssBg.
 // Shared by every theme (30 December 2026). A theme adds itself once, SKINFX.add({ on, ... }), with what its eggs need: see themes/eggs.js for the list
@@ -17719,6 +17738,9 @@ WARD.of.shield = (() => { const CW = 8, CH = 13, SET = "0123456789ABCDEF<>/\\[]{
   const glow = rgb => { if (pool[rgb]) return pool[rgb]; const s = pool[rgb] = document.createElement("canvas"); s.width = s.height = 96; const x = s.getContext("2d"), r = x.createRadialGradient(48, 48, 0, 48, 48, 48); [[0, .95], [.3, .8], [.62, .5], [.86, .14], [1, 0]].forEach(([k, a]) => r.addColorStop(k, `rgba(${rgb},${a})`)); x.fillStyle = r; x.fillRect(0, 0, 96, 96); return s; };
   const grain = g => { if (!dots) { const s = document.createElement("canvas"); s.width = s.height = 8; const x = s.getContext("2d"); x.fillStyle = "rgba(196,238,255,.95)"; x.beginPath(); x.arc(2, 2, 1.35, 0, TAU); x.fill(); dots = g.createPattern(s, "repeat"); } return dots; };
   const ray = {}, beam = rgb => { if (ray[rgb]) return ray[rgb]; const s = ray[rgb] = document.createElement("canvas"); s.width = 12; s.height = 64; const x = s.getContext("2d"), v = x.createLinearGradient(0, 64, 0, 0); v.addColorStop(0, `rgba(${rgb},1)`); v.addColorStop(.35, `rgba(${rgb},.5)`); v.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = v; x.globalAlpha = .30; x.fillRect(2, 0, 8, 64); x.globalAlpha = .9; x.fillRect(5, 0, 2, 64); return s; };
+  // one tracing of the coast, on a sheet of its own, and the same again in the line's lighter blue
+  const SH = []; const sheet = (i, cv) => { const c = SH[i] = SH[i] || document.createElement("canvas"), g = c.getContext("2d"); if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; } else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, c.width, c.height); } return [c, g]; };
+  const trace = (cv, P, C, lw, k, x, y) => { const [a, g] = sheet(0, cv), [b, h] = sheet(1, cv); g.setTransform(k, 0, 0, k, x, y); g.lineJoin = "round"; g.lineWidth = lw; g.strokeStyle = `rgb(${C})`; g.stroke(P); h.drawImage(a, 0, 0); h.globalCompositeOperation = "source-in"; h.fillStyle = "rgb(168,230,255)"; h.fillRect(0, 0, b.width, b.height); return [a, b]; };
   // a place's light is only ever as much as its dot is there
   const lit = (map, p) => { if (REDUCED || !map._in || map._in[p.id] == null) return 1; const o = +getComputedStyle(p.el).opacity; if (o > .995) { delete map._in[p.id]; return 1; } atlQueue(); return o * o; };
   const pools = (g, map, W, H, dpr, T, a, rgb = "92,203,255") => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = "lighter"; const s = glow(rgb), near = Math.min(1, Math.log2(Math.max(1, T.k / atlKs(map).fit)) / 3), R = 9 + 5 * near, tall = 15 + 13 * near, hue = rgb === LIGHT.multi ? "70,226,255" : "255,190,70";
@@ -17727,19 +17749,21 @@ WARD.of.shield = (() => { const CW = 8, CH = 13, SET = "0123456789ABCDEF<>/\\[]{
       // the rings are dials: marks all the way round, long ones at the eight bearings, and a brighter stretch on each
       g.setTransform(dpr * T.k, 0, 0, dpr * T.k, -T.x * T.k * dpr, -T.y * T.k * dpr); const px = 1 / T.k; (own ? [200, 380, 520] : [130, 260, 390, 520]).forEach((r, i) => { const n = [72, 144, 216, 288][i]; g.lineWidth = px; g.strokeStyle = `rgba(${rgb},.10)`; [3, 6].forEach(d => { g.beginPath(); g.arc(c[0], c[1] + d * px, r, 0, TAU); g.stroke(); }); g.strokeStyle = `rgba(${rgb},.46)`; g.beginPath(); for (let k = 0; k < n; k++) { const a = k / n * TAU, l = k % (n / 8) ? k % 3 ? 3 : 6 : 14; g.moveTo(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r); g.lineTo(c[0] + Math.cos(a) * (r + l * px), c[1] + Math.sin(a) * (r + l * px)); } g.stroke(); g.lineWidth = 2.2 * px; g.strokeStyle = `rgba(${rgb},.75)`; g.beginPath(); g.arc(c[0], c[1], r, i * 1.9 + .4, i * 1.9 + 1.25); g.stroke(); });
       pools(g, map, W, H, dpr, T, .8, rgb); return r; }
-    atlRaf = 0; const cv = map.querySelector("canvas"), W = map.clientWidth, H = map.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), T = atlT; map._at = [T.x + W / 2 / T.k, T.y + H / 2 / T.k, T.k / atlKs(map).fit]; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const g = cv.getContext("2d"), px = 1 / T.k, M = (d = 0) => g.setTransform(dpr * T.k, 0, 0, dpr * T.k, -T.x * T.k * dpr, (-T.y * T.k + d) * dpr), flat = () => g.setTransform(dpr, 0, 0, dpr, 0, 0), C = "92,203,255"; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const [x0, y0, x1, y1] = atlBounds(), step = geo[0] === "earth" ? 30 : 100, P = geo[0] === "earth" ? atlLand() : atlCityLand(geo[1]);
+    atlRaf = 0; const cv = map.querySelector("canvas"), W = map.clientWidth, H = map.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), T = atlT; if (!W || !H) return; map._at = [T.x + W / 2 / T.k, T.y + H / 2 / T.k, T.k / atlKs(map).fit]; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext("2d"), px = 1 / T.k, M = (d = 0) => g.setTransform(dpr * T.k, 0, 0, dpr * T.k, -T.x * T.k * dpr, (-T.y * T.k + d) * dpr), flat = () => g.setTransform(dpr, 0, 0, dpr, 0, 0), C = "92,203,255"; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const [x0, y0, x1, y1] = atlBounds(), step = geo[0] === "earth" ? 30 : 100, mv = atlMoving(map), P = atlShore(geo, W, H, mv ? .4 : 0), F = atlShore(geo, W, H, mv ? 1.4 : .6);
     // where the degrees meet, a mark no bigger than a letter: enough to feel it move
     M(); g.lineWidth = px; g.strokeStyle = `rgba(${C},.34)`; g.beginPath(); for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1; y += step) { g.moveTo(x - 2.5 * px, y); g.lineTo(x + 2.5 * px, y); g.moveTo(x, y - 2.5 * px); g.lineTo(x, y + 2.5 * px); } g.stroke();
     // the land: a slab with a little depth to it, its foot dimmer than its face
-    g.lineJoin = "round"; [6, 4.5, 3, 1.5].forEach((d, i) => { M(d); g.lineWidth = px; g.strokeStyle = `rgba(${C},${[.20, .10, .12, .15][i]})`; g.stroke(P); }); M(6); g.fillStyle = `rgba(${C},.05)`; g.fill(P);
-    M(); g.save(); g.clip(P); flat(); g.globalCompositeOperation = "source-over"; g.fillStyle = "rgba(9,22,38,.86)"; g.fillRect(0, 0, W, H); const up = g.createLinearGradient(0, H, 0, 0); up.addColorStop(0, `rgba(${C},.34)`); up.addColorStop(.55, `rgba(${C},.17)`); up.addColorStop(1, `rgba(${C},.07)`); g.fillStyle = up; g.fillRect(0, 0, W, H); M(); const q = grain(g); q.setTransform(new DOMMatrix([px / 2, 0, 0, px / 2, 0, 0])); g.globalAlpha = .42; g.fillStyle = q; g.fillRect(T.x, T.y, W * px, H * px); g.globalAlpha = 1; g.lineWidth = 9 * px; g.strokeStyle = `rgba(${C},.13)`; g.stroke(P); g.restore();
-    M(); g.lineWidth = 3.2 * px; g.strokeStyle = `rgba(${C},.20)`; g.stroke(P); g.lineWidth = 1.1 * px; g.strokeStyle = "rgba(168,230,255,.96)"; g.stroke(P);
+    // The coast is traced once, and that one tracing laid down again for the slab's edges and the glow: tracing it for each, eight times over, was nearly all of a frame (owner, 2 January 2027: "it stutters. At least in Shield")
+    const [C1, C2] = trace(cv, P, C, 1.1 * px, dpr * T.k, -T.x * T.k * dpr, -T.y * T.k * dpr), lay = (x, y, a, c) => { g.globalAlpha = a; g.drawImage(c || C1, x * dpr, y * dpr); };
+    g.setTransform(1, 0, 0, 1, 0, 0); [6, 4.5, 3, 1.5].forEach((d, i) => lay(0, d, [.19, .095, .115, .145][i])); g.globalAlpha = 1; M(6); g.fillStyle = `rgba(${C},.05)`; g.fill(F);
+    M(); g.save(); g.clip(P); flat(); g.globalCompositeOperation = "source-over"; g.fillStyle = "rgba(9,22,38,.86)"; g.fillRect(0, 0, W, H); const up = g.createLinearGradient(0, H, 0, 0); up.addColorStop(0, `rgba(${C},.34)`); up.addColorStop(.55, `rgba(${C},.17)`); up.addColorStop(1, `rgba(${C},.07)`); g.fillStyle = up; g.fillRect(0, 0, W, H); M(); const q = grain(g); q.setTransform(new DOMMatrix([px / 2, 0, 0, px / 2, 0, 0])); g.globalAlpha = .42; g.fillStyle = q; g.fillRect(T.x, T.y, W * px, H * px); g.globalAlpha = 1; g.lineJoin = "round"; g.lineWidth = 9 * px; g.strokeStyle = `rgba(${C},.13)`; g.stroke(F); g.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([x, y]) => lay(x, y, .1)); lay(0, 0, .96, C2); g.globalAlpha = 1;
     const rv = geo[0] === "city" && ATL_CITY[geo[1]].river; if (rv) { const G = atlCityGeo(geo[1]); g.beginPath(); rv.forEach(([la, lo], i) => { const [X, Y] = G.xy(la, lo); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.lineCap = "round"; g.lineWidth = Math.max(16, 5 * px); g.strokeStyle = "rgba(168,230,255,.96)"; g.stroke(); g.lineWidth = Math.max(16, 5 * px) - 2.2 * px; g.strokeStyle = "#0A1524"; g.stroke(); }
     pools(g, map, W, H, dpr, T, .8);
     atlSectors(map, g, W, H, dpr); atlPlace(map, W, H); };
   // names: beside their dot, on whichever side is clear, and never across another place's
-  const p0 = window.atlPlace; window.atlPlace = function (map, W, H) { if (!ON() || atlView === "incursions") return p0.apply(this, arguments); const T = atlT, pins = map._pins || [], used = [[W - 50, 10, W, 146], ...[...map.querySelectorAll(".atl-orb")].map(e => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight])]; pins.forEach(p => { p.sx = (p.x - T.x) * T.k; p.sy = (p.y - T.y) * T.k; p.off = p.sx < -30 || p.sy < -30 || p.sx > W + 30 || p.sy > H + 30; p.el.style.transform = `translate(${(p.sx + (p.ox || 0)).toFixed(1)}px,${(p.sy + (p.oy || 0)).toFixed(1)}px)`; p.el.style.visibility = p.off ? "hidden" : ""; }); const on = pins.filter(p => !p.off), head = document.querySelector("#atlView .atl-head"), hb = head && head.offsetHeight > 8 ? head.getBoundingClientRect() : null, mr = hb && map.getBoundingClientRect(); if (hb) used.push([0, hb.top - mr.top, hb.width, hb.bottom - mr.top]);
+  const p0 = window.atlPlace; window.atlPlace = function (map, W, H) { if (!ON() || atlView === "incursions") return p0.apply(this, arguments); const T = atlT, pins = map._pins || [], used = [[W - 50, 10, W, 146]]; pins.forEach(p => { p.sx = (p.x - T.x) * T.k; p.sy = (p.y - T.y) * T.k; p.off = p.sx < -30 || p.sy < -30 || p.sx > W + 30 || p.sy > H + 30; p.el.style.transform = `translate(${(p.sx + (p.ox || 0)).toFixed(1)}px,${(p.sy + (p.oy || 0)).toFixed(1)}px)`; p.el.style.visibility = p.off ? "hidden" : ""; }); if (!atlNaming(map)) return; const on = pins.filter(p => !p.off), head = document.querySelector("#atlView .atl-head"), hb = head && head.offsetHeight > 8 ? head.getBoundingClientRect() : null, mr = hb && map.getBoundingClientRect(); if (hb) used.push([0, hb.top - mr.top, hb.width, hb.bottom - mr.top]); map.querySelectorAll(".atl-orb").forEach(e => used.push([e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]));
     const hits = (r, me) => used.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) || r[0] < 9 || r[2] > W - 9 ? 99 : on.reduce((n, q) => n + (q !== me && q.sx > r[0] - 3 && q.sx < r[2] + 3 && q.sy > r[1] - 2 && q.sy < r[3] + 2), 0);
     on.sort((a, b) => (b.id === atlSel) - (a.id === atlSel) || b.w - a.w).forEach(p => { const g = p.w === 99 ? 17 : 8, S = [[p.sx + g, p.sy - 7, p.sx + g + 3 + p.lw, p.sy + 7], [p.sx - g - 3 - p.lw, p.sy - 7, p.sx - g, p.sy + 7]], h = S.map(r => hits(r, p)), left = h[1] < h[0], show = Math.min(...h) === 0 || p.id === atlSel; p.el.classList.toggle("lft", left); p.el.classList.toggle("nolab", !show); if (show) used.push(S[+left]); }); };
   // the frame round it
