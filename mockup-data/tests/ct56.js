@@ -13,7 +13,7 @@ const fs = require('fs'), sleep = ms => new Promise(r => setTimeout(r, ms));
   const cdp = await ctx.newCDPSession(p);
   const swipe = async (x0, x1, y, y1 = y + 2) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] }); for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 12, y: y + (y1 - y) * i / 12 }] }); await sleep(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const run = async watched => {
-    await p.evaluate(w => { const st = state; st.checks = {}; st.eggs = {}; const c = DATA.chars.find(c => c.id === SHIELD_BOX); (st.charOpen = st.charOpen || {})[c.id] = 1; (st.seen = st.seen || {})[c.id] = true;
+    await p.evaluate(w => { const st = state; st.checks = {}; st.eggs = {}; const c = DATA.chars.find(c => c.id === SHIELD_BOX); (st.charOpen = st.charOpen || {})[c.id] = 1; (st.seen = st.seen || {})[c.id] = true; st.hush = {};   // (they've been met: no lock on any of them)
       c.items.forEach(i => { if (w !== 'all' && w.includes(i.t)) st.checks[ck(c, i.t)] = true; }); if (w === 'all') { DATA.chapters.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); DATA.chars.forEach(c => c.items.forEach(i => { st.checks[ck(c, i.t)] = true; })); } st.mode = 'chars'; persist(); }, watched);
     await p.reload(); await sleep(2500);
     await p.evaluate(() => activate(document.querySelector(`.tile[data-id="${SHIELD_BOX}"]`))); await sleep(1500);
