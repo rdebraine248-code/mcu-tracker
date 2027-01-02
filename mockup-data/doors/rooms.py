@@ -3,7 +3,8 @@
 #   cover  the file, shut; inside, the inside of its cover and what's clipped to it; sheet, the page it opens to
 # shield: the briefing table on the Helicarrier's bridge (The Avengers): steel wall, the eagle lit from behind, glass monitors on their arms; round the eagle the long name as it goes round it on S.H.I.E.L.D.'s own cars (Agents of S.H.I.E.L.D.); the file as T.A.H.I.T.I.'s
 import sys, time, re; from bunker import *
-S_ = '/tmp/claude-0/s/012384828940/scratchpad'; MONT = S_ + '/font/mont600.ttf'; MONB = S_ + '/font/mont700.ttf'; F = -.625; GG = (-1, 1); disc = lambda r, n=128: sg.Point(0, 0).buffer(r, n)
+S_ = os.environ.get('S', '/tmp')   # S/font/mont600.ttf and mont700.ttf: Montserrat, out of npm's @fontsource/montserrat
+MONT = S_ + '/font/mont600.ttf'; MONB = S_ + '/font/mont700.ttf'; F = -.625; GG = (-1, 1); disc = lambda r, n=128: sg.Point(0, 0).buffer(r, n)
 sx = lambda g, a, b: sorted((g * a, g * b)); shift = sa.translate
 def land(w):   # the page's own map of the world, w across, about its middle
     t = open(HERE + '/../../index.html', encoding='utf-8').read(); i = re.search(r'const LAND = ["`]', t).end(); G = []
