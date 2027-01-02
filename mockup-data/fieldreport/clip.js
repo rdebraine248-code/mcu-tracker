@@ -1,4 +1,4 @@
-// films the field reports: the Agent File in, down the index, into a report, its Briefing and its Debrief, one of its incidents: OUT=dir node clip.js   frames in $OUT/s, list in $OUT/s.txt
+// films the field reports: the Agent File in, down the index, into a report, its Debrief, one of its incidents: OUT=dir node clip.js   frames in $OUT/s, list in $OUT/s.txt
 const wait = ms => new Promise(r => setTimeout(r, ms)), fs = require('fs'), OUT = process.env.OUT, { open, upTo } = require('./lib.js');
 (async () => { const { b, p, errs } = await open({ d: 2 }), D = `${OUT}/s`; fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true }); let n = 0, list = ''; const F = 1 / 30, U = Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => ['ch-' + k, 1])), T = 'Captain America: Civil War';
  await upTo(p, 'Black Panther', { cpIn: 1, raftIn: 1, collIn: 1, codename: 'Falcon', eggs: { raft: 1, compound: 1, collector: 1 }, unlocked: U, rate: { [T]: { r: 5 } } }); await p.reload(); await p.waitForTimeout(1300);
@@ -10,8 +10,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), fs = require('fs'), OUT 
  const topOf = (s, y) => p.evaluate(([s, y]) => Math.round(collPanel.scrollTop + document.querySelector(s).getBoundingClientRect().top - y), [s, y]);
  await p.evaluate(() => document.querySelector('#dock [data-dock="file"]').click()); await wait(900); await shot(.9); await roll('#filePanel', 130, 18); await shot(.5); await tap('[data-arch="rep"]'); await wait(900); await shot(1.5);
  await roll('#collPanel', await topOf(`[data-rep="${T}"]`, 420), 40); await shot(.6); await tap(`[data-rep="${T}"]`); await wait(500); await shot(1.6);
- // each window opened by a tap: its contents rise in, held frame by frame
- const side = async k => { await tap(`[data-msside="${k}"]`); await p.evaluate(() => { window.AN = document.getAnimations().filter(a => a.animationName === 'msIn'); AN.forEach(a => { a.pause(); a.currentTime = 0; }); }); for (let i = 0; i <= 7; i++) { await p.evaluate(t => AN.forEach(a => { a.currentTime = t; }), Math.min(219, i * 33.34)); await shot(); } await p.evaluate(() => AN.forEach(a => a.finish())); };
- await roll('#collPanel', await topOf('.ms-tabs', 96), 26); await shot(1.4); await side(0); await shot(2.6); await side(1); await shot(2.2);
+ await roll('#collPanel', await topOf('.ms-tabs', 96), 26); await shot(2.6);
  await roll('#collPanel', await topOf('.ms-inc', 200), 34); await shot(1); await tap('.ms-inc [data-dcr="dc-lhz"]'); await wait(600); await shot(1.6); await tap('.co-crumb'); await wait(600); await shot(1);
  fs.writeFileSync(`${OUT}/s.txt`, list); console.log(n, errs.filter(e => !/vibrate/.test(e))); await b.close(); })().catch(e => { console.log('FAIL', e.message.slice(0, 300)); process.exit(1); });
