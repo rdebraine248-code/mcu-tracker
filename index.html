@@ -8742,6 +8742,14 @@ const DP_BY = { dp1: {
   wakanda: ["Wade Wilson forever", "Bestie! I'm moving in. You've got a hidden country and nobody's using the guest room. I asked the TVA for a desk and they gave me a lanyard, so I'm squatting here now. I did the arms thing at the border and they let me through. I think they felt bad. Also, if a short angry guy with claws comes looking for me, hide the good metal. He'll get jealous."],
   tva: ["About that desk", "Bestie! Remember that desk I asked for? They gave me a lanyard. So I took your TemPad instead. I live in it now. I've got a timeline, a map and all the pie I can steal. Don't mind the red, I redecorated. Somebody had to. Also, if a short angry guy with claws comes looking for me, I was never here. File it under \"never happened.\" You're good at that."],
   ff: ["Dibs on the bunk", "Bestie! I'm moving in. You've got a spaceship, a robot and a family dinner every Sunday, and there's an empty chair. I counted. I asked the TVA for a desk and they gave me a lanyard, so I'm yours now. Don't mind the red on all that blue, it's called an accent. Also, if a short angry guy with claws comes looking for me, I was never here. He's not a dinner guy."] } };
+// and so does the very first one: whoever it is you've joined welcomes you (owner, 2 January 2027: Red Skull, the Ancient One, King T'Chaka, "the three heads" the TVA thought were in charge, Mr. Fantastic). Each does what S.H.I.E.L.D.'s does: says what this thing is, and sends you to choose a name and an insignia
+const WELCOME_BY = {   // from, to, clearance, re, and what it says
+  hydra: ["Red Skull", "New soldier", "Secret", "Hail HYDRA", "So. You were given a choice, and you chose strength. This datapad belonged to S.H.I.E.L.D. until you turned it on. Now it answers to me. It records every file you close and every report you send, and I read all of it. Your first order: take a codename and an insignia in your Soldier File. Serve well and you will stand beside me at the top of the world. Fail, and two more shall take your place."],
+  mystic: ["The Ancient One", "New sorcerer", "None needed", "Open your eyes", "You've spent your life looking at the world through a keyhole. This book is the door. It keeps everything you study: each chapter you finish, each spell you learn, and each mistake, which will teach you more than either. Begin with something small. Turn to the Sorcerer's page, inscribe your name and choose your insignia. After that, turn whichever page you like. No knowledge here is forbidden. Only certain practices."],
+  wakanda: ["King T'Chaka", "New warrior", "By word of the king", "Welcome to Wakanda", "Wakanda opens her doors to very few. Today she opens them to you. The beads in your hand are vibranium, as old as our people, and they will remember all you do: every story you finish and every tribe you come to know. I have told my son that a man must prepare his children for the day he is gone. So let us prepare you. Choose a codename and an insignia on your Warrior page. Then go, and see what we have hidden from the world. Wakanda forever."],
+  tva: ["The Time-Keepers", "New analyst", "Approved", "For all time. Always.", "Welcome to the Time Variance Authority. You were created for this work. Once there was a great war between the timelines, and we brought them together into one. It is your purpose to help us keep it. This TemPad files all that you do: every case you close and every variant you process. Your first assignment is a codename and an insignia, in your Analyst File. We know which ones you will choose. Choose them anyway."],
+  ff: ["Reed Richards", "New astronaut", "Open channel", "Welcome to the Future Foundation", "Welcome to the Future Foundation. I wrote a longer version of this. It had eleven pages and a diagram, and Sue tells me nobody would have finished it. So, briefly: this console keeps track of everything you do, every mission you finish and every page of your logbook. H.E.R.B.I.E. checks the figures, and I check H.E.R.B.I.E. First, choose a codename and an insignia in your Astronaut file. Ben has set a place for you at dinner. Johnny says he won't be late. He will be. Together, there is nothing we can't do."] };
+{ const m = COMMS.find(m => m.t === "__welcome"); ["f", "to", "cl", "re", "b"].forEach((k, i) => { const own = m[k]; Object.defineProperty(m, k, { enumerable: true, get: () => (WELCOME_BY[state.theme] || [])[i] || own }); }); }
 COMMS.forEach(m => { const D = DP_BY[m.id]; if (D) ["re", "b"].forEach((k, i) => { const own = m[k]; Object.defineProperty(m, k, { enumerable: true, get: () => (D[state.theme] || [])[i] || own }); }); });
 const MSG_ALSO = Object.fromEntries(COMMS.filter(m => m.also).map(m => [m.t, m.also]));
 const WELCOME = "__welcome", msgLive = t => t === WELCOME ? !!state.booted : t === "__snap" ? !!state.snapRep : MSG_ALSO[t] ? [t, ...MSG_ALSO[t]].every(atlSeenT) : atlSeenT(t);
@@ -8932,7 +8940,7 @@ const TL_ORDER = (() => { const o = {}; DATA.timeline.forEach((e, i) => { if (!(
 const cmWhen = t => String(t).startsWith("__snap:") ? 1e9 : epNo(t) ? cmWhen(epBase(t)) + epNo(t) / 1000 : TL_ORDER[t] ?? DATA.timeline.findIndex(e => e.t.startsWith(t + " "));
 // channel chips: Messages sort by who sent them, News by outlet. A dot marks a channel with something you haven't looked at in it yet
 const CM_CHANS = [["", "All"], ["shield", "S.H.I.E.L.D."], ["avengers", "Avengers"], ["tva", "TVA"], ["intercepts", "Intercepts"], ["other", "Other"]];
-const cmChan = m => m.snap ? "avengers" : m.k === "tva" || /Time Variance/.test(m.f) ? "tva" : m.k === "intercept" ? "intercepts"
+const cmChan = m => m.snap ? "avengers" : m.k === "tva" || /Time Variance|Time-Keepers/.test(m.f) ? "tva" : m.k === "intercept" ? "intercepts"
   : /Avengers Facility|Rhodes|Pepper|Sam Wilson|Tony Stark|Natasha/.test(m.f) ? "avengers" : /S\.H\.I\.E\.L\.D\.|Fury|Maria Hill|Coulson|Mackenzie|Howard Stark/.test(m.f) ? "shield" : "other";
 const CM_OUTLETS = [["", "All"], ["whih", "WHIH"], ["bugle", "Daily Bugle"], ["bulletin", "Bulletin"], ["e828", "Earth-828"]];
 let cmPick = { msg: "", news: "" };
@@ -8966,7 +8974,7 @@ function cmCaseFile(L) {
     ${cmLogOpen ? `<ol class="cm-log">${L.map(m => `<li${cmFresh.has(cmMK(m)) ? ' class="nw"' : ""}><b>${esc(m.re)}</b><small>${tnh(m.t)}</small><p>${esc(m.b)}</p></li>`).join("")}</ol>` : ""}</article>`;
 }
 // who a message is to: you by your codename, wherever it's addressed to you, once you've chosen one (Deadpool has something to say either way)
-const CM_YOU = { "Recruit": "Agent", "Agent": "Agent", "New agent": "Agent", "Variant": "Variant", "Candidate": "Candidate" };
+const CM_YOU = { "Recruit": "Agent", "Agent": "Agent", "New agent": "Agent", "Variant": "Variant", "Candidate": "Candidate", "New soldier": "Soldier", "New sorcerer": "Sorcerer", "New warrior": "Warrior", "New analyst": "Analyst", "New astronaut": "Astronaut" };
 function cmTo(m) {
   const cn = state.codename;
   if (m.f === "Deadpool" && m.to === "Whoever's holding this") return cn ? `${cn} (cool name, I'd have gone with Deadpool 2)` : "Whoever's holding this (no codename? Bold. Mysterious. I respect it)";
@@ -9651,7 +9659,7 @@ const GATE_LOGO = () => { const g = document.getElementById("gate"); return [g.c
 function showGate() {
   const g = document.getElementById("gate"); g.hidden = false; g.classList.remove("own"); g.style.opacity = ""; document.body.style.overflow = "hidden";
   Object.assign(GATE, { run: GATE.run + 1, t: 0, tap: null, done: false, buzz: {}, boot: false });
-  if (REDUCED) { gateFrame(2600); return; }
+  if (REDUCED) { if (window.gateSkin) gateSkin(0); return; }   // (straight to the theme screen; the very first time, as soon as it's loaded: themes/first.js)
   // it holds on the launch picture until its lettering is here and the app has finished waking up behind it (a second and a half at most), then plays
   let ready = 0; const go = () => { ready = 1; }; setTimeout(go, 1500); try { document.fonts.load("11px 'Share Tech Mono'").then(() => setTimeout(go, 60), go); } catch (e) { go(); }
   gateClock(gateFrame, () => ready);
@@ -9686,7 +9694,8 @@ const gType = (s, t0, t, cps) => s.slice(0, Math.max(0, Math.floor((t - t0) / 10
 // what the terminal says it's loading: the datapad's own pages, as S.H.I.E.L.D. would call them, and every line comes up clear (owner, 28 December 2026: "Titles and tva access denied ... doesnt feel diagetic and a quick glimpse kf access denied is weird no?")
 const gateLog = () => [["SECURE BOOT · S.H.I.E.L.D. OS 8.2", "OK"], ["SATELLITE UPLINK", "OK"], ["MISSION ARCHIVE", "DECRYPTED"], ["WORLD ATLAS", "SYNCED"], ["COMMS CHANNEL", "SECURE"], ["AGENT FILE", state.codename ? String(state.codename).toUpperCase() : "NEW RECRUIT"]];
 function gateFrame(t) {
-  if (window.gateSkin && STORY.on() === "shield") return gateSkin(t);   // S.H.I.E.L.D.'s own first start: themes/screen/boot.js
+  if (window.gateSkin) return gateSkin(t);   // the first start: a plain datapad, then your theme (themes/first.js)
+  if (!t && !REDUCED) return;   // (still coming in: nothing on it yet)
   const g = document.getElementById("gate"), cv = g.querySelector("canvas"), W = g.clientWidth, H = g.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, [, ly] = GATE_LOGO(), tp = GATE.tap, bt = tp == null ? -1 : t - tp;
@@ -9739,8 +9748,8 @@ function gateFrame(t) {
 // tap the eagle: the boot runs. A tap before it's finished drawing just skips to it
 function gateTap() {
   if (GATE.boot) { bootClose(); return; }
-  if (REDUCED) { gateOpen(); return; }
-  const ask = window.gateSkin && STORY.on() === "shield" ? gateSkin.ask : 2500; if (GATE.t < ask) { GATE.t = ask; return; }   // (a press before it asks only skips to the question)
+  if (REDUCED) { if (!window.gateSkin) gateOpen(); return; }
+  const ask = window.gateSkin ? gateSkin.ask : 2500; if (GATE.t < ask) { GATE.t = ask; return; }   // (a press before it asks only skips to the question)
   if (GATE.tap != null) return; GATE.tap = GATE.t;   // (the press itself already buzzes, like every button)
 }
 document.getElementById("gate").addEventListener("click", gateTap);

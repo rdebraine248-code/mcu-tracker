@@ -101,4 +101,4 @@ const FSKIN = (() => {
       draw(g, k, B) { const [l, t, r, b] = box(k, B), a = st(0, .1, k), v = .46 * st(.16, M, k) * (1 - st(M, .78, k)), e = a * (1 - st(.72, 1, k)), cy = (t + b) / 2; if (v > .01) { g.fillStyle = `rgba(222,244,255,${v.toFixed(3)})`; g.beginPath(); g.roundRect(l, t, r - l, b - t, Math.min(14, (b - t) / 2)); g.fill(); }
         const z = 1 - st(M, .6, k); if (z > .01) [[16, .16], [7, .42], [2.6, 1]].forEach(([w, o]) => { g.globalAlpha = a * z * o; g.lineCap = "round"; g.lineWidth = w; g.strokeStyle = w < 4 ? "#FFFFFF" : "#9FDCF5"; g.beginPath(); g.moveTo(l + 4, cy); g.lineTo(r - 4, cy); g.stroke(); });
         if (k > M && e > .01) { g.globalAlpha = e * .9; g.lineWidth = 3; g.strokeStyle = "#E9F8FF"; g.beginPath(); g.roundRect(l, t, r - l, b - t, Math.min(14, (b - t) / 2)); g.stroke(); } } }; }
-  return Object.assign(K, { NAVY, BLUE, AMB, CREAM, FOUR, KEY, FACE, mark, edge }); })();
+  return Object.assign(K, { NAVY, BLUE, AMB, CREAM, FOUR, KEY, FACE, NAMES, ICON, mark, edge }); })();

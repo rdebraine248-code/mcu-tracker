@@ -14,12 +14,13 @@ def pack(html):   # a run of <style> and <script> as one script that puts them w
     return '\n'.join(o)+' })();\n'+'\n'.join(js)
 os.makedirs(OUT,exist_ok=True)
 for f in os.listdir(OUT):
-    if re.match(r'(kit|doors(?:-[a-z]+)?|t-[a-z]+|dock-[a-z]+|mand-[a-z]+)\.[0-9a-f]{12}\.(js|webp)$',f): os.remove(os.path.join(OUT,f))
+    if re.match(r'(kit|doors(?:-[a-z]+)?|t-[a-z]+|dock-[a-z]+|mand-[a-z]+|page-[a-z]+)\.[0-9a-f]{12}\.(js|webp)$',f): os.remove(os.path.join(OUT,f))
 def save(n,ext,b): b=b if isinstance(b,bytes) else b.encode(); f=n+'.'+hashlib.sha256(b).hexdigest()[:12]+ext; open(os.path.join(OUT,f),'wb').write(b); print(f,len(b)); return f
 ALL={'hydra':lambda:P.piece('hydra'),'mystic':P.mystic,'wakanda':lambda:P.piece('wakanda'),'tva':TV.pieces,'ff':lambda:P.piece('ff')}
 PACK={'kit':save('kit','.js','\n'.join(r(f) for f in P.KITJS))}; PACK.update({k:save('t-'+k,'.js',pack(f())) for k,f in ALL.items()})
 DP=mod('doorsp',os.path.join(H,'../doors/pack.py')); DOORS={'core':save('doors','.js',DP.core()),**{t:save('doors-'+t,'.js',DP.show(t)) for t in DP.THEMES}}
 DOCK={k:save('dock-'+k,'.webp',open(H+'/docks/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}
+PAGE={k:save('page-'+k,'.webp',open(H+'/pages/'+k+'.webp','rb').read()) for k in ['shield']+list(ALL)}   # what the theme screen shows of each (first.js; pages/shots.js takes them)
 MAND={k:save('mand-'+k,'.webp',open(H+'/../mandarin/'+k+'.webp','rb').read()) for k in ('pic','back','boom','mon','chair','slate','stick')}   # the Mandarin's picture and the film set round it (mandarin/pack.py)
 s=open(BASE,encoding='utf-8').read(); head='<script>try { '
 if DRAFT:
@@ -35,7 +36,7 @@ else: way='THEMES.launch();'
 # S.H.I.E.L.D. as its own film screens (owner, 1 January 2027: "The shield theme can be pushed"): the glass every page shares, History's screen, the Atlas's map, the other pages, the Network's (a page in a frame, so its parts are handed to it)
 GLASSCSS=['screen/glass.css','screen/atlas.css','screen/pages.css']; GLASSJS=['ward.js','screen/glass.js','screen/ward.js',None,'screen/atlas.js','screen/pages.js','screen/eggs.js','screen/boot.js','lines/scene.js','lines/shield.js']
 tag=lambda x: '<script>'+x+'</script>\n'; net='GLASS.netcss = '+json.dumps(r('screen/net.css'))+'; GLASS.netjs = '+json.dumps(r('screen/net.js'))+';'
-add='<style>'+r('story.css')+''.join(r(f) for f in GLASSCSS)+r('switch.css')+'</style>\n'+tag('window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THDOORS = '+json.dumps(DOORS)+'; window.THMAND = '+json.dumps(MAND)+';')+''.join(tag(r(f)) for f in P.PAGEJS)+tag(r('story.js'))+''.join(tag(r(f) if f else net) for f in GLASSJS)+tag(r('switch.js'))+tag(way)
+add='<style>'+r('story.css')+''.join(r(f) for f in GLASSCSS)+r('switch.css')+r('first.css')+'</style>\n'+tag('window.THPACK = '+json.dumps(PACK)+'; window.THDOCK = '+json.dumps(DOCK)+'; window.THPAGE = '+json.dumps(PAGE)+'; window.THDOORS = '+json.dumps(DOORS)+'; window.THMAND = '+json.dumps(MAND)+';')+''.join(tag(r(f)) for f in P.PAGEJS)+tag(r('story.js'))+''.join(tag(r(f) if f else net) for f in GLASSJS)+tag(r('switch.js'))+tag(r('first.js'))+tag(way)
 k=s.rindex('</body>') if '</body>' in s else len(s); s=s[:k]+add+s[k:]
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+s+('' if s.rstrip().endswith('</html>') else '</html>')
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s); print('index.html',len(s.encode()))
