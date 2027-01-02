@@ -12,10 +12,10 @@
 <meta property="og:url" content="https://rdebraine248-code.github.io/mcu-tracker/">
 <meta property="og:image" content="https://rdebraine248-code.github.io/mcu-tracker/icon-512.png">
 <meta name="twitter:card" content="summary">
-<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <meta name="theme-color" content="#10141D">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png?v=6">
+<link rel="icon" href="icon-192.png?v=7">
+<link rel="apple-touch-icon" href="icon-192.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Barlow+Condensed:ital,wght@1,800&amp;family=Bebas+Neue&amp;family=Big+Shoulders+Display:wght@800&amp;family=Bungee&amp;family=Chakra+Petch:wght@700&amp;family=Cinzel:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,700;1,700&amp;family=Fraunces:ital,wght@0,700;1,700&amp;family=IBM+Plex+Mono:wght@600&amp;family=IBM+Plex+Sans+Condensed:ital,wght@0,500;1,500&amp;family=Kaushan+Script&amp;family=Oswald:wght@700&amp;family=Playfair+Display:wght@700&amp;family=Rajdhani:wght@700&amp;family=Righteous&amp;family=Russo+One&amp;family=Saira+Stencil+One&amp;family=Share+Tech+Mono&amp;family=Special+Elite&amp;family=Teko:wght@600&amp;display=swap" rel="stylesheet">
@@ -9739,7 +9739,6 @@ function gateFrame(t) {
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, [, ly] = GATE_LOGO(), tp = GATE.tap, bt = tp == null ? -1 : t - tp;
   const clamp = f => Math.max(0, Math.min(1, f)), out = f => 1 - Math.pow(1 - clamp(f), 3);
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  if (t < 380) { c.globalAlpha = 1 - t / 380; bootSplash(c, W, H, dpr); c.globalAlpha = 1; }   // the browser's launch screen, fading as the power line comes on
   // power on: a line across the middle, then the picture opens out from it with bright edges
   const line = out(t / 380), open = easeIO((t - 380) / 420), oh = H * open;
   if (open < 1) { c.fillStyle = `rgba(${C},${.95 * (1 - open)})`; c.shadowColor = `rgb(${C})`; c.shadowBlur = 16;
@@ -9791,17 +9790,14 @@ function gateTap() {
   if (GATE.tap != null) return; GATE.tap = GATE.t;   // (the press itself already buzzes, like every button)
 }
 document.getElementById("gate").addEventListener("click", gateTap);
-// every launch after the first: the datapad switching back on. Its first frame is the picture the browser shows while the app loads (the lit
-// emblem, small, on the terminal's black), so the hand-off can't be seen: as the browser fades its screen out, taking the app's name under the
-// emblem with it, the emblem comes forward, the terminal knows you, and it clears to the page. A tap skips straight to the page
+// every launch after the first: the datapad switching back on, from the dark (owner, 2 January 2027: "I dont want there to be a small picture that the app opens on"). A tap skips straight to the page
 const BOOT_S = 120;
-const BOOT_SPLASH = { dy: -17, size: 30 };   // where the phone's own launch screen puts the emblem, and how big (measured on a Galaxy, in page pixels from the middle of the screen)
+const BOOT_SPLASH = { dy: -17, size: 30 };   // where the emblem comes forward from, and how big it is there
 function bootEagle(c, cx, cy, size, glow) {   // the emblem fully lit; glow is its halo, in canvas pixels, for the size it's going to
   const B = bootEagle.c = bootEagle.c || {}, dpr = Math.min(2, devicePixelRatio || 1), big = size > BOOT_SPLASH.size + .5, px = Math.round((big ? BOOT_S : size) * dpr), g = big ? BOOT_S * .07 * dpr : glow, key = px + "|" + g.toFixed(1), pad = Math.ceil(g * 2.4);
   if (!B[key]) { const k = document.createElement("canvas"), x = k.getContext("2d"); k.width = k.height = px + pad * 2; x.translate(pad, pad); x.scale(px / 64, px / 64); const gr = x.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.4, "#D4DBE4"); gr.addColorStop(1, "#8D98A9"); x.shadowColor = "rgba(150,200,255,.85)"; x.shadowBlur = g; x.fillStyle = gr; x.fill(GATE_EP, "evenodd"); B[key] = k; }
   const w = size * (px + pad * 2) / px; c.drawImage(B[key], cx - w / 2, cy - w / 2, w, w);
 }
-const bootSplash = (c, W, H, dpr) => bootEagle(c, W / 2, H / 2 + BOOT_SPLASH.dy, BOOT_SPLASH.size, BOOT_SPLASH.size * .13 * dpr);   // the browser's launch screen, redrawn
 function showBoot() {
   if (REDUCED) return;
   const g = document.getElementById("gate"); g.hidden = false; g.style.opacity = ""; document.body.style.overflow = "hidden"; g.querySelector(".gseal").setAttribute("aria-label", "Skip");
@@ -9815,11 +9811,10 @@ function bootFrame(t) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext("2d"), C = "143,224,255", cx = W / 2, cy = H / 2, clamp = clamp01, out = f => 1 - Math.pow(1 - clamp(f), 3);
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  // the launch screen, then the emblem comes forward to the middle as the name fades and the terminal powers up around it
+  // the emblem comes forward to the middle and the terminal powers up around it
   const fwd = easeIO((t - 120) / 520), on = clamp((t - 150) / 350); if (t > 120) gBuzz("on", 10);
   if (on > 0) { const vg = c.createRadialGradient(cx, cy, 30, cx, cy, H * .7); vg.addColorStop(0, `rgba(40,90,170,${.16 * on})`); vg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = vg; c.fillRect(0, 0, W, H); }
-  if (fwd <= 0) bootSplash(c, W, H, dpr);
-  else { const sz = lerp(BOOT_SPLASH.size, BOOT_S, fwd); bootEagle(c, cx, lerp(cy + BOOT_SPLASH.dy, cy, fwd), sz, sz * lerp(.13, .07, fwd) * dpr); }
+  if (fwd > 0) { c.globalAlpha = Math.min(1, fwd * 2); const sz = lerp(BOOT_SPLASH.size, BOOT_S, fwd); bootEagle(c, cx, lerp(cy + BOOT_SPLASH.dy, cy, fwd), sz, sz * lerp(.13, .07, fwd) * dpr); c.globalAlpha = 1; }
   // the terminal around it: corners, its name, the time
   const br = out((t - 300) / 350), L = 26 * br, top = 40 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0);
   if (br > 0) { c.strokeStyle = `rgba(${C},.8)`; c.lineWidth = 2; c.beginPath();

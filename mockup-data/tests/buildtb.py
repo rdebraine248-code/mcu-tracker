@@ -23,7 +23,7 @@ def cut(a,b=''):
 cut('<!doctype html>\n<html lang="en">\n<head>\n')
 cut('<meta charset="utf-8">\n'); cut('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n')
 cut('<title>Marvel Datapad</title>','<title>Datapad Test Build</title>')
-cut('<link rel="manifest" href="manifest.webmanifest?v=6">\n'); cut('<link rel="icon" href="icon-192.png">\n'); cut('<link rel="apple-touch-icon" href="icon-192.png?v=6">\n')
+cut('<link rel="manifest" href="manifest.webmanifest?v=7">\n'); cut('<link rel="icon" href="icon-192.png?v=7">\n'); cut('<link rel="apple-touch-icon" href="icon-192.png?v=7">\n')
 cut('</head>\n<body>\n','\n'); cut('</body>\n</html>','')
 cut('if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {','if (false) {   // test build: no service worker')
 seed='''<script>

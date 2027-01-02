@@ -70,7 +70,7 @@ ct102 wakanda tva ff
 ct103 shield hydra
 ct103 mystic wakanda
 ct103 tva ff
-ct104 shield hydra
+ct104 shield hydra icon
 ct104 mystic wakanda
 ct104 tva ff
 ct90 x

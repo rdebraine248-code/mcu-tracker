@@ -78,7 +78,7 @@
   Object.assign(shieldFirst, { ask: (READY - LEAD) / FAST, FAST, NAME, PK, GB, emblem, seat, sat });   // (HYDRA's breaks in on this one: hydra/first.js)
   /* ---- every time after: the same datapad, with its system in ---- */
   const LOAD0 = 360, LOAD1 = 1180, CLEAR = 1210, GO = 1300;
-  window.padBoot = t => { t *= 1.2; const g = document.getElementById("gate"), [c, W, H, D] = size(g.querySelector("canvas")), R = H < 470 ? 52 : 60, x = W / 2, y = Math.round(H / 2 - (H < 470 ? 26 : 0)); if (GATE.done) return; if (t > 0 && !g.classList.contains("own")) { g.classList.add("own"); GLASS.lay(); } if (t > 100) gBuzz("on", 10); if (t < 220) { c.globalAlpha = 1 - t / 220; bootSplash(c, W, H, D); c.globalAlpha = 1; }
+  window.padBoot = t => { t *= 1.2; const g = document.getElementById("gate"), [c, W, H, D] = size(g.querySelector("canvas")), R = H < 470 ? 52 : 60, x = W / 2, y = Math.round(H / 2 - (H < 470 ? 26 : 0)); if (GATE.done) return; if (t > 0 && !g.classList.contains("own")) { g.classList.add("own"); GLASS.lay(); } if (t > 100) gBuzz("on", 10);
     const p = load((t - LOAD0) / (LOAD1 - LOAD0)), gone = cl((t - CLEAR) / 110); emblem(c, x, y, R, cl((t - 60) / 360), p, (t - LOAD0 - 60) / 700);
     // what it's loading, one line for each of the app's pages
     const L = [["S.H.I.E.L.D. MOBILE OPS  OS 8.2"], ...PK]; mono(c, 12); L.forEach(([s], i) => { const at = i ? LOAD0 + (i - .4) * (LOAD1 - LOAD0) / 6.4 : 130; if (t < at || i / 7 < gone || H < 470 && i) return; const Y = 36 + sat() + i * 19; if (!i) return say(c, s, 22, Y, LT + ",1"); say(c, "[ OK ]", 22, Y, OKC + ",1"); say(c, s, 22 + c.measureText("[ OK ] ").width, Y, PALE + ",.8"); });
