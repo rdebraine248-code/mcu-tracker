@@ -70,6 +70,9 @@ ct102 wakanda tva ff
 ct103 shield hydra
 ct103 mystic wakanda
 ct103 tva ff
+ct104 shield hydra
+ct104 mystic wakanda
+ct104 tva ff
 ct90 x
 ct90 x still
 ct84 map touch

@@ -1,5 +1,5 @@
 # The app's icon (owner, 2 January 2027: "I don't want this to be the Marvel app, right? I want this to be this app"): the datapad itself, its screen lit red, and MCU on it in white block letters.
-#   node art.mjs ART; python3 icon.py ART OUT [q] name...   (PYTHONPATH as for doors/kit3d.py, with ../doors on it)   pad: wide, MCU · padm: tall, M · comic · movie
+#   node art.mjs ART; python3 icon.py ART OUT [q|m] name...   (PYTHONPATH as for doors/kit3d.py, with ../doors on it)   pad: wide, MCU · padm: tall, M · comic · movie
 import sys, os, time, math, numpy as np, cv2; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'doors'))
 from kit3d import *; import mitsuba as mi
 lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
@@ -25,11 +25,12 @@ def datapad(s, im, w, h, M, at, land=True):   # a machined slab with its corners
         for i in range(-4, 5): X = g * (W / 2 - B / 2 + .006); f('hole', rr(.040, .008, .0035, X, i * .026), -.0362, -.03, bv=0)
     lit(s, im, np.asarray(M), at, w, h, -.0142, 1.)
 def shot(s, out, name, q, cam, ex=1.05, bloom=.10, sky=(.012, .012, .014)):
-    n = 512 if q else 1536; im = s.shoot(cam, n, n, 48 if q else 384, sky=sky, depth=8); save(f'{out}/{name}.png', film(im, ex, bloom)); return im
+    n = [1536, 512, 1024][q]; im = s.shoot(cam, n, n, [384, 48, 144][q], sky=sky, depth=8); save(f'{out}/{name}.png', film(im, ex, bloom)); return im
 def table(s, c=(.020, .016, .017), y=.30): s.mat('back', c, rough=.55, tex=np.clip(.8 + .5 * (noise(1024, 8, 11, 2, 2) - .5), .2, 1.2)); s.plate('back', sg.box(-5, -5, 5, 5), y, y + .1, 0)
 def light(s): s.lamp((-1.7, -2.3, 2.6), (0, 0, .1), 2.2, 1.1, (13., 13.6, 15.)); s.lamp((2.3, -1.1, 1.3), (.3, 0, 0), .5, 1.8, (9., 8.2, 8.)); s.lamp((0, -2.2, -2.6), (0, 0, -.2), 2.4, .5, (4., 2.6, 2.4)); s.lamp((-2.6, -.9, -.4), (0, 0, 0), .4, 1.6, (4., 4.4, 5.2))
-def pad(art, out, q):
-    s = Set(); metals(s); table(s, (.050, .046, .050), .34); M = rot(-7, 'x') @ rot(-9, 'z') @ rot(-6, 'y'); datapad(s, pic(art + '/mcu.png'), 1.30, .93, M, (0, 0, .0)); light(s); shot(s, out, 'pad', q, ('eye', (0, -4.4, 0), (0, 0, 0), 22.2), .95)
+def pad(art, out, q, name='pad', fov=23.0):
+    s = Set(); metals(s); table(s, (.050, .046, .050), .34); M = rot(-7, 'x') @ rot(-9, 'z') @ rot(-6, 'y'); datapad(s, pic(art + '/mcu.png'), 1.30, .93, M, (0, 0, .0)); light(s); shot(s, out, name, q, ('eye', (.030, -4.4, .008), (.030, 0, .008), fov), .95)
+def padw(art, out, q): pad(art, out, q, 'padw', 35.0)   # the Android app's own: a phone cuts two thirds out of the middle
 def padm(art, out, q):
     s = Set(); metals(s); table(s, (.050, .046, .050), .34); M = rot(-7, 'x') @ rot(-10, 'z') @ rot(-7, 'y'); datapad(s, pic(art + '/m.png'), .98, 1.247, M, (0, 0, 0), False); light(s); shot(s, out, 'padm', q, ('eye', (0, -4.4, 0), (0, 0, 0), 22.6), .95)
 def comic(art, out, q):   # lying a little turned, its pages showing down the side, two staples in its back
@@ -47,6 +48,6 @@ def movie(art, out, q):   # the dark, the screen, its light on the seats and the
         for i in range(-5, 6): X = (i + (r % 2) * .5) * .46; s.plate('seat', rr(.40, .62, .11, X, -.86 - .02 * r), y, y + .12, .035)
     shot(s, out, 'movie', q, ('eye', (0, -1.6, .30), (0, 6, .36), 25), 1.25, .16)
 if __name__ == '__main__':
-    art, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); q = 'q' in sys.argv[3:]
+    art, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); q = 1 if 'q' in sys.argv[3:] else 2 if 'm' in sys.argv[3:] else 0
     for n in sys.argv[3:]:
-        if n != 'q': t0 = time.time(); globals()[n](art, out, q); print(n, round(time.time() - t0, 1), 's', flush=True)
+        if n not in ('q', 'm'): t0 = time.time(); globals()[n](art, out, q); print(n, round(time.time() - t0, 1), 's', flush=True)
