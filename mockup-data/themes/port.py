@@ -5,7 +5,7 @@
 #   picked, --on text on it, --pat stripes, --pro progress (lit), --dots static
 import re,os
 H=os.path.dirname(os.path.abspath(__file__))
-SKIP=re.compile(r'\.tp[tekcilrpvsy]\b|\.tpr1|\.tpc1|\.tpk|#tpf|#tpb|#dock|#toast|\.tpg|\.tpln|\.tphl|\.tpbar|\.tphot|\.tpcur|tphid|\.tpo\b|\.tpo-|data-th="tva"|\.cv\b|^html\.tva$|^\.tva body|\.atl-pin|\.atl-map|\.stonebar|\.tl-list::|::selection|\.askbox|\.gcard|\.op-in|\.dcover|\.gbtns|\.cp-ph|\.cx-stage|\.cx-big|\.cx-obj|\.cx-gl|\.tile')
+SKIP=re.compile(r'\.tp[tekcilrpvsy]\b|\.tpr1|\.tpc1|\.tpk|#tpf|#tpb|#dock|#toast|\.tpg|\.tpln|\.tphl|\.tpbar|\.tphot|\.tpcur|tphid|\.tpo\b|\.tpo-|data-th="tva"|\.cv\b|^html\.tva$|^\.tva body|\.atl-pin|\.atl-map|\.stonebar|\.tl-list::|::selection|\.askbox|\.gcard|\.op-in|\.dcover|\.gbtns|\.cp-ph|\.cx-stage|\.cx-big|\.cx-obj|\.cx-gl|\.tile|^html\.tva\.tva')   # (html.tva.tva: the TVA's alone)
 COL={'#0C0704':'--bk','#0A0603':'--bk','#050201':'--bk','#120904':'--bk2','#130A05':'--bk2','#160C06':'--bk2','#1A0D04':'--bk2','#2C1607':'--bk2','#170A02':'--on','#170402':'--on','#160A02':'--on','#5A3012':'--line','#7A431C':'--line','#7A4218':'--line','#6A3A18':'--line','#4A2810':'--line',
  '#C8812F':'--mute','#9A5A24':'--mute','#C07A34':'--mute','#D08A40':'--mute','#D98A3A':'--mute','#A9622B':'--line','#A9703A':'--mute','#8F5A2A':'--mute','#E0994A':'--mute','#FFB24E':'--a','#FFC46E':'--a','#FFB653':'--a','#FFC67A':'--a','#FFA63D':'--a','#FFD59A':'--hi','#FFF0D0':'--hi','#FFE3B0':'--hi','#FFE3B8':'--hi',
  '#FF4630':'--red','#D93A24':'--red','#FF5A40':'--red','#FF7A5A':'--redt','#FF9A86':'--redt','#C8702A':'--o','#B4591A':'--o','#C6BCD8':'--ink'}
