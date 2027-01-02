@@ -1,6 +1,6 @@
 // The spell book past its first page: what the styles alone can't lay down
 MYS.pages = (() => {
-  // the Sorcerer's chapters and characters: each has its emblem, in gold once it's finished, drawn while it isn't, under wax while its name isn't known
+  // the Sorcerer's chapters and characters: each has its emblem, in gold once it's finished, drawn while it isn't, under a spell while its name isn't known
   const of = b => { const id = b.dataset.ach, a = achList().find(x => x.id === id); return !a ? null : a.sec === "characters" ? a.ch : DATA.chapters.find(c => c.id === a.cid); };
   function file() { document.querySelectorAll("#fileView .ach.chc, #fileView .hf-grid.mini .ach").forEach(b => { if (b.querySelector(".pgm")) return; const shut = b.classList.contains("cl"), e = shut ? null : of(b), on = b.classList.contains("done"), i = document.createElement("i"); i.setAttribute("aria-hidden", "true"); i.className = "pgm " + (shut || !e ? "sh" : on ? "on" : "un"); if (e) { const [, gr, mc] = MYS.paintOf(e), M = MYS.markOf(e); i.style.cssText = `--gr:${gr};--mc0:${mc}`; i.innerHTML = MYS.tool(M, "m1") + MYS.tool(M, "m2"); } b.classList.add("chc"); b.prepend(i); }); document.querySelectorAll('#fileView .ach.done[data-ach^="stone-"]').forEach(b => { const z = STONES.find(z => "stone-" + z.id === b.dataset.ach); if (z) b.style.setProperty("--g", z.g); }); }
   // Paths: the same lines, in pigments that hold on vellum, and the titles where they meet in gold leaf

@@ -1984,6 +1984,7 @@ let bl = null;
 const QUOTE_FONT = { "cx-shang-chi-the-ten-rings": "'Cormorant Garamond', serif" }, quoteFont = e => QUOTE_FONT[e.id] || fontOf(e.h2) || "inherit";
 const BL_MS = 4580;   // every box's line plays for the same time, as long as Thor's
 const BL_CH_MS = 3800;   // a chapter's line, on its tile as the cover peels away, a little shorter
+const BL_LAG = { mystic: 1200, ff: 500, tva: 500, wakanda: 300 };   // and how much longer a theme's lock takes to get out of its way, so it can be read for as long in every one
 function boxLine(line, e, settle, len) {
   blStop(); const ms = REDUCED ? 2600 : len || BL_MS;
   bl = { e, q: "“" + line.replace(" / ", "” “") + "”", settle, end: Date.now() + ms, els: [], tm: [] };
@@ -2352,7 +2353,7 @@ function boxNameGrow(e, was) {
   if (!REDUCED) h.lastElementChild.animate([{ opacity: 0 }, { opacity: 1, offset: 600 / BL_MS }, { opacity: 1 }], { duration: BL_MS, easing: "ease-in-out" });
 }
 const charNamed = e => !!(state.named || {})[e.id] || charNamedNow(e);
-const charNamedNow = e => { if (charMet(e)) return true; if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
+const charNamedNow = e => { if (charMet(e) || (MV_BOXES[e.id] && !charHidden(e))) return true;   /* an Extras box you've opened says who it is (charUnlock) */ if (e.id === "cx-the-watcher") return atlSeenT("Loki S1") || whatIfAny();   /* named when the multiverse opens; his insignia waits for What If...? (embWon) */ if (NAMED_BY[e.id]) return NAMED_BY[e.id].some(atlSeenT); const k = charEmb(e); return !!k && k !== "eagle" && (!!(state.embOpen || {})[k] || embWon(k)); };
 const charAnon = e => String(e.id).startsWith("cx-") && !!CHAR_QUOTES[e.title] && (!charNamed(e) || charMeeting.has(e.id));
 // their insignia, big and faint at the right of their box, behind its words, as it is on their page (owner, 31 December 2026: "The one on the right, definitely. Like the background, bigger, fainter one")
 function tileMark(e) { const k = String(e.id).startsWith("cx-") && charEmb(e); return k ? `<span class="twm${charAnon(e) || (k === "watcher" && !embOpen(k)) ? " anon" : ""}" aria-hidden="true">${embHTML(k)}</span>` : ""; }
@@ -2887,6 +2888,14 @@ function closePanel() {
 }
 
 /* ---------- interactions ---------- */
+// An Extras box on the Characters page: one tap and there they are, picture and name, the way the theme opens every locked box. Their line still waits for their page (owner, 2 January 2027: "is that my rule that for the extras, you have to unlock it and then
+// reveal it? That seems annoying". It was nobody's: the cover that waits for a tap and the name that waits for the page, two rules of October 2026, had added up to two steps)
+function charUnlock(e, el) {
+  (state.charOpen = state.charOpen || {})[e.id] = true; (state.named = state.named || {})[e.id] = 1; persist();
+  const cv = el.querySelector(".cover"); el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", e.title);
+  el.querySelectorAll("h2.anon" + (e.id === "cx-the-watcher" && !embOpen("watcher") ? "" : ", .twm.anon")).forEach(h => h.classList.remove("anon"));
+  if (cv) reveal(cv, el, e.id, () => cv.remove());
+}
 function activate(el) {
   const id = el.dataset.id, kind = el.dataset.kind;
   if (kind === "char") {
@@ -2898,17 +2907,12 @@ function activate(el) {
       sealedRun.extras.n = 0; found("sealed");
       ask(id === "cx-incursions" ? "The Incursions open after Avengers: Doomsday." : "The Multiverse opens after Loki S1.", "Reveal this box", "Hide").then(ok => {
         if (!ok) return;
-        (state.charOpen = state.charOpen || {})[id] = true; persist();
-        const cv = el.querySelector(".cover"); el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", ce.title);
-        if (cv && !REDUCED) { cv.classList.add("peel"); setTimeout(() => cv.remove(), 690); } else if (cv) cv.remove();
+        charUnlock(ce, el);
       });
       return;
     }
     if (ce && charHidden(ce)) {   // the multiverse is open: tap to reveal, and it stays revealed
-      (state.charOpen = state.charOpen || {})[id] = true; persist();
-      const cv = el.querySelector(".cover"); el.firstElementChild.removeAttribute("aria-hidden"); el.setAttribute("aria-label", ce.title);
-      if (cv && !REDUCED) { cv.classList.add("peel"); setTimeout(() => cv.remove(), 690); } else if (cv) cv.remove();
-      haptic(HAPTIC.tap);
+      charUnlock(ce, el); haptic(HAPTIC.tap);
       return;
     }
   }
@@ -2951,7 +2955,7 @@ function activate(el) {
       if (!QUOTES[id]) boxNews(e, "Unlocked"); };
     refreshChapterChrome();
     // the chapter's quote waits under the cover, so the first thing the peel shows is the line
-    if (QUOTES[id]) boxLine(QUOTES[id][0], e, true, BL_CH_MS);
+    if (QUOTES[id]) boxLine(QUOTES[id][0], e, true, BL_CH_MS + (REDUCED ? 0 : BL_LAG[state.theme] || 0));
     if (cv && !REDUCED) reveal(cv, el, id, finish);
     else finish();
     return;
@@ -6454,19 +6458,20 @@ function flushAch() {
   if (Date.now() < achHold) { clearTimeout(achFlushT); achFlushT = setTimeout(flushAch, achHold - Date.now()); return; }   // a stone is still on its way to the bar
   let list = achPending.splice(0);
   if (openEntry) { achDefer.push(...list.filter(a => a.done)); list = list.filter(a => !a.done); }   // completions ride on the box's "Completed" pop-up
+  list = list.filter(a => a.sec !== "characters");   // a character finished from somewhere else is filed without a word, and the dock's dot says there's something new; the pop-up is for finishing them in their own box (closePanel, and a hold on the box) (owner, 1 January 2027: "I'm not sure if I want those characters pills to pop up or not when a character's completed outside of their character boxes")
   if (!list.length) return;
   if (list.some(a => a.id === "excelsior")) setTimeout(excelsior, 700);
-  // one title can finish a lot of boxes now: past two, they share a pop-up
-  ["chapters", "characters"].forEach(sec => { boxDoneInit(); const of = a => sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch, L = list.filter(a => a.sec === sec && !state.boxDone[of(a).id]); if (L.length < 3) return;
+  // one title can finish a lot of chapters now: past two, they share a pop-up
+  { boxDoneInit(); const of = a => DATA.chapters.find(c => c.id === a.cid), L = list.filter(a => a.sec === "chapters" && !state.boxDone[of(a).id]); if (L.length > 2) {
     const E = L.map(of); E.forEach(e => { state.boxDone[e.id] = 1; boxSaid[e.id] = Date.now(); }); list = list.filter(a => !L.includes(a)); persist();
-    say(`${sec === "chapters" ? E[0].title : boxName(E[0])} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} ${sec === "chapters" ? "Chapters" : "Characters"} Completed` }); });
+    say(`${E[0].title} and ${E.length - 1} more`, null, "Agent File", undefined, true, undefined, { label: `${E.length} Chapters Completed` }); } }
   // each one gets its own moment, one after another: a box finished first, then what it earned, the final files last
-  const rank = a => a.sec === "chapters" || a.sec === "characters" ? 0 : a.sec === "final" ? 2 : 1;
+  const rank = a => a.sec === "chapters" ? 0 : a.sec === "final" ? 2 : 1;
   list.sort((a, b) => rank(a) - rank(b)).forEach(achSay);
 }
 function achSay(a) {
-  if (a.sec === "chapters" || a.sec === "characters") {   // a finished box is announced as itself (its name, Chapter 4 Completed), once
-    const e = a.sec === "chapters" ? DATA.chapters.find(c => c.id === a.cid) : a.ch;
+  if (a.sec === "chapters") {   // a finished box is announced as itself (its name, Chapter 4 Completed), once
+    const e = DATA.chapters.find(c => c.id === a.cid);
     if (e) { if (Date.now() - (boxSaid[e.id] || 0) > 8000) boxNews(e, "Complete", undefined, true); return; }
   }
   // the very last file says your name: Excelsior, Agent R!
@@ -9031,7 +9036,7 @@ document.getElementById("btnChapters").addEventListener("click", () => { state.m
 document.getElementById("btnChars").addEventListener("click", () => { state.mode = "chars"; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderMeter(); renderView(); });
 function reveal(cv, tile, id, done) {
   cv.classList.add("peel");
-  setTimeout(done, 690);
+  setTimeout(done, REDUCED ? 0 : 690);
 }
 document.getElementById("upNext").addEventListener("click", goUpNext);
 
